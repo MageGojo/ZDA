@@ -1,3 +1,4 @@
+// Modified by APIzero for ZDA. See NOTICE.
 //! Stable bootstrap wrapper with a one-time ordinary native generation.
 //!
 //! A wrapper is a directory that can arrive from anywhere. Its authority
@@ -17,7 +18,7 @@
 //! `NativeLease::provenance` reports `received` unless this installation
 //! produced that capsule.
 
-#![cfg(zword_linux)]
+#![cfg(zda_linux)]
 
 use std::fs::{self, File, OpenOptions};
 use std::io::{self, Read, Seek, SeekFrom, Write};
@@ -45,8 +46,8 @@ const MAX_BOOT_BYTES: usize = HEADER_BYTES + MAX_CAPSULE_BYTES + AUTHORITY_SEAL_
 const NATIVE: &str = ".zword-native-store";
 const PROVENANCE: &str = ".zword-bootstrap-origin";
 const ACTIVATED: &str = ".zword-bootstrap-activated";
-const MUTATION_LOCK: &str = ".zword-bootstrap.lock";
-const STAGE_PREFIX: &str = ".zword-capsule-store-";
+const MUTATION_LOCK: &str = ".zda-bootstrap.lock";
+const STAGE_PREFIX: &str = ".zda-capsule-store-";
 /// The four fixed names plus stage directories of interrupted activations.
 const MAX_WRAPPER_ENTRIES: usize = 64;
 
@@ -985,8 +986,8 @@ mod tests {
     #[test]
     #[ignore = "uses verified external authority and archive fixtures"]
     fn verified_boot_imports_concurrently_and_stays_mutable_after_detach() -> Result<()> {
-        let reference = std::env::var_os("ZWORD_TEST_BOOT_AUTHORITY").context("authority path")?;
-        let archive = std::env::var_os("ZWORD_TEST_BOOT_ARCHIVE").context("archive path")?;
+        let reference = std::env::var_os("ZDA_TEST_BOOT_AUTHORITY").context("authority path")?;
+        let archive = std::env::var_os("ZDA_TEST_BOOT_ARCHIVE").context("archive path")?;
         let capsule = fs::read(reference)?;
         let archive = fs::read(archive)?;
         let (body, seal) = capsule.split_at(capsule.len() - AUTHORITY_SEAL_BYTES);
@@ -1060,9 +1061,9 @@ mod tests {
     #[test]
     #[ignore = "uses verified external input and expected capsule/archive fixtures"]
     fn cold_bootstrap_matches_exact_inner_authority_and_archive() -> Result<()> {
-        let reference = std::env::var_os("ZWORD_TEST_BOOT_AUTHORITY").context("authority path")?;
-        let archive = std::env::var_os("ZWORD_TEST_BOOT_ARCHIVE").context("archive path")?;
-        let source = std::env::var("ZWORD_TEST_BOOT_COLD_INPUT").context("original path")?;
+        let reference = std::env::var_os("ZDA_TEST_BOOT_AUTHORITY").context("authority path")?;
+        let archive = std::env::var_os("ZDA_TEST_BOOT_ARCHIVE").context("archive path")?;
+        let source = std::env::var("ZDA_TEST_BOOT_COLD_INPUT").context("original path")?;
         let fixture = Fixture::new()?;
         let root = fixture.root.join("cold");
         let output = fixture.root.join("cold.tsv");

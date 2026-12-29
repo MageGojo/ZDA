@@ -1,3 +1,4 @@
+// Modified by APIzero for ZDA. See NOTICE.
 //! Kernel pseudo file systems and device file systems, which a path open
 //! of the MCP server (`--allow-path-open`) neither enters nor reads: their
 //! "regular files" are views of kernel and process state, the server's
@@ -159,7 +160,7 @@ mod tests {
 
     fn scratch(name: &str) -> std::path::PathBuf {
         let directory =
-            std::env::temp_dir().join(format!("zword-pseudo-fs-{name}-{}", std::process::id()));
+            std::env::temp_dir().join(format!("zda-pseudo-fs-{name}-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&directory);
         std::fs::create_dir_all(&directory).unwrap();
         directory.canonicalize().unwrap()
@@ -219,7 +220,7 @@ mod tests {
             }
             if Path::new("/dev/shm").is_dir() {
                 let shm =
-                    Path::new("/dev/shm").join(format!("zword-pseudo-fs-{}", std::process::id()));
+                    Path::new("/dev/shm").join(format!("zda-pseudo-fs-{}", std::process::id()));
                 std::fs::write(&shm, b"shared").unwrap();
                 let refused = refusal(&anchor, &shm, &store);
                 let _ = std::fs::remove_file(&shm);

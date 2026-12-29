@@ -1,7 +1,8 @@
 // theme-lint: 0
+// Modified by APIzero for ZDA. See NOTICE.
 //! JSON-RPC 2.0 messages and the MCP stdio framing.
 //!
-//! The MCP stdio transport (and zword-mcp, which uses rmcp) frames every
+//! The MCP stdio transport (and zda-mcp, which uses rmcp) frames every
 //! message as one line of UTF-8 JSON terminated by `\n`. Messages never
 //! contain a raw newline: JSON escapes newlines inside strings. This module
 //! encodes outgoing requests and notifications and classifies incoming lines;
@@ -135,9 +136,9 @@ pub fn initialize_params(client_version: &str) -> Value {
     json!({
         "protocolVersion": PROTOCOL_VERSION,
         "capabilities": {
-            "experimental": {"zword/session": {"views": EXTRA_SESSION_VIEWS}},
+            "experimental": {"zda/session": {"views": EXTRA_SESSION_VIEWS}},
         },
-        "clientInfo": {"name": "zword-gui", "version": client_version},
+        "clientInfo": {"name": "zda-gui", "version": client_version},
     })
 }
 
@@ -149,7 +150,7 @@ mod tests {
     fn initialize_declares_the_binary_wide_views() {
         let params = initialize_params("1.2.3");
         assert_eq!(
-            params["capabilities"]["experimental"]["zword/session"]["views"],
+            params["capabilities"]["experimental"]["zda/session"]["views"],
             json!(["overview", "search", "bookmarks"])
         );
         assert_eq!(params["clientInfo"]["version"], "1.2.3");

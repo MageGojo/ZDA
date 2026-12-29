@@ -1,3 +1,4 @@
+// Modified by APIzero for ZDA. See NOTICE.
 //! Machine names the native renderer can leave free in one function.
 //! Values come from outside the translation unit. In particular, `memory`
 //! in `__opaque(..., memory)` marks an unknown effect and has no C type.
@@ -7,7 +8,7 @@ use std::fmt::Write;
 use anyhow::{Result, bail};
 
 // The widths follow ir::register_root_bits, decompile::ssa_build::var_type
-// and include/zword.h. Use the underlying types in externs so they never
+// and include/zda.h. Use the underlying types in externs so they never
 // introduce a second name (e.g. flags_t) that could shadow a symbol.
 type Registers = &'static [(&'static str, &'static str)];
 

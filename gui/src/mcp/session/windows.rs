@@ -1,4 +1,5 @@
 // theme-lint: 0
+// Modified by APIzero for ZDA. See NOTICE.
 use std::ffi::c_void;
 use std::fs::{File, OpenOptions};
 use std::io::{self, Read, Write};
@@ -135,7 +136,7 @@ pub(super) fn endpoint_fits(_directory: &Path) -> io::Result<()> {
 }
 
 pub(super) fn endpoint(_directory: &Path, id: &str) -> String {
-    format!(r"\\.\pipe\zword-mcp-session-{id}")
+    format!(r"\\.\pipe\zda-mcp-session-{id}")
 }
 
 pub(super) fn check_directory(path: &Path) -> io::Result<()> {
@@ -162,7 +163,7 @@ fn check_file(file: &File, directory: bool) -> io::Result<()> {
         || (!directory && !metadata.is_file())
     {
         return Err(invalid(
-            "Zword session metadata is not at its expected private file type.",
+            "ZDA session metadata is not at its expected private file type.",
         ));
     }
     let user = User::read(unsafe { GetCurrentProcess() })?;
@@ -187,7 +188,7 @@ fn check_file(file: &File, directory: bool) -> io::Result<()> {
     }
     if descriptor.0.is_null() || dacl.is_null() || !trusted_sid(owner, user.sid()) {
         return Err(invalid(
-            "Zword session metadata has an untrusted owner or access list.",
+            "ZDA session metadata has an untrusted owner or access list.",
         ));
     }
     let mut control = 0;
@@ -197,7 +198,7 @@ fn check_file(file: &File, directory: bool) -> io::Result<()> {
     }
     if control & SE_DACL_PROTECTED == 0 || !private_acl(dacl, user.sid())? {
         return Err(invalid(
-            "Zword session metadata is accessible outside the current user.",
+            "ZDA session metadata is accessible outside the current user.",
         ));
     }
     Ok(())
@@ -207,7 +208,7 @@ fn private_acl(dacl: *const ACL, user: PSID) -> io::Result<bool> {
     if unsafe { IsValidAcl(dacl) } == 0 {
         return Ok(false);
     }
-    // Zword creates ordinary allow ACEs for the current user, SYSTEM, and
+    // ZDA creates ordinary allow ACEs for the current user, SYSTEM, and
     // Administrators. An unrecognized ACE is outside that contract.
     for index in 0..u32::from(unsafe { (*dacl).AceCount }) {
         let mut ace: *mut c_void = null_mut();
@@ -264,7 +265,7 @@ impl User {
         let mut size = 0;
         unsafe { GetTokenInformation(token.as_raw_handle(), TokenUser, null_mut(), 0, &mut size) };
         if size < std::mem::size_of::<TOKEN_USER>() as u32 || size > 65536 {
-            return Err(invalid("Invalid Zword session process token."));
+            return Err(invalid("Invalid ZDA session process token."));
         }
         let mut bytes = vec![0usize; (size as usize).div_ceil(std::mem::size_of::<usize>())];
         if unsafe {
@@ -338,9 +339,7 @@ pub(super) fn connect(entry: &SessionEntry) -> io::Result<Streams> {
         return Err(io::Error::last_os_error());
     }
     if pid != entry.pid || !process_is_current_user(pid) {
-        return Err(invalid(
-            "Zword session pipe peer did not match the registry.",
-        ));
+        return Err(invalid("ZDA session pipe peer did not match the registry."));
     }
 
     let pipe = Arc::new(Pipe {
@@ -408,7 +407,7 @@ impl PipeStream {
             if *closed {
                 return Err(io::Error::new(
                     io::ErrorKind::NotConnected,
-                    "Zword session detached.",
+                    "ZDA session detached.",
                 ));
             }
             if initiate(handle, &mut operation) == 0 {
@@ -431,7 +430,7 @@ impl PipeStream {
                 }
                 return Err(io::Error::new(
                     io::ErrorKind::TimedOut,
-                    "Zword session I/O timed out.",
+                    "ZDA session I/O timed out.",
                 ));
             }
             return Err(error);
@@ -503,7 +502,7 @@ mod tests {
             .unwrap()
             .as_nanos();
         let name = format!(
-            r"\\.\pipe\zword-gui-transport-test-{}-{unique}",
+            r"\\.\pipe\zda-gui-transport-test-{}-{unique}",
             std::process::id()
         );
         let path = std::ffi::OsStr::new(&name)

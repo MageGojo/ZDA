@@ -1,3 +1,4 @@
+// Modified by APIzero for ZDA. See NOTICE.
 use std::collections::VecDeque;
 use std::fs::{self, File};
 use std::io::{self, BufWriter, Read, Seek, SeekFrom, Write};
@@ -12230,7 +12231,7 @@ mod tests {
             #[cfg(not(windows))]
             let base = std::env::temp_dir();
             let path = base.join(format!(
-                "zword-semantics-test-{}-{now}-{id}",
+                "zda-semantics-test-{}-{now}-{id}",
                 std::process::id()
             ));
             crate::store::private_directory_builder(false).create(&path)?;
@@ -15817,9 +15818,9 @@ mod tests {
             actual.push((name.clone(), saved.artifact_id));
         }
         assert_eq!(actual.len(), 31);
-        // `ZWORD_ARTIFACT_DUMP=<file>` writes every artifact's contents for
+        // `ZDA_ARTIFACT_DUMP=<file>` writes every artifact's contents for
         // `scripts/prototypes/compare_artifacts.py`.
-        if let Some(dump) = std::env::var_os("ZWORD_ARTIFACT_DUMP") {
+        if let Some(dump) = std::env::var_os("ZDA_ARTIFACT_DUMP") {
             let mut artifacts = serde_json::Map::new();
             for (index, (name, id)) in actual.iter().enumerate() {
                 let address = fixtures[index].1.entry;
@@ -16233,13 +16234,13 @@ mod tests {
     }
 
     /// Where a cold pinned page read spends its time. Run with
-    /// `ZWORD_READ_BENCH=<store>,<binary>,<hex address>,<artifact> cargo
+    /// `ZDA_READ_BENCH=<store>,<binary>,<hex address>,<artifact> cargo
     /// test --release --lib read_path_timing -- --ignored --nocapture`.
     #[test]
     #[ignore]
     fn read_path_timing() -> Result<()> {
         use std::time::Instant;
-        let Ok(spec) = std::env::var("ZWORD_READ_BENCH") else {
+        let Ok(spec) = std::env::var("ZDA_READ_BENCH") else {
             return Ok(());
         };
         let parts: Vec<&str> = spec.split(',').collect();
@@ -16296,13 +16297,13 @@ mod tests {
     }
 
     /// Storage breakdown of a swept store, by container column, with the
-    /// bytes of every other file kind. Run with `ZWORD_DISK_STATS=<store>
+    /// bytes of every other file kind. Run with `ZDA_DISK_STATS=<store>
     /// cargo test --release --lib disk_breakdown -- --ignored --nocapture`.
     #[test]
     #[ignore]
     fn disk_breakdown() -> Result<()> {
         use std::collections::BTreeMap;
-        let Some(root) = std::env::var_os("ZWORD_DISK_STATS") else {
+        let Some(root) = std::env::var_os("ZDA_DISK_STATS") else {
             return Ok(());
         };
         let root = PathBuf::from(root);
@@ -16363,7 +16364,7 @@ mod tests {
                 for (name, (raw, stored)) in NAMES.iter().zip(columns) {
                     println!("  column {name:10} raw {raw:12} stored {stored:12}");
                 }
-                if let Some(dump) = std::env::var_os("ZWORD_DUMP") {
+                if let Some(dump) = std::env::var_os("ZDA_DUMP") {
                     for (container, columns) in batch_pack::column_streams(&packs)? {
                         for (name, bytes) in NAMES.iter().zip(columns) {
                             fs::write(

@@ -1,3 +1,4 @@
+// Modified by APIzero for ZDA. See NOTICE.
 //! Itanium C++ names decoded in full (semantic profile bit 98).
 //!
 //! The callee table prints a table name through the name-only decoder

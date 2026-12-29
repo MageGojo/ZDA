@@ -1,3 +1,4 @@
+// Modified by APIzero for ZDA. See NOTICE.
 //! Hand-assembled ELF, PE, and Mach-O images with known strings and symbols.
 //!
 //! Every offset below is fixed by this file, following the ELF gABI, the
@@ -28,9 +29,9 @@ pub struct Scratch(pub PathBuf);
 /// and the time.
 pub fn made_before(name: &str, time: u128) -> bool {
     let mut parts = name.rsplit('-');
-    if name.starts_with("zword-nav-") {
+    if name.starts_with("zda-nav-") {
         parts.next();
-    } else if !name.starts_with("zword-mcp-") {
+    } else if !name.starts_with("zda-mcp-") {
         return false;
     }
     let number = |part: Option<&str>| part?.parse::<u128>().ok();
@@ -63,7 +64,7 @@ impl Scratch {
             }
         });
         let path = base.join(format!(
-            "zword-nav-{name}-{}-{now}-{}",
+            "zda-nav-{name}-{}-{now}-{}",
             std::process::id(),
             NEXT.fetch_add(1, Ordering::Relaxed)
         ));

@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# Modified by APIzero for ZDA. See NOTICE.
 """Alternating release CLI samples with fresh stores, on Linux with GNU time."""
 import argparse
 import hashlib
@@ -104,7 +105,7 @@ def main():
               "sample_sha256": digest(args.sample), "bytes": args.sample.stat().st_size,
               "machine": platform.platform(), "cpus": os.cpu_count(),
               "trials": {k: [] for k in versions}, "median": {}}
-    with TemporaryDirectory(prefix="zword-dex-measure-") as work:
+    with TemporaryDirectory(prefix="zda-dex-measure-") as work:
         local = Path(work) / "classes.dex"
         shutil.copyfile(args.sample, local)
         for i in range(args.repetitions):

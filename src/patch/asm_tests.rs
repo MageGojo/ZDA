@@ -1,4 +1,5 @@
-//! Round-trip tests of the patch assembler against zword's decoders.
+// Modified by APIzero for ZDA. See NOTICE.
+//! Round-trip tests of the patch assembler against zda's decoders.
 
 use super::asm::{self, Arch, AsmError, Symbol};
 use super::{asm_a64, asm_a64_samples, asm_x86};

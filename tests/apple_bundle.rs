@@ -1,10 +1,11 @@
+// Modified by APIzero for ZDA. See NOTICE.
 //! Entry selection, Universal coordinates, path inference and sweep replay.
 mod common;
 
 use anyhow::Result;
 use common::{Scratch, corpus::*};
 use std::{fs, path::PathBuf};
-use zword::{
+use zda::{
     macho_slice_view,
     store::{self, apple_bundle::*},
 };
@@ -851,7 +852,7 @@ fn apple_cli_rejects_incompatible_modes_before_snapshotting() -> Result<()> {
         &["--limit", "0"],
         &["--binary-id", &id],
     ] {
-        let out = std::process::Command::new(env!("CARGO_BIN_EXE_zword"))
+        let out = std::process::Command::new(env!("CARGO_BIN_EXE_zda"))
             .args(["apple-analyze", "--path"])
             .arg(&input)
             .arg("--store")

@@ -1,3 +1,4 @@
+// Modified by APIzero for ZDA. See NOTICE.
 //! Relocatable objects laid out as linked images (src/elf_rel.rs,
 //! src/coff_obj.rs), static archives (src/ar_archive.rs) and explicit states
 //! for inputs the native sweep does not analyze (src/sweep.rs).
@@ -7,13 +8,13 @@
 //! Expected values come from the readelf, objdump, llvm-objdump and
 //! llvm-readobj dumps written beside them, and from the layout rules
 //! documented in src/elf_rel.rs and src/coff_obj.rs computed by hand from
-//! those dumps; never from zword's own output.
+//! those dumps; never from zda's own output.
 
 use std::path::{Path, PathBuf};
 use std::process::Command;
 
-use zword::elf_rel::LayoutReport;
-use zword::image::Image;
+use zda::elf_rel::LayoutReport;
+use zda::image::Image;
 
 #[path = "common/ask_again.rs"]
 mod ask_again;
@@ -28,14 +29,14 @@ impl Scratch {
         #[cfg(not(windows))]
         let parent = std::env::temp_dir();
         let dir = parent.join(format!(
-            "zword-relocatable-{name}-{}-{:?}",
+            "zda-relocatable-{name}-{}-{:?}",
             std::process::id(),
             std::thread::current().id()
         ));
         let _ = std::fs::remove_dir_all(&dir);
         std::fs::create_dir_all(&dir).unwrap();
         #[cfg(windows)]
-        zword::windows_path_trust::windows_profile::admit_or_protect_empty_confidential_directory(
+        zda::windows_path_trust::windows_profile::admit_or_protect_empty_confidential_directory(
             &dir,
         )
         .unwrap();
@@ -69,9 +70,9 @@ fn read_fixture(name: &str) -> Vec<u8> {
 fn laid_out(scratch: &Scratch, name: &str) -> (Image, LayoutReport) {
     let bytes = read_fixture(name);
     let layout = if name.ends_with(".obj") {
-        zword::coff_obj::layout(&bytes, "test").unwrap()
+        zda::coff_obj::layout(&bytes, "test").unwrap()
     } else {
-        zword::elf_rel::layout(&bytes, "test").unwrap()
+        zda::elf_rel::layout(&bytes, "test").unwrap()
     };
     let path = scratch.file(&format!("{name}.laid-out"), &layout.bytes);
     (Image::open(&path).unwrap(), layout.report)
@@ -213,7 +214,7 @@ fn x86_64_object_is_laid_out_with_its_relocations_applied() {
     // page, are not mapped.
     assert!(!image.is_executable_address(0x11000) && !image.is_executable_address(0x14000));
     // Every inferred part is reported with the image.
-    assert!(image.dyld_warnings()[0].contains("laid out by zword"));
+    assert!(image.dyld_warnings()[0].contains("laid out by zda"));
 }
 
 /// demo-aarch64.o: demo-aarch64.o.readelf.txt and demo-aarch64.o.objdump.txt.
@@ -417,8 +418,8 @@ fn mingw_coff_object_is_laid_out_as_a_pe_image() {
     );
 }
 
-fn zword(arguments: &[&str]) -> serde_json::Value {
-    let output = Command::new(env!("CARGO_BIN_EXE_zword"))
+fn zda(arguments: &[&str]) -> serde_json::Value {
+    let output = Command::new(env!("CARGO_BIN_EXE_zda"))
         .args(arguments)
         .answer()
         .unwrap();
@@ -432,10 +433,10 @@ fn zword(arguments: &[&str]) -> serde_json::Value {
     serde_json::from_str(text.lines().last().unwrap()).unwrap()
 }
 
-/// As [`zword`], for a command whose reply says nothing was produced
+/// As [`zda`], for a command whose reply says nothing was produced
 /// (status unsupported or failed), which exits non-zero.
-fn zword_refused(arguments: &[&str]) -> serde_json::Value {
-    let output = Command::new(env!("CARGO_BIN_EXE_zword"))
+fn zda_refused(arguments: &[&str]) -> serde_json::Value {
+    let output = Command::new(env!("CARGO_BIN_EXE_zda"))
         .args(arguments)
         .answer()
         .unwrap();
@@ -464,17 +465,14 @@ fn stored_objects_sweep_and_decompile_with_symbol_names() {
         "demo-msvc-arm64.obj",
     ] {
         let path = fixture(object);
-        let imported = zword(&["import", path.to_str().unwrap(), "--store", store]);
+        let imported = zda(&["import", path.to_str().unwrap(), "--store", store]);
         let id = imported["binary_id"].as_str().unwrap().to_owned();
-        let plan = zword(&["sweep-prepare", &id, "--store", store]);
+        let plan = zda(&["sweep-prepare", &id, "--store", store]);
         assert_eq!(plan["discovery_status"], "partial", "{object}");
         let warnings = plan["discovery_warnings"].to_string();
-        assert!(
-            warnings.contains("laid out by zword"),
-            "{object}: {warnings}"
-        );
+        assert!(warnings.contains("laid out by zda"), "{object}: {warnings}");
         let sweep_id = plan["sweep_id"].as_str().unwrap().to_owned();
-        let run = zword(&["sweep-run", &id, &sweep_id, "--all", "--store", store]);
+        let run = zda(&["sweep-run", &id, &sweep_id, "--all", "--store", store]);
         assert_eq!(run["progress"]["pending"], 0, "{object}");
         assert_eq!(run["progress"]["failed"], 0, "{object}");
         for name in [
@@ -485,7 +483,7 @@ fn stored_objects_sweep_and_decompile_with_symbol_names() {
             "greeting",
             "make_buffer",
         ] {
-            let found = zword(&["find-function", &id, name, "--store", store]);
+            let found = zda(&["find-function", &id, name, "--store", store]);
             assert!(
                 found["matches"]
                     .as_array()
@@ -495,11 +493,11 @@ fn stored_objects_sweep_and_decompile_with_symbol_names() {
                 "{object}: {name} not found: {found}"
             );
         }
-        let decompiled = zword(&["decompile", &id, "make_buffer", "--store", store]);
+        let decompiled = zda(&["decompile", &id, "make_buffer", "--store", store]);
         let text = decompiled["pseudocode"].as_str().unwrap_or_default();
         assert!(text.contains("malloc("), "{object}: {text}");
         assert!(text.contains("puts("), "{object}: {text}");
-        let decompiled = zword(&["decompile", &id, "add_scaled", "--store", store]);
+        let decompiled = zda(&["decompile", &id, "add_scaled", "--store", store]);
         let text = decompiled["pseudocode"].as_str().unwrap_or_default();
         assert!(text.contains("report_value("), "{object}: {text}");
     }
@@ -521,9 +519,9 @@ fn string_arguments_of_objects_print_as_literals() {
         "demo-msvc-x86_64.obj",
     ] {
         let path = fixture(object);
-        let imported = zword(&["import", path.to_str().unwrap(), "--store", store]);
+        let imported = zda(&["import", path.to_str().unwrap(), "--store", store]);
         let id = imported["binary_id"].as_str().unwrap().to_owned();
-        let decompiled = zword(&["decompile", &id, "greeting", "--store", store]);
+        let decompiled = zda(&["decompile", &id, "greeting", "--store", store]);
         let text = decompiled["pseudocode"].as_str().unwrap_or_default();
         assert!(
             text.contains("puts(\"hello from demo\""),
@@ -616,17 +614,17 @@ fn macho_objects_are_unsupported_not_analyzed() {
     let store = store.to_str().unwrap();
     for object in ["demo-arm64-apple.o", "demo-x86_64-apple.o"] {
         let path = fixture(object);
-        let imported = zword(&["import", path.to_str().unwrap(), "--store", store]);
+        let imported = zda(&["import", path.to_str().unwrap(), "--store", store]);
         let id = imported["binary_id"].as_str().unwrap().to_owned();
         // Nothing can be analyzed, so these commands exit non-zero with
         // status unsupported (issue #11).
-        let plan = zword_refused(&["sweep-prepare", &id, "--store", store]);
+        let plan = zda_refused(&["sweep-prepare", &id, "--store", store]);
         assert_eq!(plan["status"], "unsupported", "{object}: {plan}");
         assert_eq!(plan["discovery_status"], "unsupported", "{object}: {plan}");
         assert_eq!(plan["candidate_count"], 0, "{object}: {plan}");
         let warnings = plan["discovery_warnings"].to_string();
         assert!(warnings.contains("MH_OBJECT"), "{object}: {warnings}");
-        let decompiled = zword_refused(&["decompile", &id, "_greeting", "--store", store]);
+        let decompiled = zda_refused(&["decompile", &id, "_greeting", "--store", store]);
         assert_eq!(
             decompiled["status"], "unsupported",
             "{object}: {decompiled}"
@@ -635,9 +633,9 @@ fn macho_objects_are_unsupported_not_analyzed() {
             decompiled.to_string().contains("MH_OBJECT"),
             "{object}: {decompiled}"
         );
-        let found = zword_refused(&["find-function", &id, "_greeting", "--store", store]);
+        let found = zda_refused(&["find-function", &id, "_greeting", "--store", store]);
         assert_eq!(found["status"], "unsupported", "{object}: {found}");
-        let symbols = zword(&["symbols", &id, "--store", store]);
+        let symbols = zda(&["symbols", &id, "--store", store]);
         assert!(
             symbols.to_string().contains("_greeting"),
             "{object}: {symbols}"
@@ -649,7 +647,7 @@ fn macho_objects_are_unsupported_not_analyzed() {
 /// llvm-nm (one import per short import object) and demo.def.
 #[test]
 fn ar_archives_list_members_and_import_libraries_list_imports() {
-    use zword::ar_archive::{self, MemberRole};
+    use zda::ar_archive::{self, MemberRole};
     let mut file = std::fs::File::open(fixture("libdemo.a")).unwrap();
     let page = ar_archive::page(&mut file, 0, 100).unwrap();
     let objects: Vec<_> = page
@@ -710,7 +708,7 @@ fn ar_archives_list_members_and_import_libraries_list_imports() {
 #[test]
 fn ar_members_materialize_like_zip_members() {
     let scratch = Scratch::new("materialize");
-    let output = zword::artifact::materialize_zip_entry(
+    let output = zda::artifact::materialize_zip_entry(
         &fixture("libdemo.a"),
         2,
         &scratch.0.join("out"),
@@ -719,15 +717,15 @@ fn ar_members_materialize_like_zip_members() {
     .unwrap();
     assert_eq!(output.entry_name, "module-x86_64.o");
     assert_eq!(output.size, 2120);
-    assert_eq!(output.kind, zword::artifact::ArtifactKind::Elf);
+    assert_eq!(output.kind, zda::artifact::ArtifactKind::Elf);
     assert_eq!(
         std::fs::read(&output.path).unwrap(),
         read_fixture("module-x86_64.o")
     );
-    let info = zword::artifact::inspect(&fixture("demo-import.lib"), 100).unwrap();
-    assert_eq!(info.kind, zword::artifact::ArtifactKind::ArArchive);
-    let info = zword::artifact::inspect(&fixture("demo-msvc-x86_64.obj"), 10).unwrap();
-    assert_eq!(info.kind, zword::artifact::ArtifactKind::CoffObject);
+    let info = zda::artifact::inspect(&fixture("demo-import.lib"), 100).unwrap();
+    assert_eq!(info.kind, zda::artifact::ArtifactKind::ArArchive);
+    let info = zda::artifact::inspect(&fixture("demo-msvc-x86_64.obj"), 10).unwrap();
+    assert_eq!(info.kind, zda::artifact::ArtifactKind::CoffObject);
     assert_eq!(info.relocatable.unwrap().status, "laid_out_on_analysis");
 }
 
@@ -735,7 +733,7 @@ fn ar_members_materialize_like_zip_members() {
 /// tool for them; a damaged native image keeps a failed state.
 #[test]
 fn inputs_of_other_kinds_are_unsupported_with_a_route() {
-    use zword::{discovery::DiscoveryLimits, sweep};
+    use zda::{discovery::DiscoveryLimits, sweep};
     let scratch = Scratch::new("routes");
     let store = scratch.0.join("store");
     // An MH_PRELOAD arm64 Mach-O (<mach-o/loader.h>) whose __TEXT segment
@@ -815,7 +813,7 @@ fn inputs_of_other_kinds_are_unsupported_with_a_route() {
     ];
     for (name, bytes, route) in cases {
         let path = scratch.file(name, &bytes);
-        let snapshot = zword::store::snapshot_input(&path, &store, 1 << 20).unwrap();
+        let snapshot = zda::store::snapshot_input(&path, &store, 1 << 20).unwrap();
         let plan =
             sweep::prepare_sweep(&store, &snapshot.binary_id, DiscoveryLimits::default()).unwrap();
         assert_eq!(
@@ -836,7 +834,7 @@ fn inputs_of_other_kinds_are_unsupported_with_a_route() {
     elf[32..40].copy_from_slice(&0xffff_0000u64.to_le_bytes()); // e_phoff past the end
     elf[56] = 1;
     let path = scratch.file("broken", &elf);
-    let snapshot = zword::store::snapshot_input(&path, &store, 1 << 20).unwrap();
+    let snapshot = zda::store::snapshot_input(&path, &store, 1 << 20).unwrap();
     let plan =
         sweep::prepare_sweep(&store, &snapshot.binary_id, DiscoveryLimits::default()).unwrap();
     assert_eq!(serde_json::to_value(plan.status).unwrap(), "failed");
@@ -861,11 +859,11 @@ fn managed_pe_sweep_names_the_cil_tools() {
     pe[cli..cli + 4].copy_from_slice(&0x2000u32.to_le_bytes());
     pe[cli + 4..cli + 8].copy_from_slice(&0x48u32.to_le_bytes());
     let path = scratch.file("managed.dll", &pe);
-    assert!(zword::sweep::input_notes(&path)[0].contains("prepare_cil_sweep"));
+    assert!(zda::sweep::input_notes(&path)[0].contains("prepare_cil_sweep"));
     // Without the directory there is no note.
     pe[cli..cli + 8].fill(0);
     let path = scratch.file("native.dll", &pe);
-    assert!(zword::sweep::input_notes(&path).is_empty());
+    assert!(zda::sweep::input_notes(&path).is_empty());
 }
 
 /// Damaged objects: every truncation and every single-byte change of the
@@ -884,9 +882,9 @@ fn damaged_objects_never_panic() {
         let original = read_fixture(name);
         let lay = |bytes: &[u8]| {
             let result = if name.ends_with(".obj") {
-                zword::coff_obj::layout(bytes, "t")
+                zda::coff_obj::layout(bytes, "t")
             } else {
-                zword::elf_rel::layout(bytes, "t")
+                zda::elf_rel::layout(bytes, "t")
             };
             if let Ok(layout) = result {
                 assert!(layout.bytes.len() < 64 << 20, "{name}: unbounded output");
@@ -911,8 +909,8 @@ fn damaged_objects_never_panic() {
             bytes[at] ^= 0x41;
             let path = scratch.file("damaged.a", &bytes);
             let mut file = std::fs::File::open(&path).unwrap();
-            let _ = zword::ar_archive::page(&mut file, 0, 100);
-            let _ = zword::ar_archive::member(&mut file, 1);
+            let _ = zda::ar_archive::page(&mut file, 0, 100);
+            let _ = zda::ar_archive::member(&mut file, 1);
         }
     }
 }
@@ -925,7 +923,7 @@ fn unknown_relocation_types_are_reported_not_applied() {
     // .rela.text at 0x470 (readelf): the first row's type (R_X86_64_PLT32,
     // call report_value at .text+0x2f) becomes 0x7fff.
     object[0x470 + 8..0x470 + 12].copy_from_slice(&0x7fffu32.to_le_bytes());
-    let layout = zword::elf_rel::layout(&object, "t").unwrap();
+    let layout = zda::elf_rel::layout(&object, "t").unwrap();
     assert_eq!(layout.report.relocations_unapplied, 1);
     assert!(layout.report.unapplied_examples[0].contains("type 32767"));
     assert!(
@@ -974,7 +972,7 @@ fn relocation_sections_of_another_symbol_table_mark_their_calls() {
     let link = table + 2 * 64 + 40;
     assert_eq!(object[link..link + 4], 13u32.to_le_bytes());
     object[link..link + 4].copy_from_slice(&14u32.to_le_bytes());
-    let layout = zword::elf_rel::layout(&object, "t").unwrap();
+    let layout = zda::elf_rel::layout(&object, "t").unwrap();
     let report = &layout.report;
     // The ten rows of .rela.text (demo-x86_64.o.readelf.txt); the eight of
     // the other two tables are applied as before.
@@ -1023,7 +1021,7 @@ fn relocation_sections_of_another_symbol_table_mark_their_calls() {
 #[test]
 fn complete_layouts_have_no_unresolved_marker() {
     for name in ["demo-x86_64.o", "demo-aarch64.o", "module-x86_64.o"] {
-        let layout = zword::elf_rel::layout(&read_fixture(name), "t").unwrap();
+        let layout = zda::elf_rel::layout(&read_fixture(name), "t").unwrap();
         assert_eq!(layout.report.unresolved_branches, 0, "{name}");
         assert!(
             !layout
@@ -1039,7 +1037,7 @@ fn complete_layouts_have_no_unresolved_marker() {
         "demo-msvc-x86_64.obj",
         "demo-msvc-arm64.obj",
     ] {
-        let layout = zword::coff_obj::layout(&read_fixture(name), "t").unwrap();
+        let layout = zda::coff_obj::layout(&read_fixture(name), "t").unwrap();
         assert_eq!(layout.report.unresolved_branches, 0, "{name}");
     }
 }
@@ -1051,7 +1049,7 @@ fn complete_layouts_have_no_unresolved_marker() {
 fn aarch64_unresolved_branch_targets_the_marker() {
     let mut object = read_fixture("demo-aarch64.o");
     object[0x440 + 8..0x440 + 12].copy_from_slice(&0x7fffu32.to_le_bytes());
-    let layout = zword::elf_rel::layout(&object, "t").unwrap();
+    let layout = zda::elf_rel::layout(&object, "t").unwrap();
     assert_eq!(layout.report.relocations_unapplied, 1);
     assert_eq!(layout.report.unresolved_branches, 1);
     let scratch = Scratch::new("a64-unresolved");
@@ -1077,7 +1075,7 @@ fn coff_unresolved_branches_target_the_marker() {
     let mut object = read_fixture("demo-mingw-x86_64.obj");
     // IMAGE_REL_AMD64_SSPAN32 (0x10) is not applied.
     object[0x2f4 + 8..0x2f4 + 10].copy_from_slice(&0x10u16.to_le_bytes());
-    let layout = zword::coff_obj::layout(&object, "t").unwrap();
+    let layout = zda::coff_obj::layout(&object, "t").unwrap();
     assert_eq!(layout.report.relocations_unapplied, 1);
     assert_eq!(layout.report.unresolved_branches, 1);
     let scratch = Scratch::new("coff-unresolved");
@@ -1091,7 +1089,7 @@ fn coff_unresolved_branches_target_the_marker() {
     let mut object = read_fixture("demo-msvc-arm64.obj");
     // IMAGE_REL_ARM64_TOKEN (0xc) is not applied.
     object[0x268 + 8..0x268 + 10].copy_from_slice(&0x0cu16.to_le_bytes());
-    let layout = zword::coff_obj::layout(&object, "t").unwrap();
+    let layout = zda::coff_obj::layout(&object, "t").unwrap();
     assert_eq!(layout.report.unresolved_branches, 1);
     let image = Image::open(&scratch.file("arm64", &layout.bytes)).unwrap();
     let text = layout.report.sections[0].address;
@@ -1112,9 +1110,9 @@ fn unresolved_branch_marker_is_named_in_analysis() {
     let path = scratch.file("demo-unknown.o", &object);
     let store = scratch.0.join("store");
     let store = store.to_str().unwrap();
-    let imported = zword(&["import", path.to_str().unwrap(), "--store", store]);
+    let imported = zda(&["import", path.to_str().unwrap(), "--store", store]);
     let id = imported["binary_id"].as_str().unwrap().to_owned();
-    let plan = zword(&["sweep-prepare", &id, "--store", store]);
+    let plan = zda(&["sweep-prepare", &id, "--store", store]);
     assert_eq!(plan["discovery_status"], "partial");
     assert!(
         plan["discovery_warnings"]
@@ -1122,8 +1120,8 @@ fn unresolved_branch_marker_is_named_in_analysis() {
             .contains("__zword_unresolved_relocation")
     );
     let sweep_id = plan["sweep_id"].as_str().unwrap().to_owned();
-    zword(&["sweep-run", &id, &sweep_id, "--all", "--store", store]);
-    let decompiled = zword(&["decompile", &id, "add_scaled", "--store", store]);
+    zda(&["sweep-run", &id, &sweep_id, "--all", "--store", store]);
+    let decompiled = zda(&["decompile", &id, "add_scaled", "--store", store]);
     let text = decompiled["pseudocode"].as_str().unwrap_or_default();
     assert!(text.contains("__zword_unresolved_relocation("), "{text}");
     assert!(!text.contains("report_value("), "{text}");
@@ -1135,12 +1133,12 @@ fn unresolved_branch_marker_is_named_in_analysis() {
 /// An object that cannot be laid out is a property of the input: failed.
 #[test]
 fn store_failures_are_not_sealed_into_the_plan() {
-    use zword::{discovery::DiscoveryLimits, sweep};
+    use zda::{discovery::DiscoveryLimits, sweep};
     let scratch = Scratch::new("store-failure");
     let store = scratch.0.join("store");
     let original = read_fixture("demo-x86_64.o");
     let path = scratch.file("demo.o", &original);
-    let snapshot = zword::store::snapshot_input(&path, &store, 1 << 20).unwrap();
+    let snapshot = zda::store::snapshot_input(&path, &store, 1 << 20).unwrap();
     let mut damaged = original.clone();
     damaged[0x100] ^= 0xff;
     #[cfg(unix)]
@@ -1169,7 +1167,7 @@ fn store_failures_are_not_sealed_into_the_plan() {
     let mut broken = original;
     broken[40..48].copy_from_slice(&0xffff_0000u64.to_le_bytes());
     let path = scratch.file("broken.o", &broken);
-    let snapshot = zword::store::snapshot_input(&path, &store, 1 << 20).unwrap();
+    let snapshot = zda::store::snapshot_input(&path, &store, 1 << 20).unwrap();
     let plan =
         sweep::prepare_sweep(&store, &snapshot.binary_id, DiscoveryLimits::default()).unwrap();
     assert_eq!(serde_json::to_value(plan.status).unwrap(), "failed");
@@ -1186,7 +1184,7 @@ fn store_failures_are_not_sealed_into_the_plan() {
 /// the image is ignored, and the warnings of a consistent one are bounded.
 #[test]
 fn layout_trailers_are_checked_and_bounded() {
-    let layout = zword::elf_rel::layout(&read_fixture("demo-x86_64.o"), "t").unwrap();
+    let layout = zda::elf_rel::layout(&read_fixture("demo-x86_64.o"), "t").unwrap();
     // Trailer: report, magic (12), version (u32), offset (u64), length (u64).
     let tail = &layout.bytes[layout.bytes.len() - 32..];
     assert_eq!(&tail[..12], b"ZWORDLAYOUT\0");
@@ -1230,13 +1228,13 @@ fn layout_trailers_are_checked_and_bounded() {
 }
 
 /// Real Linux kernel modules (read-only, from /lib/modules in WSL or
-/// ZWORD_KO_DIR): each lays out with every relocation of its code applied
+/// ZDA_KO_DIR): each lays out with every relocation of its code applied
 /// and keeps every STT_FUNC symbol that `readelf -Ws` lists in a code
 /// section. Run with `cargo test --test relocatable_objects -- --ignored`.
 #[test]
 #[ignore]
 fn real_kernel_modules_lay_out() {
-    let root = std::env::var("ZWORD_KO_DIR").unwrap_or_else(|_| "/lib/modules".to_owned());
+    let root = std::env::var("ZDA_KO_DIR").unwrap_or_else(|_| "/lib/modules".to_owned());
     let mut modules = Vec::new();
     let mut stack = vec![PathBuf::from(root)];
     while let Some(dir) = stack.pop() {
@@ -1256,7 +1254,7 @@ fn real_kernel_modules_lay_out() {
     assert!(!modules.is_empty(), "no .ko files found");
     for path in &modules {
         let bytes = std::fs::read(path).unwrap();
-        let layout = zword::elf_rel::layout(&bytes, "ko").unwrap();
+        let layout = zda::elf_rel::layout(&bytes, "ko").unwrap();
         let output = Command::new("readelf")
             .args(["-W", "-s"])
             .arg(path)
@@ -1300,8 +1298,8 @@ fn real_kernel_modules_lay_out() {
 #[test]
 fn layouts_of_compiler_objects_are_the_bytes_of_the_0_2_3_layout() {
     use sha2::{Digest, Sha256};
-    assert_eq!(zword::elf_rel::LAYOUT_VERSION, 2);
-    assert_eq!(zword::image::OBJECT_LAYOUT_POINTER, "object-layout-v2.id");
+    assert_eq!(zda::elf_rel::LAYOUT_VERSION, 2);
+    assert_eq!(zda::image::OBJECT_LAYOUT_POINTER, "object-layout-v2.id");
     for (name, length, sha256) in [
         (
             "big-gcc-medium.o",
@@ -1329,7 +1327,7 @@ fn layouts_of_compiler_objects_are_the_bytes_of_the_0_2_3_layout() {
             "59fd2b54d26d29973e19478f3d4050284a83a53be81d9401ce7e8ebebf6cff18",
         ),
     ] {
-        let layout = zword::elf_rel::layout(&read_fixture(name), "pin").unwrap();
+        let layout = zda::elf_rel::layout(&read_fixture(name), "pin").unwrap();
         assert_eq!(layout.report.layout_version, 2, "{name}");
         assert_eq!(layout.bytes.len(), length, "{name}");
         assert_eq!(
@@ -1375,7 +1373,7 @@ fn shared_tables_of_another_symbol_table_do_not_refuse_the_object() {
     // 2,744 + 200 * 64 = 15,544 bytes, which has bytes for 64 tables.
     let object = object_with_shared_foreign_tables(200);
     assert_eq!(object.len(), 15_544);
-    let layout = zword::elf_rel::layout(&object, "t").unwrap();
+    let layout = zda::elf_rel::layout(&object, "t").unwrap();
     let report = &layout.report;
     assert_eq!(report.relocations_unapplied, 2010, "{report:?}");
     assert_eq!(report.relocations_applied, 8);
@@ -1407,7 +1405,7 @@ fn shared_tables_of_another_symbol_table_do_not_refuse_the_object() {
 
     // Within what the object has bytes for, every table is visited and
     // the warning is the one of a single such section.
-    let layout = zword::elf_rel::layout(&object_with_shared_foreign_tables(3), "t").unwrap();
+    let layout = zda::elf_rel::layout(&object_with_shared_foreign_tables(3), "t").unwrap();
     assert_eq!(layout.report.relocations_unapplied, 40);
     assert!(
         layout.report.warnings.iter().any(|w| w
@@ -1425,7 +1423,7 @@ fn shared_tables_of_another_symbol_table_do_not_refuse_the_object() {
         let link = table + index * 64 + 40;
         own[link..link + 4].copy_from_slice(&13u32.to_le_bytes());
     }
-    let Err(error) = zword::elf_rel::layout(&own, "t") else {
+    let Err(error) = zda::elf_rel::layout(&own, "t") else {
         panic!("shared tables of the object's symbol table were laid out");
     };
     assert!(
@@ -1447,7 +1445,7 @@ fn damaged_objects_with_shared_foreign_tables_never_panic() {
         for value in [0x00, 0xff, 0x7f, 0x80, 0x0d] {
             let mut bytes = original.clone();
             bytes[at] = value;
-            if let Ok(layout) = zword::elf_rel::layout(&bytes, "t") {
+            if let Ok(layout) = zda::elf_rel::layout(&bytes, "t") {
                 assert!(layout.bytes.len() < 64 << 20, "{at}: unbounded output");
                 assert!(serde_json::to_vec(&layout.report).unwrap().len() < 1 << 20);
             }

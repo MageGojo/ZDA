@@ -1,16 +1,17 @@
-//! Call one zword-mcp tool and print its JSON answer: a developer aid for
+// Modified by APIzero for ZDA. See NOTICE.
+//! Call one zda-mcp tool and print its JSON answer: a developer aid for
 //! looking at reply shapes.
 //!
-//! cargo run --example call -- <zword-mcp> <store> <import-root> <tool> '<json arguments>'
+//! cargo run --example call -- <zda-mcp> <store> <import-root> <tool> '<json arguments>'
 
 use std::time::Duration;
 
-use zword_gui::mcp::{McpClient, ServerConfig};
+use zda_gui::mcp::{McpClient, ServerConfig};
 
 fn main() {
     let args: Vec<String> = std::env::args().skip(1).collect();
     let [exe, store, root, tool, arguments] = &args[..] else {
-        eprintln!("usage: call <zword-mcp> <store> <import-root> <tool> '<json arguments>'");
+        eprintln!("usage: call <zda-mcp> <store> <import-root> <tool> '<json arguments>'");
         std::process::exit(2);
     };
     let client = McpClient::start(ServerConfig {

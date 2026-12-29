@@ -1,4 +1,5 @@
 // theme-lint: 0
+// Modified by APIzero for ZDA. See NOTICE.
 //! Real Worker, MCP process, store, egui layout and generated language fixtures.
 use super::tests::{frame, navigate, open, wait_for_page};
 use super::*;
@@ -72,10 +73,10 @@ fn follow_code(
 }
 
 #[test]
-#[ignore = "requires ZWORD_GUI_MCP and ZWORD_GUI_MANAGED_CIL from cil-control/fixtures.py"]
+#[ignore = "requires ZDA_GUI_MCP and ZDA_GUI_MANAGED_CIL from cil-control/fixtures.py"]
 fn live_managed_cil_switches_native_view_without_losing_bytecode_history() {
     let dir = tempfile::tempdir().unwrap();
-    let path = fixture("ZWORD_GUI_MANAGED_CIL");
+    let path = fixture("ZDA_GUI_MANAGED_CIL");
     let (worker, events) = Worker::new(|| {});
     worker.set_private_session(true);
     let ctx = Context::default();
@@ -171,10 +172,10 @@ fn live_managed_cil_switches_native_view_without_losing_bytecode_history() {
 }
 
 #[test]
-#[ignore = "requires ZWORD_GUI_MCP and ZWORD_GUI_MANAGED from wasm-sweep/modules.mjs"]
+#[ignore = "requires ZDA_GUI_MCP and ZDA_GUI_MANAGED from wasm-sweep/modules.mjs"]
 fn live_managed_wasm_views_page_independently_and_resume_the_same_sweep() {
     let dir = tempfile::tempdir().unwrap();
-    let path = fixture("ZWORD_GUI_MANAGED").join("Module.wasm");
+    let path = fixture("ZDA_GUI_MANAGED").join("Module.wasm");
     let store = dir.path().join("store");
     let (worker, events) = Worker::new(|| {});
     worker.set_private_session(true);
@@ -290,7 +291,7 @@ fn live_managed_wasm_views_page_independently_and_resume_the_same_sweep() {
 }
 
 #[test]
-#[ignore = "requires ZWORD_GUI_MCP and ZWORD_GUI_MANAGED from wasm-sweep/modules.mjs"]
+#[ignore = "requires ZDA_GUI_MCP and ZDA_GUI_MANAGED from wasm-sweep/modules.mjs"]
 fn live_managed_wasm_body_failure_keeps_valid_neighbors_and_component_diagnostic() {
     let dir = tempfile::tempdir().unwrap();
     let (worker, events) = Worker::new(|| {});
@@ -302,7 +303,7 @@ fn live_managed_wasm_body_failure_keeps_valid_neighbors_and_component_diagnostic
         ("Broken", Status::Partial, 4),
         ("Component", Status::Unsupported, 0),
     ] {
-        let path = fixture("ZWORD_GUI_MANAGED").join(format!("{name}.wasm"));
+        let path = fixture("ZDA_GUI_MANAGED").join(format!("{name}.wasm"));
         let mut b = open(&worker, &events, &path, &dir.path().join("store"))
             .binary
             .unwrap()

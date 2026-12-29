@@ -1,3 +1,4 @@
+// Modified by APIzero for ZDA. See NOTICE.
 use std::{
     fs::{self, File},
     io::Write,
@@ -6,14 +7,14 @@ use std::{
 };
 
 use anyhow::{Context, Result};
+use zda::artifact::{ArtifactKind, inspect_page, kind, materialize_zip_entry};
 use zip::{ZipWriter, write::SimpleFileOptions};
-use zword::artifact::{ArtifactKind, inspect_page, kind, materialize_zip_entry};
 
 #[test]
 fn interrupted_zip_is_rejected_without_changing_saved_members() -> Result<()> {
     static NEXT_ID: AtomicU64 = AtomicU64::new(0);
     let root = std::env::temp_dir().join(format!(
-        "zword-parser-inputs-{}-{}",
+        "zda-parser-inputs-{}-{}",
         std::process::id(),
         NEXT_ID.fetch_add(1, Ordering::Relaxed),
     ));
@@ -45,7 +46,7 @@ fn interrupted_zip_is_rejected_without_changing_saved_members() -> Result<()> {
     assert!(inspect_page(&truncated, 0, 1).is_err());
     assert!(materialize_zip_entry(&truncated, 0, &saved, 64).is_err());
 
-    let staging = saved.join(".zword-generated-tmp");
+    let staging = saved.join(".zda-generated-tmp");
     let mut published = 0;
     for entry in fs::read_dir(&saved)? {
         let entry = entry?;
@@ -84,7 +85,7 @@ impl Drop for Scratch {
 mod common;
 
 use common::corpus;
-use zword::{
+use zda::{
     analysis::{self, Limits},
     discovery::{self, DiscoveryLimits, DiscoveryStatus},
     image::Image,
@@ -93,7 +94,7 @@ use zword::{
 fn scratch(label: &str) -> Scratch {
     static NEXT_ID: AtomicU64 = AtomicU64::new(0);
     let root = std::env::temp_dir().join(format!(
-        "zword-parser-inputs-{label}-{}-{}",
+        "zda-parser-inputs-{label}-{}-{}",
         std::process::id(),
         NEXT_ID.fetch_add(1, Ordering::Relaxed),
     ));
@@ -228,7 +229,7 @@ fn fairplay_encrypted_macho_text_is_unsupported_and_never_decoded() -> Result<()
 #[test]
 fn selected_encrypted_macho_address_is_unsupported_without_publishing_code() -> Result<()> {
     use std::path::Path;
-    use zword::{
+    use zda::{
         decompile::DecompilationStatus,
         lookup,
         native_preview::{PreviewLimits, preview_native_entry, preview_native_function},

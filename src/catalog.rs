@@ -1,3 +1,4 @@
+// Modified by APIzero for ZDA. See NOTICE.
 //! Read-only listing of what a store already holds, so a new session can
 //! rediscover binaries, views, sweeps, and indexes without prior IDs.
 //!
@@ -636,7 +637,7 @@ mod tests {
     fn a_plan_without_candidates_is_still_the_best_sweep_of_its_binary() {
         let scratch = fixtures::Scratch::new("catalog-empty-plan");
         let root = &scratch.0;
-        // A relocatable object zword does not lay out (ELF64, RISC-V): its
+        // A relocatable object zda does not lay out (ELF64, RISC-V): its
         // plan is unsupported and has no candidates.
         let mut riscv = vec![0u8; 64];
         riscv[..6].copy_from_slice(b"\x7fELF\x02\x01");

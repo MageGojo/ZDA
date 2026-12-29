@@ -1,3 +1,4 @@
+// Modified by APIzero for ZDA. See NOTICE.
 //! Opt-in publication of a packed store as one read-only regular file.
 
 use std::time::Instant;
@@ -6,7 +7,7 @@ use anyhow::Result;
 
 use super::{Destination, OutputTiming};
 
-#[cfg(zword_linux)]
+#[cfg(zda_linux)]
 pub(super) fn publish(
     target: &Destination,
     seal: &str,
@@ -39,7 +40,7 @@ pub(super) fn publish(
     let stamp = SystemTime::now().duration_since(UNIX_EPOCH)?.as_nanos();
     let serial = SERIAL.fetch_add(1, Ordering::Relaxed);
     let path = target.parent.join(format!(
-        ".zword-capsule-flat-{}-{stamp:x}-{serial:x}",
+        ".zda-capsule-flat-{}-{stamp:x}-{serial:x}",
         std::process::id()
     ));
     let file = OpenOptions::new()
@@ -116,7 +117,7 @@ pub(super) fn publish(
     })
 }
 
-#[cfg(not(zword_linux))]
+#[cfg(not(zda_linux))]
 pub(super) fn publish(
     _target: &Destination,
     _seal: &str,

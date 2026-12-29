@@ -1,9 +1,10 @@
+// Modified by APIzero for ZDA. See NOTICE.
 //! Built-in declarations the library typing pass knows besides the
 //! prototype database: the entry signatures of Windows kernel drivers and
 //! UEFI images, the layouts of the structures they receive (64-bit images
 //! only), and a few OpenSSL `BIO` functions.
 //!
-//! Every row here was written for zword from the public documentation
+//! Every row here was written for zda from the public documentation
 //! named beside it, in our own words; nothing is copied from a header
 //! file. The documentation fixes the field order, the field types and the
 //! function signatures; the x86-64 / AArch64 offsets follow from those by
@@ -1038,7 +1039,7 @@ pub fn layout_by_tag(tag: &str) -> Option<&'static Layout> {
     .find(|layout| layout.tag == tag)
 }
 
-/// The targets whose libc or Win32 structure layouts zword holds (the
+/// The targets whose libc or Win32 structure layouts zda holds (the
 /// array-types layer, `PassSet::ARRAY_TYPES`). A layout is used only for
 /// the target it was written for: LP64 Linux and LLP64 Windows lay the
 /// same documented structure out differently, and Linux's `struct stat`
@@ -1054,7 +1055,7 @@ pub enum AbiLayouts {
 }
 
 impl AbiLayouts {
-    /// The layouts of an image's format and architecture, if zword holds
+    /// The layouts of an image's format and architecture, if zda holds
     /// any. Mach-O is not one: Darwin's `passwd` and `stat` differ.
     pub fn for_image(format: &str, architecture: &str) -> Option<Self> {
         match (format, architecture) {

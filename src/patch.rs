@@ -1,3 +1,4 @@
+// Modified by APIzero for ZDA. See NOTICE.
 //! Patching a binary (batch 10b, track patch).
 //!
 //! Named, versioned patch sets per binary, kept in the annotation layer
@@ -29,7 +30,7 @@ mod asm_a64_samples;
 #[cfg(test)]
 mod asm_tests;
 mod asm_x86;
-#[cfg(zword_commands)]
+#[cfg(zda_commands)]
 pub mod cli;
 pub mod layout;
 pub mod preview;
@@ -246,7 +247,7 @@ impl PatchSet {
         let format = value.get("format").and_then(Value::as_u64);
         anyhow::ensure!(
             format == Some(FORMAT),
-            "patch set {name:?} has format {format:?}; this zword reads format {FORMAT}"
+            "patch set {name:?} has format {format:?}; this zda reads format {FORMAT}"
         );
         let ops_value = value
             .get("ops")

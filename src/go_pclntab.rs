@@ -1,3 +1,4 @@
+// Modified by APIzero for ZDA. See NOTICE.
 //! Function entries from modern Go runtime tables.
 //!
 //! The Go linker writes one PC/record-offset pair per function, then a

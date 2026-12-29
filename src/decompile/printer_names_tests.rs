@@ -1,3 +1,4 @@
+// Modified by APIzero for ZDA. See NOTICE.
 use super::*;
 use crate::decompile::abi::AbiId;
 use crate::decompile::literals::generated_name;

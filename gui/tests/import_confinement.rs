@@ -1,3 +1,4 @@
+// Modified by APIzero for ZDA. See NOTICE.
 //! Opt-in real MCP check using the same harmless sample and private store
 //! environment as the headless GUI test.
 
@@ -8,8 +9,8 @@ use std::time::{Duration, Instant};
 
 use serde_json::json;
 
-use zword_gui::model::{AppState, ServerState};
-use zword_gui::worker::{Event, ServerSettings, Worker};
+use zda_gui::model::{AppState, ServerState};
+use zda_gui::worker::{Event, ServerSettings, Worker};
 
 fn env(name: &str) -> Option<String> {
     std::env::var(name).ok().filter(|value| !value.is_empty())
@@ -19,11 +20,11 @@ fn env(name: &str) -> Option<String> {
 #[ignore = "requires live fixtures, run scripts/live.rs"]
 fn mcp_sees_only_the_current_staged_copy() {
     let (Some(executable), Some(store), Some(sample)) = (
-        env("ZWORD_GUI_MCP"),
-        env("ZWORD_GUI_STORE"),
-        env("ZWORD_GUI_SAMPLE"),
+        env("ZDA_GUI_MCP"),
+        env("ZDA_GUI_STORE"),
+        env("ZDA_GUI_SAMPLE"),
     ) else {
-        panic!("live fixture required: set ZWORD_GUI_MCP, ZWORD_GUI_STORE and ZWORD_GUI_SAMPLE");
+        panic!("live fixture required: set ZDA_GUI_MCP, ZDA_GUI_STORE and ZDA_GUI_SAMPLE");
     };
     let sample = PathBuf::from(sample);
     let source = tempfile::tempdir().unwrap();

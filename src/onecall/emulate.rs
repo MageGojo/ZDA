@@ -1,3 +1,4 @@
+// Modified by APIzero for ZDA. See NOTICE.
 //! The one-call emulator tools: run a function with arguments
 //! (`emulate_function`), or run until an address and show registers and
 //! memory there (`emulate_until`). The engine is `crate::emulate`; this
@@ -14,69 +15,69 @@ use crate::function_index::NameKind;
 /// The emulator's command-line options, shared by `emulate` and
 /// `emulate-until`.
 #[derive(Debug, Clone)]
-#[cfg_attr(zword_commands, derive(clap::Args))]
+#[cfg_attr(zda_commands, derive(clap::Args))]
 pub struct EmulateArgs {
     /// An argument by the image's calling convention, repeated in order:
     /// an integer (42, -1, 0x7f), or a buffer placed in emulator memory and
     /// passed as a pointer: str:TEXT (UTF-8 + NUL), wstr:TEXT (UTF-16LE +
     /// NUL), hex:0011ff, buf:N (N zero bytes). At most 16.
-    #[cfg_attr(zword_commands, arg(long = "arg", allow_hyphen_values = true))]
+    #[cfg_attr(zda_commands, arg(long = "arg", allow_hyphen_values = true))]
     pub args: Vec<String>,
     /// Initial register value, NAME=VALUE (rbx=0x10; fs_base and gs_base set
     /// the x86 segment bases, rflags or nzcv the flags). Repeatable.
-    #[cfg_attr(zword_commands, arg(long = "reg"))]
+    #[cfg_attr(zda_commands, arg(long = "reg"))]
     pub registers: Vec<String>,
     /// Initial memory, 0xADDR=HEX or 0xADDR=str:TEXT; outside every region
     /// it maps a new writable one. Repeatable.
-    #[cfg_attr(zword_commands, arg(long = "patch"))]
+    #[cfg_attr(zda_commands, arg(long = "patch"))]
     pub patches: Vec<String>,
     /// A stub: NAME_OR_0xADDR=VALUE[,write:ADDR:BYTES]... VALUE is an
     /// integer, arg:N, keep (leave the return register) or stop (end the run
     /// there); ADDR is 0xADDR or arg:N[+0xOFF]; BYTES hex or str:TEXT.
     /// Applies wherever execution reaches that function.
-    #[cfg_attr(zword_commands, arg(long = "stub"))]
+    #[cfg_attr(zda_commands, arg(long = "stub"))]
     pub stubs: Vec<String>,
     /// Do not use the built-in stubs (memcpy, memmove, memset, memcmp,
     /// strlen, strcmp, strncmp, strcpy, malloc, calloc, free).
-    #[cfg_attr(zword_commands, arg(long))]
+    #[cfg_attr(zda_commands, arg(long))]
     pub no_builtin_stubs: bool,
     /// What a call that is not emulated or stubbed does: stop (default) or
     /// return:VALUE (record it and return VALUE).
-    #[cfg_attr(zword_commands, arg(long, default_value = "stop"))]
+    #[cfg_attr(zda_commands, arg(long, default_value = "stop"))]
     pub unknown_calls: String,
     /// Instructions to execute at most (1 to 50,000,000).
-    #[cfg_attr(zword_commands, arg(long, default_value_t = emulate::DEFAULT_MAX_INSTRUCTIONS))]
+    #[cfg_attr(zda_commands, arg(long, default_value_t = emulate::DEFAULT_MAX_INSTRUCTIONS))]
     pub max_instructions: u64,
     /// Emulated call depth (0 to 64); 0 emulates no callee.
-    #[cfg_attr(zword_commands, arg(long, default_value_t = emulate::DEFAULT_MAX_DEPTH))]
+    #[cfg_attr(zda_commands, arg(long, default_value_t = emulate::DEFAULT_MAX_DEPTH))]
     pub max_depth: u32,
     /// Distinct bytes the run may write (up to 64 MiB).
-    #[cfg_attr(zword_commands, arg(long, default_value_t = emulate::DEFAULT_MAX_WRITTEN))]
+    #[cfg_attr(zda_commands, arg(long, default_value_t = emulate::DEFAULT_MAX_WRITTEN))]
     pub max_written: u64,
     /// Emulator heap bytes for malloc/calloc (up to 256 MiB).
-    #[cfg_attr(zword_commands, arg(long, default_value_t = emulate::DEFAULT_HEAP))]
+    #[cfg_attr(zda_commands, arg(long, default_value_t = emulate::DEFAULT_HEAP))]
     pub heap: u64,
     /// Stack bytes (4096 to 16 MiB).
-    #[cfg_attr(zword_commands, arg(long, default_value_t = emulate::DEFAULT_STACK))]
+    #[cfg_attr(zda_commands, arg(long, default_value_t = emulate::DEFAULT_STACK))]
     pub stack: u64,
     /// Keep the last N instructions with the registers each wrote (0 to 256).
-    #[cfg_attr(zword_commands, arg(long, default_value_t = 0))]
+    #[cfg_attr(zda_commands, arg(long, default_value_t = 0))]
     pub trace: usize,
     /// Host bytes of emulator pages the run may keep (8 MiB to 128 MiB).
-    #[cfg_attr(zword_commands, arg(long, default_value_t = emulate::DEFAULT_MAX_RESIDENT))]
+    #[cfg_attr(zda_commands, arg(long, default_value_t = emulate::DEFAULT_MAX_RESIDENT))]
     pub max_resident: u64,
     /// Wall-clock milliseconds the run may take (up to 120000); 0 takes
     /// 10 seconds, or 2 microseconds an instruction of max-instructions.
-    #[cfg_attr(zword_commands, arg(long, default_value_t = 0))]
+    #[cfg_attr(zda_commands, arg(long, default_value_t = 0))]
     pub max_wall_ms: u64,
     /// List stack bytes among the memory written.
-    #[cfg_attr(zword_commands, arg(long))]
+    #[cfg_attr(zda_commands, arg(long))]
     pub include_stack: bool,
     /// Offset among written ranges (rerun with the previous next_offset).
-    #[cfg_attr(zword_commands, arg(long, default_value_t = 0))]
+    #[cfg_attr(zda_commands, arg(long, default_value_t = 0))]
     pub offset: usize,
     /// Written ranges per page (1 to 64).
-    #[cfg_attr(zword_commands, arg(long, default_value_t = emulate::DEFAULT_RANGES_PAGE))]
+    #[cfg_attr(zda_commands, arg(long, default_value_t = emulate::DEFAULT_RANGES_PAGE))]
     pub limit: usize,
 }
 

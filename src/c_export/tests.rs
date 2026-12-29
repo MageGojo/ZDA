@@ -1,3 +1,4 @@
+// Modified by APIzero for ZDA. See NOTICE.
 use super::MAX_DECOMPILE_BYTES;
 use serde_json::{Value, json};
 
@@ -37,7 +38,7 @@ fn complete_page_with_partial_analysis_keeps_the_exact_payload() {
     result["function"]["name"] = json!("*/\n#include <other.h>");
     let c = render(&result, "x86_64").unwrap();
     let preamble = c.strip_suffix(text).unwrap();
-    assert!(preamble.starts_with("/* Zword C export"));
+    assert!(preamble.starts_with("/* ZDA C export"));
     assert!(preamble.contains("status: complete   analysis_status: partial"));
     assert!(preamble.contains("inferred pseudocode"));
     assert!(preamble.contains("external state, calls, types and intrinsics"));

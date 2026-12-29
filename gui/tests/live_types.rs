@@ -1,5 +1,6 @@
+// Modified by APIzero for ZDA. See NOTICE.
 // theme-lint: 0
-//! Types against a real zword-mcp on PE, ELF or macOS arm64e `ls`,
+//! Types against a real zda-mcp on PE, ELF or macOS arm64e `ls`,
 //! as the Types view, the declaration editor and Set Type write
 //! them: a struct laid out live (offsets, padding, total size) and an
 //! error with its place, then stored; applied to a parameter through the
@@ -17,12 +18,12 @@ use std::path::PathBuf;
 use std::sync::mpsc::Receiver;
 use std::time::Duration;
 
-use zword_gui::mcp::types::{
+use zda_gui::mcp::types::{
     ApplyStatus, DefineStatus, LayoutRow, TypeFilter, TypeKind, TypesQuery, rename_field,
 };
-use zword_gui::views::types::set_type::{self, SetTarget};
-use zword_gui::worker::annotate::Reverted;
-use zword_gui::worker::{Event, ServerSettings, Worker};
+use zda_gui::views::types::set_type::{self, SetTarget};
+use zda_gui::worker::annotate::Reverted;
+use zda_gui::worker::{Event, ServerSettings, Worker};
 
 const READER: u64 = 0x1_0000_41d0;
 const REPORT: u64 = 0x1_0000_40f4;
@@ -84,10 +85,10 @@ fn pseudocode(worker: &Worker, events: &Receiver<Event>, binary: &str, address: 
 #[test]
 #[ignore = "requires live fixtures, run scripts/live.rs"]
 fn define_apply_rename_undo_and_remove_types() {
-    let (Some(mcp), Some(sample)) = (env("ZWORD_GUI_MCP"), env("ZWORD_GUI_SAMPLE")) else {
-        panic!("live fixture required: set ZWORD_GUI_MCP and ZWORD_GUI_SAMPLE");
+    let (Some(mcp), Some(sample)) = (env("ZDA_GUI_MCP"), env("ZDA_GUI_SAMPLE")) else {
+        panic!("live fixture required: set ZDA_GUI_MCP and ZDA_GUI_SAMPLE");
     };
-    let parent = env("ZWORD_GUI_STORE")
+    let parent = env("ZDA_GUI_STORE")
         .map(PathBuf::from)
         .and_then(|store| store.parent().map(PathBuf::from))
         .unwrap_or_else(std::env::temp_dir);
@@ -133,7 +134,7 @@ fn define_apply_rename_undo_and_remove_types() {
             _ => {}
         }
     }
-    let sorter = match env("ZWORD_GUI_FIXTURE").as_deref() {
+    let sorter = match env("ZDA_GUI_FIXTURE").as_deref() {
         Some("pe" | "elf") => 0x1_0000_1400,
         None => 0x1_0000_07f4,
         Some(other) => panic!("unknown fixture {other}"),
@@ -203,7 +204,7 @@ fn define_apply_rename_undo_and_remove_types() {
         .lines()
         .find(|line| line.starts_with("void sub_1000041d0("))
         .expect("header");
-    let prototype = zword_gui::mcp::types::Prototype::parse(header).expect("prototype");
+    let prototype = zda_gui::mcp::types::Prototype::parse(header).expect("prototype");
     let target = SetTarget::Parameter {
         function: READER,
         identifier: "x0".into(),

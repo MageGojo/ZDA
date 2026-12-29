@@ -1,4 +1,5 @@
 // theme-lint: 0
+// Modified by APIzero for ZDA. See NOTICE.
 //! The app's dialogs: Settings, Log, Keyboard Shortcuts, About and Help,
 //! and the agent notice.
 
@@ -7,7 +8,7 @@ use egui::{Key, KeyboardShortcut, Modifiers};
 use super::*;
 use crate::theme::{DARK, text, tokens, widgets};
 
-impl ZwordApp {
+impl ZdaApp {
     pub(super) fn help_windows(&mut self, ctx: &egui::Context, menus: &[menu::Menu]) {
         let mut close = false;
         let rows = shortcut_rows(menus);
@@ -57,25 +58,25 @@ impl ZwordApp {
         self.show_shortcuts &= !close;
         let engine = self.tabs.get(self.active).and_then(Tab::engine);
         let mut close = false;
-        widgets::dialog("About Zword")
+        widgets::dialog("About ZDA")
             .open(&mut self.show_about)
             .show(ctx, |ui| {
-                close = widgets::dialog_header(ui, "About Zword");
+                close = widgets::dialog_header(ui, "About ZDA");
                 ui.label(text::ui(crate::paths::TITLE));
                 if let Some(info) = &engine {
                     ui.label(text::ui(format!("Engine {} {}", info.name, info.version)));
                 }
                 ui.label(text::caption(
-                    "Talks to zword-mcp only; analyzed files are never executed.",
+                    "Talks to zda-mcp only; analyzed files are never executed.",
                 ));
             });
         self.show_about &= !close;
         let mut close = false;
-        widgets::dialog("Zword Help")
+        widgets::dialog("ZDA Help")
             .open(&mut self.show_help)
             .default_width(HELP_WIDTH)
             .show(ctx, |ui| {
-                close = widgets::dialog_header(ui, "Zword Help");
+                close = widgets::dialog_header(ui, "ZDA Help");
                 for (title, body) in HELP {
                     ui.label(text::header(*title));
                     ui.add(egui::Label::new(text::ui(*body)).wrap());
@@ -253,7 +254,7 @@ const HELP_WIDTH: f32 = 460.0;
 const HELP: &[(&str, &str)] = &[
     (
         "Open",
-        "File > Open or drop files on the window. Zword copies each file into a private staging folder and imports the copy; the original is never executed.",
+        "File > Open or drop files on the window. ZDA copies each file into a private staging folder and imports the copy; the original is never executed.",
     ),
     (
         "Tabs",
@@ -265,7 +266,7 @@ const HELP: &[(&str, &str)] = &[
     ),
     (
         "Agents",
-        "Attach to a local Zword session from File > Attach to Agent Session or the Agents panel. Renames, comments and navigation appear here. Ask Agent copies only a location prompt.",
+        "Attach to a local ZDA session from File > Attach to Agent Session or the Agents panel. Renames, comments and navigation appear here. Ask Agent copies only a location prompt.",
     ),
     (
         "Evidence",

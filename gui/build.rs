@@ -1,9 +1,10 @@
+// Modified by APIzero for ZDA. See NOTICE.
 use std::path::{Path, PathBuf};
 use std::process::Command;
 
 fn main() {
     println!("cargo:rerun-if-changed=build.rs");
-    println!("cargo:rerun-if-changed=assets/zword.ico");
+    println!("cargo:rerun-if-changed=assets/zda.ico");
     println!("cargo:rerun-if-env-changed=RC");
     println!("cargo:rerun-if-env-changed=WINDRES");
     if std::env::var("CARGO_CFG_TARGET_OS").as_deref() != Ok("windows") {
@@ -15,7 +16,7 @@ fn main() {
         _ => return,
     };
     match compile_icon(msvc) {
-        Ok(object) => println!("cargo:rustc-link-arg-bin=zword-gui={}", object.display()),
+        Ok(object) => println!("cargo:rustc-link-arg-bin=zda-gui={}", object.display()),
         Err(error) => {
             println!("cargo:warning=building without Windows icon and version resources: {error}")
         }
@@ -29,11 +30,11 @@ fn compile_icon(msvc: bool) -> Result<PathBuf, String> {
             .ok_or_else(|| format!("missing {name}"))
     };
     let out = env_path("OUT_DIR")?;
-    let icon = env_path("CARGO_MANIFEST_DIR")?.join("assets/zword.ico");
+    let icon = env_path("CARGO_MANIFEST_DIR")?.join("assets/zda.ico");
     // Running the compiler in OUT_DIR gives the resource script a relative icon path.
-    std::fs::copy(&icon, out.join("zword.ico"))
+    std::fs::copy(&icon, out.join("zda.ico"))
         .map_err(|error| format!("copying {}: {error}", icon.display()))?;
-    let source = "zword-icon.rc";
+    let source = "zda-icon.rc";
     let version = env!("CARGO_PKG_VERSION");
     let numeric = format!(
         "{},{},{},0",
@@ -42,7 +43,8 @@ fn compile_icon(msvc: bool) -> Result<PathBuf, String> {
         env!("CARGO_PKG_VERSION_PATCH")
     );
     let resources = format!(
-        r#"1 ICON "zword.ico"
+        r#"#pragma code_page(65001)
+1 ICON "zda.ico"
 1 VERSIONINFO
  FILEVERSION {numeric}
  PRODUCTVERSION {numeric}
@@ -53,10 +55,10 @@ BEGIN
  BEGIN
   BLOCK "040904B0"
   BEGIN
-   VALUE "FileDescription", "Zword desktop preview\0"
+   VALUE "FileDescription", "ZDA desktop preview\0"
    VALUE "FileVersion", "{version}\0"
-   VALUE "OriginalFilename", "zword-gui.exe\0"
-   VALUE "ProductName", "Zword {version} preview\0"
+   VALUE "OriginalFilename", "zda-gui.exe\0"
+   VALUE "ProductName", "ZDA · 零析 {version} preview\0"
    VALUE "ProductVersion", "{version}\0"
   END
  END
@@ -74,14 +76,14 @@ END
             find_msvc_resource_compiler().ok_or_else(|| {
                 "rc.exe was not found (set RC or install the Windows SDK)".to_owned()
             })?,
-            "zword-icon.res",
+            "zda-icon.res",
         )
     } else {
         (
             find_gnu_resource_compiler().ok_or_else(|| {
                 "windres was not found (set WINDRES or put MinGW on PATH)".to_owned()
             })?,
-            "zword-icon.o",
+            "zda-icon.o",
         )
     };
     let mut command = Command::new(&compiler);

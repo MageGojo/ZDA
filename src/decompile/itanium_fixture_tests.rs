@@ -1,3 +1,4 @@
+// Modified by APIzero for ZDA. See NOTICE.
 //! Bit 98 over whole C++ images: every function and callee name the
 //! pseudocode of every function prints, against the text of the profile
 //! before the layer.
@@ -923,11 +924,11 @@ fn every_name_of_the_names_fixture_follows_a_rule() {
 }
 
 #[test]
-#[ignore = "reads another image: set ZWORD_NAMES_IMAGE, and ZWORD_NAMES_SAMPLE to a count"]
+#[ignore = "reads another image: set ZDA_NAMES_IMAGE, and ZDA_NAMES_SAMPLE to a count"]
 fn the_names_of_another_image_follow_the_rules() {
     use sha2::{Digest, Sha256};
-    let path = std::path::PathBuf::from(std::env::var_os("ZWORD_NAMES_IMAGE").unwrap());
-    let sample: Option<u64> = std::env::var("ZWORD_NAMES_SAMPLE")
+    let path = std::path::PathBuf::from(std::env::var_os("ZDA_NAMES_IMAGE").unwrap());
+    let sample: Option<u64> = std::env::var("ZDA_NAMES_SAMPLE")
         .ok()
         .map(|count| count.parse().unwrap());
     // A sample: the functions whose address has the smallest digests.
@@ -945,7 +946,7 @@ fn the_names_of_another_image_follow_the_rules() {
         .map(|row| row.1)
         .collect();
     let census = census(&path, Some(&|entry| picked.contains(&entry)));
-    if let Ok(text) = std::env::var("ZWORD_NAMES_ROWS") {
+    if let Ok(text) = std::env::var("ZDA_NAMES_ROWS") {
         let spelled = |row: &Row| identifier(&row.2).is_some_and(|name| name.contains(&text));
         let rows = census.rows.iter().chain(&census.data);
         for row in rows.filter(|row| row.2.contains(&text) || row.3.contains(&text) || spelled(row))
@@ -1005,7 +1006,7 @@ fn the_names_of_another_image_follow_the_rules() {
             .filter(|(stub, name)| name.is_some() && census.header(**stub).is_some())
             .count()
     );
-    if std::env::var_os("ZWORD_NAMES_LIST").is_some() {
+    if std::env::var_os("ZDA_NAMES_LIST").is_some() {
         for ((symbol, after), how) in &found.names {
             println!("{symbol}\t{after}\t{how:?}");
         }

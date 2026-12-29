@@ -1,3 +1,4 @@
+// Modified by APIzero for ZDA. See NOTICE.
 //! Drive a native sweep to completion inside one process.
 //!
 //! A coordinator on the calling thread owns claims and receives candidates
@@ -1219,7 +1220,7 @@ impl SweepRunner {
             let (shared, sender) = (Arc::clone(pool), events.clone());
             *lock(&pool.workers.live) += 1;
             let spawned = thread::Builder::new()
-                .name("zword-sweep".to_owned())
+                .name("zda-sweep".to_owned())
                 .spawn(move || worker_thread(shared, sender));
             if spawned.is_err() {
                 *lock(&pool.workers.live) -= 1;
@@ -1828,9 +1829,9 @@ impl SweepRunner {
             let (prepared, receiver) = mpsc::sync_channel(1);
             let (prep_results, prep_pool) = (results.to_owned(), Arc::clone(pool));
             let name = if preparers == 1 {
-                "zword-sweep-prepare".to_owned()
+                "zda-sweep-prepare".to_owned()
             } else {
-                format!("zword-prep-{lane}")
+                format!("zda-prep-{lane}")
             };
             thread::Builder::new()
                 .name(name)
@@ -1857,7 +1858,7 @@ impl SweepRunner {
         }
         let (results, pool, events) = (results.to_owned(), Arc::clone(pool), events.clone());
         let writer = thread::Builder::new()
-            .name("zword-sweep-publish".to_owned())
+            .name("zda-sweep-publish".to_owned())
             .spawn_scoped(scope, move || {
                 let notify = |receipt| {
                     done.send(receipt).is_ok() && events.send(Event::PublicationReady).is_ok()
@@ -4145,7 +4146,7 @@ mod tests {
             let base = PathBuf::from(std::env::var_os("LOCALAPPDATA").unwrap());
             #[cfg(not(windows))]
             let base = std::env::temp_dir();
-            let root = base.join(format!("zword-run-{}-{now}-{serial}", std::process::id()));
+            let root = base.join(format!("zda-run-{}-{now}-{serial}", std::process::id()));
             #[cfg(windows)]
             crate::windows_path_trust::windows_profile::preflight_confidential_directory(&root)
                 .unwrap();
@@ -5792,16 +5793,16 @@ mod tests {
 
     /// Writes older-profile plans into an existing store so that two builds
     /// of the engine can be compared on a real artifact. It does nothing
-    /// unless `ZWORD_LEGACY_PLAN_STORE` names the store. `ZWORD_LEGACY_PLAN_IDS`
+    /// unless `ZDA_LEGACY_PLAN_STORE` names the store. `ZDA_LEGACY_PLAN_IDS`
     /// holds the binary ID and the prepared current sweep ID, separated by a
     /// space. Prints one `v<N> <sweep ID>` line per plan.
     #[test]
     #[ignore = "cross-build comparison harness driven by environment variables"]
     fn legacy_plan_harness() {
-        let Some(root) = std::env::var_os("ZWORD_LEGACY_PLAN_STORE").map(PathBuf::from) else {
+        let Some(root) = std::env::var_os("ZDA_LEGACY_PLAN_STORE").map(PathBuf::from) else {
             return;
         };
-        let ids = std::env::var("ZWORD_LEGACY_PLAN_IDS").unwrap();
+        let ids = std::env::var("ZDA_LEGACY_PLAN_IDS").unwrap();
         let (binary_id, sweep_id) = ids.split_once(' ').unwrap();
         let store = Store {
             snapshot: PathBuf::new(),

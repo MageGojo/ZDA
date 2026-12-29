@@ -1,10 +1,11 @@
+// Modified by APIzero for ZDA. See NOTICE.
 //! ARM32 decompilation of GCC-built Cortex-M4F code from stripped ELF
 //! images (semantic row 85, IR schema 61), through the CLI.
 //!
 //! The fixtures are the images in `tests/fixtures/arm32_gcc/` (see its
 //! README for the source, compiler and flags). The expected text comes from
 //! the source and GCC's listing of each function (the `.objdump.txt` next
-//! to each image), never from zword's output.
+//! to each image), never from zda's output.
 
 use std::{fs, path::PathBuf, process::Command};
 
@@ -17,21 +18,21 @@ use ask_again::Answer as _;
 const FIXTURES: &str = concat!(env!("CARGO_MANIFEST_DIR"), "/tests/fixtures/arm32_gcc");
 
 fn scratch(name: &str) -> PathBuf {
-    let path = std::env::temp_dir().join(format!("zword-arm32-gcc-{name}-{}", std::process::id()));
+    let path = std::env::temp_dir().join(format!("zda-arm32-gcc-{name}-{}", std::process::id()));
     let _ = fs::remove_dir_all(&path);
     fs::create_dir_all(&path).unwrap();
     path
 }
 
-fn zword(args: &[&str]) -> Value {
-    let output = Command::new(env!("CARGO_BIN_EXE_zword"))
+fn zda(args: &[&str]) -> Value {
+    let output = Command::new(env!("CARGO_BIN_EXE_zda"))
         .args(args)
         .answer()
-        .expect("running zword");
+        .expect("running zda");
     let stdout = String::from_utf8_lossy(&output.stdout);
     assert!(
         output.status.success(),
-        "zword {args:?} failed: {}{}",
+        "zda {args:?} failed: {}{}",
         stdout,
         String::from_utf8_lossy(&output.stderr)
     );
@@ -45,7 +46,7 @@ fn decompile(test: &str, image: &str, address: &str) -> String {
     let root = scratch(&format!("{test}-{image}-{address}"));
     let store = root.join("store");
     let path = format!("{FIXTURES}/{image}.elf");
-    let reply = zword(&[
+    let reply = zda(&[
         "decompile",
         &path,
         address,
@@ -68,7 +69,7 @@ fn a_command_is_run_until_it_has_answered() {
     let root = scratch("ask-again");
     let path = format!("{FIXTURES}/m4-hard-O2.elf");
     let command = |store: &str| {
-        let mut command = Command::new(env!("CARGO_BIN_EXE_zword"));
+        let mut command = Command::new(env!("CARGO_BIN_EXE_zda"));
         command
             .args([
                 "decompile",
@@ -118,7 +119,7 @@ fn a_t32_pop_of_the_pc_alone_returns() {
 /// each function is one instruction and `bx lr`, so its result is the
 /// instruction's value with the operands in the listing's order. A
 /// division is the quotient of the dividend register by the divisor
-/// register, by the helper of `include/zword.h` that has the instruction's
+/// register, by the helper of `include/zda.h` that has the instruction's
 /// results for a zero divisor and for the most negative dividend over minus
 /// one, which nothing here rules out (semantic bit 84; earlier profiles
 /// print the quotient intrinsic with both registers in name order, which

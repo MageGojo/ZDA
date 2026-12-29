@@ -1,3 +1,4 @@
+// Modified by APIzero for ZDA. See NOTICE.
 //! xz, pbzx, Apple Archive and AEA handling against fixtures produced by an
 //! independent encoder (Python's liblzma and the xz command-line tool; see
 //! tests/fixtures/apple_platform/MANIFEST.txt for the decoded SHA-256 digests).
@@ -8,7 +9,7 @@ use std::io::Cursor;
 use std::path::PathBuf;
 
 use sha2::{Digest, Sha256};
-use zword::{aea, apple_archive, cryptex, cryptex_agent, pbzx, pbzx_xz};
+use zda::{aea, apple_archive, cryptex, cryptex_agent, pbzx, pbzx_xz};
 
 fn fixture_dir() -> PathBuf {
     PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures/apple_platform")
@@ -134,7 +135,7 @@ fn pbzx_payload_decodes_and_lists_its_apple_archive() {
 #[test]
 fn archive_entry_scan_limit_returns_partial_without_child() {
     let staging = std::env::temp_dir().join(format!(
-        "zword-archive-scan-{}-{}",
+        "zda-archive-scan-{}-{}",
         std::process::id(),
         std::time::SystemTime::now()
             .duration_since(std::time::UNIX_EPOCH)
@@ -159,7 +160,7 @@ fn archive_entry_scan_limit_returns_partial_without_child() {
     assert!(report["bytes_scanned"].as_u64().unwrap() <= 64);
     assert!(report["retry"].as_str().unwrap().contains("max_scan_bytes"));
     assert!(child.is_none());
-    let temporary = staging.join(".zword-generated-tmp");
+    let temporary = staging.join(".zda-generated-tmp");
     assert!(temporary.is_dir());
     assert_eq!(fs::read_dir(&staging).unwrap().count(), 1);
     assert!(fs::read_dir(&temporary).unwrap().all(|entry| {

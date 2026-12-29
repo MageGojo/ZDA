@@ -1,3 +1,4 @@
+<!-- Modified by APIzero for ZDA. See NOTICE. -->
 # Apple platform components
 
 This page covers the parts of an IPSW, OTA or macOS install other than the
@@ -9,7 +10,7 @@ answer distinguishes observed bytes from inference and ends in an explicit
 ## Agent access
 
 One MCP tool, `apple_platform`, takes a `binary_id` and an `operation`
-(the CLI equivalent is `zword apple <path> <operation>`):
+(the CLI equivalent is `zda apple <path> <operation>`):
 
 | operation | input | answer |
 |-----------|-------|--------|
@@ -27,9 +28,9 @@ One MCP tool, `apple_platform`, takes a `binary_id` and an `operation`
 | `aea_dmg_volume` | same + `index` | decrypts lazily and decodes UDIF block map `index` straight into an APFS child, without writing the disk image |
 | `volumes`, `list`, `stat`, `read` with `member` + key | IPSW holding an AEA raw-APFS payload | the APFS operations on the verified plaintext, read lazily |
 
-CLI: `zword apple IPSW_PATH aea_dmg_volume --member MEMBER_NAME
+CLI: `zda apple IPSW_PATH aea_dmg_volume --member MEMBER_NAME
 --aea-private-key key.pem --index 0`. `--aea-key` takes 64 hex digits,
-base64, or a key file. zword never makes a network request: the
+base64, or a key file. zda never makes a network request: the
 `com.apple.wkms.fcs-key-url` in the auth data is shown, never contacted.
 
 `archive_entry` reads the decoded archive stream from its start to the selected
@@ -161,7 +162,7 @@ header, the MAC of cluster 0's header, then clusters, then padding. Profile
   stored and decoded, one cluster header and the cache, which holds at most
   16 segments and 16 MiB (one segment if segments are larger). Actual peak
   memory also includes the decoder and container readers.
-* Key files are paths on the machine running zword. The MCP server confines
+* Key files are paths on the machine running zda. The MCP server confines
   `aea_private_key` and a key-file `aea_key` to its import root like every
   other client-named path; a literal hex/base64 `aea_key` is never read as a
   path. Keys are never echoed in results.

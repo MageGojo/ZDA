@@ -1,3 +1,4 @@
+// Modified by APIzero for ZDA. See NOTICE.
 use std::collections::{BTreeMap, BTreeSet, VecDeque};
 
 use anyhow::{Context, Result, bail, ensure};
@@ -10332,10 +10333,10 @@ fn covering_instruction(decoded: &DecodedInstructions, address: u64) -> Option<u
     None
 }
 
-/// In the layout zword made of a relocatable ARM object: the relocation
+/// In the layout zda made of a relocatable ARM object: the relocation
 /// sites of `graph` whose relocation was not applied, as the reason the
 /// graph is partial. A site is the graph's when one of its instructions
-/// holds it (a branch, a `MOVW`, an instruction of a type zword does not
+/// holds it (a branch, a `MOVW`, an instruction of a type zda does not
 /// relocate), loads any byte of it (a literal-pool word of any width, a
 /// word behind an address a register holds), or forms an address inside it
 /// (`adr`, `add` with the PC, a `MOVW`/`MOVT` pair, a literal word that is

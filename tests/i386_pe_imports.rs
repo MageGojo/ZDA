@@ -1,3 +1,4 @@
+// Modified by APIzero for ZDA. See NOTICE.
 //! The imports of a PE32 i386 image are named (tester report H6): the
 //! function index lists its import slots and the thunks that jump through
 //! them, and a decompiled call through a slot prints the import's name and
@@ -223,20 +224,20 @@ fn pe32() -> Vec<u8> {
     bytes
 }
 
-/// Run a zword command on the fixture and return its JSON answer.
-fn zword(scratch: &fixtures::Scratch, args: &[&str]) -> serde_json::Value {
+/// Run a zda command on the fixture and return its JSON answer.
+fn zda(scratch: &fixtures::Scratch, args: &[&str]) -> serde_json::Value {
     let path = scratch.0.join("pe32-imports.exe");
     if !path.exists() {
         std::fs::write(&path, pe32()).unwrap();
     }
-    let output = Command::new(env!("CARGO_BIN_EXE_zword"))
+    let output = Command::new(env!("CARGO_BIN_EXE_zda"))
         .arg(args[0])
         .arg(&path)
         .args(&args[1..])
         .arg("--store")
         .arg(scratch.0.join("store"))
         .answer()
-        .expect("running zword");
+        .expect("running zda");
     assert!(
         output.status.success(),
         "{}",
@@ -258,7 +259,7 @@ fn a_pe32_function_index_names_its_ordinary_and_delay_load_imports() {
         ("printf", PRINTF, "msvcrt.dll"),
         ("MessageBeep", MESSAGE_BEEP, "USER32.dll"),
     ] {
-        let answer = zword(&scratch, &["find-function", name]);
+        let answer = zda(&scratch, &["find-function", name]);
         let matches = answer["matches"].as_array().expect("matches");
         let import = matches
             .iter()
@@ -269,7 +270,7 @@ fn a_pe32_function_index_names_its_ordinary_and_delay_load_imports() {
         assert_eq!(import["library"], library, "{answer}");
     }
     // The delay-load slot is marked as one, from the delay import table.
-    let answer = zword(&scratch, &["find-function", "MessageBeep"]);
+    let answer = zda(&scratch, &["find-function", "MessageBeep"]);
     let import = &answer["matches"][0];
     assert_eq!(import["delay_load"], true, "{answer}");
 }
@@ -277,7 +278,7 @@ fn a_pe32_function_index_names_its_ordinary_and_delay_load_imports() {
 #[test]
 fn a_pe32_jump_thunk_is_named_after_its_import() {
     let scratch = fixtures::Scratch::new("i386-import-thunk");
-    let answer = zword(&scratch, &["find-function", "CloseHandle"]);
+    let answer = zda(&scratch, &["find-function", "CloseHandle"]);
     let thunk = answer["matches"]
         .as_array()
         .expect("matches")
@@ -291,7 +292,7 @@ fn a_pe32_jump_thunk_is_named_after_its_import() {
 #[test]
 fn xrefs_to_a_pe32_import_list_its_call_sites() {
     let scratch = fixtures::Scratch::new("i386-import-xrefs");
-    let answer = zword(&scratch, &["xrefs", "printf"]);
+    let answer = zda(&scratch, &["xrefs", "printf"]);
     let sources: Vec<&str> = answer["references"]
         .as_array()
         .unwrap_or_else(|| panic!("no references: {answer}"))
@@ -299,7 +300,7 @@ fn xrefs_to_a_pe32_import_list_its_call_sites() {
         .filter_map(|row| row["source"].as_str())
         .collect();
     assert_eq!(sources, [hex(PRINTF_CALL)], "{answer}");
-    let answer = zword(&scratch, &["xrefs", "CreateFileA"]);
+    let answer = zda(&scratch, &["xrefs", "CreateFileA"]);
     assert!(
         answer["total"].as_u64().is_some_and(|total| total >= 1),
         "the slot load before `call esi` reads CreateFileA's slot: {answer}"
@@ -308,7 +309,7 @@ fn xrefs_to_a_pe32_import_list_its_call_sites() {
 
 /// The entry's pseudocode, decompiled with the CLI.
 fn entry_pseudocode(scratch: &fixtures::Scratch) -> String {
-    let answer = zword(scratch, &["decompile", &hex(ENTRY)]);
+    let answer = zda(scratch, &["decompile", &hex(ENTRY)]);
     assert_eq!(answer["address"], hex(ENTRY), "{answer}");
     answer["pseudocode"]
         .as_str()
@@ -369,7 +370,7 @@ fn a_new_pe32_sweep_names_every_import_call_form() {
     let path = scratch.0.join("pe32-imports.exe");
     std::fs::write(&path, pe32()).unwrap();
     let tsv = scratch.0.join("sweep.tsv");
-    let output = Command::new(env!("CARGO_BIN_EXE_zword"))
+    let output = Command::new(env!("CARGO_BIN_EXE_zda"))
         .arg("sweep-export")
         .arg(&path)
         .arg("--output")
@@ -377,7 +378,7 @@ fn a_new_pe32_sweep_names_every_import_call_form() {
         .arg("--store")
         .arg(scratch.0.join("store"))
         .output()
-        .expect("running zword sweep-export");
+        .expect("running zda sweep-export");
     assert!(
         output.status.success(),
         "{}",

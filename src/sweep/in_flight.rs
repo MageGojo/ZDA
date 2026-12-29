@@ -1,3 +1,4 @@
+// Modified by APIzero for ZDA. See NOTICE.
 //! Which candidates are being analyzed right now, kept on disk so that a
 //! candidate whose analysis ends the process is not analyzed again.
 //!
@@ -385,7 +386,7 @@ mod tests {
 
     fn scratch(name: &str) -> PathBuf {
         let directory = std::env::temp_dir().join(format!(
-            "zword-in-flight-{name}-{}-{:?}",
+            "zda-in-flight-{name}-{}-{:?}",
             std::process::id(),
             std::thread::current().id()
         ));

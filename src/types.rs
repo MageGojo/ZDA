@@ -1,3 +1,4 @@
+// Modified by APIzero for ZDA. See NOTICE.
 //! Types and debug info (batch 10, track 2).
 //!
 //! Types are saved annotations of their own kinds (`type.struct`,
@@ -5,7 +6,7 @@
 //! `type.variable`, `type.global`, `type.debug_file`, `type.config`), so they
 //! share the annotation set's durability, history, export and import. They
 //! are stated by a user or an agent (C declarations, applied signatures) or
-//! read from a debug file the caller named (DWARF, PDB); zword infers none
+//! read from a debug file the caller named (DWARF, PDB); zda infers none
 //! of them. See `benchmarks/results/types-batch10/NOTES.md`.
 //!
 //! - [`model`]: the neutral type model shared by every producer.
@@ -24,7 +25,7 @@
 pub mod builtin;
 pub mod c;
 pub(crate) mod call_arguments;
-#[cfg(zword_commands)]
+#[cfg(zda_commands)]
 pub mod cli;
 pub mod debug;
 pub mod dwarf;

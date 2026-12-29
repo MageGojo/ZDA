@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# Modified by APIzero for ZDA. See NOTICE.
 """Report content in tracked files that needs a decision before the repository is published.
 
     python scripts/publication_check.py [--report FILE] [--allow FILE] [--no-gz]
@@ -71,7 +72,7 @@ GENERIC_USERS = {
     "user", "username", "users", "you", "yourname", "your_name", "your-name", "name", "me",
     "someone", "somebody", "alice", "bob", "example", "public", "shared", "default", "all users",
     "runner", "runneradmin", "vsts", "ubuntu", "debian", "vagrant", "builder", "build", "ci",
-    "dev", "developer", "analyst", "zword", "nobody", "admin", "administrator", "test", "tester",
+    "dev", "developer", "analyst", "zword", "zda", "nobody", "admin", "administrator", "test", "tester",
     "foo", "bar", "x", "u", "a", "b", "linuxbrew", "git",
 }
 PLACEHOLDER_USER = re.compile(rb"^[<{$%\[*.]|[>}%\]*]$")
@@ -461,7 +462,7 @@ def allowed(rules, category, name):
 
 
 def render(findings, rules, files, read_gz):
-    lines = ["zword publication check",
+    lines = ["zda publication check",
              f"tracked files scanned: {files}" + ("" if read_gz else " (.gz content skipped)"), ""]
     open_total = 0
     summary = []

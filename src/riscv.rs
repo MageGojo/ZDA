@@ -1,3 +1,4 @@
+// Modified by APIzero for ZDA. See NOTICE.
 //! RISC-V instruction decoding: RV32I and RV64I with the M, A, F, D and C
 //! extensions, Zicsr and Zifencei, as the RISC-V Unprivileged ISA
 //! (version 20191213) and Privileged Architecture (version 20211203)
@@ -2059,13 +2060,13 @@ mod tests {
     }
 
     /// Writes the canonical text of every instruction listed in
-    /// `ZWORD_RISCV_IN` (lines `xlen<TAB>address<TAB>bytes`, hexadecimal) to
-    /// `ZWORD_RISCV_OUT` (lines `address<TAB>text`, `<unknown>` when the
+    /// `ZDA_RISCV_IN` (lines `xlen<TAB>address<TAB>bytes`, hexadecimal) to
+    /// `ZDA_RISCV_OUT` (lines `address<TAB>text`, `<unknown>` when the
     /// decoder rejects the bytes), for comparison with `llvm-objdump`.
     #[test]
-    #[ignore = "reads ZWORD_RISCV_IN and writes ZWORD_RISCV_OUT"]
+    #[ignore = "reads ZDA_RISCV_IN and writes ZDA_RISCV_OUT"]
     fn riscv_canonical_text_of_listed_instructions() {
-        let input = std::fs::read_to_string(std::env::var("ZWORD_RISCV_IN").unwrap()).unwrap();
+        let input = std::fs::read_to_string(std::env::var("ZDA_RISCV_IN").unwrap()).unwrap();
         let mut output = String::new();
         for line in input.lines() {
             let mut fields = line.split('\t');
@@ -2085,7 +2086,7 @@ mod tests {
             };
             output.push_str(&format!("{address:x}\t{text}\n"));
         }
-        std::fs::write(std::env::var("ZWORD_RISCV_OUT").unwrap(), output).unwrap();
+        std::fs::write(std::env::var("ZDA_RISCV_OUT").unwrap(), output).unwrap();
     }
 
     #[test]

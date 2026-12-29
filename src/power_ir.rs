@@ -1,4 +1,5 @@
-//! PowerPC semantics for zword IR, from the Power ISA Version 3.1, Book I.
+// Modified by APIzero for ZDA. See NOTICE.
+//! PowerPC semantics for zda IR, from the Power ISA Version 3.1, Book I.
 //!
 //! Exact effects describe successful execution of the modelled fixed-point
 //! instructions: arithmetic (with the carry bit XER[CA] where an instruction
@@ -7,7 +8,7 @@
 //! moves, special-register moves of LR, CTR and XER, loads and stores of
 //! general registers (with update forms, byte-reversed forms and load and
 //! store multiple) and 64-bit floating-point register moves, branches,
-//! calls and returns. Memory is little-endian in zword's IR: a big-endian
+//! calls and returns. Memory is little-endian in zda's IR: a big-endian
 //! access is a byte swap of the little-endian access, which keeps every
 //! consumer exact.
 //!

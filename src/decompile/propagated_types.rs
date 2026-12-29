@@ -1,3 +1,4 @@
+// Modified by APIzero for ZDA. See NOTICE.
 //! The propagated-types layer (semantic profiles with
 //! `PassSet::PROPAGATED_TYPES`, the twin at id offset 0x80000000 applied
 //! last; docs/pseudocode-semantics.md "Propagated types"): the analysis
@@ -61,8 +62,8 @@ pub struct PropagateInputs<'a> {
 pub const STRING_TYPE: &str = "const char *";
 
 /// The use-types layer's spelling of a slot or global that holds only
-/// addresses of functions: a pointer to a function as zword's C calls one,
-/// with unspecified parameters and a 64-bit result (`include/zword.h`:
+/// addresses of functions: a pointer to a function as zda's C calls one,
+/// with unspecified parameters and a 64-bit result (`include/zda.h`:
 /// `typedef uint64_t (*code_ptr_t)();`). A function designator converts to
 /// it as it is.
 pub const CODE_POINTER_TYPE: &str = "code_ptr_t";

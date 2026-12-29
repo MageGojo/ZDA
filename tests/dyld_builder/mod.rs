@@ -1,9 +1,10 @@
+// Modified by APIzero for ZDA. See NOTICE.
 //! Synthetic dyld shared caches written from Apple's published layouts
 //! (`dyld_cache_format.h`, `loader.h`, `nlist.h`, objc4's
 //! `objc-shared-cache.h` and `objc-runtime-new.h`), for tests.
 //!
 //! Every address and encoded value here is computed from the layout below,
-//! not from zword's reader: the tests compare zword's answers with these
+//! not from zda's reader: the tests compare zda's answers with these
 //! constants.
 //!
 //! VM layout (base `B`), identical in every variant; only the file that

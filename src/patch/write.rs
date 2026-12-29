@@ -1,3 +1,4 @@
+// Modified by APIzero for ZDA. See NOTICE.
 // FFI: openat/linkat/fchmod on POSIX, NtCreateFile and handle queries on Windows, to stage and publish the output under a held directory.
 #![allow(unsafe_code)]
 //! Write a patched copy of a binary to a path the caller names.
@@ -592,7 +593,7 @@ impl ConfinedOutput {
             )
         })?;
         let staged = CString::new(format!(
-            ".{}.zword-{}.tmp",
+            ".{}.zda-{}.tmp",
             self.name.to_string_lossy(),
             std::process::id()
         ))?;
@@ -654,7 +655,7 @@ impl ConfinedOutput {
             // Always create-if-absent, even when overwrite was requested.
             // renameat could replace an original inserted after existing().
             // There is no atomic rename conditioned on the target's inode.
-            #[cfg(any(zword_linux, zword_android))]
+            #[cfg(any(zda_linux, zda_android))]
             let linked = {
                 let empty = CString::new("")?;
                 // SAFETY: `file` and `self` keep both descriptors open, and
@@ -693,7 +694,7 @@ impl ConfinedOutput {
             // which have no descriptor link): a staged name swapped before
             // this call is reported as a failure by the identity check
             // below, never as the verified bytes.
-            #[cfg(not(any(zword_linux, zword_android)))]
+            #[cfg(not(any(zda_linux, zda_android)))]
             // SAFETY: `self` holds the directory open and the output name, and
             // `staged` is live; both names are C strings.
             let linked = unsafe {
@@ -1316,7 +1317,7 @@ mod windows_confined {
                 "experimental Windows patch writer requires a 64-bit process"
             );
             let stage = format!(
-                ".{}.zword-{}-{}.tmp",
+                ".{}.zda-{}-{}.tmp",
                 String::from_utf16_lossy(&self.name),
                 std::process::id(),
                 STAGE_SEQUENCE.fetch_add(1, Ordering::Relaxed)
@@ -1440,10 +1441,8 @@ mod windows_confined {
         #[test]
         fn local_ntfs_relative_publish_is_create_only_under_race() -> Result<()> {
             let stamp = SystemTime::now().duration_since(UNIX_EPOCH)?.as_nanos();
-            let scratch = std::env::temp_dir().join(format!(
-                "zword-windows-patch-{}-{stamp}",
-                std::process::id()
-            ));
+            let scratch = std::env::temp_dir()
+                .join(format!("zda-windows-patch-{}-{stamp}", std::process::id()));
             let root = scratch.join("inputs");
             let nested = root.join("nested");
             let store = scratch.join("store");
@@ -1534,8 +1533,8 @@ pub fn write_confined(
     #[cfg(windows)]
     {
         ensure!(
-            std::env::var("ZWORD_WINDOWS_MCP_PATCH_WRITE_EXPERIMENTAL").as_deref() == Ok("1"),
-            "MCP patch_write is unsupported on Windows until native qualification; set ZWORD_WINDOWS_MCP_PATCH_WRITE_EXPERIMENTAL=1 only for controlled testing"
+            std::env::var("ZDA_WINDOWS_MCP_PATCH_WRITE_EXPERIMENTAL").as_deref() == Ok("1"),
+            "MCP patch_write is unsupported on Windows until native qualification; set ZDA_WINDOWS_MCP_PATCH_WRITE_EXPERIMENTAL=1 only for controlled testing"
         );
         let confined =
             windows_confined::ConfinedOutput::new(import_root, anchor, session.root, out)?;
@@ -1864,7 +1863,7 @@ fn write_inner(
         Format::MachO => {
             if let Some((offset, size)) = input.layout.code_signature {
                 notes.push(format!(
-                    "the code signature (LC_CODE_SIGNATURE at file offset {offset:#x}, {size} bytes) is now invalid: macOS and iOS on arm64 refuse to run the copy until it is re-signed (for example `codesign -f -s - <file>` for an ad hoc signature); zword did not re-sign it"
+                    "the code signature (LC_CODE_SIGNATURE at file offset {offset:#x}, {size} bytes) is now invalid: macOS and iOS on arm64 refuse to run the copy until it is re-signed (for example `codesign -f -s - <file>` for an ad hoc signature); zda did not re-sign it"
                 ));
             } else {
                 notes.push("no code signature: nothing to invalidate (arm64 macOS still requires one to run)".to_owned());
@@ -1911,7 +1910,7 @@ fn write_inner(
     let mut pathname_permission_warning = None;
     if pathname_mode {
         let staging = parent.join(format!(
-            ".{}.zword-{}.tmp",
+            ".{}.zda-{}.tmp",
             file_name.to_string_lossy(),
             std::process::id()
         ));
@@ -1988,10 +1987,7 @@ mod windows_pathname_acl_tests {
         let stamp = std::time::SystemTime::now()
             .duration_since(std::time::UNIX_EPOCH)?
             .as_nanos();
-        let root = base.join(format!(
-            "zword-patch-{label}-{}-{stamp}",
-            std::process::id()
-        ));
+        let root = base.join(format!("zda-patch-{label}-{}-{stamp}", std::process::id()));
         std::fs::create_dir(&root)?;
         Ok(root)
     }
@@ -2099,7 +2095,7 @@ mod confined_tests {
     impl Scratch {
         fn new() -> Self {
             let path = std::env::temp_dir().join(format!(
-                "zword-patch-confined-{}-{}",
+                "zda-patch-confined-{}-{}",
                 std::process::id(),
                 NEXT.fetch_add(1, Ordering::Relaxed)
             ));
@@ -2269,7 +2265,7 @@ mod confined_tests {
         std::fs::create_dir(&root)?;
         let anchor = ImportRootAnchor::new(&root)?;
         let out = root.join("patched.bin");
-        let staged = root.join(format!(".patched.bin.zword-{}.tmp", std::process::id()));
+        let staged = root.join(format!(".patched.bin.zda-{}.tmp", std::process::id()));
         std::fs::write(&staged, b"not ours")?;
         let target = ConfinedOutput::new(&root, &anchor, &out)?;
         assert!(target.publish(b"patched bytes", None).is_err());
@@ -2294,12 +2290,12 @@ mod confined_tests {
             std::fs::write(&staged, b"attacker bytes")?;
             Ok(())
         });
-        #[cfg(any(zword_linux, zword_android))]
+        #[cfg(any(zda_linux, zda_android))]
         {
             assert_eq!(result?, Some(digest(b"verified patch")));
             assert_eq!(std::fs::read(&out)?, b"verified patch");
         }
-        #[cfg(not(any(zword_linux, zword_android)))]
+        #[cfg(not(any(zda_linux, zda_android)))]
         {
             assert!(result.is_err(), "swapped stage must not report written");
             assert_eq!(std::fs::read(&out)?, b"attacker bytes");
@@ -2325,7 +2321,7 @@ mod pathname_trust_tests {
     impl Scratch {
         fn new() -> Self {
             let path = std::env::temp_dir().join(format!(
-                "zword-patch-pathname-trust-{}-{}",
+                "zda-patch-pathname-trust-{}-{}",
                 std::process::id(),
                 NEXT.fetch_add(1, Ordering::Relaxed)
             ));
@@ -2518,7 +2514,7 @@ mod permission_tests {
         use std::os::unix::fs::PermissionsExt;
         use std::os::unix::process::CommandExt;
 
-        if let Some(directory) = std::env::var_os("ZWORD_PATCH_MODE_TEST_DIR") {
+        if let Some(directory) = std::env::var_os("ZDA_PATCH_MODE_TEST_DIR") {
             let directory = std::path::PathBuf::from(directory);
             let stage = directory.join("stage");
             let out = directory.join("output");
@@ -2590,14 +2586,14 @@ mod permission_tests {
             .duration_since(std::time::UNIX_EPOCH)?
             .as_nanos();
         let directory =
-            std::env::temp_dir().join(format!("zword-patch-mode-{}-{stamp}", std::process::id()));
+            std::env::temp_dir().join(format!("zda-patch-mode-{}-{stamp}", std::process::id()));
         std::fs::create_dir(&directory)?;
         std::fs::set_permissions(&directory, std::fs::Permissions::from_mode(0o755))?;
         let mut child = std::process::Command::new(std::env::current_exe()?);
         child
             .arg("--exact")
             .arg("patch::write::permission_tests::pathname_staging_is_private_under_umask_022")
-            .env("ZWORD_PATCH_MODE_TEST_DIR", &directory);
+            .env("ZDA_PATCH_MODE_TEST_DIR", &directory);
         let set_umask = || {
             // SAFETY: umask takes a plain mode and always succeeds.
             unsafe { libc::umask(0o022) };

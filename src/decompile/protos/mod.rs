@@ -1,7 +1,8 @@
+// Modified by APIzero for ZDA. See NOTICE.
 //! Embedded database of known function prototypes.
 //!
 //! The rows are *declarations*, extracted from C headers by
-//! `src/bin/zword-protogen.rs` (see `docs/prototype-sources.md` for the header
+//! `src/bin/zda-protogen.rs` (see `docs/prototype-sources.md` for the header
 //! packages, versions, licences and the regeneration command). A row says
 //! what a library documents about a symbol name. It is never evidence that a
 //! particular binary's function of that name has that signature: a consumer

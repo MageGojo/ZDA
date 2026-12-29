@@ -1,4 +1,5 @@
 #!/bin/bash
+# Modified by APIzero for ZDA. See NOTICE.
 # Run the libFuzzer (AddressSanitizer) targets built by lf-build.sh, LANES at
 # a time (default 2) with two fork-mode jobs each, pinned to CPUs 8-11 at
 # nice 19 (ZFUZZ_LANES, ZFUZZ_CPUS, ZFUZZ_NICE override).
@@ -20,13 +21,13 @@ RSS=${ZFUZZ_RSS_MB:-2048}
 TIMEOUT=${ZFUZZ_TIMEOUT:-10}
 DICT=$DEST/src/fuzz/dictionaries/formats.dict
 CORPUS_ARG=""
-[ -d /root/zword-bench/corpus ] && CORPUS_ARG="--corpus /root/zword-bench/corpus"
+[ -d /root/zda-bench/corpus ] && CORPUS_ARG="--corpus /root/zda-bench/corpus"
 export ASAN_OPTIONS=detect_leaks=0:abort_on_error=1:symbolize=1:allocator_may_return_null=0
 export TMPDIR=/dev/shm/zfuzz-lf
 mkdir -p "$TMPDIR" "$LF/logs" "$LF/history"
 cd "$DEST/src/fuzz" || exit 1
 TARGETS="$*"
-[ -n "$TARGETS" ] || TARGETS=$(grep '^name = ' Cargo.toml | sed 's/name = "\(.*\)"/\1/' | grep -v zword-fuzz)
+[ -n "$TARGETS" ] || TARGETS=$(grep '^name = ' Cargo.toml | sed 's/name = "\(.*\)"/\1/' | grep -v zda-fuzz)
 RUN=$(date +%Y%m%d-%H%M%S)
 BIN=$LF/bin-$RUN
 mkdir -p "$BIN"

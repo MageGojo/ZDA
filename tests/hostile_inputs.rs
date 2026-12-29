@@ -1,3 +1,4 @@
+// Modified by APIzero for ZDA. See NOTICE.
 //! Structured-mutation robustness evidence for every parser entry point.
 //!
 //! Each test drives one format family through `common::run_family`: the
@@ -6,11 +7,11 @@
 //! invariant checks live in `tests/common/checks.rs` and are shared with the
 //! cargo-fuzz targets under `fuzz/`.
 //!
-//! Scale a run with `ZWORD_HOSTILE_SCALE=<n>` (multiplies the random
+//! Scale a run with `ZDA_HOSTILE_SCALE=<n>` (multiplies the random
 //! iteration count and the deterministic budget), change the stream with
-//! `ZWORD_HOSTILE_SEED=<u64>`, and collect per-target totals with
-//! `ZWORD_HOSTILE_REPORT=<file>`. Failing inputs are saved under
-//! `ZWORD_HOSTILE_FAILURES` (default: `zword-hostile-failures` in the system
+//! `ZDA_HOSTILE_SEED=<u64>`, and collect per-target totals with
+//! `ZDA_HOSTILE_REPORT=<file>`. Failing inputs are saved under
+//! `ZDA_HOSTILE_FAILURES` (default: `zda-hostile-failures` in the system
 //! temporary directory).
 
 mod common;
@@ -22,7 +23,7 @@ use std::io::Cursor;
 static ALLOCATOR: common::CountingAllocator = common::CountingAllocator;
 
 use common::{Scratch, checks, corpus, run_family};
-use zword::{
+use zda::{
     apfs,
     artifact::{self, ArtifactKind},
     clr, dex, discovery, dmg, dyld_cache, hfs,
@@ -98,10 +99,10 @@ fn jvm_archive_seeds_prepare_from_private_snapshots() {
         let scratch = Scratch::new(&format!("jvm-{}-snapshot", seed.name));
         let source = scratch.file("input.bin", &seed.bytes);
         let root = scratch.path().join("store");
-        let snapshot = zword::store::snapshot_input(&source, &root, 1 << 20)
+        let snapshot = zda::store::snapshot_input(&source, &root, 1 << 20)
             .unwrap_or_else(|error| panic!("snapshotting {}: {error:#}", seed.name));
-        let cache = zword::jvm_store::JvmInputCache::default();
-        let progress = zword::jvm_sweep::prepare_with_snapshot(
+        let cache = zda::jvm_store::JvmInputCache::default();
+        let progress = zda::jvm_sweep::prepare_with_snapshot(
             &cache,
             &root,
             &snapshot.binary_id,
@@ -115,13 +116,13 @@ fn jvm_archive_seeds_prepare_from_private_snapshots() {
     }
 }
 
-/// Mutation over real artifacts. Set `ZWORD_HOSTILE_REAL_DIR` to a directory
+/// Mutation over real artifacts. Set `ZDA_HOSTILE_REAL_DIR` to a directory
 /// of executables, archives or firmware members. Each regular file of at most
 /// 8 MiB becomes a corpus entry whose leading kilobyte is treated as header
 /// words. Without the variable the test does nothing.
 #[test]
 fn real_artifacts_survive_hostile_mutation() {
-    let Some(directory) = std::env::var_os("ZWORD_HOSTILE_REAL_DIR") else {
+    let Some(directory) = std::env::var_os("ZDA_HOSTILE_REAL_DIR") else {
         return;
     };
     let mut seeds = Vec::new();
@@ -149,7 +150,7 @@ fn real_artifacts_survive_hostile_mutation() {
     }
     assert!(
         !seeds.is_empty(),
-        "ZWORD_HOSTILE_REAL_DIR holds no usable file"
+        "ZDA_HOSTILE_REAL_DIR holds no usable file"
     );
     let iterations = 150 * seeds.len() as u64;
     let scratch = Scratch::new("real");
@@ -469,7 +470,7 @@ fn corpus_seeds_decode_to_independently_known_values() {
 #[test]
 fn large_go_pclntab_uses_verified_module_text() -> anyhow::Result<()> {
     use corpus::{ELF_BASE, ELF_TEXT_OFFSET, ElfSection, le64};
-    use zword::{native_view::ImageSource, store, sweep};
+    use zda::{native_view::ImageSource, store, sweep};
 
     let mut table = corpus::go_pclntab(true, 0, 8);
     let records = table.split_off(96);
@@ -731,9 +732,7 @@ fn firmware_seeds() -> Vec<common::Seed> {
 }
 
 fn check_firmware(bytes: &[u8]) -> common::Verdict {
-    use zword::{
-        build_manifest_plist, devicetree, im4m, img4_crypt, raw_firmware, sep, trustcache,
-    };
+    use zda::{build_manifest_plist, devicetree, im4m, img4_crypt, raw_firmware, sep, trustcache};
     let inspect = raw_firmware::inspect(bytes.to_vec(), &raw_firmware::InspectOptions::default());
     let symbols = raw_firmware::iboot_symbol_page(
         bytes.to_vec(),
@@ -768,7 +767,7 @@ fn apple_firmware_formats_survive_hostile_mutation() {
 /// must be an explicit status or error, with output bounded by the limit.
 #[test]
 fn apple_platform_payloads_survive_hostile_mutation() {
-    use zword::{aea, apple_archive, decmpfs, lzvn, pbzx, pbzx_xz, rtkit};
+    use zda::{aea, apple_archive, decmpfs, lzvn, pbzx, pbzx_xz, rtkit};
     let dir =
         std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures/apple_platform");
     let xz = std::fs::read(dir.join("crc32.xz")).unwrap();
@@ -786,7 +785,7 @@ fn apple_platform_payloads_survive_hostile_mutation() {
     fork.extend((12 + 2 * lzvn_stream.len() as u32).to_le_bytes());
     fork.extend(&lzvn_stream);
     fork.extend(&lzvn_stream);
-    let mut state = std::env::var("ZWORD_HOSTILE_SEED")
+    let mut state = std::env::var("ZDA_HOSTILE_SEED")
         .ok()
         .and_then(|seed| seed.parse::<u64>().ok())
         .unwrap_or(0x5eed_a991_e000_0001);
@@ -868,8 +867,8 @@ fn apple_platform_payloads_survive_hostile_mutation() {
 /// Every outcome stays within the declared plaintext and segment sizes.
 #[test]
 fn aea_and_lzbitmap_survive_hostile_mutation() {
-    use zword::aea_reader::{AeaArchive, AeaKeySource, encode_profile1_for_tests};
-    use zword::lzbitmap;
+    use zda::aea_reader::{AeaArchive, AeaKeySource, encode_profile1_for_tests};
+    use zda::lzbitmap;
     let key = [0x42u8; 32];
     let plain: Vec<u8> = (0..20_000u32).map(|i| (i * 7 % 253) as u8).collect();
     let padding = 40;
@@ -936,8 +935,8 @@ fn aea_and_lzbitmap_survive_hostile_mutation() {
 /// explicit `failed`/`unsupported` state, never a panic or released bytes.
 #[test]
 fn aea_fcs_responses_survive_hostile_values() {
-    use zword::aea_crypto::hpke_seal_p256_for_tests;
-    use zword::aea_reader::{AeaArchive, AeaError, AeaKeySource, encode_profile1_for_tests};
+    use zda::aea_crypto::hpke_seal_p256_for_tests;
+    use zda::aea_reader::{AeaArchive, AeaError, AeaKeySource, encode_profile1_for_tests};
     let recipient = p256::SecretKey::from_slice(&[0x33; 32]).unwrap();
     let ephemeral = p256::SecretKey::from_slice(&[0x44; 32]).unwrap();
     let (enc, short_key) = hpke_seal_p256_for_tests(&recipient.public_key(), &ephemeral, &[1; 31]);
@@ -1013,7 +1012,7 @@ mod objc_builder;
 #[test]
 fn objc_and_swift_metadata_survive_random_sections() {
     use objc_builder::*;
-    use zword::macho_meta::{MachoMeta, PlainPointers};
+    use zda::macho_meta::{MachoMeta, PlainPointers};
     let mut state = 0x9e37_79b9_7f4a_7c15_u64;
     let mut next = move || {
         state ^= state << 13;
@@ -1063,13 +1062,13 @@ fn objc_and_swift_metadata_survive_random_sections() {
         let file = m.finish();
         let meta = MachoMeta::from_file_bytes(&file).expect("the header is valid");
         let pointers = PlainPointers { meta: &meta };
-        let objc = zword::objc::parse(&meta, &pointers);
+        let objc = zda::objc::parse(&meta, &pointers);
         assert!(objc.status.is_some());
         let _ = objc.method_functions(&meta);
         for class in &objc.classes {
             let _ = objc.superclass_chain(class.address);
         }
-        let swift = zword::swift::parse(&meta, &pointers);
+        let swift = zda::swift::parse(&meta, &pointers);
         assert!(swift.status.is_some());
         let _ = swift.named_functions();
     }
@@ -1080,8 +1079,8 @@ fn objc_and_swift_metadata_survive_random_sections() {
         let body: String = (0..length)
             .map(|_| alphabet[(next() % alphabet.len() as u64) as usize] as char)
             .collect();
-        let _ = zword::demangle_swift::demangle(&format!("$s{body}"));
-        let _ = zword::demangle_swift::demangle_type(body.as_bytes(), 0, None);
+        let _ = zda::demangle_swift::demangle(&format!("$s{body}"));
+        let _ = zda::demangle_swift::demangle_type(body.as_bytes(), 0, None);
     }
     if let Some((largest, _)) = common::allocation_peaks() {
         assert!(largest <= common::MAX_SINGLE_ALLOCATION_BYTES);
@@ -1089,7 +1088,7 @@ fn objc_and_swift_metadata_survive_random_sections() {
 }
 
 // ---------------------------------------------------------------------------
-// Apple kernelcaches (zword::kernelcache, kernel_symbols, xnu_plist,
+// Apple kernelcaches (zda::kernelcache, kernel_symbols, xnu_plist,
 // thread_starts): synthetic collections from tests/kernel_fixture.rs.
 // ---------------------------------------------------------------------------
 
@@ -1098,8 +1097,8 @@ mod kernel_fixture;
 
 mod kernelcache_hostile {
     use super::kernel_fixture::*;
-    use zword::kernelcache::{Kernelcache, Status};
-    use zword::{kernel_symbols, thread_starts, xnu_plist};
+    use zda::kernelcache::{Kernelcache, Status};
+    use zda::{kernel_symbols, thread_starts, xnu_plist};
 
     fn open_bytes(
         scratch: &super::Scratch,
@@ -1262,7 +1261,7 @@ fn macho_chained_fixups_survive_hostile_mutation() {
     let scratch = Scratch::new("macho_fixups");
     let target = common::Target::new("macho_chained_fixups", vec![seed], 400);
     common::run_target(target, move |input| {
-        let table = zword::macho_fixups::decode_bytes(input);
+        let table = zda::macho_fixups::decode_bytes(input);
         common::bounded(&table.summary())?;
         if table.fixups.len() > input.len() / 4 {
             return Err(format!(
@@ -1280,15 +1279,16 @@ fn macho_chained_fixups_survive_hostile_mutation() {
         );
         let path = scratch.file(&name, input);
         let pointers = Image::open(&path)
-            .map(|image| zword::macho_fixups::code_pointers(&image, 1 << 16).0.len())
+            .map(|image| zda::macho_fixups::code_pointers(&image, 1 << 16).0.len())
             .unwrap_or(0);
         let _ = std::fs::remove_file(&path);
         if pointers > table.fixups.len() {
             return Err("more code pointers than fixups".to_owned());
         }
         Ok(match table.status {
-            zword::macho_fixups::FixupStatus::Complete
-            | zword::macho_fixups::FixupStatus::Absent => common::Outcome::Accepted,
+            zda::macho_fixups::FixupStatus::Complete | zda::macho_fixups::FixupStatus::Absent => {
+                common::Outcome::Accepted
+            }
             _ => common::Outcome::Rejected,
         })
     });
@@ -1303,7 +1303,7 @@ mod dyld_builder;
 #[test]
 fn dyld_cache_reader_survives_hostile_mutation() {
     use dyld_builder as fixture;
-    use zword::dyld_cli::{DyldAction, DyldQuery};
+    use zda::dyld_cli::{DyldAction, DyldQuery};
     let mut seeds = Vec::new();
     for (name, spec) in [
         (
@@ -1352,7 +1352,7 @@ fn dyld_cache_reader_survives_hostile_mutation() {
             NEXT.fetch_add(1, std::sync::atomic::Ordering::Relaxed)
         );
         let path = scratch.file(&name, input);
-        let outcome = match zword::dyld_reader::DyldFiles::open(&path) {
+        let outcome = match zda::dyld_reader::DyldFiles::open(&path) {
             Err(_) => common::Outcome::Rejected,
             Ok(files) => {
                 let query = |image: &str| DyldQuery {
@@ -1379,12 +1379,12 @@ fn dyld_cache_reader_survives_hostile_mutation() {
                     DyldAction::Stubs,
                     DyldAction::Objc,
                 ] {
-                    if let Ok(answer) = zword::dyld_cli::answer(&files, action, &query("1")) {
+                    if let Ok(answer) = zda::dyld_cli::answer(&files, action, &query("1")) {
                         common::bounded(&answer)?;
                     }
                 }
                 if let Ok(layout) = files.layout(1) {
-                    let _ = zword::dyld_meta::read(&files, &layout);
+                    let _ = zda::dyld_meta::read(&files, &layout);
                 }
                 common::Outcome::Accepted
             }
@@ -1576,16 +1576,16 @@ fn arm32_relocatable_objects_survive_hostile_mutation() {
     let scratch = Scratch::new("arm32_objects");
     let target = common::Target::new("arm32_relocatable_objects", seeds, 1_500);
     common::run_target(target, move |input| {
-        let layout = match zword::elf_rel::layout(input, "hostile") {
+        let layout = match zda::elf_rel::layout(input, "hostile") {
             Ok(layout) => layout,
             Err(_) => return Ok(common::Outcome::Rejected),
         };
         common::bounded(&layout.report)?;
         // The image is the object's header, what the layout budget counts
-        // (the laid-out sections and every table zword adds) and the
+        // (the laid-out sections and every table zda adds) and the
         // report in its trailer.
         let budget =
-            zword::elf_rel::layout_budget(input.len()) + zword::elf_rel::MAX_REPORT_BYTES + 4096;
+            zda::elf_rel::layout_budget(input.len()) + zda::elf_rel::MAX_REPORT_BYTES + 4096;
         if layout.bytes.len() as u64 > budget {
             return Err(format!(
                 "{} bytes laid out from {}",
@@ -1612,7 +1612,7 @@ fn arm32_relocatable_objects_survive_hostile_mutation() {
             let _ = image.read_mapped_bytes(0x10000, 64);
         });
         let _ = std::fs::remove_file(&path);
-        // What zword lays out, its own reader opens.
+        // What zda lays out, its own reader opens.
         opened.map_err(|error| format!("the laid-out image does not open: {error:#}"))?;
         Ok(common::Outcome::Accepted)
     });

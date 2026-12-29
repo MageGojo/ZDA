@@ -1,13 +1,14 @@
+// Modified by APIzero for ZDA. See NOTICE.
 //! Regression tests for defects found by the robustness sweep over real
 //! binaries (benchmarks/robustness, results in
 //! benchmarks/results/robustness-1). Real system files are not committed:
 //! each defect is reproduced by a small synthetic input built here from the
 //! format specification, and the expected values come from that
-//! specification, not from zword's output.
+//! specification, not from zda's output.
 
 use std::path::{Path, PathBuf};
 
-use zword::image::Image;
+use zda::image::Image;
 
 /// A scratch directory removed on drop.
 struct Scratch(PathBuf);
@@ -15,7 +16,7 @@ struct Scratch(PathBuf);
 impl Scratch {
     fn new(name: &str) -> Self {
         let dir = std::env::temp_dir().join(format!(
-            "zword-robustness-{name}-{}-{:?}",
+            "zda-robustness-{name}-{}-{:?}",
             std::process::id(),
             std::thread::current().id()
         ));
@@ -251,12 +252,12 @@ fn calls_to_leaves(callees: usize) -> (Vec<u8>, Vec<u32>) {
 /// offset, with the candidate count as total.
 #[test]
 fn unfiltered_function_pages_match_the_sweep_pages() {
-    use zword::{discovery::DiscoveryLimits, lookup, sweep};
+    use zda::{discovery::DiscoveryLimits, lookup, sweep};
     let scratch = Scratch::new("function-pages");
     let (code, targets) = calls_to_leaves(40);
     let path = scratch.file("calls.dll", &pe64_with_code(0x1000, &code));
     let store = scratch.path().join("store");
-    let snapshot = zword::store::snapshot_input(&path, &store, 1 << 20).unwrap();
+    let snapshot = zda::store::snapshot_input(&path, &store, 1 << 20).unwrap();
     let id = snapshot.binary_id;
     let plan = sweep::prepare_sweep(&store, &id, DiscoveryLimits::default()).unwrap();
     while sweep::run_sweep_slice(&store, &id, &plan.sweep_id, 8)

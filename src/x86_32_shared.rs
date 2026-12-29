@@ -1,3 +1,4 @@
+// Modified by APIzero for ZDA. See NOTICE.
 //! 32-bit x86 instructions that are lifted as in 64-bit code, from the
 //! outputs of 0.2.5 (semantic profile bit 60): rotates, double shifts, bit
 //! tests and bit counts, byte swaps, the flags in AH, hints, exchanges with

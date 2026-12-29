@@ -1,3 +1,4 @@
+// Modified by APIzero for ZDA. See NOTICE.
 //! ELF AArch64 system calls (issue #69).
 //!
 //! A stripped Android library's syscall wrapper stopped at its first `svc`:
@@ -76,13 +77,13 @@ fn image(os_abi: u8) -> Vec<u8> {
 }
 
 fn decompile(scratch: &fixtures::Scratch, path: &Path, address: &str) -> Value {
-    let output = Command::new(env!("CARGO_BIN_EXE_zword"))
+    let output = Command::new(env!("CARGO_BIN_EXE_zda"))
         .args(["decompile", path.to_str().unwrap(), address, "--store"])
         .arg(scratch.0.join("store"))
         .env("HOME", scratch.0.join("home"))
-        .env("ZWORD_STATE_DIR", scratch.0.join("st"))
+        .env("ZDA_STATE_DIR", scratch.0.join("st"))
         .answer()
-        .expect("running zword");
+        .expect("running zda");
     assert!(
         output.status.success(),
         "{}",

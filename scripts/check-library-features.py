@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""Check the downstream dependency boundary of Zword's Rust feature sets.
+# Modified by APIzero for ZDA. See NOTICE.
+"""Check the downstream dependency boundary of ZDA's Rust feature sets.
 
 Run from any directory. The default check inspects Cargo's selected graph.
 Add --check to compile targets, or --test to exercise the public library API.
@@ -24,7 +25,7 @@ FULL = NATIVE | WASM | ARCHIVE | SOURCE | DEBUGGER | {
 }
 CLI = FULL | {"clap"}
 MCP = CLI | {"rmcp", "tokio", "axum"}
-OBSERVED = MCP | {"egui", "eframe", "winit", "tauri", "zword-gui", "mimalloc"}
+OBSERVED = MCP | {"egui", "eframe", "winit", "tauri", "zda-gui", "mimalloc"}
 
 CASES = {
     "bare": set(),
@@ -92,7 +93,7 @@ def main():
         if not NATIVE.intersection(CASES[case]):
             extra |= packages & {"miniz_oxide"}
         missing = CASES[case] - actual
-        if "zword" not in packages or extra or missing:
+        if "zda" not in packages or extra or missing:
             print(f"{case} unexpected {sorted(extra)} missing {sorted(missing)}", file=sys.stderr)
             failed = True
         else:

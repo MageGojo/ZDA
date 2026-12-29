@@ -1,3 +1,4 @@
+// Modified by APIzero for ZDA. See NOTICE.
 use std::collections::{BTreeMap, BTreeSet, VecDeque};
 use std::ops::Range;
 
@@ -133,9 +134,9 @@ pub enum CandidateConfidence {
     RuntimeTable,
     SymbolTable,
     ImageEntry,
-    /// A start a user defined (`zword define-function`, MCP
+    /// A start a user defined (`zda define-function`, MCP
     /// define_function). Neither observed in the image nor inferred by
-    /// zword: stated by the user, and kept above every other confidence so
+    /// zda: stated by the user, and kept above every other confidence so
     /// the user's definition wins for its address.
     User,
 }
@@ -5591,7 +5592,7 @@ mod tests {
             }
         }
         let path = std::env::temp_dir().join(format!(
-            "zword-discovery-{}-{}",
+            "zda-discovery-{}-{}",
             std::process::id(),
             NEXT.fetch_add(1, Ordering::Relaxed)
         ));
@@ -5894,7 +5895,7 @@ mod tests {
         elf[80..84].copy_from_slice(&0x100_u32.to_le_bytes());
         elf.extend_from_slice(&code);
         let path =
-            std::env::temp_dir().join(format!("zword-discovery-thumb-it-{}", std::process::id()));
+            std::env::temp_dir().join(format!("zda-discovery-thumb-it-{}", std::process::id()));
         fs::write(&path, elf).unwrap();
         let image = Image::open(&path).unwrap();
         fs::remove_file(path).unwrap();
@@ -6091,7 +6092,7 @@ mod tests {
 
     #[test]
     fn real_artifact_smoke() {
-        let Some(path) = std::env::var_os("ZWORD_DISCOVERY_SAMPLE") else {
+        let Some(path) = std::env::var_os("ZDA_DISCOVERY_SAMPLE") else {
             return;
         };
         let image = Image::open(Path::new(&path)).unwrap();
@@ -6219,7 +6220,7 @@ mod tests {
         use crate::raw_firmware::{RawFirmwareView, ViewSegment};
         static NEXT: AtomicUsize = AtomicUsize::new(0);
         let path = std::env::temp_dir().join(format!(
-            "zword-raw-{label}-{}-{}",
+            "zda-raw-{label}-{}-{}",
             std::process::id(),
             NEXT.fetch_add(1, Ordering::Relaxed)
         ));
@@ -6507,7 +6508,7 @@ mod tests {
         assert!(candidates.contains(&0x40), "{candidates:x?}");
         assert!(!candidates.contains(&0xa0), "{candidates:x?}");
         use crate::raw_firmware::{RawFirmwareView, ViewSegment};
-        let path = std::env::temp_dir().join(format!("zword-raw-noscan-{}", std::process::id()));
+        let path = std::env::temp_dir().join(format!("zda-raw-noscan-{}", std::process::id()));
         fs::write(&path, &code).unwrap();
         let view = RawFirmwareView {
             keil: None,

@@ -1,4 +1,5 @@
-//! Library signatures through the `zword` CLI and the `zword-mcp` server:
+// Modified by APIzero for ZDA. See NOTICE.
+//! Library signatures through the `zda` CLI and the `zda-mcp` server:
 //! a set is applied to a binary without symbols, its names show at read
 //! time in other answers and resolve as names, and clearing removes them.
 //!
@@ -13,7 +14,7 @@ use std::{
 };
 
 use serde_json::{Value, json};
-use zword::libsig::format::{
+use zda::libsig::format::{
     Arch, Mask, SetHeader, SigSet, Signature, apply_masks, masked_hash, write,
 };
 
@@ -72,13 +73,13 @@ fn set() -> SigSet {
     }
 }
 
-fn zword(store: &Path, args: &[&str]) -> Value {
-    let output = Command::new(env!("CARGO_BIN_EXE_zword"))
+fn zda(store: &Path, args: &[&str]) -> Value {
+    let output = Command::new(env!("CARGO_BIN_EXE_zda"))
         .args(args)
         .arg("--store")
         .arg(store)
         .answer()
-        .expect("running zword");
+        .expect("running zda");
     let stdout = String::from_utf8_lossy(&output.stdout);
     assert!(
         output.status.success(),
@@ -105,15 +106,15 @@ fn applied_signatures_name_functions_in_later_answers() {
     let (binary, set_file) = inputs(&scratch.0.join("inputs"));
     let binary = binary.to_str().unwrap();
 
-    let before = zword(&store, &["decompile", binary, "0x1000"]);
+    let before = zda(&store, &["decompile", binary, "0x1000"]);
     let id = before["binary_id"].as_str().unwrap().to_owned();
     let before_text = before["pseudocode"].as_str().unwrap().to_owned();
     assert!(before_text.contains("sub_1010"), "{before}");
     assert!(before.get("library_signatures").is_none(), "{before}");
-    let matches = zword(&store, &["libsig-matches", &id]);
+    let matches = zda(&store, &["libsig-matches", &id]);
     assert_eq!(matches["status"], "not_applied", "{matches}");
 
-    let applied = zword(
+    let applied = zda(
         &store,
         &[
             "libsig-apply",
@@ -132,7 +133,7 @@ fn applied_signatures_name_functions_in_later_answers() {
     );
 
     // decompile prints the library name for the placeholder.
-    let after = zword(&store, &["decompile", &id, "0x1000"]);
+    let after = zda(&store, &["decompile", &id, "0x1000"]);
     let text = after["pseudocode"].as_str().unwrap();
     assert!(text.contains("lib_mix"), "{after}");
     assert!(!text.contains("sub_1010"), "{after}");
@@ -144,15 +145,15 @@ fn applied_signatures_name_functions_in_later_answers() {
     assert_eq!(text.lines().count(), before_text.lines().count());
 
     // The name resolves, and find_function lists it.
-    let by_name = zword(&store, &["decompile", &id, "lib_mix"]);
+    let by_name = zda(&store, &["decompile", &id, "lib_mix"]);
     assert_eq!(by_name["library_match"]["address"], "0x1010", "{by_name}");
     assert!(
         by_name["library_match"].get("library_match").is_none(),
         "{by_name}"
     );
-    let alias = zword(&store, &["callers", &id, "__lib_mix"]);
+    let alias = zda(&store, &["callers", &id, "__lib_mix"]);
     assert_eq!(alias["library_match"]["address"], "0x1010", "{alias}");
-    let found = zword(&store, &["find-function", &id, "lib_mix"]);
+    let found = zda(&store, &["find-function", &id, "lib_mix"]);
     assert_eq!(
         found["signature_matches"]["rows"][0]["address"], "0x1010",
         "{found}"
@@ -170,14 +171,14 @@ fn applied_signatures_name_functions_in_later_answers() {
             .is_none(),
         "{found}"
     );
-    let at = zword(&store, &["function-at", &id, "0x1012"]);
+    let at = zda(&store, &["function-at", &id, "0x1012"]);
     assert!(at.to_string().contains("\"library_match\""), "{at}");
 
-    // Without annotations the answer is zword's own.
-    let raw = zword(&store, &["decompile", &id, "0x1000", "--no-annotations"]);
+    // Without annotations the answer is zda's own.
+    let raw = zda(&store, &["decompile", &id, "0x1000", "--no-annotations"]);
     assert_eq!(raw["pseudocode"].as_str().unwrap(), before_text);
 
-    let listed = zword(
+    let listed = zda(
         &store,
         &["libsig-matches", &id, "--min-confidence", "medium"],
     );
@@ -186,9 +187,9 @@ fn applied_signatures_name_functions_in_later_answers() {
     assert_eq!(listed["rows"][0]["set"], "libdemo");
 
     // Clearing removes the names; the revision moves on.
-    let cleared = zword(&store, &["libsig-apply", &id, "--clear"]);
+    let cleared = zda(&store, &["libsig-apply", &id, "--clear"]);
     assert_eq!(cleared["revision"], 2, "{cleared}");
-    let after_clear = zword(&store, &["decompile", &id, "0x1000"]);
+    let after_clear = zda(&store, &["decompile", &id, "0x1000"]);
     assert_eq!(after_clear["pseudocode"].as_str().unwrap(), before_text);
     assert!(after_clear.get("library_signatures").is_none());
 }
@@ -198,9 +199,9 @@ fn a_damaged_applied_revision_is_reported_not_shown() {
     let scratch = fixtures::Scratch::new("libsig-damaged");
     let store = scratch.0.join("store");
     let (binary, set_file) = inputs(&scratch.0.join("inputs"));
-    let before = zword(&store, &["decompile", binary.to_str().unwrap(), "0x1000"]);
+    let before = zda(&store, &["decompile", binary.to_str().unwrap(), "0x1000"]);
     let id = before["binary_id"].as_str().unwrap().to_owned();
-    zword(
+    zda(
         &store,
         &[
             "libsig-apply",
@@ -220,7 +221,7 @@ fn a_damaged_applied_revision_is_reported_not_shown() {
     let mut bytes = std::fs::read(&revision).unwrap();
     bytes[5] ^= 1;
     std::fs::write(&revision, bytes).unwrap();
-    let after = zword(&store, &["decompile", &id, "0x1000"]);
+    let after = zda(&store, &["decompile", &id, "0x1000"]);
     assert_eq!(after["library_signatures"]["status"], "failed", "{after}");
     assert_eq!(
         after["pseudocode"].as_str().unwrap(),
@@ -235,21 +236,21 @@ fn the_generator_reads_objects_and_refuses_damaged_input() {
     std::fs::create_dir_all(&scratch.0).unwrap();
     let object = scratch.0.join("object.o");
     std::fs::write(&object, fixtures::elf64_relocatable()).unwrap();
-    let built = zword(&store, &["libsig-build", object.to_str().unwrap()]);
+    let built = zda(&store, &["libsig-build", object.to_str().unwrap()]);
     assert_eq!(built["status"], "complete", "{built}");
     let junk = scratch.0.join("junk.a");
     std::fs::write(&junk, b"!<arch>\nthis is not a member header").unwrap();
-    let built = zword(&store, &["libsig-build", junk.to_str().unwrap()]);
+    let built = zda(&store, &["libsig-build", junk.to_str().unwrap()]);
     let row = &built["sets"][0];
     assert!(
         row["status"] == "failed" || row["status"] == "unsupported",
         "{built}"
     );
-    let listed = zword(&store, &["libsig-build", "--list"]);
+    let listed = zda(&store, &["libsig-build", "--list"]);
     assert!(listed["sets"].is_array(), "{listed}");
 }
 
-/// A newline-delimited JSON-RPC session with a `zword-mcp` child.
+/// A newline-delimited JSON-RPC session with a `zda-mcp` child.
 struct Server {
     child: std::process::Child,
     reader: BufReader<std::process::ChildStdout>,
@@ -258,9 +259,9 @@ struct Server {
 
 impl Server {
     fn start(store: &Path, import_root: &Path) -> Self {
-        let mut child = Command::new(env!("CARGO_BIN_EXE_zword-mcp"))
+        let mut child = Command::new(env!("CARGO_BIN_EXE_zda-mcp"))
             .args(
-                std::env::var("ZWORD_TEST_MCP_ARGS")
+                std::env::var("ZDA_TEST_MCP_ARGS")
                     .unwrap_or_default()
                     .split_whitespace(),
             )
@@ -272,7 +273,7 @@ impl Server {
             .stdout(Stdio::piped())
             .stderr(Stdio::null())
             .spawn()
-            .expect("starting zword-mcp");
+            .expect("starting zda-mcp");
         let reader = BufReader::new(child.stdout.take().unwrap());
         let mut server = Self {
             child,
@@ -347,7 +348,7 @@ fn the_mcp_tools_apply_list_and_show_signatures() {
     let store = scratch.0.join("store");
     let inputs_dir = scratch.0.join("inputs");
     inputs(&inputs_dir);
-    zword::libsig::stored::save_set(&store, &set()).unwrap();
+    zda::libsig::stored::save_set(&store, &set()).unwrap();
     let mut server = Server::start(&store, &inputs_dir);
     let before = server.call(
         "decompile",

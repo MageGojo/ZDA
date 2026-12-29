@@ -1,3 +1,4 @@
+// Modified by APIzero for ZDA. See NOTICE.
 //! C++ class recovery (batch 10b, track `cpp`).
 //!
 //! What the image states about its C++ classes is read as observed

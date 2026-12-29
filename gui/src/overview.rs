@@ -1,4 +1,5 @@
 // theme-lint: 0
+// Modified by APIzero for ZDA. See NOTICE.
 //! Binary overview: entry point, segments, imports and exports.
 //!
 //! Everything here is observed metadata read from the file's own tables:
@@ -7,7 +8,7 @@
 //! `read_pe_imports` / `read_pe_exports` for PE. Rows are plain text from
 //! the file. Newer engines add dyld linkage (sources, flags, the stubs and
 //! slots an import is bound into) and PE export addresses; every such field
-//! is optional, so an older `zword-mcp` gives the earlier, plainer rows.
+//! is optional, so an older `zda-mcp` gives the earlier, plainer rows.
 
 mod columns;
 pub use columns::*;
@@ -686,7 +687,7 @@ impl SymbolPage {
                         (Some(rva), None) => {
                             row.detail = Some(format!("IAT RVA 0x{rva:x}"));
                             row.hint = Some(
-                                "This engine gives no image base; a newer zword-mcp makes the IAT slot openable."
+                                "This engine gives no image base; a newer zda-mcp makes the IAT slot openable."
                                     .into(),
                             );
                         }
@@ -706,7 +707,7 @@ impl SymbolPage {
                         Some(address) => row.address = Some(address),
                         None => {
                             row.hint = Some(
-                                "This engine gives only the RVA; a newer zword-mcp gives the address to open."
+                                "This engine gives only the RVA; a newer zda-mcp gives the address to open."
                                     .into(),
                             )
                         }
@@ -2441,16 +2442,16 @@ mod tests {
         assert!(mixed.rows[1].hint.is_some());
     }
 
-    /// Against a real zword-mcp (ZWORD_GUI_MCP, ZWORD_GUI_STORE,
-    /// ZWORD_GUI_SAMPLE): the overview's replies parse, and with a newer
+    /// Against a real zda-mcp (ZDA_GUI_MCP, ZDA_GUI_STORE,
+    /// ZDA_GUI_SAMPLE): the overview's replies parse, and with a newer
     /// engine every import it can open lands in a declared section, stubs in
     /// a stub section, and PE exports other than forwarders are openable.
     #[test]
     fn live_engine_overview_points_into_the_image() {
         let (Ok(executable), Ok(base_store), Ok(sample)) = (
-            std::env::var("ZWORD_GUI_MCP"),
-            std::env::var("ZWORD_GUI_STORE"),
-            std::env::var("ZWORD_GUI_SAMPLE"),
+            std::env::var("ZDA_GUI_MCP"),
+            std::env::var("ZDA_GUI_STORE"),
+            std::env::var("ZDA_GUI_SAMPLE"),
         ) else {
             eprintln!("skipped: no real MCP fixture");
             return;

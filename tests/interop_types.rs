@@ -1,4 +1,5 @@
-//! Prototypes of a Ghidra export reach `decompile` through the `zword` CLI,
+// Modified by APIzero for ZDA. See NOTICE.
+//! Prototypes of a Ghidra export reach `decompile` through the `zda` CLI,
 //! labelled as imported; saved types a user or a debug file stated are never
 //! replaced; prototypes with unknown types stay text; and a binary without
 //! imports gets none of the import fields.
@@ -21,7 +22,7 @@ use ask_again::Answer as _;
 mod fixtures;
 
 fn run(store: &Path, args: &[&str]) -> Value {
-    let mut command = Command::new(env!("CARGO_BIN_EXE_zword"));
+    let mut command = Command::new(env!("CARGO_BIN_EXE_zda"));
     command.args(args);
     // The fixture carries DWARF, which a decompile loads by default. These
     // tests are about prototypes from an export; where they want the DWARF
@@ -33,7 +34,7 @@ fn run(store: &Path, args: &[&str]) -> Value {
         .arg("--store")
         .arg(store)
         .answer()
-        .expect("running zword");
+        .expect("running zda");
     let stdout = String::from_utf8_lossy(&output.stdout);
     assert!(
         output.status.success(),
@@ -55,7 +56,7 @@ fn fixture(into: &Path) -> PathBuf {
 
 /// A Ghidra export of the fixture: `process` (0x1175) renamed and typed by
 /// its user with Ghidra's spellings, `other` typed with a type the file
-/// does not define, and a function start zword's index does not have.
+/// does not define, and a function start zda's index does not have.
 fn ghidra_xml(binary_id: &str, other: &str, prototype: &str) -> String {
     let other = other.trim_start_matches("0x");
     format!(
@@ -142,7 +143,7 @@ fn an_imported_prototype_is_applied_and_labelled() {
     assert_eq!(types["prototypes"]["stated"], 3, "{imported:#}");
     assert_eq!(types["prototypes"]["promoted"], 1);
     assert_eq!(types["prototypes"]["kept_as_text"], 2);
-    // A signature is saved only where zword has a function to show it on.
+    // A signature is saved only where zda has a function to show it on.
     assert_eq!(imported["skipped"]["type_no_function"], 1, "{imported:#}");
     assert_eq!(
         imported["skipped_examples"]["type_no_function"][0]["address"],

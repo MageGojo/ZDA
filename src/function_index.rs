@@ -1,3 +1,4 @@
+// Modified by APIzero for ZDA. See NOTICE.
 //! A persisted function and name index for one native image.
 //!
 //! The index is built once per binary from function discovery and from the
@@ -1612,7 +1613,7 @@ fn obsolete_macho_index(
 }
 
 /// Whether this is the index of a little-endian ELF32 ARM relocatable
-/// object built before zword laid such objects out (`elf_rel`): the object
+/// object built before zda laid such objects out (`elf_rel`): the object
 /// was read as it is stored, discovery was unsupported and no function was
 /// indexed. An index built from the laid-out image carries the layout's
 /// warning, so it is not built again.
@@ -1624,7 +1625,7 @@ fn unlaid_arm32_object_index(path: &Path, header: &FunctionIndexHeader) -> bool 
         || header
             .warnings
             .iter()
-            .any(|warning| warning.contains("laid out by zword"))
+            .any(|warning| warning.contains("laid out by zda"))
     {
         return false;
     }
@@ -1663,7 +1664,7 @@ fn unlaid_vita_index(path: &Path, header: &FunctionIndexHeader) -> bool {
         && !header
             .warnings
             .iter()
-            .any(|warning| warning.contains("laid out by zword"))
+            .any(|warning| warning.contains("laid out by zda"))
         && path.parent().is_some_and(|directory| {
             matches!(
                 crate::vita::probe_file(&directory.join("input.bin")),

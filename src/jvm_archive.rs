@@ -1,3 +1,4 @@
+// Modified by APIzero for ZDA. See NOTICE.
 //! Class inventory in central-directory order for JVM sweeps.
 
 use std::{
@@ -378,7 +379,7 @@ mod tests {
         }
 
         let directory = std::env::temp_dir().join(format!(
-            "zword-jvm-inventory-{}-{}",
+            "zda-jvm-inventory-{}-{}",
             std::process::id(),
             SystemTime::now()
                 .duration_since(SystemTime::UNIX_EPOCH)?

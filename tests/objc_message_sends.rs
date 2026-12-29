@@ -1,3 +1,4 @@
+// Modified by APIzero for ZDA. See NOTICE.
 //! Objective-C message sends in `callers`, `xrefs` and `decompile`, on
 //! synthetic Mach-O images (arm64 and x86-64) laid out by hand from
 //! objc4's `objc-runtime-new.h` and `<mach-o/loader.h>`, `<mach-o/nlist.h>`.
@@ -347,7 +348,7 @@ impl Drop for Scratch {
 fn scratch(name: &str) -> Scratch {
     let dir = std::env::temp_dir().join(
         format!(
-            "zword-objc-sends-{name}-{}-{:?}",
+            "zda-objc-sends-{name}-{}-{:?}",
             std::process::id(),
             std::time::SystemTime::now()
         )
@@ -357,15 +358,15 @@ fn scratch(name: &str) -> Scratch {
     Scratch(dir)
 }
 
-fn zword(store: &Path, args: &[&str]) -> Value {
+fn zda(store: &Path, args: &[&str]) -> Value {
     // args: the command, "--", then the positional arguments.
-    let output = Command::new(env!("CARGO_BIN_EXE_zword"))
+    let output = Command::new(env!("CARGO_BIN_EXE_zda"))
         .arg(args[0])
         .args(["--detail", "full", "--budget-ms", "60000", "--store"])
         .arg(store)
         .args(&args[1..])
         .output()
-        .expect("running zword");
+        .expect("running zda");
     let stdout = String::from_utf8_lossy(&output.stdout);
     serde_json::from_str(stdout.trim()).unwrap_or_else(|error| {
         panic!(
@@ -376,12 +377,12 @@ fn zword(store: &Path, args: &[&str]) -> Value {
 }
 
 fn text(store: &Path, path: &str, function: &str) -> String {
-    let output = Command::new(env!("CARGO_BIN_EXE_zword"))
+    let output = Command::new(env!("CARGO_BIN_EXE_zda"))
         .args(["decompile", "--text", "--budget-ms", "60000", "--store"])
         .arg(store)
         .args(["--", path, function])
         .output()
-        .expect("running zword");
+        .expect("running zda");
     String::from_utf8_lossy(&output.stdout).into_owned()
 }
 
@@ -424,10 +425,10 @@ fn check(name: &str, bytes: Vec<u8>, arm: bool) {
     // callers of -[Foo doThing:with:]: the self sends reach it by the
     // class of self; the send to an unknown receiver may reach it; the
     // super send and the send to an allocated Base reach Base's method.
-    if std::env::var_os("ZWORD_OBJC_SENDS_PRINT").is_some() {
+    if std::env::var_os("ZDA_OBJC_SENDS_PRINT").is_some() {
         eprintln!("{}", text(&store, &path, "-[Foo run]"));
     }
-    let answer = zword(&store, &["callers", "--", &path, "-[Foo doThing:with:]"]);
+    let answer = zda(&store, &["callers", "--", &path, "-[Foo doThing:with:]"]);
     let listed = sends(&answer);
     assert_eq!(answer["callers"][0]["address"], hexa(IMP_RUN), "{answer}");
     assert_eq!(answer["callers"][0]["via"], "objc_message_send", "{answer}");
@@ -457,14 +458,14 @@ fn check(name: &str, bytes: Vec<u8>, arm: bool) {
     assert_eq!(summary["truncated"], false, "{summary}");
 
     // -[Sub doThing:with:]: self of Foo may be a Sub.
-    let answer = zword(&store, &["callers", "--", &path, "-[Sub doThing:with:]"]);
+    let answer = zda(&store, &["callers", "--", &path, "-[Sub doThing:with:]"]);
     let listed = sends(&answer);
     let row = site(&listed, self_send).unwrap_or_else(|| panic!("{answer}"));
     assert_eq!(row["confidence"], "receiver_class_known");
     assert!(row["basis"].as_str().unwrap().contains("subclass"), "{row}");
 
     // +[Foo create]: the class object from the class reference.
-    let answer = zword(&store, &["callers", "--", &path, "+[Foo create]"]);
+    let answer = zda(&store, &["callers", "--", &path, "+[Foo create]"]);
     let listed = sends(&answer);
     let row = site(&listed, create).unwrap_or_else(|| panic!("{answer}"));
     assert_eq!(row["confidence"], "receiver_class_known", "{row}");
@@ -473,7 +474,7 @@ fn check(name: &str, bytes: Vec<u8>, arm: bool) {
 
     if arm {
         // -[Base doThing:with:]: super from Foo, and an allocated Base.
-        let answer = zword(&store, &["callers", "--", &path, "-[Base doThing:with:]"]);
+        let answer = zda(&store, &["callers", "--", &path, "-[Base doThing:with:]"]);
         let listed = sends(&answer);
         let row = site(&listed, 0x1160).unwrap_or_else(|| panic!("{answer}"));
         assert_eq!(row["receiver"]["kind"], "super", "{row}");
@@ -487,7 +488,7 @@ fn check(name: &str, bytes: Vec<u8>, arm: bool) {
     }
 
     // xrefs lists the same sends after the encoded references.
-    let answer = zword(&store, &["xrefs", "--", &path, "-[Foo doThing:with:]"]);
+    let answer = zda(&store, &["xrefs", "--", &path, "-[Foo doThing:with:]"]);
     assert_eq!(answer["by_kind"]["objc_message_send"], 3, "{answer}");
     let rows = answer["references"].as_array().unwrap();
     assert!(
@@ -544,7 +545,7 @@ fn functions_that_are_no_method_have_no_message_send_edges() {
     let path = dir.0.join("plain.dylib");
     std::fs::write(&path, arm64()).unwrap();
     let store = dir.0.join("store");
-    let answer = zword(
+    let answer = zda(
         &store,
         &["callers", "--", path.to_str().unwrap(), "objc_msgSend"],
     );

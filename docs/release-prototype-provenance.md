@@ -1,3 +1,4 @@
+<!-- Modified by APIzero for ZDA. See NOTICE. -->
 # Release provenance for the embedded prototype tables
 
 This review covers the Windows and POSIX tables at revision
@@ -8,7 +9,7 @@ dependency inventory.
 
 ## What the tables retain
 
-[The generator](../src/bin/zword-protogen.rs) maps declarations to encoded
+[The generator](../src/bin/zda-protogen.rs) maps declarations to encoded
 symbols, typedef names and type structure, parameter names, calling conventions,
 variadic and return attributes, and normalized declaration header names. Export
 names and forwarders contribute lookup names. Generation discards header
@@ -16,7 +17,7 @@ comments, macro definitions, function bodies and structure layouts. The generato
 uses typedefs and macro expansion from the preprocessing environment. The
 stored header records the declaration's origin.
 
-Run `cargo run --locked --bin zword-protogen -- dump` to recover each row's ID,
+Run `cargo run --locked --bin zda-protogen -- dump` to recover each row's ID,
 family, declaration header and rendered declaration. The checked-in
 [Windows table](../src/decompile/protos/win32.rs) and
 [POSIX table](../src/decompile/protos/libc.rs) also retain manual and alias flags.

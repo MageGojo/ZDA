@@ -1,4 +1,5 @@
 // theme-lint: 0
+// Modified by APIzero for ZDA. See NOTICE.
 //! The facts card of a global: what the engine says of it (`resolve_data`)
 //! and how many references the index has (`xrefs`), each fact marked
 //! observed or inferred.
@@ -278,11 +279,11 @@ struct Source {
 }
 
 fn source_id() -> egui::Id {
-    egui::Id::unique("zword.global_card.source")
+    egui::Id::unique("zda.global_card.source")
 }
 
 fn cards_id() -> egui::Id {
-    egui::Id::unique("zword.global_card.cards")
+    egui::Id::unique("zda.global_card.cards")
 }
 
 /// Publish the active tab's worker, open binary and open function for the

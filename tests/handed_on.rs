@@ -1,3 +1,4 @@
+// Modified by APIzero for ZDA. See NOTICE.
 //! Results that callers hand on (`tests/fixtures/handed_on`) or ignore
 //! (`tests/fixtures/caller_gaps`): `decompile` and a sweep answer alike, and a
 //! result some caller may read is shown.
@@ -63,14 +64,14 @@ fn compare(fixture: &str, functions: &[(&str, bool)]) {
     let input = input.to_str().unwrap();
     let scratch = fixtures::Scratch::new(fixture);
     let export = scratch.0.join("sweep.tsv");
-    let output = Command::new(env!("CARGO_BIN_EXE_zword"))
+    let output = Command::new(env!("CARGO_BIN_EXE_zda"))
         .args(["sweep-export", input, "--output"])
         .arg(&export)
         .arg("--store")
         .arg(scratch.0.join("sweep"))
         .args(["--workers", "2"])
         .output()
-        .expect("running zword sweep-export");
+        .expect("running zda sweep-export");
     assert!(
         output.status.success(),
         "{}",
@@ -78,11 +79,11 @@ fn compare(fixture: &str, functions: &[(&str, bool)]) {
     );
     let rows = fs::read_to_string(&export).unwrap();
     for &(name, void) in functions {
-        let output = Command::new(env!("CARGO_BIN_EXE_zword"))
+        let output = Command::new(env!("CARGO_BIN_EXE_zda"))
             .args(["decompile", input, name, "--store"])
             .arg(scratch.0.join("one"))
             .answer()
-            .expect("running zword decompile");
+            .expect("running zda decompile");
         assert!(
             output.status.success(),
             "{name}: {}",

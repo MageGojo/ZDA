@@ -1,3 +1,4 @@
+// Modified by APIzero for ZDA. See NOTICE.
 //! File-backed Windows exception continuations are reachable with a different
 //! entry state. Keep their blocks detached from the ordinary function CFG.
 
@@ -1331,17 +1332,17 @@ mod tests {
     /// `benchmarks/results/handlers-batch9/scripts/eh_report.py` tabulates
     /// these rows and looks each callback up among them.
     #[test]
-    #[ignore = "measures a real stored sweep: set ZWORD_EH_STORE, _BINARY, _SWEEP and _OUT"]
+    #[ignore = "measures a real stored sweep: set ZDA_EH_STORE, _BINARY, _SWEEP and _OUT"]
     fn exception_evidence_of_a_stored_sweep() {
         use std::io::Write as _;
         let variable = |name: &str| {
             std::env::var(name).unwrap_or_else(|_| panic!("set {name} to run this measurement"))
         };
-        let store = variable("ZWORD_EH_STORE");
-        let binary = variable("ZWORD_EH_BINARY");
-        let sweep = variable("ZWORD_EH_SWEEP");
+        let store = variable("ZDA_EH_STORE");
+        let binary = variable("ZDA_EH_BINARY");
+        let sweep = variable("ZDA_EH_SWEEP");
         let root = std::path::Path::new(&store);
-        let file = std::fs::File::create(variable("ZWORD_EH_OUT")).unwrap();
+        let file = std::fs::File::create(variable("ZDA_EH_OUT")).unwrap();
         let mut out = std::io::BufWriter::new(file);
         let mut offset = 0;
         loop {

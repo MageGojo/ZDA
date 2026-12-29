@@ -1,3 +1,4 @@
+// Modified by APIzero for ZDA. See NOTICE.
 //! Measurement of why functions of a stored sweep finished partial.
 //!
 //! This is not a pass/fail fixture. It reads a real store named by the
@@ -91,7 +92,7 @@ fn live_unknowns(
             found.push((name, u64::from_str_radix(address, 16).ok()));
         }
     }
-    if std::env::var_os("ZWORD_CAUSES_TEXT").is_some() && !found.is_empty() {
+    if std::env::var_os("ZDA_CAUSES_TEXT").is_some() && !found.is_empty() {
         eprintln!(
             "==== {:#x}\n{}",
             output.ir.entry,
@@ -102,15 +103,15 @@ fn live_unknowns(
 }
 
 #[test]
-#[ignore = "measures a real stored sweep: set ZWORD_CAUSES_STORE, _BINARY, _SWEEP and _OUT"]
+#[ignore = "measures a real stored sweep: set ZDA_CAUSES_STORE, _BINARY, _SWEEP and _OUT"]
 fn partial_causes_of_a_stored_sweep() {
     let variable = |name: &str| {
         std::env::var(name).unwrap_or_else(|_| panic!("set {name} to run this measurement"))
     };
-    let store = variable("ZWORD_CAUSES_STORE");
-    let binary = variable("ZWORD_CAUSES_BINARY");
-    let sweep = variable("ZWORD_CAUSES_SWEEP");
-    let out = variable("ZWORD_CAUSES_OUT");
+    let store = variable("ZDA_CAUSES_STORE");
+    let binary = variable("ZDA_CAUSES_BINARY");
+    let sweep = variable("ZDA_CAUSES_SWEEP");
+    let out = variable("ZDA_CAUSES_OUT");
     let root = Path::new(&store);
 
     let mut statuses = BTreeMap::<String, usize>::new();
@@ -458,7 +459,7 @@ fn partial_causes_of_a_stored_sweep() {
         writeln!(report, "{group}: {}", list.join(" ")).unwrap();
     }
     std::fs::write(&out, &report).unwrap();
-    if let Ok(path) = std::env::var("ZWORD_CAUSES_ROWS") {
+    if let Ok(path) = std::env::var("ZDA_CAUSES_ROWS") {
         std::fs::write(path, &rows).unwrap();
     }
     eprintln!("{report}");

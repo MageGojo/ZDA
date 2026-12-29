@@ -1,10 +1,11 @@
 // theme-lint: 0
+// Modified by APIzero for ZDA. See NOTICE.
 //! Report UI failures even on Windows builds without a console.
 use std::io::{self, Write};
 use std::path::{Path, PathBuf};
 use std::time::{SystemTime, UNIX_EPOCH};
 
-use zword_gui::paths;
+use zda_gui::paths;
 
 pub fn message(text: &str) {
     eprintln!("{text}");
@@ -49,7 +50,7 @@ fn report(base: Option<&Path>, location: &str, reason: &str) -> String {
         Some(Ok(path)) => format!("A crash log was saved to\n{}", path.display()),
         _ => "The crash log could not be saved in the application profile.".to_owned(),
     };
-    format!("Zword encountered an unexpected error. Unsaved changes may be lost.\n\n{detail}")
+    format!("ZDA encountered an unexpected error. Unsaved changes may be lost.\n\n{detail}")
 }
 
 fn log(base: &Path, location: &str, reason: &str) -> io::Result<PathBuf> {
@@ -72,7 +73,7 @@ fn log(base: &Path, location: &str, reason: &str) -> io::Result<PathBuf> {
         std::env::consts::ARCH
     )?;
     writeln!(file, "Unix time {} s\n{location}", time.as_secs())?;
-    writeln!(file, "{}", zword_gui::theme::text::display_label(reason))?;
+    writeln!(file, "{}", zda_gui::theme::text::display_label(reason))?;
     writeln!(file, "{}", std::backtrace::Backtrace::force_capture())?;
     Ok(path)
 }

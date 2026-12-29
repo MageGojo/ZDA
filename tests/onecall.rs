@@ -1,4 +1,5 @@
-//! The one-call agent tools through the `zword` binary, each from an empty
+// Modified by APIzero for ZDA. See NOTICE.
+//! The one-call agent tools through the `zda` binary, each from an empty
 //! store and given only a file path, and the run-to-completion sweep.
 //!
 //! Expected addresses, sizes, and call sites are the literals documented in
@@ -10,7 +11,7 @@
 //! "preparing"`, or `refinement` on a decompile answer), the test FAILS
 //! and the message gives `budget_ms` and `elapsed_ms`: the machine was
 //! loaded, and the fix is to run the test again, not to accept less.
-//! `ZWORD_TEST_TOLERATE_LOAD=1` is for a machine that is known to be busy
+//! `ZDA_TEST_TOLERATE_LOAD=1` is for a machine that is known to be busy
 //! (a developer running other builds): the tests then check that such a
 //! reply is the explicit budget signal and repeat the call a bounded
 //! number of times, and every other assertion stays as it is. It must not
@@ -46,14 +47,14 @@ const SHAPED: [&str; 7] = [
 /// Run one command against `store`. Returns success and the JSON it printed.
 /// A one-call command prints its full answer unless `args` name a detail:
 /// these tests check provenance the brief default leaves out.
-fn zword(store: &Path, args: &[&str]) -> (bool, Value) {
+fn zda(store: &Path, args: &[&str]) -> (bool, Value) {
     let full = SHAPED.contains(&args[0]) && !args.contains(&"--detail");
-    zword_as(store, args, full)
+    zda_as(store, args, full)
 }
 
-/// As `zword`, adding `--detail full` only when `full` is set.
-fn zword_as(store: &Path, args: &[&str], full: bool) -> (bool, Value) {
-    let mut command = Command::new(env!("CARGO_BIN_EXE_zword"));
+/// As `zda`, adding `--detail full` only when `full` is set.
+fn zda_as(store: &Path, args: &[&str], full: bool) -> (bool, Value) {
+    let mut command = Command::new(env!("CARGO_BIN_EXE_zda"));
     command.args(args);
     if full {
         command.args(["--detail", "full"]);
@@ -62,7 +63,7 @@ fn zword_as(store: &Path, args: &[&str], full: bool) -> (bool, Value) {
         .arg("--store")
         .arg(store)
         .output()
-        .expect("running zword");
+        .expect("running zda");
     let stdout = String::from_utf8_lossy(&output.stdout);
     if stdout.trim().is_empty() {
         return (output.status.success(), Value::Null);
@@ -77,7 +78,7 @@ fn zword_as(store: &Path, args: &[&str], full: bool) -> (bool, Value) {
 }
 
 fn ok(store: &Path, args: &[&str]) -> Value {
-    let (success, value) = zword(store, args);
+    let (success, value) = zda(store, args);
     assert!(success, "{args:?} failed: {value}");
     value
 }
@@ -129,7 +130,7 @@ impl Cold {
 
 /// The answer to `args` on `store`, whose first reply was `result`. A
 /// `preparing` reply fails the test ([`default_budget_ended`]). With
-/// `ZWORD_TEST_TOLERATE_LOAD=1` it must be the explicit budget signal
+/// `ZDA_TEST_TOLERATE_LOAD=1` it must be the explicit budget signal
 /// (never an answer with less in it), and the repeat it names continues
 /// from the saved work on the same store. Only such a reply is repeated:
 /// anything else goes to the caller's assertions as it is.
@@ -156,14 +157,14 @@ const MAX_BUDGET_REPEATS: usize = 16;
 /// Whether a call that ran out of its default budget is repeated instead
 /// of failing its test (see the file header).
 fn tolerate_load() -> bool {
-    std::env::var_os("ZWORD_TEST_TOLERATE_LOAD").is_some_and(|value| value == "1")
+    std::env::var_os("ZDA_TEST_TOLERATE_LOAD").is_some_and(|value| value == "1")
 }
 
 /// A call made with the default budget answered with `signal`, a reply's
 /// statement that the budget ended before the work did: the `preparing`
 /// block of a `preparing` reply, or the `refinement` block of a decompile
 /// answer whose second pass did not run. That fails the test, with the
-/// budget and the time taken. With `ZWORD_TEST_TOLERATE_LOAD=1` it passes
+/// budget and the time taken. With `ZDA_TEST_TOLERATE_LOAD=1` it passes
 /// when the signal is truthful: it names the bound, a budget of at most the
 /// default (the MCP server takes a wait for another call's index build off
 /// it), and a time that is not under that budget.
@@ -179,7 +180,7 @@ fn default_budget_ended(signal: &Value, reply: &Value) {
         tolerate_load(),
         "a call with the default budget did not finish within it (budget_ms {budget}, \
          elapsed_ms {elapsed}): the machine was likely loaded while this test ran. Run the \
-         test again. ZWORD_TEST_TOLERATE_LOAD=1 repeats such a call instead of failing.\n\
+         test again. ZDA_TEST_TOLERATE_LOAD=1 repeats such a call instead of failing.\n\
          reply: {reply}"
     );
 }
@@ -187,7 +188,7 @@ fn default_budget_ended(signal: &Value, reply: &Value) {
 /// The result of `call`, a call with the default budget whose reply `reply`
 /// reads from it. A reply that says the budget ended, before the answer or
 /// before a decompile's second pass, fails the test
-/// ([`default_budget_ended`]). With `ZWORD_TEST_TOLERATE_LOAD=1` the call is
+/// ([`default_budget_ended`]). With `ZDA_TEST_TOLERATE_LOAD=1` the call is
 /// made again, as in [`past_the_budget`].
 fn held<T>(mut call: impl FnMut() -> T, reply: impl Fn(&T) -> Value) -> T {
     let mut repeats = 0;
@@ -210,20 +211,20 @@ fn held<T>(mut call: impl FnMut() -> T, reply: impl Fn(&T) -> Value) -> T {
     }
 }
 
-/// `zword`, held to the default budget.
-fn held_zword(store: &Path, args: &[&str]) -> (bool, Value) {
-    held(|| zword(store, args), |(_, value)| value.clone())
+/// `zda`, held to the default budget.
+fn held_zda(store: &Path, args: &[&str]) -> (bool, Value) {
+    held(|| zda(store, args), |(_, value)| value.clone())
 }
 
-/// `zword` without a detail that `args` do not name, held to the default
+/// `zda` without a detail that `args` do not name, held to the default
 /// budget.
 fn held_as_is(store: &Path, args: &[&str]) -> (bool, Value) {
-    held(|| zword_as(store, args, false), |(_, value)| value.clone())
+    held(|| zda_as(store, args, false), |(_, value)| value.clone())
 }
 
 /// `ok`, held to the default budget.
 fn held_ok(store: &Path, args: &[&str]) -> Value {
-    let (success, value) = held_zword(store, args);
+    let (success, value) = held_zda(store, args);
     assert!(success, "{args:?} failed: {value}");
     value
 }
@@ -504,7 +505,7 @@ fn six_tasks_answer_in_one_call_from_a_cold_store_on_elf() {
     // The code segment has bytes no function covers, the file header first.
     assert_eq!(wide["references_state"], "partial");
     assert_eq!(
-        cold.cold("find-string", &["Hello, zword", "--exact"])["total"],
+        cold.cold("find-string", &["Hello, zda", "--exact"])["total"],
         0
     );
     assert_eq!(
@@ -585,7 +586,7 @@ fn brief_answers_are_full_answers_with_keys_left_out() {
         let full_store = cold.store(&format!("brief-full-{index}"));
         let brief_store = cold.store(&format!("brief-brief-{index}"));
         let full = held_ok(&full_store, &[&args[..], &["--detail", "full"]].concat());
-        let (_, brief) = held_zword(&brief_store, &[&args[..], &["--detail", "brief"]].concat());
+        let (_, brief) = held_zda(&brief_store, &[&args[..], &["--detail", "brief"]].concat());
         let (_, default) = held_as_is(&brief_store, &args);
         assert_eq!(brief, default, "{case:?}: brief is the default");
         assert_eq!(brief["status"], full["status"], "{case:?}: {brief}");
@@ -662,7 +663,7 @@ fn brief_answers_are_full_answers_with_keys_left_out() {
         full["decompilation"]["line_count"]
     );
     // --text prints the same text.
-    let output = Command::new(env!("CARGO_BIN_EXE_zword"))
+    let output = Command::new(env!("CARGO_BIN_EXE_zda"))
         .args([
             "decompile",
             &cold.binary_id,
@@ -703,7 +704,7 @@ fn six_tasks_answer_in_one_call_from_a_cold_store_on_pe() {
             .contains(&json!("pe_export")),
         "{found}"
     );
-    let (_, brief) = zword_as(
+    let (_, brief) = zda_as(
         &cold.store("store-find-function-pe_helper"),
         &["find-function", &cold.path, "pe_helper"],
         false,
@@ -1145,18 +1146,18 @@ fn sweep_run_all_stops_at_a_time_budget_and_resumes_to_completion() {
     assert_eq!(slice["pending"], 0);
 
     // Bounds and flag combinations are rejected before any work.
-    let (success, value) = zword(
+    let (success, value) = zda(
         &store,
         &["sweep-run", &id, &sweep_id, "--all", "--workers", "0"],
     );
     assert!(!success, "{value}");
     assert!(value["message"].as_str().unwrap().contains("workers"));
-    let (success, _) = zword(
+    let (success, _) = zda(
         &store,
         &["sweep-run", &id, &sweep_id, "--all", "--workers", "65"],
     );
     assert!(!success);
-    let (success, _) = zword(
+    let (success, _) = zda(
         &store,
         &[
             "sweep-run",
@@ -1168,13 +1169,13 @@ fn sweep_run_all_stops_at_a_time_budget_and_resumes_to_completion() {
         ],
     );
     assert!(!success);
-    let (success, _) = zword(
+    let (success, _) = zda(
         &store,
         &["sweep-run", &id, &sweep_id, "--all", "--time-budget", "-1"],
     );
     assert!(!success);
     // The run options need --all.
-    let (success, _) = zword(&store, &["sweep-run", &id, &sweep_id, "--workers", "2"]);
+    let (success, _) = zda(&store, &["sweep-run", &id, &sweep_id, "--workers", "2"]);
     assert!(!success);
 }
 
@@ -1183,7 +1184,7 @@ fn hostile_paths_queries_and_inputs_fail_explicitly_and_stay_bounded() {
     let cold = Cold::new("onecall-hostile", &onecall_fixtures::elf(fixtures::elf64()));
     let store = cold.store("store");
     let failed = |args: &[&str]| {
-        let (success, value) = held_zword(&store, args);
+        let (success, value) = held_zda(&store, args);
         assert!(!success, "{args:?} must fail: {value}");
         assert_eq!(value["status"], "error", "{value}");
         value["message"].as_str().unwrap().to_owned()
@@ -1270,7 +1271,7 @@ fn hostile_paths_queries_and_inputs_fail_explicitly_and_stay_bounded() {
         "decompile",
     ] {
         // Nothing was produced, so the command exits non-zero (issue #11).
-        let (success, result) = held_zword(&store, &[command, junk.to_str().unwrap(), "0x1000"]);
+        let (success, result) = held_zda(&store, &[command, junk.to_str().unwrap(), "0x1000"]);
         assert!(!success, "{command} must exit non-zero: {result}");
         assert_eq!(result["status"], "unsupported", "{command}: {result}");
     }
@@ -1292,7 +1293,7 @@ fn hostile_paths_queries_and_inputs_fail_explicitly_and_stay_bounded() {
             vec!["find-string", path, "Hello"],
             vec!["decompile", path, "0x400100"],
         ] {
-            let (_, value) = zword(&store, &args);
+            let (_, value) = zda(&store, &args);
             assert!(
                 value["status"].is_string(),
                 "mutation {index} {args:?} printed no status: {value}"
@@ -1447,7 +1448,7 @@ fn one_call_tools_leave_saved_artifacts_and_their_ids_byte_identical() {
     }
 }
 
-/// A newline-delimited JSON-RPC session with a `zword-mcp` child over stdio.
+/// A newline-delimited JSON-RPC session with a `zda-mcp` child over stdio.
 struct Server {
     child: std::process::Child,
     reader: BufReader<std::process::ChildStdout>,
@@ -1467,13 +1468,13 @@ impl Server {
         extra: &[&str],
         state: Option<&Path>,
     ) -> Self {
-        let mut command = Command::new(env!("CARGO_BIN_EXE_zword-mcp"));
+        let mut command = Command::new(env!("CARGO_BIN_EXE_zda-mcp"));
         if let Some(state) = state {
-            command.env("ZWORD_STATE_DIR", state);
+            command.env("ZDA_STATE_DIR", state);
         }
         let mut child = command
             .args(
-                std::env::var("ZWORD_TEST_MCP_ARGS")
+                std::env::var("ZDA_TEST_MCP_ARGS")
                     .unwrap_or_default()
                     .split_whitespace(),
             )
@@ -1486,7 +1487,7 @@ impl Server {
             .stdout(Stdio::piped())
             .stderr(Stdio::null())
             .spawn()
-            .expect("starting zword-mcp");
+            .expect("starting zda-mcp");
         let reader = BufReader::new(child.stdout.take().unwrap());
         let mut server = Self {
             child,
@@ -1688,7 +1689,7 @@ fn the_first_mcp_decompile_of_a_fresh_store_answers_as_later_ones() {
     )
     .unwrap();
     // The address, found in another store.
-    let (found, answer) = zword(
+    let (found, answer) = zda(
         &scratch.0.join("lookup"),
         &["find-function", file.to_str().unwrap(), "use_shape"],
     );
@@ -1706,7 +1707,7 @@ fn the_first_mcp_decompile_of_a_fresh_store_answers_as_later_ones() {
     let mut first = text_payload(&server.call("decompile", arguments.clone()));
     // The first answer is the later ones: one that says its budget ended
     // before the second pass (`refinement`) fails the test here. With
-    // ZWORD_TEST_TOLERATE_LOAD=1 such an answer must say so truthfully and
+    // ZDA_TEST_TOLERATE_LOAD=1 such an answer must say so truthfully and
     // have none of the pending detail, and the repeat it asks for is held
     // to every assertion below, as an answer without `refinement` is.
     let mut repeats = 0;
@@ -1774,7 +1775,7 @@ fn a_spent_budget_marks_the_first_mcp_decompile_answer() {
         &file,
     )
     .unwrap();
-    let (found, answer) = zword(
+    let (found, answer) = zda(
         &scratch.0.join("lookup"),
         &["find-function", file.to_str().unwrap(), "use_shape"],
     );
@@ -1872,7 +1873,7 @@ fn the_retry_of_a_pending_mcp_decompile_answer_is_answered_anew() {
         &file,
     )
     .unwrap();
-    let (found, answer) = zword(
+    let (found, answer) = zda(
         &scratch.0.join("lookup"),
         &["find-function", file.to_str().unwrap(), "use_shape"],
     );
@@ -1905,7 +1906,7 @@ fn the_retry_of_a_pending_mcp_decompile_answer_is_answered_anew() {
     // The retry, verbatim, delivers the detail on the first repeat. It runs
     // with the default budget, so a reply that says the budget ended fails
     // the test as in every other default-budget call (and is repeated only
-    // with ZWORD_TEST_TOLERATE_LOAD=1).
+    // with ZDA_TEST_TOLERATE_LOAD=1).
     let mut later = text_payload(&server.call("decompile", retry["arguments"].clone()));
     let mut repeats = 0;
     while later["status"] == "preparing" || later.get("refinement").is_some() {
@@ -2463,7 +2464,7 @@ fn read_decompilation_has_bounded_default_and_wide_opt_in() {
     assert_eq!(too_many["isError"], true, "{too_many}");
 }
 
-/// A streamable HTTP MCP session with a `zword-mcp --listen` child. Each
+/// A streamable HTTP MCP session with a `zda-mcp --listen` child. Each
 /// request is one HTTP/1.1 exchange on its own connection.
 struct HttpSession {
     address: std::net::SocketAddr,
@@ -2472,7 +2473,7 @@ struct HttpSession {
 }
 
 /// The bearer token the HTTP test server is started with.
-const HTTP_TOKEN: &str = "zword-test-token-0123456789abcdef0123456789abcdef";
+const HTTP_TOKEN: &str = "zda-test-token-0123456789abcdef0123456789abcdef";
 
 /// One HTTP/1.1 response: status, lower-case headers, and the body.
 fn http_post(
@@ -2640,9 +2641,9 @@ fn stdio_and_http_clients_read_correctly_while_a_background_sweep_runs() {
     let store = scratch.0.join("store");
 
     // The HTTP server reports its port on stderr.
-    let mut http = Command::new(env!("CARGO_BIN_EXE_zword-mcp"))
+    let mut http = Command::new(env!("CARGO_BIN_EXE_zda-mcp"))
         .args(
-            std::env::var("ZWORD_TEST_MCP_ARGS")
+            std::env::var("ZDA_TEST_MCP_ARGS")
                 .unwrap_or_default()
                 .split_whitespace(),
         )
@@ -2650,12 +2651,12 @@ fn stdio_and_http_clients_read_correctly_while_a_background_sweep_runs() {
         .arg(&store)
         .arg("--import-root")
         .arg(&import_root)
-        .env("ZWORD_MCP_HTTP_TOKEN", HTTP_TOKEN)
+        .env("ZDA_MCP_HTTP_TOKEN", HTTP_TOKEN)
         .stdin(Stdio::null())
         .stdout(Stdio::null())
         .stderr(Stdio::piped())
         .spawn()
-        .expect("starting zword-mcp --listen");
+        .expect("starting zda-mcp --listen");
     struct Kill(std::process::Child);
     impl Drop for Kill {
         fn drop(&mut self) {
@@ -2689,7 +2690,7 @@ fn stdio_and_http_clients_read_correctly_while_a_background_sweep_runs() {
             address,
             &[(
                 "Authorization",
-                "Bearer zword-test-token-wrong-0123456789abcdef0123"
+                "Bearer zda-test-token-wrong-0123456789abcdef0123"
             )],
             initialize
         )
@@ -2825,7 +2826,7 @@ fn find_function_marks_a_data_symbol_as_not_code() {
     )
     .unwrap();
     let cold = Cold::new("onecall-data-symbol", &bytes);
-    let (_, brief) = zword_as(
+    let (_, brief) = zda_as(
         &cold.store("store-brief"),
         &["find-function", &cold.path, "_msg"],
         false,
@@ -2843,7 +2844,7 @@ fn find_function_marks_a_data_symbol_as_not_code() {
     );
 
     // decompile refuses the address, as the row says it would.
-    let (_, refused) = zword_as(
+    let (_, refused) = zda_as(
         &cold.store("store-brief"),
         &["decompile", &cold.path, "0x8008"],
         false,

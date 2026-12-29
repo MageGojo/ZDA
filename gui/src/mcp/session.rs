@@ -1,4 +1,5 @@
 // theme-lint: 0
+// Modified by APIzero for ZDA. See NOTICE.
 //! Owner-local session discovery and authenticated MCP transport.
 
 use std::fs::{self, File};
@@ -123,7 +124,7 @@ impl DiscoveryError {
             ),
             io::ErrorKind::InvalidData => (
                 "Session folder is not private",
-                "Zword trusts only a session folder that you own and no one else can read."
+                "ZDA trusts only a session folder that you own and no one else can read."
                     .to_owned(),
             ),
             io::ErrorKind::PermissionDenied => ("Session folder cannot be read", raw),
@@ -198,12 +199,12 @@ fn looks_like_path(text: &str) -> bool {
 
 pub fn find_session(id: &str) -> io::Result<SessionEntry> {
     if !valid_session_id(id) {
-        return Err(invalid("Invalid Zword session ID."));
+        return Err(invalid("Invalid ZDA session ID."));
     }
     let directory = session_directory().ok_or_else(|| {
         io::Error::new(
             io::ErrorKind::NotFound,
-            "Zword state directory is unavailable.",
+            "ZDA state directory is unavailable.",
         )
     })?;
     platform::check_directory(&directory)?;
@@ -211,7 +212,7 @@ pub fn find_session(id: &str) -> io::Result<SessionEntry> {
     if !platform::process_is_current_user(entry.pid) {
         return Err(io::Error::new(
             io::ErrorKind::NotFound,
-            "Zword session process is unavailable.",
+            "ZDA session process is unavailable.",
         ));
     }
     Ok(entry)
@@ -231,7 +232,7 @@ fn session_directory() -> Option<PathBuf> {
             .map(PathBuf::from)
             .filter(|path| platform::local_path(path))
     };
-    let state = absolute_env("ZWORD_STATE_DIR").or_else(|| {
+    let state = absolute_env("ZDA_STATE_DIR").or_else(|| {
         #[cfg(windows)]
         let base = absolute_env("LOCALAPPDATA");
         #[cfg(target_os = "macos")]
@@ -239,7 +240,7 @@ fn session_directory() -> Option<PathBuf> {
         #[cfg(all(unix, not(target_os = "macos")))]
         let base = absolute_env("XDG_STATE_HOME")
             .or_else(|| absolute_env("HOME").map(|path| path.join(".local/state")));
-        base.map(|path| path.join("zword"))
+        base.map(|path| path.join("zda"))
     });
     state.map(|path| path.join("sessions"))
 }
@@ -280,7 +281,7 @@ fn read_entry(directory: &Path, id: &str) -> io::Result<SessionEntry> {
         .read_to_end(&mut bytes)?;
     if bytes.len() as u64 > REGISTRY_LIMIT {
         return Err(invalid(
-            "Zword session registry entry exceeds its size limit.",
+            "ZDA session registry entry exceeds its size limit.",
         ));
     }
     parse_entry(directory, id, &bytes)
@@ -288,7 +289,7 @@ fn read_entry(directory: &Path, id: &str) -> io::Result<SessionEntry> {
 
 fn parse_entry(directory: &Path, id: &str, bytes: &[u8]) -> io::Result<SessionEntry> {
     let mut record: SessionRecord = serde_json::from_slice(bytes)
-        .map_err(|_| invalid("Invalid Zword session registry entry."))?;
+        .map_err(|_| invalid("Invalid ZDA session registry entry."))?;
     if record.protocol_version != 1
         || record.session_id != id
         || record.pid == 0
@@ -297,7 +298,7 @@ fn parse_entry(directory: &Path, id: &str, bytes: &[u8]) -> io::Result<SessionEn
         || record.token_path != token_path(directory, id)
     {
         return Err(invalid(
-            "Unexpected Zword session endpoint or credential location.",
+            "Unexpected ZDA session endpoint or credential location.",
         ));
     }
     record.clients.truncate(128);
@@ -330,12 +331,12 @@ pub(crate) struct Streams {
 
 pub(crate) fn connect(entry: &SessionEntry) -> io::Result<Streams> {
     if !lower_hex(entry.session_id.as_bytes(), 24) {
-        return Err(invalid("Invalid Zword session ID."));
+        return Err(invalid("Invalid ZDA session ID."));
     }
     platform::check_directory(&entry.directory)?;
     let current = read_entry(&entry.directory, &entry.session_id)?;
     if current.pid != entry.pid || current.started_unix_ms != entry.started_unix_ms {
-        return Err(invalid("Zword session registry changed."));
+        return Err(invalid("ZDA session registry changed."));
     }
     platform::connect(&current)
 }
@@ -353,7 +354,7 @@ fn authenticate(stream: &mut (impl Read + Write), entry: &SessionEntry) -> io::R
     let token = &mut request[HEADER.len()..HEADER.len() + TOKEN_BYTES];
     token_file.read_exact(token)?;
     if token_file.read(&mut [0; 1])? != 0 || !lower_hex(token, TOKEN_BYTES) {
-        return Err(invalid("Invalid Zword session credential."));
+        return Err(invalid("Invalid ZDA session credential."));
     }
     stream.write_all(&request)?;
     stream.flush()?;
@@ -361,13 +362,13 @@ fn authenticate(stream: &mut (impl Read + Write), entry: &SessionEntry) -> io::R
     stream.read_exact(&mut response).map_err(|_| {
         io::Error::new(
             io::ErrorKind::PermissionDenied,
-            "Zword session authentication did not complete.",
+            "ZDA session authentication did not complete.",
         )
     })?;
     if &response != b"OK\n" {
         return Err(io::Error::new(
             io::ErrorKind::PermissionDenied,
-            "Zword session authentication was refused.",
+            "ZDA session authentication was refused.",
         ));
     }
     Ok(())
@@ -392,7 +393,7 @@ mod tests {
 
     #[test]
     fn registry_rejects_redirected_endpoints_and_credentials() {
-        let directory = std::env::temp_dir().join("zword-test/sessions");
+        let directory = std::env::temp_dir().join("zda-test/sessions");
         let id = "a".repeat(24);
         let safe = json!({
             "protocol_version": 1,
@@ -419,7 +420,7 @@ mod tests {
             ("transport", json!("tcp")),
             (
                 "endpoint",
-                json!(r"\\another-host\pipe\zword-mcp-session-aaaaaaaaaaaaaaaaaaaaaaaa"),
+                json!(r"\\another-host\pipe\zda-mcp-session-aaaaaaaaaaaaaaaaaaaaaaaa"),
             ),
             ("token_path", json!(directory.join("different.token"))),
             ("session_id", json!("b".repeat(24))),
@@ -433,12 +434,12 @@ mod tests {
 
     #[test]
     fn discovery_errors_keep_the_folder_on_its_own_line() {
-        let directory = Path::new("/private/tmp/zword/sessions");
+        let directory = Path::new("/private/tmp/zda/sessions");
         let long = io::Error::new(
             io::ErrorKind::InvalidInput,
             format!(
-                "The Zword session folder {} is too long for a local socket (120 bytes, limit 103). \
-                 Set ZWORD_STATE_DIR to a shorter absolute folder.",
+                "The ZDA session folder {} is too long for a local socket (120 bytes, limit 103). \
+                 Set ZDA_STATE_DIR to a shorter absolute folder.",
                 directory.display()
             ),
         );
@@ -448,18 +449,16 @@ mod tests {
         assert!(
             error
                 .detail
-                .starts_with("The Zword session folder is too long")
+                .starts_with("The ZDA session folder is too long")
         );
         let text = io::Error::from(error.clone()).to_string();
         assert_eq!(DiscoveryError::parse(&text), error);
         assert_eq!(
             DiscoveryError::parse(&text).path.as_deref(),
-            Some("/private/tmp/zword/sessions")
+            Some("/private/tmp/zda/sessions")
         );
-        let private = DiscoveryError::from_io(
-            &invalid("Zword session directory is not private."),
-            directory,
-        );
+        let private =
+            DiscoveryError::from_io(&invalid("ZDA session directory is not private."), directory);
         assert_eq!(private.title, "Session folder is not private");
         assert_eq!(DiscoveryError::parse(&private.to_string()), private);
         // Any other one-line message is the detail under a plain title.
@@ -467,7 +466,7 @@ mod tests {
         assert_eq!(plain.title, "Sessions could not be listed");
         assert_eq!(plain.detail, "Permission denied (os error 13)");
         assert_eq!(plain.path, None);
-        assert!(looks_like_path(r"C:\Users\a\zword\sessions"));
-        assert!(!looks_like_path("Set ZWORD_STATE_DIR."));
+        assert!(looks_like_path(r"C:\Users\a\zda\sessions"));
+        assert!(!looks_like_path("Set ZDA_STATE_DIR."));
     }
 }

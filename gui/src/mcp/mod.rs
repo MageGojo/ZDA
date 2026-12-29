@@ -1,4 +1,5 @@
 // theme-lint: 0
+// Modified by APIzero for ZDA. See NOTICE.
 //! The MCP boundary to the engine. Nothing outside this module knows the
 //! wire format; the rest of the GUI uses the typed requests and replies in
 //! [`tools`].

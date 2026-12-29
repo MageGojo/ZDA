@@ -1,3 +1,4 @@
+// Modified by APIzero for ZDA. See NOTICE.
 //! In-place selection of one dyld shared cache image.
 //!
 //! The default `select` of a cache given by path publishes the same
@@ -485,7 +486,7 @@ pub(crate) fn address_mapping(files: &DyldFiles, image_index: u64) -> Result<Val
         "header_file_offset": inspection.header_file_offset.map(|offset| format!("0x{offset:x}")),
         "segments": segments,
         "note": "Observed from the cache's mappings and the image's load commands. Every \
-                 address zword reports for this binary_id is this unslid VM address; the slide \
+                 address zda reports for this binary_id is this unslid VM address; the slide \
                  the loader picks at run time is not in the cache files, so slid = unslid + \
                  runtime slide. Pointers are decoded to unslid targets from slide info.",
     }))
@@ -642,7 +643,7 @@ mod windows_acl_tests {
     fn in_place_records_are_private_under_readable_parent() -> Result<()> {
         let base =
             PathBuf::from(std::env::var_os("LOCALAPPDATA").context("LOCALAPPDATA")?).join(format!(
-                "zword-dyld-record-private-{}-{:x}",
+                "zda-dyld-record-private-{}-{:x}",
                 std::process::id(),
                 std::time::SystemTime::now()
                     .duration_since(std::time::UNIX_EPOCH)?

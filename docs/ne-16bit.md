@@ -1,6 +1,7 @@
+<!-- Modified by APIzero for ZDA. See NOTICE. -->
 # 16-bit NE modules
 
-Zword opens 16-bit NE (New Executable) modules, the format of Windows 3.x
+ZDA opens 16-bit NE (New Executable) modules, the format of Windows 3.x
 and OS/2 1.x programs and libraries, as an image. It follows their code
 from the entry point, lifts it to IR and prints pseudocode through the same
 pipeline as the other native formats. LE and LX stay unsupported.
@@ -9,7 +10,7 @@ pipeline as the other native formats. LE and LX stay unsupported.
 
 NE is segmented: code lives in segments of up to 64 KiB, and the header's
 entry point is a `CS:IP` pair whose high word is a segment number (from 1).
-Zword gives each segment its own 64 KiB window:
+ZDA gives each segment its own 64 KiB window:
 
 > offset `o` in segment number `n` is the address `(n << 16) | o`
 
@@ -79,7 +80,7 @@ register or 32-bit addressing.
 
 ## References
 
-The quick reference index (`zword xrefs`) records near calls and jumps in
+The quick reference index (`zda xrefs`) records near calls and jumps in
 their windows and, for each internal far pointer a relocation record
 patches, a `data_address` reference from the patched place to the target,
 attributed to no function. 16-bit memory displacements and immediates are
@@ -89,10 +90,10 @@ index (`xref-build`) has no NE-specific rows.
 ## Usage
 
 ```bash
-zword inspect APP.EXE                          # NE layout and segment table
-zword decompile --entry APP.EXE                # the entry point
-zword decompile LIB.DLL 0x20000 --assume-entry # segment 2, offset 0
-zword xrefs APP.EXE 0x20000
+zda inspect APP.EXE                          # NE layout and segment table
+zda decompile --entry APP.EXE                # the entry point
+zda decompile LIB.DLL 0x20000 --assume-entry # segment 2, offset 0
+zda xrefs APP.EXE 0x20000
 cargo run --example decode_ne -- APP.EXE       # header dump and entry disassembly
 cargo run --example ne_relocs -- APP.EXE       # resolved far-pointer relocations
 ```

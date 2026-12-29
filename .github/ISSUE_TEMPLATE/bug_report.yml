@@ -1,16 +1,17 @@
+# Modified by APIzero for ZDA. See NOTICE.
 name: Bug report
 description: Wrong, missing or partial output, a crash, or a refused input
 body:
   - type: markdown
     attributes:
       value: |
-        Please check the [latest release](https://github.com/sai2fast/zword/releases/latest) first: a source build from an older commit may already be fixed.
+        Please check the current [main branch](https://github.com/MageGojo/ZDA/tree/main) and include the exact commit you tested.
   - type: input
     id: version
     attributes:
       label: Version
-      description: The first line of `zword --version` (or `zword-mcp --version`).
-      placeholder: zword 0.2.1 (commit 0123456789ab, x86_64-pc-windows-msvc)
+      description: The first line of `zda --version` (or `zda-mcp --version`).
+      placeholder: zda 0.2.6 (commit 0123456789ab, x86_64-pc-windows-msvc)
     validations:
       required: true
   - type: textarea

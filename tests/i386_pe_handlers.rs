@@ -1,3 +1,4 @@
+// Modified by APIzero for ZDA. See NOTICE.
 //! Code of 32-bit Windows functions that only an exception reaches: the
 //! answer for such a function is partial and names the code, which can then
 //! be asked for.
@@ -43,7 +44,7 @@ fn ask(
 ) -> serde_json::Value {
     let path = scratch.0.join("handler.exe");
     std::fs::write(&path, bytes).unwrap();
-    let output = Command::new(env!("CARGO_BIN_EXE_zword"))
+    let output = Command::new(env!("CARGO_BIN_EXE_zda"))
         .arg("decompile")
         .arg(&path)
         .arg(format!("0x{address:x}"))
@@ -51,7 +52,7 @@ fn ask(
         .arg(scratch.0.join("store"))
         .args(options)
         .answer()
-        .expect("running zword");
+        .expect("running zda");
     let error = String::from_utf8_lossy(&output.stderr);
     assert!(output.status.success(), "{error}");
     serde_json::from_slice(&output.stdout).expect("JSON output")

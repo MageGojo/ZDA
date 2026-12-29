@@ -1,3 +1,4 @@
+// Modified by APIzero for ZDA. See NOTICE.
 //! Entry point shared by every cargo-fuzz target.
 //!
 //! The targets run the same invariant checks as the in-tree mutation harness
@@ -23,10 +24,10 @@ use common::{Scratch, checks};
 use sha2::{Digest, Sha256};
 
 // Only the HTTP admission checks of the server's security module are
-// fuzzed; the rest of it is used by zword-mcp, not here.
+// fuzzed; the rest of it is used by zda-mcp, not here.
 #[cfg(unix)]
 #[allow(dead_code)]
-#[path = "../../src/bin/zword_mcp/security.rs"]
+#[path = "../../src/bin/zda_mcp/security.rs"]
 mod production_http_security;
 
 struct State {
@@ -153,7 +154,7 @@ pub fn run_boundary(name: &str, data: &[u8]) {
 }
 
 fn fuzz_cli_paths(data: &[u8]) -> Result<(), String> {
-    use zword::{onecall, store};
+    use zda::{onecall, store};
 
     let scratch = Scratch::new("cli-paths");
     let imports = scratch.path().join("imports");
@@ -163,7 +164,7 @@ fn fuzz_cli_paths(data: &[u8]) -> Result<(), String> {
     // The sentinel makes this a nonempty store before admission. Keep
     // it private even when the Windows temporary folder is shared.
     #[cfg(windows)]
-    zword::windows_path_trust::windows_profile::create_private_directory(&store_root)
+    zda::windows_path_trust::windows_profile::create_private_directory(&store_root)
         .map_err(|error| error.to_string())?;
     #[cfg(unix)]
     let builder = {
@@ -280,7 +281,7 @@ fn fuzz_cli_paths(data: &[u8]) -> Result<(), String> {
 }
 
 fn fuzz_store_fault(data: &[u8]) -> Result<(), String> {
-    use zword::store;
+    use zda::store;
 
     fn write_staged(path: &Path, bytes: &[u8]) -> Result<(), String> {
         use std::io::Write;

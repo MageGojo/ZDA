@@ -1,3 +1,4 @@
+// Modified by APIzero for ZDA. See NOTICE.
 //! In-place dyld image selection (the default `dyld-cache <cache> select`)
 //! against the full-copy mode (`--copy`), on synthetic caches written from
 //! Apple's published layouts (see `tests/dyld_builder`).
@@ -25,7 +26,7 @@ use serde_json::Value;
 
 fn scratch(name: &str) -> PathBuf {
     let dir = std::env::temp_dir().join(format!(
-        "zword-dyld-inplace-{name}-{}-{:?}",
+        "zda-dyld-inplace-{name}-{}-{:?}",
         std::process::id(),
         std::thread::current().id()
     ));
@@ -56,7 +57,7 @@ fn age(path: &Path) {
 }
 
 fn run(store: &Path, arguments: &[&str]) -> (bool, Value, String) {
-    let output = Command::new(env!("CARGO_BIN_EXE_zword"))
+    let output = Command::new(env!("CARGO_BIN_EXE_zda"))
         .args(arguments)
         .arg("--store")
         .arg(store)
@@ -75,7 +76,7 @@ fn run(store: &Path, arguments: &[&str]) -> (bool, Value, String) {
     )
 }
 
-fn zword(store: &Path, arguments: &[&str]) -> Value {
+fn zda(store: &Path, arguments: &[&str]) -> Value {
     let (ok, value, stderr) = run(store, arguments);
     assert!(ok, "{arguments:?}: {stderr}");
     value
@@ -107,14 +108,14 @@ fn hex(value: u64) -> String {
 /// The function inventory of a full sweep and the pseudocode of every
 /// function in it, with nothing store- or run-specific.
 fn inventory_and_pseudocode(store: &Path, id: &str) -> (String, Value, Vec<(String, Value)>) {
-    let prepared = zword(store, &["sweep-prepare", id]);
+    let prepared = zda(store, &["sweep-prepare", id]);
     let sweep = prepared["sweep_id"].as_str().unwrap().to_owned();
-    let ran = zword(store, &["sweep-run", id, &sweep, "--all", "--workers", "1"]);
+    let ran = zda(store, &["sweep-run", id, &sweep, "--all", "--workers", "1"]);
     assert!(ran.to_string().contains("complete"), "{ran}");
     let mut rows = Vec::new();
     loop {
         let offset = rows.len().to_string();
-        let page = zword(
+        let page = zda(
             store,
             &[
                 "functions",
@@ -144,7 +145,7 @@ fn inventory_and_pseudocode(store: &Path, id: &str) -> (String, Value, Vec<(Stri
     let mut pseudocode = Vec::new();
     for row in &rows {
         let address = hex(row["address"].as_u64().unwrap());
-        let decompiled = zword(store, &["decompile", id, &address, "--budget-ms", "600000"]);
+        let decompiled = zda(store, &["decompile", id, &address, "--budget-ms", "600000"]);
         pseudocode.push((
             address,
             serde_json::json!({
@@ -175,11 +176,11 @@ fn in_place_selection_publishes_the_copy_view_without_storing_the_cache() {
         let in_place_store = dir.join("store-in-place");
         let copy_store = dir.join("store-copy");
 
-        let in_place = zword(
+        let in_place = zda(
             &in_place_store,
             &["dyld-cache", cache, "select", "--image", "libfoo"],
         );
-        let copied = zword(
+        let copied = zda(
             &copy_store,
             &["dyld-cache", cache, "select", "--image", "libfoo", "--copy"],
         );
@@ -200,7 +201,7 @@ fn in_place_selection_publishes_the_copy_view_without_storing_the_cache() {
         // The in-place store holds no cache file: only the descriptor and
         // the source records, far less than the cache itself.
         let cache_id = in_place["cache_binary_id"].as_str().unwrap();
-        assert!(zword::store::open_snapshot(&in_place_store, cache_id).is_err());
+        assert!(zda::store::open_snapshot(&in_place_store, cache_id).is_err());
         let stored = tree_bytes(&in_place_store);
         assert!(
             stored < cache_bytes / 4,
@@ -213,7 +214,7 @@ fn in_place_selection_publishes_the_copy_view_without_storing_the_cache() {
 
         // A repeated selection reuses the verification records on Unix;
         // Windows hashes again (its file identity cannot vouch).
-        let again = zword(
+        let again = zda(
             &in_place_store,
             &["dyld-cache", cache, "select", "--image", IMAGE1],
         );
@@ -252,7 +253,7 @@ fn in_place_selection_publishes_the_copy_view_without_storing_the_cache() {
             foo.1
         );
         // The one-call --image path selects in place too.
-        let direct = zword(
+        let direct = zda(
             &in_place_store,
             &["decompile", cache, "--image", "libfoo", "_bar"],
         );
@@ -266,7 +267,7 @@ fn in_place_selection_publishes_the_copy_view_without_storing_the_cache() {
 fn in_place_selection_reports_the_observed_address_mapping() {
     let dir = scratch("mapping");
     let main = write(&Spec::new(Arch::Arm64, Slide::V2), &dir);
-    let selected = zword(
+    let selected = zda(
         &dir.join("store"),
         &[
             "dyld-cache",
@@ -326,7 +327,7 @@ fn a_changed_or_moved_cache_file_is_reported_not_analysed() {
     let spec = Spec::new(Arch::Arm64e, Slide::V5).split();
     let main = write(&spec, &dir);
     let store = dir.join("store");
-    let selected = zword(
+    let selected = zda(
         &store,
         &[
             "dyld-cache",
@@ -418,7 +419,7 @@ fn a_changed_or_moved_cache_file_is_reported_not_analysed() {
     // A selection after a change pins the new bytes as another view.
     std::fs::write(&companion, &changed).unwrap();
     age(&companion);
-    let reselected = zword(
+    let reselected = zda(
         &store,
         &[
             "dyld-cache",
@@ -447,7 +448,7 @@ fn replace_preserving_size_and_mtime(path: &Path, bytes: &[u8]) {
 
 #[test]
 fn a_replaced_descriptor_resolves_its_own_image_even_when_sources_are_unchanged() {
-    use zword::{dyld_view, native_view::ImageSource};
+    use zda::{dyld_view, native_view::ImageSource};
 
     let dir = scratch("descriptor");
     let main = write(&Spec::new(Arch::Arm64e, Slide::V5), &dir);
@@ -476,12 +477,12 @@ fn a_replaced_descriptor_resolves_its_own_image_even_when_sources_are_unchanged(
 #[test]
 fn full_verification_rehashes_every_source_on_repeated_resolution() {
     use std::sync::atomic::Ordering;
-    use zword::{dyld_inplace, native_view::ImageSource, snapshot_verify::FULL_HASHES};
+    use zda::{dyld_inplace, native_view::ImageSource, snapshot_verify::FULL_HASHES};
 
     // Isolate the process-wide verification mode and hash counter.
-    if !std::env::var_os("ZWORD_FULL_VERIFY").is_some_and(|value| value == "1") {
+    if !std::env::var_os("ZDA_FULL_VERIFY").is_some_and(|value| value == "1") {
         let status = Command::new(std::env::current_exe().unwrap())
-            .env("ZWORD_FULL_VERIFY", "1")
+            .env("ZDA_FULL_VERIFY", "1")
             .args([
                 "--exact",
                 "full_verification_rehashes_every_source_on_repeated_resolution",
@@ -513,7 +514,7 @@ fn full_verification_rehashes_every_source_on_repeated_resolution() {
 /// the decoded symbols from the previous selection are still cached.
 #[test]
 fn reselecting_replaced_files_at_the_same_paths_uses_the_new_symbols() {
-    use zword::{discovery, dyld_inplace, native_view::ImageSource};
+    use zda::{discovery, dyld_inplace, native_view::ImageSource};
 
     let spec = Spec::new(Arch::Arm64e, Slide::V5);
     for (name, spec, suffix, address, before, after) in [

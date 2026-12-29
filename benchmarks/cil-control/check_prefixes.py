@@ -1,3 +1,4 @@
+# Modified by APIzero for ZDA. See NOTICE.
 """Cross-check CIL v6/v7 prefixes, transfer v2/v3, and executed .NET results."""
 import argparse
 from collections import Counter
@@ -97,7 +98,7 @@ def main():
     with TemporaryDirectory() as tmp:
         root = Path(tmp)
         samples = args.samples or generate_prefixes(root)
-        server = args.bin_dir / ("zword-mcp" + SUFFIX)
+        server = args.bin_dir / ("zda-mcp" + SUFFIX)
         mcp = Mcp(server, root / "ipc", samples, tools="core,bytecode",
                   extra=("--no-local-session",), client="cil-prefix-check")
         deadline = Timer(1800, mcp.p.kill)

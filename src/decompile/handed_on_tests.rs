@@ -1,10 +1,11 @@
+// Modified by APIzero for ZDA. See NOTICE.
 //! Results that callers hand on to callers of their own, one of which is
 //! entered by a jump (`tests/fixtures/handed_on`). Earlier releases printed
 //! `void` for a number, a pair or a `double` that the code behind that jump
 //! uses, in a function marked complete.
 //!
 //! What each function returns and who reads it is the source's to say
-//! (`handed_on.c`), never zword's output. `tests/fixtures/caller_gaps` is the
+//! (`handed_on.c`), never zda's output. `tests/fixtures/caller_gaps` is the
 //! other direction: results nobody reads, and code around the calls that
 //! hides it.
 

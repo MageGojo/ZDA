@@ -1,4 +1,5 @@
 // theme-lint: 0
+// Modified by APIzero for ZDA. See NOTICE.
 //! Locations and history: selecting functions, Back and Forward, jumps
 //! to addresses, Go to, Quick Open and the command palette, and bookmark
 //! targets.
@@ -902,7 +903,7 @@ mod tests {
         tab.state.view.as_mut().unwrap().selected_line = Some(4);
         tab.session.id = Some("b".repeat(24));
         let expected = format!(
-            "In Zword session {}, explain binary {} at 0x1000",
+            "In ZDA session {}, explain binary {} at 0x1000",
             "b".repeat(24),
             "a".repeat(64)
         );
@@ -994,7 +995,7 @@ mod tests {
             copied.as_deref(),
             Some(
                 format!(
-                    "In Zword session {}, explain binary {} at 0x1000.",
+                    "In ZDA session {}, explain binary {} at 0x1000.",
                     "b".repeat(24),
                     "a".repeat(64)
                 )

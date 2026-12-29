@@ -1,3 +1,4 @@
+// Modified by APIzero for ZDA. See NOTICE.
 //! Positional, bounded reads across every file of a dyld shared cache.
 //!
 //! A cache is a main file, optional subcache files listed by UUID in the main
@@ -1745,7 +1746,7 @@ mod sparse_tests {
 
     #[test]
     fn sparse_reader_matches_full_cache_for_covered_queries() {
-        let dir = std::env::temp_dir().join(format!("zword-sparse-reader-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("zda-sparse-reader-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
         std::fs::create_dir_all(&dir).unwrap();
         let built = builder::build(&Spec::new(Arch::Arm64e, Slide::V5).split().symbols_file());
@@ -1792,7 +1793,7 @@ mod sparse_tests {
     #[test]
     fn sparse_missing_image_path_is_an_error_with_source_offset() {
         let dir =
-            std::env::temp_dir().join(format!("zword-sparse-reader-gap-{}", std::process::id()));
+            std::env::temp_dir().join(format!("zda-sparse-reader-gap-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
         std::fs::create_dir_all(&dir).unwrap();
         let built = builder::build(&Spec::new(Arch::Arm64, Slide::V2));
@@ -1820,8 +1821,7 @@ mod sparse_tests {
 
     #[test]
     fn sparse_missing_stub_bytes_cannot_resolve_as_absent_stub() {
-        let dir =
-            std::env::temp_dir().join(format!("zword-sparse-stub-gap-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("zda-sparse-stub-gap-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
         std::fs::create_dir_all(&dir).unwrap();
         let built = builder::build(&Spec::new(Arch::Arm64, Slide::V2));
@@ -1844,7 +1844,7 @@ mod sparse_tests {
     #[test]
     fn sparse_foreign_targets_keep_covered_names_and_report_missing_target() {
         let dir =
-            std::env::temp_dir().join(format!("zword-sparse-foreign-gap-{}", std::process::id()));
+            std::env::temp_dir().join(format!("zda-sparse-foreign-gap-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
         std::fs::create_dir_all(&dir).unwrap();
         let built = builder::build(&Spec::new(Arch::Arm64, Slide::V2));
@@ -1875,10 +1875,8 @@ mod sparse_tests {
 
     #[test]
     fn sparse_stub_scan_keeps_covered_stub_when_another_target_is_missing() {
-        let dir = std::env::temp_dir().join(format!(
-            "zword-sparse-stub-target-gap-{}",
-            std::process::id()
-        ));
+        let dir =
+            std::env::temp_dir().join(format!("zda-sparse-stub-target-gap-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
         std::fs::create_dir_all(&dir).unwrap();
         let mut built = builder::build(&Spec::new(Arch::Arm64e, Slide::V5));

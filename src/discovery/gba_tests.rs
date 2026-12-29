@@ -1,3 +1,4 @@
+// Modified by APIzero for ZDA. See NOTICE.
 use std::collections::BTreeMap;
 
 use super::{arm_clobbers, arm_reads_flags, thumb_clobbers, thumb_reads_flags};
@@ -191,7 +192,7 @@ fn discovery_is_the_same_every_time() {
 /// in 256 of such data, so the scan asks for the matching POP.
 #[test]
 fn a_megabyte_of_noise_adds_few_functions() {
-    let path = std::env::temp_dir().join(format!("zword-gba-noise-{}.gba", std::process::id()));
+    let path = std::env::temp_dir().join(format!("zda-gba-noise-{}.gba", std::process::id()));
     let mut bytes = std::fs::read(
         std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures/gba/mixed.gba"),
     )
@@ -241,7 +242,7 @@ fn crafted(name: &str, size: usize, fill: impl FnOnce(&mut [u8])) -> Image {
     bytes[0xc0..0xc4].copy_from_slice(&0xe28f_0001_u32.to_le_bytes());
     bytes[0xc4..0xc8].copy_from_slice(&0xe12f_ff10_u32.to_le_bytes());
     fill(&mut bytes);
-    let path = std::env::temp_dir().join(format!("zword-gba-{name}-{}.gba", std::process::id()));
+    let path = std::env::temp_dir().join(format!("zda-gba-{name}-{}.gba", std::process::id()));
     std::fs::write(&path, bytes).unwrap();
     let image = Image::open(&path).unwrap();
     // The image holds its file open; a failure to remove it is harmless.

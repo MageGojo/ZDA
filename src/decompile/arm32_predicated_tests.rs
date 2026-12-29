@@ -1,8 +1,9 @@
+// Modified by APIzero for ZDA. See NOTICE.
 //! A32 loads, stores and calls under a condition, `BX` through a register
 //! and `STRD` (`arm32_ir::predicated`, semantic profile bit 60) through the
 //! pipeline, over `tests/fixtures/arm32_predicated` (see its README, which
 //! says how the same text is executed against the instructions).
-//! Expected values come from `forms.S` and the Arm ARM, never from zword's
+//! Expected values come from `forms.S` and the Arm ARM, never from zda's
 //! output.
 
 use crate::analysis::{AnalysisProfile, FunctionGraph, Limits, analyze_function_with_profile};

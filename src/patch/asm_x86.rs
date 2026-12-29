@@ -1,3 +1,4 @@
+// Modified by APIzero for ZDA. See NOTICE.
 //! x86-64 assembly for patches, on iced-x86's encoder.
 //!
 //! The text is parsed into operands; every iced-x86 `Code` of the mnemonic
@@ -566,7 +567,7 @@ fn parse_memory(
         return Ok(memory);
     }
     if base == Register::None && index == Register::None && segment == Register::None {
-        // A bare address: RIP-relative, as zword prints RIP-relative operands.
+        // A bare address: RIP-relative, as zda prints RIP-relative operands.
         if !(0..=i128::from(u64::MAX)).contains(&displacement) {
             return Err(invalid(format!("[{inner}]: not an address")));
         }
@@ -946,7 +947,7 @@ fn same(decoded: &Instruction, built: &Instruction) -> bool {
     true
 }
 
-/// MASM text of an instruction, as zword prints disassembly.
+/// MASM text of an instruction, as zda prints disassembly.
 fn text(instruction: &Instruction) -> String {
     let mut out = String::new();
     MasmFormatter::new().format(instruction, &mut out);
@@ -1180,7 +1181,7 @@ pub fn supported_codes() -> Vec<Code> {
     out
 }
 
-/// Texts of sample instructions of every supported code, as zword's
+/// Texts of sample instructions of every supported code, as zda's
 /// decoder prints them: each code with sample registers, memory operands,
 /// immediates and branch targets, built by iced-x86 and formatted after a
 /// decode. For the round-trip tests.

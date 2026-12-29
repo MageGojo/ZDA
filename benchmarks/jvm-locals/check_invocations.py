@@ -1,3 +1,4 @@
+# Modified by APIzero for ZDA. See NOTICE.
 """Compare Java verifier decisions with selected calls on self-built classes."""
 import argparse
 from collections import Counter
@@ -112,7 +113,7 @@ def main():
     args = p.parse_args()
     assert not args.report.exists() and __debug__
     javac, java, javap = (args.jdk_bin / (name + SUFFIX) for name in ("javac", "java", "javap"))
-    server = args.bin_dir / ("zword-mcp" + SUFFIX)
+    server = args.bin_dir / ("zda-mcp" + SUFFIX)
     source = HERE / "InvokeCases.java"
     with TemporaryDirectory(prefix="jvm-calls-") as tmp:
         root = Path(tmp)

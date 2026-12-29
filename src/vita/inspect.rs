@@ -1,3 +1,4 @@
+// Modified by APIzero for ZDA. See NOTICE.
 //! What `inspect` says of a Vita file: its headers, and for an unencrypted
 //! module its information, libraries and a page of its imports and exports.
 
@@ -15,7 +16,7 @@ use super::{Kind, MAX_INPUT_BYTES};
 #[derive(Debug, Clone, Serialize)]
 pub struct Page {
     pub container: &'static str,
-    /// `laid_out_on_analysis`: zword analyzes the module's derived image
+    /// `laid_out_on_analysis`: zda analyzes the module's derived image
     /// from a store. `partial`: so it does, but not every relocation or
     /// table row could be used (see `gaps`). `unsupported`: recognized and
     /// not loaded (an encrypted SELF). `malformed`: the headers or segments
@@ -104,11 +105,11 @@ pub struct Symbol {
     pub library: Option<String>,
     pub library_nid: String,
     pub nid: String,
-    /// The name zword gives it: library and NID, or the format's own name
+    /// The name zda gives it: library and NID, or the format's own name
     /// of a main export.
     pub name: String,
     /// The function, variable or import stub. For an imported variable the
-    /// address zword gives it, which the module does not have; none when it
+    /// address zda gives it, which the module does not have; none when it
     /// could not.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub address: Option<u32>,
@@ -225,7 +226,7 @@ pub fn inspect(path: &Path, offset: usize, limit: usize) -> Result<Option<Page>>
     let length = std::fs::metadata(path)?.len();
     if length > MAX_INPUT_BYTES {
         page.reason = Some(format!(
-            "the file is {length} bytes; zword reads PlayStation Vita modules of at most {} MiB",
+            "the file is {length} bytes; zda reads PlayStation Vita modules of at most {} MiB",
             MAX_INPUT_BYTES >> 20
         ));
         return Ok(Some(page));

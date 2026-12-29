@@ -1,4 +1,5 @@
 // theme-lint: 0
+// Modified by APIzero for ZDA. See NOTICE.
 //! The engine's pinned IR, SSA and HIR documents as listings.
 //!
 //! - IR: one row per effect, under a label row for each block, with a
@@ -37,7 +38,7 @@ pub fn show(ui: &mut Ui, document: &SemanticDocument) {
 /// filled, and scrolled into view when it changes. Returns the instruction
 /// a click selected.
 pub fn show_with(ui: &mut Ui, document: &SemanticDocument, selected: Option<u64>) -> Option<u64> {
-    let raw_id = Id::unique(("zword.semantic.raw", document.kind.label()));
+    let raw_id = Id::unique(("zda.semantic.raw", document.kind.label()));
     let mut raw = ui.data(|data| data.get_temp::<bool>(raw_id).unwrap_or(false));
     let listing = cached_listing(ui, document);
 
@@ -342,7 +343,7 @@ fn cached_listing(ui: &Ui, document: &SemanticDocument) -> Option<Arc<Listing>> 
         Some(pin) => format!("{}:{}", pin.artifact_id, pin.digest),
         None => format!("{:p}", document.lines.as_ptr()),
     };
-    let id = Id::unique(("zword.semantic.listing", document.kind.label()));
+    let id = Id::unique(("zda.semantic.listing", document.kind.label()));
     type Cached = (String, Option<Arc<Listing>>);
     if let Some((cached_key, listing)) = ui.data(|data| data.get_temp::<Arc<Cached>>(id)).as_deref()
         && *cached_key == key
@@ -1474,7 +1475,7 @@ fn indent(kind: RowKind) -> &'static str {
 /// Scroll to the selected instruction when the selection changed since the
 /// last frame (not when this pane's own click made it).
 fn scroll_target(ui: &Ui, kind: SemanticKind, selected: Option<u64>) -> Option<u64> {
-    let id = Id::unique(("zword.semantic.scrolled", kind.label()));
+    let id = Id::unique(("zda.semantic.scrolled", kind.label()));
     let last = ui.data(|data| data.get_temp::<Option<u64>>(id)).flatten();
     if last == selected {
         return None;
@@ -1484,7 +1485,7 @@ fn scroll_target(ui: &Ui, kind: SemanticKind, selected: Option<u64>) -> Option<u
 }
 
 fn remember_selection(ui: &Ui, kind: SemanticKind, selected: Option<u64>) {
-    let id = Id::unique(("zword.semantic.scrolled", kind.label()));
+    let id = Id::unique(("zda.semantic.scrolled", kind.label()));
     ui.data_mut(|data| data.insert_temp(id, selected));
 }
 

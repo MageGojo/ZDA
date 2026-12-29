@@ -1,6 +1,7 @@
+<!-- Modified by APIzero for ZDA. See NOTICE. -->
 # Mach-O loader fixups and arm64e pointer authentication
 
-zword decodes the writes dyld makes to a standalone Mach-O image when it
+zda decodes the writes dyld makes to a standalone Mach-O image when it
 loads it: rebases (pointers into the image itself), binds (pointers to
 imported symbols), and, on arm64e, the signing of authenticated pointers.
 The decoder is `src/macho_fixups.rs`; dyld shared cache slide info is

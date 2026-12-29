@@ -1,3 +1,4 @@
+// Modified by APIzero for ZDA. See NOTICE.
 // FFI: Windows Job Objects (CreateJobObjectW, SetInformationJobObject,
 // AssignProcessToJobObject, QueryInformationJobObject), SetErrorMode and
 // GlobalMemoryStatusEx; POSIX setrlimit, getrlimit, getppid and sysconf;
@@ -650,7 +651,7 @@ mod imp {
         // would spend seconds writing a dying worker's memory before the
         // parent learns that it died, so the worker also clears its
         // dumpable flag there. The BSDs honour RLIMIT_CORE=0.
-        #[cfg(any(zword_linux, zword_android))]
+        #[cfg(any(zda_linux, zda_android))]
         {
             // SAFETY: PR_SET_DUMPABLE takes an integer flag; no pointers.
             let dumpable = unsafe { libc::prctl(libc::PR_SET_DUMPABLE, 0 as libc::c_ulong) };
@@ -683,7 +684,7 @@ mod imp {
             set_limit!(notes, RLIMIT_AS, space, space);
         }
         // The kernel decides what RLIMIT_DATA counts, so a Linux build that
-        // takes the generic paths (zword_generic_unix) is known here too.
+        // takes the generic paths (zda_generic_unix) is known here too.
         #[cfg(not(any(
             target_os = "linux",
             target_os = "android",
@@ -713,7 +714,7 @@ mod imp {
     /// it has been reparented. FreeBSD also runs the watchdog, in case
     /// procctl is refused.
     fn die_with_parent(notes: &mut Vec<String>) {
-        #[cfg(any(zword_linux, zword_android))]
+        #[cfg(any(zda_linux, zda_android))]
         {
             // SAFETY: PR_SET_PDEATHSIG takes a signal number; no pointers.
             let death =
@@ -748,12 +749,12 @@ mod imp {
                 )
             });
         }
-        #[cfg(not(any(zword_linux, zword_android)))]
+        #[cfg(not(any(zda_linux, zda_android)))]
         {
             // SAFETY: getppid has no arguments and cannot fail.
             let parent = unsafe { libc::getppid() };
             let watch = std::thread::Builder::new()
-                .name("zword-parent-watch".to_owned())
+                .name("zda-parent-watch".to_owned())
                 .stack_size(64 * 1024)
                 .spawn(move || {
                     loop {

@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# Modified by APIzero for ZDA. See NOTICE.
 """Check real stdio calls against independently generated CLI pins on Linux."""
 import argparse
 from pathlib import Path
@@ -114,5 +115,5 @@ if __name__ == "__main__":
     parser.add_argument("corpus", type=Path)
     parser.add_argument("--before-cli-search", action="store_true")
     args = parser.parse_args()
-    with TemporaryDirectory(prefix="zword-dex-mcp-") as temp:
+    with TemporaryDirectory(prefix="zda-dex-mcp-") as temp:
         run(args.exe.resolve(), args.server.resolve(), args.corpus, Path(temp), not args.before_cli_search)

@@ -1,3 +1,4 @@
+// Modified by APIzero for ZDA. See NOTICE.
 //! Decoding of 16-bit NE (New Executable) format binaries.
 //!
 //! NE is the 16-bit executable format used by Windows 3.x and OS/2 1.x.
@@ -7,7 +8,7 @@
 //! segment table, and a CS:IP entry whose high word is a segment number
 //! from 1.
 //!
-//! zword analyses NE code with a linearized address space: a segment's
+//! zda analyses NE code with a linearized address space: a segment's
 //! offset `o` in segment number `n` is the address `(n << 16) | o`. Each
 //! segment then occupies its own 64 KiB window, so 16-bit near branches
 //! and the traversal's instruction addresses stay inside the segment the

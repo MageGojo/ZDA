@@ -1,3 +1,4 @@
+// Modified by APIzero for ZDA. See NOTICE.
 //! Synthetic replies in the wire format recorded by `examples/capture.rs`.
 //! The example PE function builds a six-field record and passes it to a
 //! helper. Its instruction bytes and pseudocode are hand-written.
@@ -5,9 +6,9 @@
 //! response exercises framing, result unwrapping and typed parsing together.
 
 use serde_json::{Value, json};
-use zword_gui::mcp::client::{CallError, parse_tool_result};
-use zword_gui::mcp::framing::{Incoming, decode_line};
-use zword_gui::mcp::tools::{
+use zda_gui::mcp::client::{CallError, parse_tool_result};
+use zda_gui::mcp::framing::{Incoming, decode_line};
+use zda_gui::mcp::tools::{
     BinaryRef, Decompilation, Decompile, FunctionPage, InstructionPage, ListFunctions, Status,
 };
 
@@ -143,7 +144,7 @@ fn decompile_compact_evidence_lines_cite_instructions() {
 /// and the status hover and Details show the reason, not only the note.
 #[test]
 fn a_partial_answer_names_its_unknowns_from_one_diagnostics_read() {
-    use zword_gui::views::pseudocode;
+    use zda_gui::views::pseudocode;
 
     let mut dec = Decompilation::parse(&through_wire("decompile_partial_float", 30).unwrap());
     assert_eq!(dec.status, Status::Partial);
@@ -199,7 +200,7 @@ fn a_partial_answer_names_its_unknowns_from_one_diagnostics_read() {
 /// address shows its reason alone; a failed read keeps the count.
 #[test]
 fn unknowns_are_bounded_with_the_rest_counted() {
-    use zword_gui::views::pseudocode;
+    use zda_gui::views::pseudocode;
 
     let mut dec = Decompilation::parse(&through_wire("decompile_partial_float", 33).unwrap());
     dec.unknown_count = 12;
@@ -312,8 +313,8 @@ fn only_an_explicit_elf_symbol_match_declares_the_start() {
 
 #[test]
 fn thumb_declaration_tracks_the_selected_answer_across_pages_and_renames() {
-    use zword_gui::model::AppState;
-    use zword_gui::worker::Event;
+    use zda_gui::model::AppState;
+    use zda_gui::worker::Event;
 
     let mut reply = json!({
         "address_match": "elf_symbol", "address": "0x8048108", "status": "complete",
@@ -422,7 +423,7 @@ fn instructions_at_linear_page() {
     assert_eq!(page.instructions[1].text, "sub rsp,98h");
     assert_eq!(page.instructions[1].size, 7);
     assert_eq!(
-        zword_gui::mcp::tools::parse_address(&reply["next_address"]),
+        zda_gui::mcp::tools::parse_address(&reply["next_address"]),
         Some(0x1_4000_1027)
     );
     let graph = InstructionPage::parse_pinned(&fixture_answer("read_pinned_function"));
@@ -446,7 +447,7 @@ fn failed_tool_call_is_an_error_with_the_server_message() {
 
 #[test]
 fn reply_budget_error_is_recognised() {
-    use zword_gui::mcp::tools::{ReplyError, reply_error};
+    use zda_gui::mcp::tools::{ReplyError, reply_error};
     // An oversized block in read_pinned_function with the default 16 KiB bound.
     let reply = json!({
         "error": "reply_budget_too_small", "max_reply_bytes": 16384,
@@ -493,7 +494,7 @@ fn budget_refusal_is_a_typed_wire_error() {
 
 #[test]
 fn reference_page_keeps_slots_and_navigation_sites_distinct() {
-    use zword_gui::mcp::tools::{ReferenceDirection, ReferencePage, Status};
+    use zda_gui::mcp::tools::{ReferenceDirection, ReferencePage, Status};
 
     let page = ReferencePage::parse(
         &json!({
@@ -522,7 +523,7 @@ fn reference_page_keeps_slots_and_navigation_sites_distinct() {
 
 #[test]
 fn string_pages_keep_unmapped_coordinates_and_text_extent() {
-    use zword_gui::mcp::tools::{StringPage, string_arguments};
+    use zda_gui::mcp::tools::{StringPage, string_arguments};
 
     assert!(string_arguments("sample", "", 0).get("query").is_none());
     assert_eq!(string_arguments("sample", "abc", 32)["offset"], 32);
@@ -543,7 +544,7 @@ fn string_pages_keep_unmapped_coordinates_and_text_extent() {
 
 #[test]
 fn hex_keeps_observed_coordinates_and_bounds_short_reads() {
-    use zword_gui::mcp::tools::ReadNativeBytes;
+    use zda_gui::mcp::tools::ReadNativeBytes;
 
     let request = ReadNativeBytes {
         binary_id: "sample",
@@ -568,7 +569,7 @@ fn hex_keeps_observed_coordinates_and_bounds_short_reads() {
 
 #[test]
 fn annotation_edits_preserve_provenance_and_require_the_loaded_revision() {
-    use zword_gui::mcp::tools::{FunctionAnnotations, annotation_edits, annotation_saved};
+    use zda_gui::mcp::tools::{FunctionAnnotations, annotation_edits, annotation_saved};
 
     let rename = json!({"revision": 2, "status": "complete", "entries": [
         {"kind": "function_name", "by": "agent", "value": "last_name"}

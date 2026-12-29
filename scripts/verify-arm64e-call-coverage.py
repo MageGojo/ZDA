@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# Modified by APIzero for ZDA. See NOTICE.
 """Check coverage of a store guarded by an ARM64 call's x21 result."""
 
 import argparse
@@ -277,15 +278,15 @@ def observe(binary, work, image):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("zword", type=pathlib.Path, help="Path to the zword CLI executable")
+    parser.add_argument("zda", type=pathlib.Path, help="Path to the zda CLI executable")
     parser.add_argument(
         "--expect", choices=("reproduced", "partial", "restored", "fixed"), default="reproduced",
         help="Require the omission, a call-effect diagnostic, or a verified restored store. "
              "Fixed is an alias for restored.",
     )
     args = parser.parse_args()
-    binary = args.zword.resolve(strict=True)
-    with tempfile.TemporaryDirectory(prefix="zword-call-coverage-") as work:
+    binary = args.zda.resolve(strict=True)
+    with tempfile.TemporaryDirectory(prefix="zda-call-coverage-") as work:
         work = pathlib.Path(work)
         result = observe(binary, work / "result", mach_o())
         control = observe(binary, work / "control", mach_o(preserves_x21=True))

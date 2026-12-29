@@ -1,3 +1,4 @@
+// Modified by APIzero for ZDA. See NOTICE.
 //! Calls of imported functions, and calls that do not return, in i386 ELF
 //! images, through the CLI. `common/i386_elf.rs` writes the images; their
 //! bytes and the CLI's C output are data only.
@@ -138,12 +139,12 @@ impl Cli {
     }
 
     fn json(&self, arguments: &[&str]) -> Value {
-        let output = Command::new(env!("CARGO_BIN_EXE_zword"))
+        let output = Command::new(env!("CARGO_BIN_EXE_zda"))
             .args(arguments)
             .arg("--store")
             .arg(self.scratch.0.join("store"))
             .answer()
-            .expect("running zword");
+            .expect("running zda");
         assert!(output.status.success(), "{arguments:?}: {output:?}");
         serde_json::from_slice(&output.stdout).expect("JSON reply")
     }
@@ -173,7 +174,7 @@ impl Cli {
     fn exported(&self, input: &str) -> Vec<(u64, String)> {
         let export = self.scratch.0.join("export.tsv");
         let _ = fs::remove_file(&export);
-        let output = Command::new(env!("CARGO_BIN_EXE_zword"))
+        let output = Command::new(env!("CARGO_BIN_EXE_zda"))
             .args(["sweep-export", input, "--store"])
             .arg(self.scratch.0.join("sweeps"))
             .arg("--output")

@@ -1,3 +1,4 @@
+// Modified by APIzero for ZDA. See NOTICE.
 //! Code and data search: byte patterns with wildcards and nibble masks,
 //! instruction sequences with operand constraints, and constants (immediates,
 //! addresses and values code builds, data words, and a table of well-known
@@ -770,7 +771,7 @@ struct Reply<'a> {
     query: Value,
     scope: Value,
     source: Value,
-    /// What offsets count in, when it is an image zword laid out.
+    /// What offsets count in, when it is an image zda laid out.
     file_offset_base: Option<&'static str>,
     functions: Value,
     note: &'static str,

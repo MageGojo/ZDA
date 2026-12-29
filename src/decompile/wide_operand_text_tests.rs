@@ -1,3 +1,4 @@
+// Modified by APIzero for ZDA. See NOTICE.
 //! The printed form of the x86 one-operand multiplies and divides (MUL,
 //! IMUL, DIV, IDIV; IR `X86WideMultiply`, `X86Divide`) under the
 //! explicit-operands layer (`PassSet::EXPLICIT_OPERANDS`, issue #15). The
@@ -5,7 +6,7 @@
 //! explicit operand (Intel SDM, each instruction's Operation section). The
 //! text names the implicit registers and gives the operand as `src=`, the
 //! value it reads, so that an operand that is itself RAX or RDX, or one in
-//! memory, is in the text; `include/zword.h` computes the results from
+//! memory, is in the text; `include/zda.h` computes the results from
 //! exactly these.
 
 use crate::decompile::emit::tests::{check_citations, run_profile, side, text};

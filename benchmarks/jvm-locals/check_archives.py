@@ -1,3 +1,4 @@
+# Modified by APIzero for ZDA. See NOTICE.
 """Check JVM archive recognition, isolation, and durability with two private stores."""
 import argparse
 from hashlib import sha256
@@ -215,13 +216,13 @@ def compare(args, work, root, samples, server):
         data.pop("untrusted_text", None)
         return data
 
-    exe = args.bin_dir / ("zword" + SUFFIX)
+    exe = args.bin_dir / ("zda" + SUFFIX)
 
     def cli(*argv):
         return invoke(exe, *argv, store=work / "cli")
 
     result = {"system": platform.platform(), "before_cli": digest(args.before),
-              "current_cli": digest(exe), "current_mcp": digest(args.bin_dir / ("zword-mcp" + SUFFIX)),
+              "current_cli": digest(exe), "current_mcp": digest(args.bin_dir / ("zda-mcp" + SUFFIX)),
               "jdk": run(args.jdk_bin / ("javac" + SUFFIX), "-version").strip(), "inputs": {}}
     for path, damaged in samples:
         old = baseline(args.before, path, work / "before")
@@ -269,7 +270,7 @@ def main():
             path = root / (module + ".jmod")
             shutil.copyfile(args.jdk_bin.parent / "jmods" / path.name, path)
             samples.append((path, None))
-        server = Mcp(args.bin_dir / ("zword-mcp" + SUFFIX), work / "rpc", root,
+        server = Mcp(args.bin_dir / ("zda-mcp" + SUFFIX), work / "rpc", root,
                      tools="core,bytecode,materialize_member", extra=("--no-local-session",))
         timer = Timer(1800, server.p.kill)
         timer.start()

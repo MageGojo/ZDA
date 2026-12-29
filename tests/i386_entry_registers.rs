@@ -1,3 +1,4 @@
+// Modified by APIzero for ZDA. See NOTICE.
 //! A PE32 function's own calling convention comes from the registers its
 //! entry reads (tester report M11): a fastcall function's ECX and EDX
 //! arguments appear in its parameter list, a thiscall function's ECX does,
@@ -89,14 +90,14 @@ fn pe32(code: &[u8]) -> Vec<u8> {
 fn decompile(scratch: &fixtures::Scratch, code: &[u8]) -> serde_json::Value {
     let path = scratch.0.join("pe32-entry");
     std::fs::write(&path, pe32(code)).unwrap();
-    let output = Command::new(env!("CARGO_BIN_EXE_zword"))
+    let output = Command::new(env!("CARGO_BIN_EXE_zda"))
         .arg("decompile")
         .arg("--entry")
         .arg(&path)
         .arg("--store")
         .arg(scratch.0.join("store"))
         .answer()
-        .expect("running zword decompile --entry");
+        .expect("running zda decompile --entry");
     assert!(
         output.status.success(),
         "{}",

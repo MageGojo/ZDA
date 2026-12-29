@@ -1,3 +1,4 @@
+// Modified by APIzero for ZDA. See NOTICE.
 //! Data symbols: where a named or addressed piece of data lies, whether it
 //! is code, and what its bytes hold.
 //!
@@ -51,7 +52,7 @@ pub(super) const DATA_IN_CODE_REASON: &str = "kind data names an address in exec
     it starts code, pass it to decompile with assume_entry true.";
 const IMPORTED_DATA_REASON: &str = "kind data names an imported variable. It is not code; do not \
     call it. Its contents are not known before the module is loaded.";
-/// `pointee.kind` of an imported variable that zword gave an address.
+/// `pointee.kind` of an imported variable that zda gave an address.
 pub(super) const IMPORTED: &str = "imported_variable";
 const NO_START_REASON: &str = "No indexed function starts at this address.";
 
@@ -554,7 +555,7 @@ impl<'r, 'a> Reader<'r, 'a> {
                 "kind": IMPORTED,
                 "to": {"name": name, "offset": offset},
                 "basis": "An imported variable: its contents are not known before the module is \
-                          loaded. The address is one zword gave it.",
+                          loaded. The address is one zda gave it.",
             });
         }
         if !place.file_backed {

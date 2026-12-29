@@ -1,3 +1,4 @@
+// Modified by APIzero for ZDA. See NOTICE.
 //! find_string on a member of a kernel collection. The member's string
 //! index is built from the whole collection, so the answer must say so
 //! (`string_scope`) rather than present another member's strings as the
@@ -20,10 +21,8 @@ struct Scratch(PathBuf);
 
 impl Scratch {
     fn new(name: &str) -> Self {
-        let path = std::env::temp_dir().join(format!(
-            "zword-fileset-strings-{name}-{}",
-            std::process::id()
-        ));
+        let path =
+            std::env::temp_dir().join(format!("zda-fileset-strings-{name}-{}", std::process::id()));
         let _ = fs::remove_dir_all(&path);
         fs::create_dir_all(&path).unwrap();
         Self(path)
@@ -36,11 +35,11 @@ impl Drop for Scratch {
     }
 }
 
-fn zword(args: &[&str]) -> Value {
-    let output = Command::new(env!("CARGO_BIN_EXE_zword"))
+fn zda(args: &[&str]) -> Value {
+    let output = Command::new(env!("CARGO_BIN_EXE_zda"))
         .args(args)
         .answer()
-        .expect("running zword");
+        .expect("running zda");
     let stdout = String::from_utf8_lossy(&output.stdout);
     assert!(
         output.status.success(),
@@ -59,7 +58,7 @@ fn strings_of_a_kernel_collection_member_say_they_are_the_collections() {
     let (path, store) = (path.to_str().unwrap(), store.to_str().unwrap());
     // KEXT_ID is written into the kext's kmod_info (KMOD_INFO + 16), a part
     // of the collection outside the kernel member.
-    let answer = zword(&[
+    let answer = zda(&[
         "find-string",
         path,
         KEXT_ID,

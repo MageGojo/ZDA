@@ -1,3 +1,4 @@
+// Modified by APIzero for ZDA. See NOTICE.
 //! Bounded, resumable pseudocode sweeps of the core Wasm function index space.
 
 use std::fs;
@@ -535,10 +536,8 @@ mod tests {
             {
                 static NEXT: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(0);
                 let sequence = NEXT.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
-                let path =
-                    PathBuf::from(std::env::var_os("LOCALAPPDATA").expect("LOCALAPPDATA")).join(
-                        format!("zword-wasm-sweep-{}-{sequence}", std::process::id()),
-                    );
+                let path = PathBuf::from(std::env::var_os("LOCALAPPDATA").expect("LOCALAPPDATA"))
+                    .join(format!("zda-wasm-sweep-{}-{sequence}", std::process::id()));
                 Self {
                     path,
                     cleanup: true,

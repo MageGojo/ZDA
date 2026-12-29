@@ -1,3 +1,4 @@
+// Modified by APIzero for ZDA. See NOTICE.
 //! Keeps the cargo-fuzz targets under `fuzz/` buildable and meaningful on
 //! platforms where libFuzzer is unavailable.
 //!
@@ -6,31 +7,31 @@
 //! exercises everything a target does except libFuzzer's own driver.
 
 #[path = "../fuzz/src/lib.rs"]
-mod zword_fuzz;
+mod zda_fuzz;
 
 use std::{fs, path::Path};
 
 #[test]
 fn fuzz_entry_points_accept_their_seed_corpus() {
-    for name in zword_fuzz::target_names() {
-        let family = zword_fuzz::common::checks::family_named(name);
+    for name in zda_fuzz::target_names() {
+        let family = zda_fuzz::common::checks::family_named(name);
         for seed in (family.seeds)() {
             // `run` panics on an invariant violation, as it does for libFuzzer.
-            zword_fuzz::run(name, &seed.bytes);
+            zda_fuzz::run(name, &seed.bytes);
             // Inputs a fuzzer starts from: empty, one byte, and a truncation.
-            zword_fuzz::run(name, &[]);
-            zword_fuzz::run(name, &seed.bytes[..1.min(seed.bytes.len())]);
-            zword_fuzz::run(name, &seed.bytes[..seed.bytes.len() / 2]);
+            zda_fuzz::run(name, &[]);
+            zda_fuzz::run(name, &seed.bytes[..1.min(seed.bytes.len())]);
+            zda_fuzz::run(name, &seed.bytes[..seed.bytes.len() / 2]);
         }
     }
 }
 
 #[test]
 fn boundary_entry_points_accept_their_seed_corpus() {
-    for name in zword_fuzz::boundary_target_names() {
-        for (index, seed) in zword_fuzz::boundary_seeds(name).into_iter().enumerate() {
+    for name in zda_fuzz::boundary_target_names() {
+        for (index, seed) in zda_fuzz::boundary_seeds(name).into_iter().enumerate() {
             eprintln!("{name} seed {index}");
-            zword_fuzz::run_boundary(name, &seed);
+            zda_fuzz::run_boundary(name, &seed);
         }
     }
 }
@@ -50,13 +51,13 @@ fn every_parser_family_has_a_fuzz_target() {
         !root.contains("fuzz"),
         "the root manifest must not build fuzz/"
     );
-    let names = zword_fuzz::target_names();
-    let boundary_names = zword_fuzz::boundary_target_names();
+    let names = zda_fuzz::target_names();
+    let boundary_names = zda_fuzz::boundary_target_names();
     for name in boundary_names {
         let source = fs::read_to_string(fuzz.join("fuzz_targets").join(format!("{name}.rs")))
             .unwrap_or_else(|error| panic!("fuzz target {name} is missing: {error}"));
         assert!(
-            source.contains(&format!("zword_fuzz::run_boundary(\"{name}\", data)")),
+            source.contains(&format!("zda_fuzz::run_boundary(\"{name}\", data)")),
             "fuzz target {name} does not call its boundary entry point"
         );
         assert!(
@@ -70,7 +71,7 @@ fn every_parser_family_has_a_fuzz_target() {
         let source = fs::read_to_string(fuzz.join("fuzz_targets").join(format!("{name}.rs")))
             .unwrap_or_else(|error| panic!("fuzz target {name} is missing: {error}"));
         assert!(
-            source.contains(&format!("zword_fuzz::run(\"{name}\", data)")),
+            source.contains(&format!("zda_fuzz::run(\"{name}\", data)")),
             "fuzz target {name} does not call its family"
         );
         assert!(
@@ -106,22 +107,21 @@ fn every_parser_family_has_a_fuzz_target() {
 }
 
 /// Seeds `fuzz/corpus/<target>/` for cargo-fuzz. Does nothing unless
-/// `ZWORD_FUZZ_CORPUS_DIR` names the corpus directory.
+/// `ZDA_FUZZ_CORPUS_DIR` names the corpus directory.
 #[test]
 fn write_seed_corpus() {
-    let Some(directory) = std::env::var_os("ZWORD_FUZZ_CORPUS_DIR") else {
+    let Some(directory) = std::env::var_os("ZDA_FUZZ_CORPUS_DIR") else {
         return;
     };
-    for name in zword_fuzz::target_names() {
-        let written = zword_fuzz::write_seed_corpus(name, &Path::new(&directory).join(name))
+    for name in zda_fuzz::target_names() {
+        let written = zda_fuzz::write_seed_corpus(name, &Path::new(&directory).join(name))
             .unwrap_or_else(|error| panic!("writing the {name} corpus: {error}"));
         assert!(written > 0, "{name} has an empty corpus");
         eprintln!("{name}: {written} seed(s)");
     }
-    for name in zword_fuzz::boundary_target_names() {
-        let written =
-            zword_fuzz::write_boundary_seed_corpus(name, &Path::new(&directory).join(name))
-                .unwrap_or_else(|error| panic!("writing the {name} corpus: {error}"));
+    for name in zda_fuzz::boundary_target_names() {
+        let written = zda_fuzz::write_boundary_seed_corpus(name, &Path::new(&directory).join(name))
+            .unwrap_or_else(|error| panic!("writing the {name} corpus: {error}"));
         assert!(written > 0, "{name} has an empty corpus");
         eprintln!("{name}: {written} seed(s)");
     }
@@ -131,11 +131,11 @@ fn write_seed_corpus() {
 /// and zlib-compressed, so the fuzzer starts past the header checks.
 #[test]
 fn i64_file_seeds_decode_functions_names_and_types() {
-    let family = zword_fuzz::common::checks::family_named("i64_file");
-    let scratch = zword_fuzz::common::Scratch::new("i64-file-seeds");
+    let family = zda_fuzz::common::checks::family_named("i64_file");
+    let scratch = zda_fuzz::common::Scratch::new("i64-file-seeds");
     for seed in (family.seeds)() {
         let path = scratch.file(&seed.name, &seed.bytes);
-        let query = |section| zword::i64::query(&path, section, 0, 256).unwrap();
+        let query = |section| zda::i64::query(&path, section, 0, 256).unwrap();
         assert_eq!(query("flags")["total"], 16, "{}", seed.name);
         if seed.name == "no_til" {
             assert_eq!(query("types")["availability"], "no_til_section");

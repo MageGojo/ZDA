@@ -1,4 +1,5 @@
 // theme-lint: 0
+// Modified by APIzero for ZDA. See NOTICE.
 //! How a tab's width is shared between the code pane and the two side
 //! panes: the function rail on the left and the inspector on the right.
 //!
@@ -175,11 +176,11 @@ struct Folding {
 }
 
 fn widths_id() -> Id {
-    Id::unique("zword.pane_layout.widths")
+    Id::unique("zda.pane_layout.widths")
 }
 
 fn folding_id() -> Id {
-    Id::unique("zword.pane_layout.folding")
+    Id::unique("zda.pane_layout.folding")
 }
 
 fn panel_salt(rail: Rail) -> &'static str {
@@ -236,7 +237,7 @@ pub fn unfold(ctx: &egui::Context, rail: Rail) {
 }
 
 fn user_folded_id() -> Id {
-    Id::unique("zword.pane_layout.user_folded")
+    Id::unique("zda.pane_layout.user_folded")
 }
 
 fn rail_index(rail: Rail) -> usize {
@@ -331,7 +332,7 @@ pub fn plan(ctx: &egui::Context, total: f32, inspector: bool) -> Allocation {
 }
 
 fn folded_id() -> Id {
-    Id::unique("zword.pane_layout.folded")
+    Id::unique("zda.pane_layout.folded")
 }
 
 /// Whether the last [`plan`] folded `rail` to its strip: shown, but with
@@ -441,7 +442,7 @@ fn folded_salt(rail: Rail) -> &'static str {
 }
 
 fn last_width_id(rail: Rail) -> Id {
-    Id::unique(("zword.pane_layout.last", panel_salt(rail)))
+    Id::unique(("zda.pane_layout.last", panel_salt(rail)))
 }
 
 fn last_width(ctx: &egui::Context, rail: Rail) -> Option<f32> {

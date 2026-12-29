@@ -1,10 +1,11 @@
+// Modified by APIzero for ZDA. See NOTICE.
 use std::{
     fs,
     path::{Path, PathBuf},
     sync::atomic::{AtomicU64, Ordering},
 };
 
-use zword::{
+use zda::{
     analysis::{self, AnalysisStatus, Limits},
     discovery::{self, CandidateConfidence, CandidateEvidence, DiscoveryLimits},
     image::Image,
@@ -16,7 +17,7 @@ static NEXT_ID: AtomicU64 = AtomicU64::new(0);
 
 fn fixture_path() -> PathBuf {
     std::env::temp_dir().join(format!(
-        "zword-sectionless-{}-{}.elf",
+        "zda-sectionless-{}-{}.elf",
         std::process::id(),
         NEXT_ID.fetch_add(1, Ordering::Relaxed)
     ))

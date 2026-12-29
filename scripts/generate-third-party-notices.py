@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""Collect distribution notices for the locked Zword build and Rust toolchain."""
+# Modified by APIzero for ZDA. See NOTICE.
+"""Collect distribution notices for the locked ZDA build and Rust toolchain."""
 
 import argparse
 import hashlib
@@ -147,13 +148,13 @@ def generate(args):
     fallbacks = json.loads((FALLBACKS / "fallbacks.json").read_text(encoding="utf-8"))
     lock = (ROOT / "Cargo.lock").read_bytes().replace(b"\r\n", b"\n")
     lines = [
-        "Zword third-party notices v1",
+        "ZDA third-party notices v1",
         f"Target: {args.target}",
         f"Cargo.lock SHA-256: {hashlib.sha256(lock).hexdigest()}",
         f"Features: {', '.join(sorted(features)) or 'default'}",
         "",
         "Cargo packages",
-        "Locked dependencies reachable from Zword via normal or build dependencies.",
+        "Locked dependencies reachable from ZDA via normal or build dependencies.",
         "Declared license choices and package-supplied notices are reproduced below.",
         "Identical documents share a numbered entry.",
         "",

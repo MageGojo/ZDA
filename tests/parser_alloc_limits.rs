@@ -1,3 +1,4 @@
+// Modified by APIzero for ZDA. See NOTICE.
 //! Crafted inputs for the parser security review of 2026-12-02 whose effect
 //! is memory: each test measures the peak of live heap bytes while a parser
 //! runs on a scaled-down trigger, with a counting global allocator. The
@@ -17,8 +18,8 @@ use std::sync::Mutex;
 use std::sync::atomic::{AtomicUsize, Ordering};
 
 use dyld_builder::*;
-use zword::dyld_slide::{SlideInfo, SlideStatus};
-use zword::{dyld_objc, dyld_reader::DyldFiles, dyld_symbols};
+use zda::dyld_slide::{SlideInfo, SlideStatus};
+use zda::{dyld_objc, dyld_reader::DyldFiles, dyld_symbols};
 
 struct Counting;
 
@@ -199,7 +200,7 @@ fn trie_export_names_stop_at_the_name_budget() {
 
 fn scratch(name: &str) -> PathBuf {
     let dir = std::env::temp_dir().join(format!(
-        "zword-parser-alloc-{name}-{}-{:?}",
+        "zda-parser-alloc-{name}-{}-{:?}",
         std::process::id(),
         std::thread::current().id()
     ));
@@ -366,7 +367,7 @@ fn slide_chain_delta_near_the_address_space_leaves_the_page() {
         Ok(())
     };
     let (fixups, problems) =
-        zword::dyld_cache::decode_slide_pages(&info, 0x1_8000_0000, 0..1, &mut read, 1 << 20);
+        zda::dyld_cache::decode_slide_pages(&info, 0x1_8000_0000, 0..1, &mut read, 1 << 20);
     assert!(fixups.len() <= 1, "{} fixups", fixups.len());
     assert!(
         problems
@@ -416,7 +417,7 @@ fn shared_selectors_have_a_budget_before_symbol_insertion() {
         assert!(!names.is_empty());
         assert_eq!(names[0].0, METHOD);
         assert!(names[0].1.starts_with("-[FooClass sss"));
-        assert!(text <= zword::objc::MAX_TOTAL_TEXT_BYTES);
+        assert!(text <= zda::objc::MAX_TOTAL_TEXT_BYTES);
         assert!(
             issue
                 .as_deref()

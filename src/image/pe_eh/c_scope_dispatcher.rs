@@ -1,3 +1,4 @@
+// Modified by APIzero for ZDA. See NOTICE.
 use sha2::{Digest, Sha256};
 
 use super::ScopeEvidence;

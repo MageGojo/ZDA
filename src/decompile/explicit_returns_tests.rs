@@ -1,9 +1,10 @@
+// Modified by APIzero for ZDA. See NOTICE.
 //! The explicit-returns layer (semantic profile bit 99, `explicit_returns`)
 //! through the pipeline, over compiler output: the APCS fixtures of
 //! `tests/fixtures/arm32_apcs` (ARM32) and `tests/fixtures/explicit_returns`
 //! (x86-64 and AArch64; see its README). What each path returns is read
 //! from the C sources and the reference disassembly next to them, never
-//! from zword's output.
+//! from zda's output.
 
 // These tests hold bit 99 against the dispatcher it is the last layer of,
 // the one before the 0.2.5 outputs; `shared_returns_tests` holds bit 60.
@@ -552,7 +553,7 @@ fn a_return_behind_a_void_callee_stays_bare_and_complete() {
 
 /// `unsigned long feature_bits(long *slot)` from GCC for x86-64 (two
 /// `ret`: one behind `mov eax, 3`, one behind `xgetbv` and a write of
-/// `counter`). Zword does not model XGETBV: RAX is unknown behind it, the
+/// `counter`). ZDA does not model XGETBV: RAX is unknown behind it, the
 /// function is partial, and that path of a function declared `uint64_t`
 /// prints `return;`. The layer is not selected for an x86-64 graph: the
 /// function keeps its profile, its id and its text. (Where the layer is

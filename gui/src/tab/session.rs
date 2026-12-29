@@ -1,4 +1,5 @@
 // theme-lint: 0
+// Modified by APIzero for ZDA. See NOTICE.
 //! The tab's link to a local session: agent notifications, navigation
 //! from agents, the focus this tab publishes and name refreshes.
 
@@ -153,12 +154,12 @@ impl Tab {
         for event in client.take_notifications() {
             let params = event.params;
             match event.method.as_str() {
-                "notifications/zword/navigate" => {
+                "notifications/zda/navigate" => {
                     if let Some(destination) = Navigation::parse(params) {
                         self.session.navigation = Some(destination);
                     }
                 }
-                "notifications/zword/annotation_changed" => {
+                "notifications/zda/annotation_changed" => {
                     let here = params["binary_id"]
                         .as_str()
                         .is_some_and(|id| self.shows_binary(id));
@@ -192,7 +193,7 @@ impl Tab {
                         self.bookmarks.invalidate();
                     }
                 }
-                "notifications/zword/analysis_progress"
+                "notifications/zda/analysis_progress"
                     if params["binary_id"]
                         .as_str()
                         .is_some_and(|id| self.shows_binary(id))

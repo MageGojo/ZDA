@@ -1,3 +1,4 @@
+// Modified by APIzero for ZDA. See NOTICE.
 //! Bounded experiment for a sealed, detached native sweep capsule.
 
 pub(crate) use crate::store::{AUTHORITY, ensure_native_write_root};
@@ -21,7 +22,7 @@ use sha2::{Digest, Sha256};
 use crate::batch_pack::{ContainerIndex, Kind, Located};
 use crate::sweep::{CapsulePlan, RetainedExport, SweepResult};
 
-/// The value of a `ZWORD_BENCH_*` environment switch.
+/// The value of a `ZDA_BENCH_*` environment switch.
 ///
 /// These switches select experimental store writers and measurement paths
 /// that the benchmark harnesses compare. They exist only in a build with the
@@ -37,7 +38,7 @@ macro_rules! bench_switch {
     };
 }
 
-/// The value of a `ZWORD_BENCH_*` environment switch: always `None`, because
+/// The value of a `ZDA_BENCH_*` environment switch: always `None`, because
 /// this build does not have the `bench-switches` Cargo feature.
 #[cfg(not(feature = "bench-switches"))]
 #[macro_export]
@@ -47,7 +48,7 @@ macro_rules! bench_switch {
     };
 }
 
-#[cfg(zword_linux)]
+#[cfg(zda_linux)]
 pub mod bootstrap;
 mod draft;
 mod flat;
@@ -893,7 +894,7 @@ impl Destination {
         let stamp = SystemTime::now().duration_since(UNIX_EPOCH)?.as_nanos();
         let serial = SERIAL.fetch_add(1, Ordering::Relaxed);
         let path = self.parent.join(format!(
-            ".zword-capsule-{}-{}-{stamp:x}-{serial:x}",
+            ".zda-capsule-{}-{}-{stamp:x}-{serial:x}",
             kind.name(),
             std::process::id(),
         ));
@@ -1383,7 +1384,7 @@ pub fn probe_store(requested: &Path) -> Result<Option<PackedStore>> {
 #[test]
 fn packed_store_probe_tells_an_unsupported_host_from_a_damaged_authority() -> Result<()> {
     let root = std::env::temp_dir().join(format!(
-        "zword-capsule-probe-{}-{:x}",
+        "zda-capsule-probe-{}-{:x}",
         std::process::id(),
         SystemTime::now().duration_since(UNIX_EPOCH)?.as_nanos()
     ));
@@ -1601,7 +1602,7 @@ impl PackedStore {
     }
 }
 
-const READ_CACHE_PREFIX: &str = ".zword-capsule-read-";
+const READ_CACHE_PREFIX: &str = ".zda-capsule-read-";
 
 /// Remove read caches left in the private scratch directory by processes
 /// that no longer run (a lease removes its own cache when dropped, a kill
@@ -2329,7 +2330,7 @@ struct NativeTreeTiming {
 /// Prototype for an ordinary native record tree published from this
 /// command's private tmpfs producer. An existing store is a collision.
 pub fn cold_native(source: &str, store: &Path, output: &Path) -> Result<NativeColdReceipt> {
-    ensure!(cfg!(zword_linux), "native tree experiment requires Linux");
+    ensure!(cfg!(zda_linux), "native tree experiment requires Linux");
     ensure!(
         !crate::onecall::is_binary_id(source),
         "native cold tree requires an input path"
@@ -2428,7 +2429,7 @@ fn publish_native_tree(
     let now = SystemTime::now().duration_since(UNIX_EPOCH)?.as_nanos();
     let serial = SERIAL.fetch_add(1, Ordering::Relaxed);
     let hidden = Destination::new(&target.parent.join(format!(
-        ".zword-native-tree-{}-{now:x}-{serial:x}",
+        ".zda-native-tree-{}-{now:x}-{serial:x}",
         std::process::id(),
     )))?;
     let mut scratch = ScratchRestore::create(&hidden)?;
@@ -2525,7 +2526,7 @@ pub fn cold_capsule_store_with_progress(
 }
 
 /// Publish the versioned compact bootstrap for subsequent ordinary activation.
-#[cfg(zword_linux)]
+#[cfg(zda_linux)]
 pub fn cold_bootstrap_store_with_progress(
     source: &str,
     store: &Path,
@@ -2561,7 +2562,7 @@ fn cold_capsule_store_as(
     on_durable: &mut dyn FnMut(&crate::sweep::SweepRunUpdate),
     bootstrap_mode: bool,
 ) -> Result<ColdReceipt> {
-    ensure!(cfg!(zword_linux), "capsule store experiment requires Linux");
+    ensure!(cfg!(zda_linux), "capsule store experiment requires Linux");
     ensure!(
         !crate::onecall::is_binary_id(source),
         "capsule store requires an input path"
@@ -2586,7 +2587,7 @@ fn cold_capsule_store_as(
     );
 
     let anonymous =
-        bench_switch!("ZWORD_BENCH_UNNAMED_CAPSULE_STORE").is_some_and(|value| value == "1");
+        bench_switch!("ZDA_BENCH_UNNAMED_CAPSULE_STORE").is_some_and(|value| value == "1");
     if !bootstrap_mode && anonymous {
         let draft = prepare_cold(source, &store, MAX_CANDIDATES, started, workers)?;
         return finish_capsule_store(draft, &output, on_durable, |seal, bytes, origin| {
@@ -2594,7 +2595,7 @@ fn cold_capsule_store_as(
         });
     }
     if !bootstrap_mode
-        && bench_switch!("ZWORD_BENCH_FLAT_CAPSULE_STORE").is_some_and(|value| value == "1")
+        && bench_switch!("ZDA_BENCH_FLAT_CAPSULE_STORE").is_some_and(|value| value == "1")
     {
         let draft = prepare_cold(source, &store, MAX_CANDIDATES, started, workers)?;
         return finish_capsule_store(draft, &output, on_durable, |seal, bytes, origin| {
@@ -2602,7 +2603,7 @@ fn cold_capsule_store_as(
         });
     }
     if bootstrap_mode
-        || bench_switch!("ZWORD_BENCH_PRESEAL_STORE_DIRECTORY").is_some_and(|value| value == "1")
+        || bench_switch!("ZDA_BENCH_PRESEAL_STORE_DIRECTORY").is_some_and(|value| value == "1")
     {
         let hidden = capsule_stage_destination(&store)?;
         let mut staged = CapsuleStoreWriter::create(&hidden)?;
@@ -2624,13 +2625,13 @@ fn cold_capsule_store_as(
                     prepare_cold_as(source, &store, MAX_CANDIDATES, started, workers, policy)?;
                 finish_capsule_store(draft, &output, on_durable, |capsule, bytes, origin| {
                     let write_started = Instant::now();
-                    #[cfg(zword_linux)]
+                    #[cfg(zda_linux)]
                     let payload = if bootstrap_mode {
                         bootstrap::write_authority(&mut staged.writer, bytes, capsule)
                     } else {
                         staged.write_payload(capsule, bytes)
                     };
-                    #[cfg(not(zword_linux))]
+                    #[cfg(not(zda_linux))]
                     let payload = staged.write_payload(capsule, bytes);
                     payload?;
                     let version = staged.writer.metadata()?;
@@ -2735,7 +2736,7 @@ fn capsule_stage_destination(target: &Destination) -> Result<Destination> {
     let now = SystemTime::now().duration_since(UNIX_EPOCH)?.as_nanos();
     let serial = SERIAL.fetch_add(1, Ordering::Relaxed);
     Destination::new(&target.parent.join(format!(
-        ".zword-capsule-store-{}-{now:x}-{serial:x}",
+        ".zda-capsule-store-{}-{now:x}-{serial:x}",
         std::process::id(),
     )))
 }
@@ -2857,7 +2858,7 @@ fn rename_native_tree(staged: &Path, target: &Destination) -> Result<()> {
     rename_native_tree_as(staged, target, false)
 }
 
-#[cfg(zword_linux)]
+#[cfg(zda_linux)]
 fn rename_native_tree_as(staged: &Path, target: &Destination, bootstrap_mode: bool) -> Result<()> {
     use std::ffi::{CString, c_uint};
     use std::os::fd::AsRawFd;
@@ -2913,7 +2914,7 @@ fn rename_native_tree_as(staged: &Path, target: &Destination, bootstrap_mode: bo
     Ok(())
 }
 
-#[cfg(not(zword_linux))]
+#[cfg(not(zda_linux))]
 fn rename_native_tree_as(
     _staged: &Path,
     _target: &Destination,
@@ -2931,7 +2932,7 @@ mod macos_acl_tests {
     #[test]
     fn capsule_staging_rechecks_inherited_read_acl_before_writing() -> Result<()> {
         let parent = std::env::temp_dir().canonicalize()?.join(format!(
-            "zword-capsule-acl-{}-{:x}",
+            "zda-capsule-acl-{}-{:x}",
             std::process::id(),
             SystemTime::now().duration_since(UNIX_EPOCH)?.as_nanos()
         ));

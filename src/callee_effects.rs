@@ -1,3 +1,4 @@
+// Modified by APIzero for ZDA. See NOTICE.
 //! Registers a direct callee hands back unchanged, read from the callee's
 //! own code.
 //!

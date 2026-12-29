@@ -1,11 +1,12 @@
+// Modified by APIzero for ZDA. See NOTICE.
 use std::process::Command;
 
 #[test]
 fn command_help_runs_through_executable_entry_point() {
-    let help = Command::new(env!("CARGO_BIN_EXE_zword"))
+    let help = Command::new(env!("CARGO_BIN_EXE_zda"))
         .arg("--help")
         .output()
-        .expect("running zword --help");
+        .expect("running zda --help");
     assert!(
         help.status.success(),
         "{}",
@@ -74,7 +75,7 @@ fn i64_inspect_pages_the_database_without_modifying_it() {
         data.extend_from_slice(&(section.len() as u64).to_le_bytes());
         data.extend_from_slice(section);
     }
-    let path = std::env::temp_dir().join(format!("zword-cli-i64-{}", std::process::id()));
+    let path = std::env::temp_dir().join(format!("zda-cli-i64-{}", std::process::id()));
     std::fs::write(&path, &data).unwrap();
     for (args, section, offset, limit) in [
         (vec![], "ranges", 0, 100),
@@ -93,7 +94,7 @@ fn i64_inspect_pages_the_database_without_modifying_it() {
         (vec!["--section", "names"], "names", 0, 100),
         (vec!["--section", "types"], "types", 0, 100),
     ] {
-        let output = Command::new(env!("CARGO_BIN_EXE_zword"))
+        let output = Command::new(env!("CARGO_BIN_EXE_zda"))
             .arg("i64-inspect")
             .arg(&path)
             .args(args)
@@ -107,7 +108,7 @@ fn i64_inspect_pages_the_database_without_modifying_it() {
         let answer: serde_json::Value = serde_json::from_slice(&output.stdout).unwrap();
         assert_eq!(
             answer,
-            zword::i64::query(&path, section, offset, limit).unwrap()
+            zda::i64::query(&path, section, offset, limit).unwrap()
         );
         if section == "types" {
             assert_eq!(answer["availability"], "no_til_section");
@@ -118,7 +119,7 @@ fn i64_inspect_pages_the_database_without_modifying_it() {
         vec!["--limit", "0"],
         vec!["--limit", "257"],
     ] {
-        let output = Command::new(env!("CARGO_BIN_EXE_zword"))
+        let output = Command::new(env!("CARGO_BIN_EXE_zda"))
             .arg("i64-inspect")
             .arg(&path)
             .args(args)
@@ -127,7 +128,7 @@ fn i64_inspect_pages_the_database_without_modifying_it() {
         assert!(!output.status.success());
     }
     let store = path.with_extension("store");
-    let imported = Command::new(env!("CARGO_BIN_EXE_zword"))
+    let imported = Command::new(env!("CARGO_BIN_EXE_zda"))
         .arg("import")
         .arg(&path)
         .arg("--store")
@@ -138,7 +139,7 @@ fn i64_inspect_pages_the_database_without_modifying_it() {
     let imported: serde_json::Value = serde_json::from_slice(&imported.stdout).unwrap();
     let id = imported["binary_id"].as_str().unwrap();
     for _ in 0..2 {
-        let output = Command::new(env!("CARGO_BIN_EXE_zword"))
+        let output = Command::new(env!("CARGO_BIN_EXE_zda"))
             .arg("i64-inspect")
             .arg(id)
             .arg("--store")
@@ -148,7 +149,7 @@ fn i64_inspect_pages_the_database_without_modifying_it() {
             .unwrap();
         assert!(output.status.success());
         let page: serde_json::Value = serde_json::from_slice(&output.stdout).unwrap();
-        assert_eq!(page, zword::i64::query(&path, "records", 0, 100).unwrap());
+        assert_eq!(page, zda::i64::query(&path, "records", 0, 100).unwrap());
     }
     std::fs::remove_dir_all(store).unwrap();
     assert_eq!(std::fs::read(&path).unwrap(), data);

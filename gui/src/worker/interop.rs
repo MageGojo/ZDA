@@ -1,4 +1,5 @@
 // theme-lint: 0
+// Modified by APIzero for ZDA. See NOTICE.
 //! Interop, debug info and signature calls on a tab's engine.
 //!
 //! [`write`] stages the chosen file beside the open binary (or reads it
@@ -164,7 +165,7 @@ fn write_file(destination: &Path, bytes: &[u8]) -> std::io::Result<()> {
         .filter(|folder| !folder.as_os_str().is_empty())
         .unwrap_or(Path::new("."));
     let mut builder = tempfile::Builder::new();
-    builder.prefix(".zword-export-").suffix(".tmp");
+    builder.prefix(".zda-export-").suffix(".tmp");
     #[cfg(unix)]
     {
         use std::os::unix::fs::PermissionsExt;

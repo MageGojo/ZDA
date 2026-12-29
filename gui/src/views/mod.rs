@@ -1,4 +1,5 @@
 // theme-lint: 0
+// Modified by APIzero for ZDA. See NOTICE.
 //! One module per pane. Views read [`crate::model::AppState`] and return
 //! actions; they never call the server.
 

@@ -1,3 +1,4 @@
+// Modified by APIzero for ZDA. See NOTICE.
 //! Coprocessor firmware identification through the file entry point: IM4P
 //! wrappers (plaintext and keybag-encrypted), `rkosftab` tables, and data
 //! that is not CPU code. Inputs are assembled here from the IM4P DER layout,
@@ -5,7 +6,7 @@
 
 use std::path::PathBuf;
 
-use zword::rtkit;
+use zda::rtkit;
 
 fn der(tag: u8, body: &[u8]) -> Vec<u8> {
     let mut out = vec![tag];
@@ -48,7 +49,7 @@ fn arm64_code(words: usize) -> Vec<u8> {
 }
 
 fn temp(name: &str, bytes: &[u8]) -> PathBuf {
-    let path = std::env::temp_dir().join(format!("zword-rtkit-{}-{name}", std::process::id()));
+    let path = std::env::temp_dir().join(format!("zda-rtkit-{}-{name}", std::process::id()));
     std::fs::write(&path, bytes).unwrap();
     path
 }

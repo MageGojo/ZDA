@@ -1,3 +1,4 @@
+// Modified by APIzero for ZDA. See NOTICE.
 //! Bounded, linear inspection of an executable byte range. The caller supplies
 //! the instruction boundary. Decoding neither follows branches nor proves that
 //! an executable mapping contains code at every address.
@@ -54,7 +55,7 @@ pub struct InstructionWindow {
     pub requested_count: usize,
     pub decode_start: &'static str,
     /// What the rows' `file_offset` counts in, when it is not the binary
-    /// itself: the rows are then bytes zword derived from the binary.
+    /// itself: the rows are then bytes zda derived from the binary.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub file_offset_base: Option<&'static str>,
     pub instructions: Vec<Instruction>,
@@ -107,7 +108,7 @@ pub struct Instruction {
     /// `target_name` is only the first [`MAX_NAME_BYTES`] of the name.
     #[serde(skip_serializing_if = "std::ops::Not::not")]
     pub target_name_truncated: bool,
-    /// Set instead of `target_name_source` when zword inferred the name.
+    /// Set instead of `target_name_source` when zda inferred the name.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub target_name_inferred_from: Option<String>,
     /// AArch64 only: the address this `add` or load/store forms from the
@@ -422,7 +423,7 @@ impl InstructionWindow {
 /// from the names decompilation prints for call targets: symbol tables,
 /// exports, import stubs and slots, Go's function table and Objective-C or
 /// Swift metadata. A name read from a table carries `target_name_source`; a
-/// name zword inferred carries `target_name_inferred_from` instead. A page
+/// name zda inferred carries `target_name_inferred_from` instead. A page
 /// base (`adrp`) is not an address and is never named. Nothing is decoded or
 /// discovered here: an address without a row in those tables stays unnamed,
 /// which is not evidence that nothing is there.

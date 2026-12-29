@@ -1,4 +1,5 @@
 // theme-lint: 0
+// Modified by APIzero for ZDA. See NOTICE.
 //! One background read at a time for a binary-wide pane.
 //!
 //! A pane owns a [`Remote`], starts a job with [`Remote::request`] and takes
@@ -50,7 +51,7 @@ impl<T: Send + 'static> Remote<T> {
         let worker = worker.clone();
         let ctx = ctx.clone();
         let started = std::thread::Builder::new()
-            .name("zword-gui-pane".into())
+            .name("zda-gui-pane".into())
             .spawn(move || {
                 let current = || shared.load(Ordering::SeqCst) == revision;
                 // A job that panics still answers, so its pane fails with

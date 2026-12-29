@@ -1,3 +1,4 @@
+// Modified by APIzero for ZDA. See NOTICE.
 //! Calling-convention tables and the embedded prototype database.
 //!
 //! Expected values in this file are written by hand from the public
@@ -8,13 +9,13 @@
 use std::collections::{BTreeMap, HashSet};
 
 use sha2::{Digest, Sha256};
-use zword::decompile::abi::{
+use zda::decompile::abi::{
     AAPCS32, AAPCS32_VFP, AAPCS64, AAPCS64_DARWIN, AAPCS64_WINDOWS, AbiId, Aggregate, AssignStatus,
     CallShape, Composition, DataModel, DeclaredConvention, GO_INTERNAL_AMD64, GO_INTERNAL_ARM64,
     I386_CDECL, I386_FASTCALL, I386_STDCALL, I386_THISCALL, MAX_PARAMS, MICROSOFT_X64, ParamKind,
     Passing, Place, RetLoc, SYSV_AMD64, StackPacking, VariadicRule, assign,
 };
-use zword::decompile::protos::{
+use zda::decompile::protos::{
     self, Family, FloatKind, IntKind, MatchBasis, NoReturn, PROTO_DB_DIGEST, PROTO_DB_ROWS,
     Prototype, RowSource, Signedness, TABLE_FORMAT, TypeKind, TypeRef,
 };
@@ -43,7 +44,7 @@ fn aggregate(bytes: u32, align: u8, composition: Composition) -> ParamKind {
 /// documents: `rdi`, `rax:rdx`, `stack[call+32,entry+40;8]`, `&rcx` (by
 /// reference), `xmm1=rdx` (duplicated), `r2:r3+stack[...]` (split), `?`.
 fn place(place: &Place) -> String {
-    let stack = |slot: &zword::decompile::abi::StackSlot| {
+    let stack = |slot: &zda::decompile::abi::StackSlot| {
         format!(
             "stack[call+{},entry+{};{}]",
             slot.call_sp_offset, slot.entry_sp_offset, slot.bytes
@@ -58,7 +59,7 @@ fn place(place: &Place) -> String {
     }
 }
 
-fn params(assignment: &zword::decompile::abi::Assignment) -> Vec<String> {
+fn params(assignment: &zda::decompile::abi::Assignment) -> Vec<String> {
     assignment
         .params
         .iter()
@@ -74,7 +75,7 @@ fn params(assignment: &zword::decompile::abi::Assignment) -> Vec<String> {
         .collect()
 }
 
-fn result(assignment: &zword::decompile::abi::Assignment) -> String {
+fn result(assignment: &zda::decompile::abi::Assignment) -> String {
     assignment
         .results
         .iter()
@@ -2729,8 +2730,8 @@ fn benchmark_coverage(benchmark_imports: &str) -> BTreeMap<String, (usize, usize
 #[test]
 #[ignore = "requires the locally retained benchmark import manifest"]
 fn benchmark_import_coverage() {
-    let path = std::env::var_os("ZWORD_PROTOTYPE_BENCHMARK_IMPORTS")
-        .expect("set ZWORD_PROTOTYPE_BENCHMARK_IMPORTS to the retained TSV");
+    let path = std::env::var_os("ZDA_PROTOTYPE_BENCHMARK_IMPORTS")
+        .expect("set ZDA_PROTOTYPE_BENCHMARK_IMPORTS to the retained TSV");
     let manifest = std::fs::read_to_string(path).expect("read the retained benchmark TSV");
     let manifest = manifest.replace("\r\n", "\n");
     assert_eq!(
@@ -2771,7 +2772,7 @@ fn benchmark_import_coverage() {
     }
 
     // The list itself: number of function names per binary, as produced by
-    // `zword-protogen imports|exports` on the generation machine.
+    // `zda-protogen imports|exports` on the generation machine.
     let totals: Vec<(&str, usize)> = coverage
         .iter()
         .map(|(binary, (_, total))| (binary.as_str(), *total))

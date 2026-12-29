@@ -1,3 +1,4 @@
+// Modified by APIzero for ZDA. See NOTICE.
 //! Which register each parameter has when the result goes through memory, in
 //! a copy of a function made for its calls, and in Rust. The programs are our
 //! own (`tests/fixtures/types/dwarf`) and are only read.
@@ -29,12 +30,12 @@ impl Image {
     }
 
     fn decompile(&self, function: &str) -> Value {
-        let mut command = Command::new(env!("CARGO_BIN_EXE_zword"));
+        let mut command = Command::new(env!("CARGO_BIN_EXE_zda"));
         command
             .current_dir(&self.0.0)
-            .env("ZWORD_STATE_DIR", self.0.0.join("state"))
+            .env("ZDA_STATE_DIR", self.0.0.join("state"))
             .args(["decompile", "image", function]);
-        let output = command.answer().expect("running zword");
+        let output = command.answer().expect("running zda");
         assert!(output.status.success(), "{function}: {output:?}");
         serde_json::from_slice(&output.stdout).expect("JSON reply")
     }

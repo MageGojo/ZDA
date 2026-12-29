@@ -1,4 +1,5 @@
 // theme-lint: 0
+// Modified by APIzero for ZDA. See NOTICE.
 //! What the code pane shows before a function is selected, in the classic
 //! dense style, left-aligned under the pane's top edge:
 //!
@@ -249,7 +250,7 @@ pub fn failure_reason(raw: &str) -> String {
         return "The file is empty.".to_owned();
     }
     if lower.contains("unrecognized input format") || lower.contains("unsupported format") {
-        return "Zword does not recognize this file's format. It reads ELF, PE, Mach-O, COFF, \
+        return "ZDA does not recognize this file's format. It reads ELF, PE, Mach-O, COFF, \
                 WebAssembly, JVM and DEX files and their containers."
             .to_owned();
     }
@@ -552,7 +553,7 @@ mod tests {
 
     #[test]
     fn view_bytes_reads_only_the_start() {
-        let dir = std::env::temp_dir().join(format!("zword-gui-summary-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("zda-gui-summary-{}", std::process::id()));
         std::fs::create_dir_all(&dir).unwrap();
         let path = dir.join("big.bin");
         std::fs::write(&path, vec![0x41u8; VIEW_BYTES_LIMIT + 100]).unwrap();

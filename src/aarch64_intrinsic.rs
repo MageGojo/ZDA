@@ -1,3 +1,4 @@
+// Modified by APIzero for ZDA. See NOTICE.
 //! Exact A64 operations without a first-class IR value, from IR schema 47:
 //! CRC32, the FEAT_CSSC integer operations and Advanced SIMD lane operations
 //! (compares, table lookups, extracts, reductions, shifts, permutes,

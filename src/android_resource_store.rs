@@ -1,3 +1,4 @@
+// Modified by APIzero for ZDA. See NOTICE.
 use std::{
     collections::BTreeMap,
     fs::{File, OpenOptions},
@@ -1043,7 +1044,7 @@ mod tests {
             static NEXT: AtomicU64 = AtomicU64::new(0);
             let base = std::path::PathBuf::from(std::env::var_os("LOCALAPPDATA").unwrap());
             let root = base.join(format!(
-                "zword-android-resource-tests-{}-{}",
+                "zda-android-resource-tests-{}-{}",
                 std::process::id(),
                 NEXT.fetch_add(1, Ordering::Relaxed)
             ));
@@ -1052,7 +1053,7 @@ mod tests {
         }
         #[cfg(not(windows))]
         {
-            std::env::temp_dir().join("zword-android-resource-tests")
+            std::env::temp_dir().join("zda-android-resource-tests")
         }
     }
 

@@ -1,6 +1,7 @@
+// Modified by APIzero for ZDA. See NOTICE.
 //! The saves of D8 to D15 (`saved_halves`). Every body is written here as
 //! instruction words; what it does is read from those words, never from
-//! zword's output.
+//! zda's output.
 
 use super::calls::NoCallees;
 use super::profile;

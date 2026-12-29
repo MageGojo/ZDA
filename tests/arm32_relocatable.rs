@@ -1,3 +1,4 @@
+// Modified by APIzero for ZDA. See NOTICE.
 //! Little-endian ELF32 ARM relocatable objects (`.o`, kernel modules `.ko`)
 //! laid out as linked images (src/elf_rel_arm.rs).
 //!
@@ -5,14 +6,14 @@
 //! kmod.c and kmod.mod.c. Expected addresses and values come from the
 //! readelf and objdump dumps written beside them and from the layout rules
 //! documented in src/elf_rel.rs and src/elf_rel_arm.rs, computed by hand
-//! from those dumps; never from zword's own output. Instruction fields are
+//! from those dumps; never from zda's own output. Instruction fields are
 //! decoded here by the Arm ARM encodings, apart from the code under test.
 
 use std::path::{Path, PathBuf};
 use std::process::Command;
 
-use zword::elf_rel::LayoutReport;
-use zword::image::Image;
+use zda::elf_rel::LayoutReport;
+use zda::image::Image;
 
 #[path = "common/ask_again.rs"]
 mod ask_again;
@@ -27,14 +28,14 @@ impl Scratch {
         #[cfg(not(windows))]
         let parent = std::env::temp_dir();
         let dir = parent.join(format!(
-            "zword-arm32-relocatable-{name}-{}-{:?}",
+            "zda-arm32-relocatable-{name}-{}-{:?}",
             std::process::id(),
             std::thread::current().id()
         ));
         let _ = std::fs::remove_dir_all(&dir);
         std::fs::create_dir_all(&dir).unwrap();
         #[cfg(windows)]
-        zword::windows_path_trust::windows_profile::admit_or_protect_empty_confidential_directory(
+        zda::windows_path_trust::windows_profile::admit_or_protect_empty_confidential_directory(
             &dir,
         )
         .unwrap();
@@ -65,7 +66,7 @@ fn read_fixture(name: &str) -> Vec<u8> {
 }
 
 fn open(scratch: &Scratch, name: &str, object: &[u8]) -> (Image, LayoutReport) {
-    let layout = zword::elf_rel::layout(object, "test").unwrap();
+    let layout = zda::elf_rel::layout(object, "test").unwrap();
     let path = scratch.file(name, &layout.bytes);
     (Image::open(&path).unwrap(), layout.report)
 }
@@ -283,7 +284,7 @@ fn arm_kernel_module_is_laid_out_with_its_relocations_applied() {
     // .modinfo: __mod_description at +0, __mod_license at +0x33.
     assert_eq!(
         c_string(&image, 0x16048),
-        "description=zword ARM32 relocatable object fixture"
+        "description=zda ARM32 relocatable object fixture"
     );
     assert_eq!(c_string(&image, 0x1607b), "license=GPL");
     // __versions: { crc, name[60] } rows.
@@ -299,7 +300,7 @@ fn arm_kernel_module_is_laid_out_with_its_relocations_applied() {
     assert!(!image.is_executable_address(0x16000) && !image.is_executable_address(0x15000));
     // The guard page and the unused marker page are not mapped.
     assert!(!image.is_executable_address(0x11000) && !image.is_executable_address(0x14000));
-    assert!(image.dyld_warnings()[0].contains("relocatable arm ELF object laid out by zword"));
+    assert!(image.dyld_warnings()[0].contains("relocatable arm ELF object laid out by zda"));
     // The object's bytes at a site are the stored addend (objdump: ebfffffe).
     let object = read_fixture("arm32_kmod/kmod-arm.ko");
     assert_eq!(
@@ -428,12 +429,12 @@ fn thumb_kernel_module_is_laid_out_with_its_relocations_applied() {
 /// The laid-out image keeps what says which bytes are A32, T32 and data:
 /// the Thumb bit of function symbols, the mapping symbols (with the stubs'
 /// own) and the object's `.ARM.attributes`. Read from the image's tables
-/// with the `object` crate, not with zword's reader.
+/// with the `object` crate, not with zda's reader.
 #[test]
 fn the_image_keeps_thumb_bits_mapping_symbols_and_attributes() {
     use object::read::elf::{ElfFile32, FileHeader, SectionHeader, Sym};
     use object::{LittleEndian, Object};
-    let layout = zword::elf_rel::layout(&read_fixture("arm32_kmod/kmod-thumb.ko"), "test").unwrap();
+    let layout = zda::elf_rel::layout(&read_fixture("arm32_kmod/kmod-thumb.ko"), "test").unwrap();
     let file = ElfFile32::<LittleEndian>::parse(&*layout.bytes).unwrap();
     let endian = LittleEndian;
     assert_eq!(file.elf_header().e_type(endian), object::elf::ET_EXEC);
@@ -535,14 +536,14 @@ fn rel_info(table: usize, row: usize) -> usize {
     table + row * 8 + 4
 }
 
-/// A relocation of a type zword does not apply is reported and its site is
+/// A relocation of a type zda does not apply is reported and its site is
 /// never left to read as a branch to a real address.
 #[test]
 fn unknown_relocation_types_are_reported_and_their_branches_marked() {
     let scratch = Scratch::new("unknown");
     // kmod-arm.ko, .rel.text at 0xc70 (readelf): row 0 is R_ARM_CALL
     // __gnu_mcount_nc at .text+0x10 (info 0x00003c1c). Type 200 is not one
-    // the ABI assigns to a static relocation zword knows.
+    // the ABI assigns to a static relocation zda knows.
     let mut object = read_fixture("arm32_kmod/kmod-arm.ko");
     assert_eq!(object[rel_info(0xc70, 0)], 0x1c);
     object[rel_info(0xc70, 0)] = 200;
@@ -630,7 +631,7 @@ fn unknown_relocation_types_are_reported_and_their_branches_marked() {
     // (row 2 of .rel.text is the MOVW at 0x58; its offset becomes 0x10).
     let mut object = read_fixture("arm32_kmod/kmod-arm.ko");
     object[0xc70 + 2 * 8..0xc70 + 2 * 8 + 4].copy_from_slice(&0x10u32.to_le_bytes());
-    let layout = zword::elf_rel::layout(&object, "t").unwrap();
+    let layout = zda::elf_rel::layout(&object, "t").unwrap();
     assert_eq!(layout.report.relocations_unapplied, 1);
     assert!(layout.report.unapplied_examples[0].contains("not an A32 MOVW"));
 }
@@ -649,7 +650,7 @@ fn damaged_objects_never_panic() {
     ] {
         let original = read_fixture(name);
         let lay = |bytes: &[u8], open: bool| {
-            if let Ok(layout) = zword::elf_rel::layout(bytes, "t") {
+            if let Ok(layout) = zda::elf_rel::layout(bytes, "t") {
                 assert!(layout.bytes.len() < 80 << 20, "{name}: unbounded output");
                 assert!(
                     serde_json::to_vec(&layout.report).unwrap().len() < 1 << 20,
@@ -718,7 +719,7 @@ const ALLOC_WRITE: u32 = 3;
 fn refusal(object: &[u8]) -> String {
     format!(
         "{:#}",
-        zword::elf_rel::layout(object, "t")
+        zda::elf_rel::layout(object, "t")
             .map(|layout| layout.bytes.len())
             .expect_err("must be refused")
     )
@@ -735,7 +736,7 @@ fn layout_budget_bounds_padding_and_shared_bytes() {
     assert!(object.len() < 100_000);
     assert!(refusal(&object).contains("layout limit"));
     // 500 are inside the budget, each at its aligned address.
-    let layout = zword::elf_rel::layout(&arm_object(&sections[..500], &[0x90]), "t").unwrap();
+    let layout = zda::elf_rel::layout(&arm_object(&sections[..500], &[0x90]), "t").unwrap();
     assert_eq!(layout.report.sections.len(), 500);
     assert_eq!(
         layout.report.sections[499].address - layout.report.sections[0].address,
@@ -743,7 +744,7 @@ fn layout_budget_bounds_padding_and_shared_bytes() {
     );
     // An alignment that is not a power of two, or above 64 KiB, is bounded.
     let odd = [(1u32, ALLOC, 52u32, 1u32, 0u32, 0u32, 0xffff_ffffu32); 4];
-    let layout = zword::elf_rel::layout(&arm_object(&odd, &[0x90]), "t").unwrap();
+    let layout = zda::elf_rel::layout(&arm_object(&odd, &[0x90]), "t").unwrap();
     assert_eq!(
         layout.report.sections[3].address - layout.report.sections[0].address,
         0x30000
@@ -771,7 +772,7 @@ fn layouts_stay_inside_the_32_bit_address_space() {
     let bss = (8u32, ALLOC_WRITE, 0u32, 0x8000_0000u32, 0u32, 0u32, 4u32);
     assert!(refusal(&arm_object(&[bss; 3], &[])).contains("32-bit address space"));
     // One is laid out, as address space: the image stays small.
-    let layout = zword::elf_rel::layout(&arm_object(&[bss], &[]), "t").unwrap();
+    let layout = zda::elf_rel::layout(&arm_object(&[bss], &[]), "t").unwrap();
     assert_eq!(layout.report.sections[0].size, 0x8000_0000);
     assert!(layout.bytes.len() < 1 << 20);
     // 60,000 sections of 4 GiB - 1 each do not overflow the arithmetic.
@@ -814,7 +815,7 @@ fn symbol_and_relocation_tables_are_bounded() {
         )
     };
     assert!(refusal(&build(20_000)).contains("symbol names add up"));
-    zword::elf_rel::layout(&build(2_000), "t").expect("inside the name budget");
+    zda::elf_rel::layout(&build(2_000), "t").expect("inside the name budget");
 
     // 400 relocation headers over one 512-row table: 204,800 rows from a
     // 21 KB object.
@@ -835,7 +836,7 @@ fn symbol_and_relocation_tables_are_bounded() {
     };
     assert!(refusal(&build(400)).contains("relocation tables add up"));
     // One header over the table: 512 R_ARM_NONE rows (info 0), all skipped.
-    let layout = zword::elf_rel::layout(&build(1), "t").expect("one relocation table");
+    let layout = zda::elf_rel::layout(&build(1), "t").expect("one relocation table");
     assert_eq!(layout.report.relocations_applied, 0);
     assert_eq!(layout.report.relocations_unapplied, 0);
 
@@ -864,7 +865,7 @@ fn symbol_and_relocation_tables_are_bounded() {
         ],
         &payload,
     );
-    let layout = zword::elf_rel::layout(&object, "t").unwrap();
+    let layout = zda::elf_rel::layout(&object, "t").unwrap();
     assert_eq!(layout.report.relocations_applied, 0);
     // 5 rows of the valid table, and the 5 of the one with another link.
     assert_eq!(layout.report.relocations_unapplied, 10);
@@ -879,7 +880,7 @@ fn symbol_and_relocation_tables_are_bounded() {
     let object = arm_object(&[(1, ALLOC_EXEC, 52, 4, 0, 0, 4)], &[0; 4]);
     for length in [0, 19, 20, 51, 52, 60, object.len() - 1] {
         assert!(
-            zword::elf_rel::layout(&object[..length], "t").is_err(),
+            zda::elf_rel::layout(&object[..length], "t").is_err(),
             "{length}"
         );
     }
@@ -894,7 +895,7 @@ fn symbol_and_relocation_tables_are_bounded() {
     let mut sized = object.clone();
     sized[46..48].copy_from_slice(&0u16.to_le_bytes());
     assert!(refusal(&sized).contains("section header table"));
-    zword::elf_rel::layout(&object, "t").expect("the unchanged object");
+    zda::elf_rel::layout(&object, "t").expect("the unchanged object");
 }
 
 /// Mapping symbols that are not ones by the ABI (typed, sized, global,
@@ -937,7 +938,7 @@ fn invalid_mapping_symbols_are_left_out_and_reported() {
         ],
         &payload,
     );
-    let layout = zword::elf_rel::layout(&object, "t").unwrap();
+    let layout = zda::elf_rel::layout(&object, "t").unwrap();
     assert!(
         layout
             .report
@@ -970,7 +971,7 @@ fn invalid_mapping_symbols_are_left_out_and_reported() {
     assert_eq!(kept, [(b"$a".to_vec(), 0x10000), (b"$t".to_vec(), 0x10008)]);
 }
 
-/// A store folder as Zword creates one: 0700 on Unix, with its parents.
+/// A store folder as ZDA creates one: 0700 on Unix, with its parents.
 fn create_private_dir_all(path: &Path) {
     let mut builder = std::fs::DirBuilder::new();
     builder.recursive(true);
@@ -979,7 +980,7 @@ fn create_private_dir_all(path: &Path) {
     builder.create(path).unwrap();
 }
 
-/// Copy a fixture into a store as Zword writes its files: 0600 on Unix.
+/// Copy a fixture into a store as ZDA writes its files: 0600 on Unix.
 /// (`std::fs::copy` would give the copy the fixture's mode.)
 fn copy_private(from: &Path, to: &Path) {
     use std::io::Write;
@@ -991,8 +992,8 @@ fn copy_private(from: &Path, to: &Path) {
     options.open(to).unwrap().write_all(&bytes).unwrap();
 }
 
-fn zword(arguments: &[&str]) -> serde_json::Value {
-    let output = Command::new(env!("CARGO_BIN_EXE_zword"))
+fn zda(arguments: &[&str]) -> serde_json::Value {
+    let output = Command::new(env!("CARGO_BIN_EXE_zda"))
         .args(arguments)
         .answer()
         .unwrap();
@@ -1009,7 +1010,7 @@ fn zword(arguments: &[&str]) -> serde_json::Value {
 }
 
 fn pseudocode(store: &str, id: &str, function: &str) -> (String, String) {
-    let reply = zword(&["decompile", id, function, "--store", store]);
+    let reply = zda(&["decompile", id, function, "--store", store]);
     (
         reply["status"].as_str().unwrap_or_default().to_owned(),
         reply["pseudocode"].as_str().unwrap_or_default().to_owned(),
@@ -1026,20 +1027,20 @@ fn stored_modules_sweep_and_decompile_with_kernel_symbol_names() {
     let store = store.to_str().unwrap();
     for object in ["kmod-arm.ko", "kmod-thumb.ko"] {
         let path = fixture("arm32_kmod").join(object);
-        let imported = zword(&["import", path.to_str().unwrap(), "--store", store]);
+        let imported = zda(&["import", path.to_str().unwrap(), "--store", store]);
         let id = imported["binary_id"].as_str().unwrap().to_owned();
-        let plan = zword(&["sweep-prepare", &id, "--store", store]);
+        let plan = zda(&["sweep-prepare", &id, "--store", store]);
         assert_eq!(plan["discovery_status"], "partial", "{object}");
         let warnings = plan["discovery_warnings"].to_string();
         assert!(
-            warnings.contains("relocatable arm ELF object laid out by zword"),
+            warnings.contains("relocatable arm ELF object laid out by zda"),
             "{object}: {warnings}"
         );
         // The 7 functions of kmod.c (init_module and cleanup_module are
         // aliases of zw_init and zw_exit) and the 6 import stubs.
         assert_eq!(plan["candidate_count"], 13, "{object}: {plan}");
         let sweep_id = plan["sweep_id"].as_str().unwrap().to_owned();
-        let run = zword(&["sweep-run", &id, &sweep_id, "--all", "--store", store]);
+        let run = zda(&["sweep-run", &id, &sweep_id, "--all", "--store", store]);
         let progress = &run["progress"];
         assert_eq!(progress["pending"], 0, "{object}");
         assert_eq!(progress["failed"], 0, "{object}");
@@ -1063,7 +1064,7 @@ fn stored_modules_sweep_and_decompile_with_kernel_symbol_names() {
             "printk",
             "__kmalloc",
         ] {
-            let found = zword(&["find-function", &id, name, "--store", store]);
+            let found = zda(&["find-function", &id, name, "--store", store]);
             assert!(
                 found["matches"]
                     .as_array()
@@ -1075,10 +1076,10 @@ fn stored_modules_sweep_and_decompile_with_kernel_symbol_names() {
         }
         // A mapping symbol is not a name: the answer names the function by
         // its function symbol, and no function is found under `$a`.
-        let reply = zword(&["decompile", &id, "zw_sum", "--store", store]);
+        let reply = zda(&["decompile", &id, "zw_sum", "--store", store]);
         assert_eq!(reply["function"]["name"], "zw_sum", "{object}: {reply}");
         for mapping in ["$a", "$t", "$d"] {
-            let found = zword(&["find-function", &id, mapping, "--store", store]);
+            let found = zda(&["find-function", &id, mapping, "--store", store]);
             assert!(
                 found["matches"]
                     .as_array()
@@ -1177,7 +1178,7 @@ fn a_store_that_recorded_the_object_as_unsupported_is_not_served_stale() {
     let store_path = scratch.0.join("store");
     let store = store_path.to_str().unwrap();
     let path = fixture("arm32_kmod").join("kmod-arm.ko");
-    let imported = zword(&["import", path.to_str().unwrap(), "--store", store]);
+    let imported = zda(&["import", path.to_str().unwrap(), "--store", store]);
     let id = imported["binary_id"].as_str().unwrap().to_owned();
     let old = fixture("arm32_kmod/store-before-layout");
     let object = Path::new(imported["path"].as_str().unwrap())
@@ -1207,7 +1208,7 @@ fn a_store_that_recorded_the_object_as_unsupported_is_not_served_stale() {
     // the release that made it: 0.2.3 wrote this store, and a later version
     // reports its sweeps `unsupported` with `made_by` instead of reading them.
     // (It reports failure by its exit status, as an unsupported plan does.)
-    let output = Command::new(env!("CARGO_BIN_EXE_zword"))
+    let output = Command::new(env!("CARGO_BIN_EXE_zda"))
         .args(["sweep-progress", &id, OLD_SWEEP, "--store", store])
         .output()
         .unwrap();
@@ -1217,19 +1218,19 @@ fn a_store_that_recorded_the_object_as_unsupported_is_not_served_stale() {
     assert_eq!(progress["status"], "unsupported", "{progress}");
     assert_eq!(progress["made_by"], "0.2.3", "{progress}");
     // It is not chosen as the object's sweep: there is none yet.
-    let listed = zword(&["functions", &id, "--store", store]);
+    let listed = zda(&["functions", &id, "--store", store]);
     assert_eq!(listed["status"], "sweep_not_prepared", "{listed}");
     // Names and decompilation come from the laid-out image, not from the
     // empty index.
-    let found = zword(&["find-function", &id, "zw_sum", "--store", store]);
+    let found = zda(&["find-function", &id, "zw_sum", "--store", store]);
     assert_eq!(found["matches"][0]["address"], "0x10000", "{found}");
     let (status, text) = pseudocode(store, &id, "zw_sum");
     assert_eq!(status, "complete", "{text}");
     // A plan made now is another plan, with the object's functions.
-    let plan = zword(&["sweep-prepare", &id, "--store", store]);
+    let plan = zda(&["sweep-prepare", &id, "--store", store]);
     assert_ne!(plan["sweep_id"], OLD_SWEEP);
     assert_eq!(plan["candidate_count"], 13, "{plan}");
-    let listed = zword(&["functions", &id, "--store", store]);
+    let listed = zda(&["functions", &id, "--store", store]);
     assert_eq!(listed["sweep_id"], plan["sweep_id"], "{listed}");
     assert_eq!(
         listed["functions"].as_array().unwrap().len(),
@@ -1617,9 +1618,9 @@ fn a_call_to_a_weak_undefined_function_is_decompiled_as_that_call() {
     let path = scratch.file("weak-call.o", &object.build());
     let store = scratch.0.join("store");
     let store = store.to_str().unwrap();
-    let imported = zword(&["import", path.to_str().unwrap(), "--store", store]);
+    let imported = zda(&["import", path.to_str().unwrap(), "--store", store]);
     let id = imported["binary_id"].as_str().unwrap().to_owned();
-    let reply = zword(&["decompile", &id, "calls_weak", "--store", store]);
+    let reply = zda(&["decompile", &id, "calls_weak", "--store", store]);
     let text = reply["pseudocode"].as_str().unwrap_or_default();
     assert!(text.contains("must_run_check("), "{reply}");
     assert_eq!(reply["graph"]["status"], "complete", "{reply}");
@@ -1645,7 +1646,7 @@ fn extended_section_indexes_and_common_symbols_are_placed() {
     object
         .sections
         .push((18, 0, a32(&[0, 0, u32::from(text), 0]), SYMTAB, 0, 4));
-    let layout = zword::elf_rel::layout(&object.build(), "t").unwrap();
+    let layout = zda::elf_rel::layout(&object.build(), "t").unwrap();
     let report = &layout.report;
     // Code at 0x10000; without stubs or slots the stub page, the slots and
     // the marker page are all 0x12000, and data starts at 0x13000; the
@@ -1676,20 +1677,17 @@ fn big_endian_arm_objects_stay_unsupported() {
     // EI_DATA = ELFDATA2MSB; e_type and e_machine in that order.
     object[5] = 2;
     object[16..20].copy_from_slice(&[0, 1, 0, 40]);
-    assert_eq!(zword::elf_rel::relocatable_architecture(&object), None);
-    let reason = zword::elf_rel::unsupported_reason(&object).expect("a reason");
+    assert_eq!(zda::elf_rel::relocatable_architecture(&object), None);
+    let reason = zda::elf_rel::unsupported_reason(&object).expect("a reason");
     assert!(
         reason.contains("ARM (32-bit) (ELF32, big-endian)"),
         "{reason}"
     );
-    assert!(zword::elf_rel::layout(&object, "t").is_err());
+    assert!(zda::elf_rel::layout(&object, "t").is_err());
     // The little-endian one is laid out and has no such reason.
     let object = arm_object(&[(1, ALLOC_EXEC, 52, 4, 0, 0, 4)], &[0; 4]);
-    assert_eq!(
-        zword::elf_rel::relocatable_architecture(&object),
-        Some("arm")
-    );
-    assert_eq!(zword::elf_rel::unsupported_reason(&object), None);
+    assert_eq!(zda::elf_rel::relocatable_architecture(&object), Some("arm"));
+    assert_eq!(zda::elf_rel::unsupported_reason(&object), None);
 }
 
 /// An extern that A32 code calls and Thumb code jumps to has an A32 stub
@@ -1707,7 +1705,7 @@ fn an_extern_called_from_arm_and_jumped_to_from_thumb_has_two_stubs() {
     let ext = object.symbol("ext", 0, 0, GLOBAL, 0);
     object.rel(arm, &[(0, ext, R_CALL)]);
     object.rel(thumb, &[(0, ext, R_THM_JUMP24), (4, ext, R_THM_CALL)]);
-    let layout = zword::elf_rel::layout(&object.build(), "t").unwrap();
+    let layout = zda::elf_rel::layout(&object.build(), "t").unwrap();
     let report = &layout.report;
     let (sections, externs) = rows(report);
     assert_eq!(sections, [("", 0x10000, 4), ("", 0x10004, 8)]);
@@ -1848,7 +1846,7 @@ fn a32_sections_are_word_aligned_and_keep_their_mapping_symbols() {
     object.symbol("$t", 0, 0, LOCAL, first);
     object.symbol("$t", 0, 0, LOCAL, second);
     object.symbol("$a", 0, 0, LOCAL, arm);
-    let layout = zword::elf_rel::layout(&object.build(), "t").unwrap();
+    let layout = zda::elf_rel::layout(&object.build(), "t").unwrap();
     let (sections, _) = rows(&layout.report);
     assert_eq!(
         sections,
@@ -1893,7 +1891,7 @@ fn a32_sections_are_word_aligned_and_keep_their_mapping_symbols() {
     let arm = object.section(1, ALLOC_EXEC, a32(&[0xe12f_ff1e]), 2);
     object.symbol("$t", 0, 0, LOCAL, thumb);
     object.symbol("$a", 0, 0, LOCAL, arm);
-    let layout = zword::elf_rel::layout(&object.build(), "t").unwrap();
+    let layout = zda::elf_rel::layout(&object.build(), "t").unwrap();
     assert_eq!(layout.report.sections[1].address, 0x10004);
 }
 
@@ -1903,7 +1901,7 @@ fn a32_sections_are_word_aligned_and_keep_their_mapping_symbols() {
 #[test]
 fn shared_names_cannot_multiply_the_image_past_the_budget() {
     let bound = |object: &[u8]| {
-        zword::elf_rel::layout_budget(object.len()) + zword::elf_rel::MAX_REPORT_BYTES + 4096
+        zda::elf_rel::layout_budget(object.len()) + zda::elf_rel::MAX_REPORT_BYTES + 4096
     };
     // `count` one-byte sections, all named by the one 4 KiB string of the
     // section-name table (section 1).
@@ -1919,7 +1917,7 @@ fn shared_names_cannot_multiply_the_image_past_the_budget() {
     // 3,000 are inside the name budget (12 MB): each name is in the image
     // once, and the image is inside its own budget.
     let object = named(3_000);
-    let layout = zword::elf_rel::layout(&object, "t").unwrap();
+    let layout = zda::elf_rel::layout(&object, "t").unwrap();
     assert_eq!(layout.report.sections.len(), 3_000);
     assert_eq!(layout.report.sections[2_999].name.len(), 4096);
     assert!(layout.bytes.len() > 12_000_000);
@@ -1964,7 +1962,7 @@ fn shared_names_cannot_multiply_the_image_past_the_budget() {
     };
     // 2,000 imports: 8 MB of names, twice in the image.
     let object = imports(2_000, 1 << 20, false);
-    let layout = zword::elf_rel::layout(&object, "t").unwrap();
+    let layout = zda::elf_rel::layout(&object, "t").unwrap();
     assert_eq!(layout.report.externs.len(), 2_000);
     assert_eq!(layout.report.externs[1_999].name.len(), 4096);
     assert_eq!(layout.report.relocations_applied, 2_000);
@@ -2001,7 +1999,7 @@ fn many_failing_rows_on_one_site_are_counted_not_kept() {
         .collect();
     object.rel(text, &rows);
     let started = std::time::Instant::now();
-    let layout = zword::elf_rel::layout(&object.build(), "t").unwrap();
+    let layout = zda::elf_rel::layout(&object.build(), "t").unwrap();
     let report = &layout.report;
     assert_eq!(report.relocations_applied, 0);
     assert_eq!(report.relocations_unapplied, u64::from(ROWS));
@@ -2130,10 +2128,10 @@ fn long_call_modules_get_stubs_for_the_functions_they_call_through_registers() {
     let store = scratch.0.join("store");
     let store = store.to_str().unwrap();
     let path = fixture("arm32_kmod").join("kmod-longcalls.ko");
-    let imported = zword(&["import", path.to_str().unwrap(), "--store", store]);
+    let imported = zda(&["import", path.to_str().unwrap(), "--store", store]);
     let id = imported["binary_id"].as_str().unwrap().to_owned();
     for (name, address) in [("printk", "0x12000"), ("__kmalloc", "0x12018")] {
-        let found = zword(&["find-function", &id, name, "--store", store]);
+        let found = zda(&["find-function", &id, name, "--store", store]);
         assert_eq!(found["matches"][0]["address"], address, "{found}");
     }
     let (status, open_text) = pseudocode(store, &id, "dev_open");
@@ -2154,23 +2152,23 @@ fn long_call_modules_get_stubs_for_the_functions_they_call_through_registers() {
 }
 
 /// The graph of the function at `entry` of a laid-out image.
-fn graph_of(image: &Image, entry: u64) -> zword::analysis::FunctionGraph {
-    let limits = zword::analysis::Limits {
+fn graph_of(image: &Image, entry: u64) -> zda::analysis::FunctionGraph {
+    let limits = zda::analysis::Limits {
         max_instructions: 8192,
         max_blocks: 2048,
     };
-    zword::analysis::analyze_function(image, entry, limits).unwrap()
+    zda::analysis::analyze_function(image, entry, limits).unwrap()
 }
 
 /// The reason a graph gives for relocation sites the layout did not apply.
-fn unapplied_reason(graph: &zword::analysis::FunctionGraph) -> Option<&str> {
+fn unapplied_reason(graph: &zda::analysis::FunctionGraph) -> Option<&str> {
     let reason = graph
         .warnings
         .iter()
         .find(|warning| warning.starts_with("unapplied relocations: "))?;
     assert_eq!(
         graph.status,
-        zword::analysis::AnalysisStatus::Partial,
+        zda::analysis::AnalysisStatus::Partial,
         "{reason}"
     );
     Some(reason)
@@ -2243,7 +2241,7 @@ fn one_site(kind: u32, shape: Shape) -> (Vec<u8>, u32) {
 /// the types of the ABI; every other number, known to no one, is marked.
 #[test]
 fn every_relocation_type_is_applied_or_marks_its_function() {
-    use zword::elf_rel::{ARM_RELOCATION_TYPES, ArmRelocationTreatment};
+    use zda::elf_rel::{ARM_RELOCATION_TYPES, ArmRelocationTreatment};
     let scratch = Scratch::new("types");
     // The types that are applied, each with a site of its instruction (the
     // encodings are those of the Arm ARM; the stored addends are what an
@@ -2410,7 +2408,7 @@ fn g_offset(shape: Shape) -> u32 {
 /// `R_ARM_THM_JUMP6` (`cbz`, `cbnz`) is never applied: GNU as rejects a
 /// `cbz` to another section and clang assembles it without a relocation,
 /// so there is no object of a toolchain to take the stored addend and the
-/// PC bias of its site from, and a formula of zword's own would give a
+/// PC bias of its site from, and a formula of zda's own would give a
 /// branch to a real but wrong address. Its site is trapped and its
 /// function partial, in range or not.
 #[test]
@@ -2534,9 +2532,9 @@ fn sixteen_bit_thumb_branches_are_applied_in_range_or_trapped() {
     let path = scratch.file("thumb16.o", &bytes);
     let store = scratch.0.join("store");
     let store = store.to_str().unwrap();
-    let imported = zword(&["import", path.to_str().unwrap(), "--store", store]);
+    let imported = zda(&["import", path.to_str().unwrap(), "--store", store]);
     let id = imported["binary_id"].as_str().unwrap().to_owned();
-    let reply = zword(&["decompile", &id, "tail", "--store", store]);
+    let reply = zda(&["decompile", &id, "tail", "--store", store]);
     assert_eq!(reply["status"], "partial", "{reply}");
     assert_eq!(reply["graph"]["status"], "partial", "{reply}");
     let reason = reply["graph"]["unapplied_relocations"]
@@ -2650,12 +2648,12 @@ fn layout_warnings_keep_the_summaries_whatever_else_is_reported() {
         object.rel_linked(text, &[(8, ext, R_CALL)], 5 + table);
     }
     let bytes = object.build();
-    let layout = zword::elf_rel::layout(&bytes, "t").unwrap();
+    let layout = zda::elf_rel::layout(&bytes, "t").unwrap();
     let warnings = &layout.report.warnings;
     assert_eq!(layout.report.relocations_unapplied, 12);
     assert_eq!(warnings.len(), 8, "{warnings:#?}");
     for (slot, start, part) in [
-        (0, "relocatable arm ELF object laid out by zword", ""),
+        (0, "relocatable arm ELF object laid out by zda", ""),
         (
             1,
             "12 relocations were not applied",
@@ -2724,7 +2722,7 @@ fn literal_pool_calls_are_classified_whatever_their_number_and_order() {
             rows.reverse();
         }
         object.rel(text, &rows);
-        zword::elf_rel::layout(&object.build(), "t").unwrap().report
+        zda::elf_rel::layout(&object.build(), "t").unwrap().report
     };
     for count in [1_900u32, 2_100] {
         for reversed in [false, true] {
@@ -2829,7 +2827,7 @@ fn the_literal_search_limit_is_reported_and_does_not_depend_on_order() {
         let strings_at = 52 + payload.len() as u32;
         payload.extend_from_slice(&strings);
         headers.push((3, 0, strings_at, strings.len() as u32, 0, 0, 1));
-        zword::elf_rel::layout(&arm_object(&headers, &payload), "t")
+        zda::elf_rel::layout(&arm_object(&headers, &payload), "t")
             .unwrap()
             .report
     };
@@ -3002,7 +3000,7 @@ fn unapplied_data_sites_of_code_mark_the_function_that_reads_them() {
     );
     let whole = graph_of(&image, 0x10014);
     assert_eq!(unapplied_reason(&whole), None);
-    assert_eq!(whole.status, zword::analysis::AnalysisStatus::Complete);
+    assert_eq!(whole.status, zda::analysis::AnalysisStatus::Complete);
 }
 
 /// A section of a laid-out image, read from its section header table (ELF32
@@ -3112,7 +3110,7 @@ const NO_ADDRESS: u16 = 0xff01;
 /// An object with `loads` (it loads a literal whose relocation, a TLS
 /// type, is never applied), `calls` (a `bl` of an unknown type) and
 /// `whole`. With `reserved`, it also has allocated sections under every
-/// name zword synthesizes, some with the type of a table, and symbols
+/// name zda synthesizes, some with the type of a table, and symbols
 /// under the marker's name.
 fn object_with_reserved_names(reserved: bool) -> Vec<u8> {
     let mut object = Object::new();
@@ -3178,7 +3176,7 @@ fn object_with_reserved_names(reserved: bool) -> Vec<u8> {
     object.build()
 }
 
-/// The names zword gives to what it synthesizes are not the object's to
+/// The names zda gives to what it synthesizes are not the object's to
 /// use. A section named `.zword.unapplied` in the object used to be the
 /// one the image reader took for the list of unapplied sites (the first of
 /// the name; the object's sections come first), so an object that has one
@@ -3186,13 +3184,13 @@ fn object_with_reserved_names(reserved: bool) -> Vec<u8> {
 /// section under a reserved name is renamed, one with the type of a table
 /// is plain bytes in the image, and a symbol named like the marker is
 /// renamed, so that each synthesized name and table is in the image once
-/// and is zword's.
+/// and is zda's.
 #[test]
-fn reserved_names_of_the_object_do_not_stand_for_what_zword_synthesizes() {
+fn reserved_names_of_the_object_do_not_stand_for_what_zda_synthesizes() {
     let scratch = Scratch::new("reserved");
     for reserved in [false, true] {
         let object = object_with_reserved_names(reserved);
-        let layout = zword::elf_rel::layout(&object, "t").unwrap();
+        let layout = zda::elf_rel::layout(&object, "t").unwrap();
         let report = &layout.report;
         assert_eq!(report.relocations_unapplied, 2, "{reserved}");
         assert_eq!(report.unresolved_branches, 1, "{reserved}");
@@ -3213,7 +3211,7 @@ fn reserved_names_of_the_object_do_not_stand_for_what_zword_synthesizes() {
         );
         let whole = graph_of(&image, 0x10018);
         assert_eq!(unapplied_reason(&whole), None, "{reserved}");
-        assert_eq!(whole.status, zword::analysis::AnalysisStatus::Complete);
+        assert_eq!(whole.status, zda::analysis::AnalysisStatus::Complete);
         assert_eq!(
             unapplied_rows(&layout.bytes),
             (vec![(0x10008, 104), (0x10010, 200)], false),
@@ -3235,7 +3233,7 @@ fn reserved_names_of_the_object_do_not_stand_for_what_zword_synthesizes() {
         assert_eq!(values("__zword_unresolved_relocation"), [marker as u32]);
         assert_eq!(word(&image, marker), 0xe7f0_00f0);
         // Every reserved name is in the image at most once.
-        for name in zword::elf_rel::ARM_RESERVED_SECTIONS {
+        for name in zda::elf_rel::ARM_RESERVED_SECTIONS {
             assert!(count(name) <= 1, "{reserved}: {name}");
         }
         for section in &sections {
@@ -3254,7 +3252,7 @@ fn reserved_names_of_the_object_do_not_stand_for_what_zword_synthesizes() {
         }
         if !reserved {
             assert!(!sections.iter().any(|s| s.name.starts_with(".object")));
-            assert!(!report.warnings.iter().any(|w| w.contains("zword reserves")));
+            assert!(!report.warnings.iter().any(|w| w.contains("zda reserves")));
             continue;
         }
         // The object's sections are there under their new names, as bytes.
@@ -3293,12 +3291,12 @@ fn reserved_names_of_the_object_do_not_stand_for_what_zword_synthesizes() {
         assert!(values("__zword_other").is_empty());
         let all = report.warnings.join("\n");
         for part in [
-            "20 allocated sections of the object have a name zword reserves",
+            "20 allocated sections of the object have a name zda reserves",
             "named .object<name> in this image",
             ".zword.unapplied, .zword.unapplied, .zword.unresolved",
             "10 allocated sections of the object have the type of a table",
             ".dynsym (type 0xb)",
-            "2 symbols of the object have a name zword reserves",
+            "2 symbols of the object have a name zda reserves",
             "__zword_unresolved_relocation, __zword_other",
         ] {
             assert!(all.contains(part), "{part}: {all}");
@@ -3313,7 +3311,7 @@ fn reserved_names_of_the_object_do_not_stand_for_what_zword_synthesizes() {
 #[test]
 fn a_list_of_unapplied_sites_that_is_not_the_layouts_marks_every_function() {
     let scratch = Scratch::new("forged-list");
-    let layout = zword::elf_rel::layout(&object_with_reserved_names(false), "t").unwrap();
+    let layout = zda::elf_rel::layout(&object_with_reserved_names(false), "t").unwrap();
     let sections = image_sections(&layout.bytes);
     let list = sections
         .iter()
@@ -3478,7 +3476,7 @@ fn functions_that_reach_an_unapplied_word_through_an_address_are_partial() {
     );
     object.rel(data, &[(0, nowhere, R_TLS_GD32), (16, target, R_ABS32)]);
     let object = object.build();
-    let layout = zword::elf_rel::layout(&object, "t").unwrap();
+    let layout = zda::elf_rel::layout(&object, "t").unwrap();
     let report = &layout.report;
     // Layout rule: the A32 section at 0x10000, the T32 section after it at
     // its alignment of 4; a guard page (0x11000); no stubs, slots or data
@@ -3575,7 +3573,7 @@ fn functions_that_reach_an_unapplied_word_through_an_address_are_partial() {
     // `whole` loads `linked`, whose relocation was applied.
     let whole = graph_of(&image, u64::from(site("whole").0));
     assert_eq!(unapplied_reason(&whole), None);
-    assert_eq!(whole.status, zword::analysis::AnalysisStatus::Complete);
+    assert_eq!(whole.status, zda::analysis::AnalysisStatus::Complete);
 }
 
 /// More unapplied sites than the image lists: the lowest addresses are
@@ -3601,7 +3599,7 @@ fn unapplied_sites_past_the_limit_are_the_lowest_addresses() {
             rows.reverse();
         }
         object.rel(data, &rows);
-        let layout = zword::elf_rel::layout(&object.build(), "t").unwrap();
+        let layout = zda::elf_rel::layout(&object.build(), "t").unwrap();
         assert_eq!(layout.report.relocations_unapplied, u64::from(SITES));
         // The data is at 0x13000 (see the test above).
         let (listed, overflow) = unapplied_rows(&layout.bytes);
@@ -3692,7 +3690,7 @@ fn many_sections_keep_the_reasons_and_eight_warnings() {
     );
     object.rel(thumb, &[(0, ext, 200)]);
     let object = object.build();
-    let layout = zword::elf_rel::layout(&object, "t").unwrap();
+    let layout = zda::elf_rel::layout(&object, "t").unwrap();
     assert_eq!(layout.report.sections.len(), EXTRA + 2);
     assert_eq!(layout.report.relocations_unapplied, 3);
     // More than eight warnings before folding: eight in the report.
@@ -3707,7 +3705,7 @@ fn many_sections_keep_the_reasons_and_eight_warnings() {
     // The stored report is within its limit, lists fewer sections than
     // there are, and has eight warnings; the last counts the notes that
     // did not fit, the note about the cut among them.
-    let stored = zword::elf_rel::read_trailer(&mut std::fs::File::open(&path).unwrap())
+    let stored = zda::elf_rel::read_trailer(&mut std::fs::File::open(&path).unwrap())
         .unwrap()
         .unwrap();
     assert!(stored.sections_omitted > 0 && stored.sections.len() < EXTRA);
@@ -3730,15 +3728,15 @@ fn many_sections_keep_the_reasons_and_eight_warnings() {
     }
     // The modes are not read (more than 16,384 sections), so a function
     // is analysed only where its symbol gives the mode: through a store.
-    let limits = zword::analysis::Limits {
+    let limits = zda::analysis::Limits {
         max_instructions: 64,
         max_blocks: 16,
     };
-    assert!(zword::analysis::analyze_function(&image, 0x10000, limits).is_err());
+    assert!(zda::analysis::analyze_function(&image, 0x10000, limits).is_err());
     let path = scratch.file("many.o", &object);
     let store = scratch.0.join("store");
     let store = store.to_str().unwrap();
-    let imported = zword(&["import", path.to_str().unwrap(), "--store", store]);
+    let imported = zda(&["import", path.to_str().unwrap(), "--store", store]);
     let id = imported["binary_id"].as_str().unwrap().to_owned();
     for (function, part) in [
         (
@@ -3747,7 +3745,7 @@ fn many_sections_keep_the_reasons_and_eight_warnings() {
         ),
         ("calls", "type 200 at 0x1001c"),
     ] {
-        let reply = zword(&["decompile", &id, function, "--store", store]);
+        let reply = zda(&["decompile", &id, function, "--store", store]);
         assert_eq!(reply["status"], "partial", "{reply}");
         assert_eq!(reply["graph"]["status"], "partial", "{reply}");
         let reason = reply["graph"]["unapplied_relocations"]
@@ -3755,7 +3753,7 @@ fn many_sections_keep_the_reasons_and_eight_warnings() {
             .unwrap_or_default();
         assert!(reason.contains(part), "{function}: {reply}");
     }
-    let reply = zword(&["decompile", &id, "whole", "--store", store]);
+    let reply = zda(&["decompile", &id, "whole", "--store", store]);
     assert!(reply["graph"]["unapplied_relocations"].is_null(), "{reply}");
 }
 
@@ -3805,7 +3803,7 @@ fn shared_tables_of_another_symbol_table_do_not_refuse_the_object() {
     };
     // Its own table (section 2) as its symbol table.
     let object = build(2);
-    let layout = zword::elf_rel::layout(&object, "t").unwrap();
+    let layout = zda::elf_rel::layout(&object, "t").unwrap();
     let report = &layout.report;
     assert_eq!(report.relocations_applied, 0);
     assert_eq!(report.relocations_unapplied, 200 * 64);
@@ -3847,7 +3845,7 @@ fn shared_tables_of_another_symbol_table_do_not_refuse_the_object() {
 
     // The object's own symbol table (the section after the two the test
     // made: index 3).
-    let Err(error) = zword::elf_rel::layout(&build(3), "t") else {
+    let Err(error) = zda::elf_rel::layout(&build(3), "t") else {
         panic!("shared tables of the object's symbol table were laid out");
     };
     assert!(
@@ -3891,7 +3889,7 @@ fn damaged_crafted_objects_never_panic() {
         ("foreign", foreign),
     ] {
         let mut lay = |bytes: &[u8]| {
-            let Ok(layout) = zword::elf_rel::layout(bytes, "t") else {
+            let Ok(layout) = zda::elf_rel::layout(bytes, "t") else {
                 return;
             };
             assert!(layout.bytes.len() < 8 << 20, "{name}: unbounded output");
@@ -3899,12 +3897,12 @@ fn damaged_crafted_objects_never_panic() {
             let Ok(image) = Image::open(&scratch.file("damaged", &layout.bytes)) else {
                 return;
             };
-            let limits = zword::analysis::Limits {
+            let limits = zda::analysis::Limits {
                 max_instructions: 256,
                 max_blocks: 64,
             };
             for entry in [0x10000, 0x1000c, 0x10018] {
-                let _ = zword::analysis::analyze_function(&image, entry, limits);
+                let _ = zda::analysis::analyze_function(&image, entry, limits);
                 analysed += 1;
             }
         };
@@ -3931,7 +3929,7 @@ fn damaged_crafted_objects_never_panic() {
 #[test]
 fn damaged_lists_of_unapplied_sites_never_panic() {
     let scratch = Scratch::new("list-damage");
-    let layout = zword::elf_rel::layout(&object_with_reserved_names(true), "t").unwrap();
+    let layout = zda::elf_rel::layout(&object_with_reserved_names(true), "t").unwrap();
     let sections = image_sections(&layout.bytes);
     let list = sections
         .iter()
@@ -3958,12 +3956,12 @@ fn damaged_lists_of_unapplied_sites_never_panic() {
                 continue;
             };
             opened += 1;
-            let limits = zword::analysis::Limits {
+            let limits = zda::analysis::Limits {
                 max_instructions: 256,
                 max_blocks: 64,
             };
             for entry in [0x10000, 0x1000c, 0x10018] {
-                let _ = zword::analysis::analyze_function(&image, entry, limits);
+                let _ = zda::analysis::analyze_function(&image, entry, limits);
             }
         }
     }
@@ -4232,7 +4230,7 @@ fn unapplied_data_sites_are_followed_over_blocks_and_offsets() {
     for name in ["neighbour", "whole"] {
         assert_eq!(
             reason_of(name),
-            (zword::analysis::AnalysisStatus::Complete, None),
+            (zda::analysis::AnalysisStatus::Complete, None),
             "{name}"
         );
     }

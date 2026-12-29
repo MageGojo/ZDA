@@ -1,13 +1,14 @@
+<!-- Modified by APIzero for ZDA. See NOTICE. -->
 # dyld shared cache support
 
-zword reads a dyld shared cache (arm64e, arm64, arm64_32 metadata, x86_64;
+zda reads a dyld shared cache (arm64e, arm64, arm64_32 metadata, x86_64;
 split caches with `.01`, `.02`, ... subcaches and a `.symbols` file) by
 position: every read is a positional read of exactly the bytes asked for,
 so memory follows the image being analyzed, never the cache size. Layouts
 follow Apple's [dyld_cache_format.h], [loader.h], and objc4's
 [objc-shared-cache.h] and [objc-runtime-new.h].
 
-Zword recognizes the macOS 27 and iOS 27 arm64e.x1 cache by its exact
+ZDA recognizes the macOS 27 and iOS 27 arm64e.x1 cache by its exact
 `dyld_v1arm64ex1` signature followed by a NUL. The supported layout has a
 568-byte header, cache type 2, and CPU type and subtype `0x0100000c` and
 `0x8000000c` at offsets 552 and 556. The Mach-O header of a selected
@@ -38,7 +39,7 @@ that view. Missing source files produce separate warnings.
 ## Asking about a cache
 
 ```
-zword dyld-cache <main cache> <action> [--image I] [--query Q] [--address 0x..] [--function F] ...
+zda dyld-cache <main cache> <action> [--image I] [--query Q] [--address 0x..] [--function F] ...
 ```
 
 The MCP `dyld_cache` tool takes the same fields (`path`, `action`, `image`,
@@ -147,11 +148,11 @@ matches. Windows rehashes on the first open in a process. A missing or
 changed file fails verification and the diagnostic identifies the expected
 digest. Selecting again pins the current bytes as a new view.
 
-Each time Zword resolves a view, it checks the descriptor and every backing
+Each time ZDA resolves a view, it checks the descriptor and every backing
 file before reusing a previous verification. The checks include file
 identity, size and timestamps, including change time where available. On
 systems that report the new file identity, replacing a file invalidates the
-cached view even if its length and mtime stay the same. `ZWORD_FULL_VERIFY=1`
+cached view even if its length and mtime stay the same. `ZDA_FULL_VERIFY=1`
 bypasses both in-process view caches and requests a full hash on each
 resolution.
 
@@ -182,7 +183,7 @@ cold source read. A same-path warm selection checks source identity and bounded
 samples, reopens the verified descriptor and packs, and copies zero bytes.
 Windows does a full source check instead of using that warm shortcut.
 
-Example: `zword dyld-cache /path/to/dyld_shared_cache_arm64e select --image <image-index-or-install-name> --sparse --store .zword`. Pass the returned `binary_id` to `instructions-at`, `function-at` or `decompile`. Missing source ranges return explicit unavailable-range errors or make the relevant query `partial`; a selected view is not a complete cache-wide index.
+Example: `zda dyld-cache /path/to/dyld_shared_cache_arm64e select --image <image-index-or-install-name> --sparse --store .zda`. Pass the returned `binary_id` to `instructions-at`, `function-at` or `decompile`. Missing source ranges return explicit unavailable-range errors or make the relevant query `partial`; a selected view is not a complete cache-wide index.
 
 What is copied, how large it is and where it goes is reported, before and
 when it happens:
@@ -263,7 +264,7 @@ std; the sample key is in the record, so such an author can avoid the
 sampled pages), a write to the raw device below the file system, a write
 through a memory mapping whose time update is still pending, or a wall
 clock set back by more than 2 s between the proof and the write. Set
-`ZWORD_FULL_VERIFY=1` to hash in full on every open.
+`ZDA_FULL_VERIFY=1` to hash in full on every open.
 
 ## Real-cache workflow and evidence
 

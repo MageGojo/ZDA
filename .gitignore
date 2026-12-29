@@ -1,5 +1,6 @@
+# Modified by APIzero for ZDA. See NOTICE.
 /target
-/.zword
+/.zda
 *.log
 *.log.*
 logs/
@@ -8,3 +9,5 @@ __pycache__/
 /benchmarks/**/bin/
 /benchmarks/**/obj/
 /result
+/deliverables/
+/.zword

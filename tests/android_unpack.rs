@@ -1,3 +1,4 @@
+// Modified by APIzero for ZDA. See NOTICE.
 //! End-to-end comparison on the repository's Java fixtures only. D8/R8
 //! build the controls. All test wrappers are ordinary data archives, with
 //! no executable loader. No Android application is run.
@@ -15,7 +16,7 @@ use std::{
     path::{Path, PathBuf},
     process::Command,
 };
-use zword::{dex_pseudocode_store, dex_sweep, store};
+use zda::{dex_pseudocode_store, dex_sweep, store};
 
 fn run(cmd: &mut Command) -> Result<Vec<u8>> {
     let result = cmd.output()?;
@@ -28,8 +29,8 @@ fn run(cmd: &mut Command) -> Result<Vec<u8>> {
 }
 
 fn sdk_inputs(dir: &Path) -> Result<(Vec<u8>, Vec<u8>, Vec<u8>)> {
-    let tools = PathBuf::from(env::var_os("ZWORD_BUILD_TOOLS").context("set ZWORD_BUILD_TOOLS")?);
-    let sdk = env::var_os("ZWORD_ANDROID_JAR").context("set ZWORD_ANDROID_JAR")?;
+    let tools = PathBuf::from(env::var_os("ZDA_BUILD_TOOLS").context("set ZDA_BUILD_TOOLS")?);
+    let sdk = env::var_os("ZDA_ANDROID_JAR").context("set ZDA_ANDROID_JAR")?;
     let src = Path::new(env!("CARGO_MANIFEST_DIR")).join("benchmarks/dex-compat");
     let classes = dir.join("classes");
     fs::create_dir(&classes)?;
@@ -104,7 +105,7 @@ fn run_case(root: &Path, name: &str, input: &[u8]) -> Result<(PathBuf, Value)> {
     let path = case.join("input.bin");
     fs::write(&path, input)?;
     let store = case.join("store");
-    let output = run(Command::new(env!("CARGO_BIN_EXE_zword"))
+    let output = run(Command::new(env!("CARGO_BIN_EXE_zda"))
         .arg("apk-unpack")
         .arg("--path")
         .arg(path)
@@ -164,7 +165,7 @@ fn pins(store: &Path, sweep: &Value, bytes: &[u8]) -> Result<Vec<String>> {
 #[ignore = "requires local Android build-tools, android.jar and JDK"]
 fn owned_standard_containers() -> Result<()> {
     let root = PathBuf::from(
-        env::var_os("ZWORD_UNPACK_OUT").context("set ZWORD_UNPACK_OUT to a new directory")?,
+        env::var_os("ZDA_UNPACK_OUT").context("set ZDA_UNPACK_OUT to a new directory")?,
     );
     fs::create_dir(&root)?;
     let (outer, d8, r8) = sdk_inputs(&root)?;

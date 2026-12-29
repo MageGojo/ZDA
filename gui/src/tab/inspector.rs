@@ -1,4 +1,5 @@
 // theme-lint: 0
+// Modified by APIzero for ZDA. See NOTICE.
 //! The right inspector: its state, its views, and the references,
 //! strings and document reads behind them.
 
@@ -911,7 +912,7 @@ impl Tab {
     /// has none to select (its panel in the centre says why).
     pub(super) fn no_instructions_line(&self) -> &'static str {
         if self.failed() {
-            "No instructions: Zword cannot analyze this file."
+            "No instructions: ZDA cannot analyze this file."
         } else {
             "Select a function to see its instructions."
         }

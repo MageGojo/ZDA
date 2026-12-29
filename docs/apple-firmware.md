@@ -1,13 +1,14 @@
+<!-- Modified by APIzero for ZDA. See NOTICE. -->
 # Apple boot-chain, SEP and platform firmware
 
-This page describes what zword reads from iBoot-family images, Secure
+This page describes what zda reads from iBoot-family images, Secure
 Enclave firmware, and the Apple formats around them. It also lists what is
 still missing. Every result separates observed bytes and metadata from
 inferred values.
 
 ## Agent access
 
-The CLI command is `zword firmware <operation> <input> [options]`. The MCP
+The CLI command is `zda firmware <operation> <input> [options]`. The MCP
 tool is `apple_firmware`. It takes `operation` and `binary_id`, plus the same
 options as the CLI. Results are bounded and paged with `offset` and `limit`.
 
@@ -69,7 +70,7 @@ An IM4P whose payload is followed by a keybag (KBAG) is reported as
 `encrypted`. Each keybag is shown with its type (1 production,
 2 development), its GID-wrapped IV and key, and the key size.
 
-zword never searches for, guesses, recovers or downloads keys. It decrypts
+zda never searches for, guesses, recovers or downloads keys. It decrypts
 only with an IV and key the user supplies. Decryption uses AES-128/192/256
 in CBC mode, implemented in safe Rust (`src/img4_crypt_aes.rs`) and checked
 against the FIPS-197 and SP 800-38A vectors. No AES crate was available
@@ -96,7 +97,7 @@ The following are located and validated from the bytes:
 - Embedded Mach-O images at page boundaries. Their segments, UUID, entry,
   `LC_ID_DYLIB` name and symbols come from their own load commands.
 
-The legion2 **application table** is decoded with a field layout that zword
+The legion2 **application table** is decoded with a field layout that zda
 reconstructed from public reverse-engineering notes:
 
 - init name at +0x70

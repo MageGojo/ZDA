@@ -1,19 +1,20 @@
-//! Data flow and Create Function Here against a real zword-mcp, headless:
+// Modified by APIzero for ZDA. See NOTICE.
+//! Data flow and Create Function Here against a real zda-mcp, headless:
 //! a callee's parameter comes from its callers' argument setup, its uses
 //! are listed, a store traces back to the parameter, and a function
 //! defined inside another one joins the list read again.
 //!
 //! The test assembly and the macOS arm64e `ls` share the addresses below.
-//! Each run uses a temporary private store beside ZWORD_GUI_STORE, so the
+//! Each run uses a temporary private store beside ZDA_GUI_STORE, so the
 //! extra function stays out of the shared test store.
 
 use std::path::PathBuf;
 use std::time::Duration;
 
-use zword_gui::mcp::tools::Status;
-use zword_gui::model::AppState;
-use zword_gui::worker::flow::{FlowKind, FlowQuestion, define_function, read_flow};
-use zword_gui::worker::{Event, ServerSettings, Worker};
+use zda_gui::mcp::tools::Status;
+use zda_gui::model::AppState;
+use zda_gui::worker::flow::{FlowKind, FlowQuestion, define_function, read_flow};
+use zda_gui::worker::{Event, ServerSettings, Worker};
 
 /// The QA sample's callee: `sub_100002404(uint64_t *x0, uint64_t x1, …)`.
 const CALLEE: u64 = 0x1_0000_2404;
@@ -29,10 +30,10 @@ fn env(name: &str) -> Option<String> {
 #[test]
 #[ignore = "requires live fixtures, run scripts/live.rs"]
 fn a_parameter_comes_from_the_callers_setup_and_a_defined_start_is_listed() {
-    let (Some(mcp), Some(sample)) = (env("ZWORD_GUI_MCP"), env("ZWORD_GUI_SAMPLE")) else {
-        panic!("live fixture required: set ZWORD_GUI_MCP and ZWORD_GUI_SAMPLE");
+    let (Some(mcp), Some(sample)) = (env("ZDA_GUI_MCP"), env("ZDA_GUI_SAMPLE")) else {
+        panic!("live fixture required: set ZDA_GUI_MCP and ZDA_GUI_SAMPLE");
     };
-    let parent = env("ZWORD_GUI_STORE")
+    let parent = env("ZDA_GUI_STORE")
         .map(PathBuf::from)
         .and_then(|store| store.parent().map(PathBuf::from))
         .unwrap_or_else(std::env::temp_dir);

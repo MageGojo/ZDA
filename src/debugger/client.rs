@@ -1,3 +1,4 @@
+// Modified by APIzero for ZDA. See NOTICE.
 //! The protocol client: handshake, requests with deadlines and resends,
 //! registers, memory, breakpoints, resume and stop replies, and the load
 //! facts (auxv, svr4 library list, qOffsets) the server reports.
@@ -347,7 +348,7 @@ impl Client {
         } else {
             Layout::builtin(fallback).ok_or_else(|| {
                 unsupported(
-                    "the server sends no target description and zword has no built-in \
+                    "the server sends no target description and zda has no built-in \
                      register layout for this architecture",
                 )
             })?

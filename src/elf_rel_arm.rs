@@ -1,3 +1,4 @@
+// Modified by APIzero for ZDA. See NOTICE.
 //! Little-endian ELF32 ARM relocatable objects (`ET_REL`, `EM_ARM`: compiler
 //! `.o` files and 32-bit ARM Linux kernel modules `.ko`) laid out as a linked
 //! ELF32 image, by the rules of the parent module with what the ARM ELF ABI
@@ -15,7 +16,7 @@
 //! - a `BL` whose target is a function in the other instruction set is
 //!   written as `BLX` (and a `BLX` to the same set as `BL`). A jump or a
 //!   conditional call cannot change the instruction set; a linker adds a
-//!   veneer, zword does not, so that relocation is not applied;
+//!   veneer, zda does not, so that relocation is not applied;
 //! - each undefined symbol that is code gets a 12-byte import stub (`.plt`)
 //!   that jumps through its import slot (`.got`, 4 bytes, bound by an
 //!   `R_ARM_GLOB_DAT` row of `.rel.dyn` to a `.dynsym` entry): the A32 entry
@@ -63,7 +64,7 @@
 //!   section and rejects one to another section or an undefined symbol,
 //!   clang assembles that one without a relocation), so there is no object
 //!   of a toolchain to take the stored addend and the PC bias of such a
-//!   site from, and a formula of zword's own would give a branch to a real
+//!   site from, and a formula of zda's own would give a branch to a real
 //!   but wrong address. Its site is a branch and is trapped like any other
 //!   16-bit branch that is not applied.
 //!
@@ -82,11 +83,11 @@
 //! or replaced by `udf` where the marker is out of its reach (every 16-bit
 //! branch), so that it never reads as a branch to an address of the object.
 //!
-//! The names zword gives to what it synthesizes are reserved. An allocated
+//! The names zda gives to what it synthesizes are reserved. An allocated
 //! section of the object that is named `.zword.*` or like a synthesized
 //! table ([`RESERVED_SECTIONS`]), and a symbol named `__zword_*`, are
 //! renamed with [`RENAMED_PREFIX`] and reported: no name of the image that
-//! says "zword made this" is the object's.
+//! says "zda made this" is the object's.
 
 use std::collections::{BTreeMap, HashMap, HashSet};
 
@@ -131,9 +132,9 @@ pub const MAX_UNAPPLIED_SITES: usize = 1 << 16;
 /// is not loaded, has entries of 8 bytes and is the only one of its name:
 /// the image reader takes no other for it.
 pub const UNAPPLIED_SECTION: &str = ".zword.unapplied";
-/// The start of every section name zword synthesizes for itself.
+/// The start of every section name zda synthesizes for itself.
 pub const RESERVED_SECTION_PREFIX: &str = ".zword.";
-/// The names of the tables and regions zword synthesizes under the names a
+/// The names of the tables and regions zda synthesizes under the names a
 /// linker uses, and the other names by which a reader finds the stubs and
 /// slots of a linked image. An allocated section of the object with one of
 /// these names is renamed like one named `.zword.*` (a kernel module built
@@ -155,11 +156,11 @@ pub const RESERVED_SECTIONS: &[&str] = &[
     ".shstrtab",
     ".ARM.attributes",
 ];
-/// The start of every symbol name zword synthesizes for itself
+/// The start of every symbol name zda synthesizes for itself
 /// ([`UNRESOLVED_MARKER`]).
 pub const RESERVED_SYMBOL_PREFIX: &str = "__zword_";
 /// What a section or symbol of the object with a reserved name is renamed
-/// with: `.zword.x` becomes `.object.zword.x`, `.got` `.object.got` and
+/// with: `.zda.x` becomes `.object.zda.x`, `.got` `.object.got` and
 /// `__zword_x` `__object__zword_x`.
 pub const RENAMED_PREFIX: &str = "object";
 /// Layout warnings the image reader keeps (`image::MAX_LAYOUT_WARNINGS`):
@@ -433,7 +434,7 @@ pub(super) fn is_function_type(kind: u8) -> bool {
     matches!(kind, STT_FUNC | STT_GNU_IFUNC)
 }
 
-/// Whether a section name is one zword synthesizes ([`RESERVED_SECTIONS`],
+/// Whether a section name is one zda synthesizes ([`RESERVED_SECTIONS`],
 /// `.zword.*`).
 fn is_reserved_section(name: &str) -> bool {
     name.starts_with(RESERVED_SECTION_PREFIX) || RESERVED_SECTIONS.contains(&name)
@@ -442,8 +443,8 @@ fn is_reserved_section(name: &str) -> bool {
 /// The type an allocated section of the object has in the image. A reader
 /// finds the tables of a linked image by type (the symbol tables, their
 /// strings, the dynamic table, the relocations, the build attributes), and
-/// those of the image are the ones zword writes: a laid-out section of
-/// such a type, or of one zword does not know, is plain bytes there.
+/// those of the image are the ones zda writes: a laid-out section of
+/// such a type, or of one zda does not know, is plain bytes there.
 fn image_section_type(kind: u32) -> u32 {
     const SHT_PROGBITS: u32 = 1;
     const SHT_NOTE: u32 = 7;
@@ -663,8 +664,7 @@ pub(crate) fn apply(kind: u32, c: &Formula, stored: &[u8], field: &mut [u8]) -> 
     let thumb_jump = |bits: u32| -> Result<i64, String> {
         if c.symbol.mode == Some(Mode::Arm) {
             return Err(
-                "a Thumb jump to ARM code needs a veneer, which zword does not synthesize"
-                    .to_owned(),
+                "a Thumb jump to ARM code needs a veneer, which zda does not synthesize".to_owned(),
             );
         }
         let value = c.sa() - p;
@@ -742,7 +742,7 @@ pub(crate) fn apply(kind: u32, c: &Formula, stored: &[u8], field: &mut [u8]) -> 
                 if !call {
                     return Err(
                         "a jump or conditional call to Thumb code needs a veneer, which \
-                                zword does not synthesize"
+                                zda does not synthesize"
                             .to_owned(),
                     );
                 }
@@ -1279,7 +1279,7 @@ pub(super) fn layout(bytes: &[u8], source_sha256: &str) -> Result<ObjectLayout> 
     // Notes of lesser weight than the summaries written at the end; they
     // follow them in the report (see `fold_warnings`).
     let mut notes: Vec<String> = Vec::new();
-    // The names zword synthesizes are not the object's to use: a section
+    // The names zda synthesizes are not the object's to use: a section
     // that will be laid out under one is renamed (the others are not
     // written to the image under their names).
     let mut renamed_sections: Vec<String> = Vec::new();
@@ -1301,8 +1301,8 @@ pub(super) fn layout(bytes: &[u8], source_sha256: &str) -> Result<ObjectLayout> 
         let names: Vec<&str> = retyped_sections.iter().map(String::as_str).collect();
         notes.push(format!(
             "{} allocated sections of the object have the type of a table (symbols, strings, \
-             relocations, the dynamic table, build attributes) or a type zword does not know, \
-             and are plain bytes (SHT_PROGBITS) in this image, whose tables are the ones zword \
+             relocations, the dynamic table, build attributes) or a type zda does not know, \
+             and are plain bytes (SHT_PROGBITS) in this image, whose tables are the ones zda \
              wrote: {}",
             names.len(),
             first_names(&names, 8)
@@ -1312,10 +1312,10 @@ pub(super) fn layout(bytes: &[u8], source_sha256: &str) -> Result<ObjectLayout> 
     if !renamed_sections.is_empty() {
         let names: Vec<&str> = renamed_sections.iter().map(String::as_str).collect();
         notes.push(format!(
-            "{} allocated sections of the object have a name zword reserves for what it \
+            "{} allocated sections of the object have a name zda reserves for what it \
              synthesizes ({RESERVED_SECTION_PREFIX}* and the tables of a linked image) and are \
              named .{RENAMED_PREFIX}<name> in this image, so a section of such a name here is \
-             zword's: {}",
+             zda's: {}",
             names.len(),
             first_names(&names, 8)
         ));
@@ -1353,7 +1353,7 @@ pub(super) fn layout(bytes: &[u8], source_sha256: &str) -> Result<ObjectLayout> 
     if odd_alignments != 0 {
         notes.push(format!(
             "{odd_alignments} laid-out sections declare an alignment (sh_addralign) that is not \
-             a power of two or is above {MAX_ALIGN} bytes: zword rounded it up to a power of two \
+             a power of two or is above {MAX_ALIGN} bytes: zda rounded it up to a power of two \
              and used at most {MAX_ALIGN}, so their addresses may be less aligned than the \
              object's code assumes"
         ));
@@ -1383,7 +1383,7 @@ pub(super) fn layout(bytes: &[u8], source_sha256: &str) -> Result<ObjectLayout> 
             .map(|section| section_bytes(bytes, section))
             .transpose()?;
         symbols.reserve(count);
-        // A symbol of the object under a name zword reserves for what it
+        // A symbol of the object under a name zda reserves for what it
         // synthesizes is renamed, defined or not.
         let mut renamed_symbols: Vec<String> = Vec::new();
         let mut renamed_symbol_count = 0u64;
@@ -1418,10 +1418,10 @@ pub(super) fn layout(bytes: &[u8], source_sha256: &str) -> Result<ObjectLayout> 
         }
         if renamed_symbol_count != 0 {
             notes.push(format!(
-                "{renamed_symbol_count} symbols of the object have a name zword reserves for \
+                "{renamed_symbol_count} symbols of the object have a name zda reserves for \
                  what it synthesizes ({RESERVED_SYMBOL_PREFIX}*) and are named \
                  __{RENAMED_PREFIX}<name> in this image, so a symbol of such a name here is \
-                 zword's: {}{}",
+                 zda's: {}{}",
                 renamed_symbols.join(", "),
                 if renamed_symbol_count > renamed_symbols.len() as u64 {
                     ", ..."
@@ -2046,7 +2046,7 @@ pub(super) fn layout(bytes: &[u8], source_sha256: &str) -> Result<ObjectLayout> 
         ordered.len(),
         bytes.len()
     );
-    // What zword adds to the sections, counted before any of it is built:
+    // What zda adds to the sections, counted before any of it is built:
     // the stubs, the import and GOT slots, the marker, the attributes, the
     // dynamic tables, the symbol and string tables (extern names are
     // written to `.dynstr` and again to `.strtab`), the section names and
@@ -2809,7 +2809,7 @@ pub(super) fn layout(bytes: &[u8], source_sha256: &str) -> Result<ObjectLayout> 
     // applied and how it is marked, what was synthesized, then the notes.
     // The image reader keeps [`WARNING_SLOTS`] of them.
     let mut warnings = vec![format!(
-        "relocatable arm ELF object laid out by zword (layout v{LAYOUT_VERSION}): {} \
+        "relocatable arm ELF object laid out by zda (layout v{LAYOUT_VERSION}): {} \
          allocated sections were given synthetic addresses from 0x{LAYOUT_BASE:x} (code, \
          read-only data, writable data, zero-fill) and copied into one region per kind; the \
          layout report gives each section's object file offset; {} relocations were applied \
@@ -2885,7 +2885,7 @@ pub(super) fn layout(bytes: &[u8], source_sha256: &str) -> Result<ObjectLayout> 
              through {} import stubs (.plt) at 0x{stub_start:x} ({both} of them have an A32 and \
              a T32 stub of the same name, for Thumb code that jumps to them), {} others through \
              zero-filled data cells (.zword.extern) at 0x{data_start:x}, each with an import \
-             slot (.got) at 0x{got_start:x}; zword synthesized these, they are not in the object",
+             slot (.got) at 0x{got_start:x}; zda synthesized these, they are not in the object",
             extern_names.len(),
             stub_list.len(),
             extern_names.len() - code,
@@ -2990,7 +2990,7 @@ pub(super) fn layout(bytes: &[u8], source_sha256: &str) -> Result<ObjectLayout> 
         || symbol_rows + dynamic_symbols > MODE_INDEX_SYMBOLS
     {
         warnings.push(format!(
-            "the laid-out image has {} sections and {} symbols, more than zword reads ARM and \
+            "the laid-out image has {} sections and {} symbols, more than zda reads ARM and \
              Thumb modes from ({MODE_INDEX_SECTIONS} sections, {MODE_INDEX_SYMBOLS} symbols): \
              its mapping symbols and Thumb bits are not used, and code is decoded without them",
             writer.sections.len() + 1,

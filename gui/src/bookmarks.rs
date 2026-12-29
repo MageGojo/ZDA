@@ -1,4 +1,5 @@
 // theme-lint: 0
+// Modified by APIzero for ZDA. See NOTICE.
 //! Bookmarks and address notes, stored as the binary's annotations.
 //!
 //! A bookmark is a `note` annotation with the key `bookmark.0x<address>`
@@ -529,7 +530,7 @@ impl Bookmarks {
 
         ui.horizontal(|ui| {
             widgets::subheader(ui, "Annotations")
-                .on_hover_text("Stated by a user or an agent; not observed or inferred by Zword.");
+                .on_hover_text("Stated by a user or an agent; not observed or inferred by ZDA.");
             if let Some((address, label)) = current.clone()
                 && widgets::action_with_hint(
                     ui,
@@ -1017,7 +1018,7 @@ mod tests {
             "annotations: unknown_argument: annotations does not accept the argument `key_prefix`. Accepted arguments: `address`"
         ));
         assert!(!refuses_key_prefix(
-            "annotations: zword-mcp did not answer in time"
+            "annotations: zda-mcp did not answer in time"
         ));
         assert!(!refuses_key_prefix("Request superseded"));
         // A text match can also find notes that only mention the prefix.

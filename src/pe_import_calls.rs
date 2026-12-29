@@ -1,3 +1,4 @@
+// Modified by APIzero for ZDA. See NOTICE.
 //! Recognize byte-backed references to PE import slots. The slot identifies a
 //! loader-managed pointer, not its runtime value.
 

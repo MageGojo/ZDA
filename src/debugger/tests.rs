@@ -1,3 +1,4 @@
+// Modified by APIzero for ZDA. See NOTICE.
 //! A scripted in-process debug server: the protocol client against good and
 //! hostile servers (malformed packets, huge lengths, checksum errors, a
 //! server that never answers, a server that hangs up).
@@ -507,7 +508,7 @@ fn registry_holds_one_connection_per_binary() {
     assert!(registry.is_empty());
 }
 
-/// A connection to a command zword started kills the program when it is
+/// A connection to a command zda started kills the program when it is
 /// dropped or closed without a choice; a socket's server is detached from.
 #[test]
 fn only_a_socket_connection_detaches_by_default() {

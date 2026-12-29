@@ -1,3 +1,4 @@
+// Modified by APIzero for ZDA. See NOTICE.
 //! The slot-types layer (`PassSet::SLOT_TYPES`, bit 111) and the
 //! byte-access layer over it (`PassSet::BYTE_ACCESS`, bit 112).
 //!

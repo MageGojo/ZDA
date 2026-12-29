@@ -1,3 +1,4 @@
+// Modified by APIzero for ZDA. See NOTICE.
 //! Tests of the check of the printed text: it passes the emitter's output
 //! on fixtures and random programs, and it fails text whose control
 //! structure is changed by hand.
@@ -293,15 +294,15 @@ fn classify_gotos(
 }
 
 /// Measurement over real binaries, not run by default: for each binary in
-/// `ZWORD_STRUCTURE_PATHS` (separated by `;`), discover its functions with
+/// `ZDA_STRUCTURE_PATHS` (separated by `;`), discover its functions with
 /// the default discovery limits, decompile each under the current profile,
 /// and run both the tree (`eval::run_tree`) and the printed text against
 /// the IR on seeds 1 to 3. Prints a JSON report, or writes it to
-/// `ZWORD_STRUCTURE_OUT`; fails when any function fails either check.
+/// `ZDA_STRUCTURE_OUT`; fails when any function fails either check.
 ///
 /// `cargo test --release --lib structure_check_of_real_binaries -- --ignored --nocapture`
 #[test]
-#[ignore = "measurement over real binaries named in ZWORD_STRUCTURE_PATHS"]
+#[ignore = "measurement over real binaries named in ZDA_STRUCTURE_PATHS"]
 fn structure_check_of_real_binaries() {
     use crate::analysis::{Limits, analyze_function};
     use crate::decompile::pipeline::{self, Context};
@@ -309,7 +310,7 @@ fn structure_check_of_real_binaries() {
     use crate::image::Image;
     use std::collections::BTreeMap;
 
-    let Ok(paths) = std::env::var("ZWORD_STRUCTURE_PATHS") else {
+    let Ok(paths) = std::env::var("ZDA_STRUCTURE_PATHS") else {
         return;
     };
     let limits = Limits {
@@ -317,7 +318,7 @@ fn structure_check_of_real_binaries() {
         max_blocks: 2048,
     };
     let context = Context::current();
-    let only = std::env::var("ZWORD_STRUCTURE_ONLY")
+    let only = std::env::var("ZDA_STRUCTURE_ONLY")
         .ok()
         .and_then(|value| u64::from_str_radix(value.trim_start_matches("0x"), 16).ok());
     let mut reports = Vec::new();
@@ -425,7 +426,7 @@ fn structure_check_of_real_binaries() {
         "failure_count": failures.len(),
     });
     let text = serde_json::to_string_pretty(&report).unwrap();
-    match std::env::var("ZWORD_STRUCTURE_OUT") {
+    match std::env::var("ZDA_STRUCTURE_OUT") {
         Ok(out) => std::fs::write(out, &text).unwrap(),
         Err(_) => println!("{text}"),
     }
@@ -433,19 +434,19 @@ fn structure_check_of_real_binaries() {
 }
 
 /// What the semantic bits from 90 on change on real binaries
-/// (`ZWORD_BITS_PATHS`, `;`-separated): every discovered function is
+/// (`ZDA_BITS_PATHS`, `;`-separated): every discovered function is
 /// decompiled with the image's callee source under the profile before
 /// each bit and under the profile with it, and the functions whose text or
 /// status differ are counted. Each binary is imported into a scratch store
 /// first, so the callee source has the callers' evidence a stored binary
 /// has (the caller index of `return_uses`). Writes a JSON report with up to
-/// `ZWORD_BITS_EXAMPLES` (default 12) changed functions per bit, each with
-/// the lines that differ, to `ZWORD_BITS_OUT`, or prints it. Nothing of
+/// `ZDA_BITS_EXAMPLES` (default 12) changed functions per bit, each with
+/// the lines that differ, to `ZDA_BITS_OUT`, or prints it. Nothing of
 /// the binaries is executed.
 ///
 /// `cargo test --release --lib semantic_bits_on_real_binaries -- --ignored --nocapture`
 #[test]
-#[ignore = "measurement over real binaries named in ZWORD_BITS_PATHS"]
+#[ignore = "measurement over real binaries named in ZDA_BITS_PATHS"]
 fn semantic_bits_on_real_binaries() {
     use crate::analysis::{Limits, analyze_function};
     use crate::decompile::pipeline::{self, Context};
@@ -454,10 +455,10 @@ fn semantic_bits_on_real_binaries() {
     use crate::image::Image;
     use std::collections::BTreeMap;
 
-    let Ok(paths) = std::env::var("ZWORD_BITS_PATHS") else {
+    let Ok(paths) = std::env::var("ZDA_BITS_PATHS") else {
         return;
     };
-    let examples: usize = std::env::var("ZWORD_BITS_EXAMPLES")
+    let examples: usize = std::env::var("ZDA_BITS_EXAMPLES")
         .ok()
         .and_then(|value| value.parse().ok())
         .unwrap_or(12);
@@ -541,7 +542,7 @@ fn semantic_bits_on_real_binaries() {
         }));
     }
     let text = serde_json::to_string_pretty(&serde_json::json!({ "reports": reports })).unwrap();
-    match std::env::var("ZWORD_BITS_OUT") {
+    match std::env::var("ZDA_BITS_OUT") {
         Ok(out) => std::fs::write(out, &text).unwrap(),
         Err(_) => println!("{text}"),
     }

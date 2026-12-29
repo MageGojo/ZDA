@@ -1,4 +1,5 @@
-//! `zword-mcp` as the stdio MCP server of a host application: trusted
+// Modified by APIzero for ZDA. See NOTICE.
+//! `zda-mcp` as the stdio MCP server of a host application: trusted
 //! local path opens (`--allow-path-open`), the launch options a host sets
 //! (`--call-budget-ms`, `--max-output-bytes`, `--idle-shutdown-secs`)
 //! and the end of the server when stdin closes.
@@ -25,14 +26,14 @@ struct Server {
 }
 
 fn command(state: &Path, args: &[&str]) -> Command {
-    let mut command = Command::new(env!("CARGO_BIN_EXE_zword-mcp"));
+    let mut command = Command::new(env!("CARGO_BIN_EXE_zda-mcp"));
     command
         .args(args)
-        .env("ZWORD_STATE_DIR", state)
-        .env_remove("ZWORD_MCP_ALLOW_PATH_OPEN")
-        .env_remove("ZWORD_MCP_CALL_BUDGET_MS")
-        .env_remove("ZWORD_MCP_MAX_OUTPUT_BYTES")
-        .env_remove("ZWORD_MCP_IDLE_SHUTDOWN_SECS");
+        .env("ZDA_STATE_DIR", state)
+        .env_remove("ZDA_MCP_ALLOW_PATH_OPEN")
+        .env_remove("ZDA_MCP_CALL_BUDGET_MS")
+        .env_remove("ZDA_MCP_MAX_OUTPUT_BYTES")
+        .env_remove("ZDA_MCP_IDLE_SHUTDOWN_SECS");
     command
 }
 
@@ -47,7 +48,7 @@ impl Server {
             .stdout(Stdio::piped())
             .stderr(Stdio::null())
             .spawn()
-            .expect("starting zword-mcp");
+            .expect("starting zda-mcp");
         let reader = BufReader::new(child.stdout.take().unwrap());
         let mut server = Self {
             child,
@@ -190,7 +191,7 @@ fn path_open_imports_absolute_paths_without_an_import_root() {
             &limit_text,
         ],
     );
-    let launch = &server.initialized["_meta"]["zword/launch"];
+    let launch = &server.initialized["_meta"]["zda/launch"];
     assert_eq!(launch["path_open"], "any_readable_file", "{launch}");
     let instructions = server.initialized["instructions"].as_str().unwrap();
     assert!(instructions.contains("--allow-path-open"), "{instructions}");
@@ -300,7 +301,7 @@ fn path_open_imports_absolute_paths_without_an_import_root() {
     #[cfg(windows)]
     {
         for path in [
-            r"\\.\pipe\zword-host-launch-test",
+            r"\\.\pipe\zda-host-launch-test",
             r"\\.\C:\Windows\win.ini",
             r"\\?\GLOBALROOT\Device\Null",
             r"\\localhost\C$\Windows\win.ini",
@@ -402,7 +403,7 @@ fn without_path_open_the_refusal_names_the_operator_flags() {
         &layout.state,
         &["--store", text(&layout.store), "--no-local-session"],
     );
-    let launch = &server.initialized["_meta"]["zword/launch"];
+    let launch = &server.initialized["_meta"]["zda/launch"];
     assert_eq!(launch["path_open"], "import_root_only", "{launch}");
     assert_eq!(launch["call_budget_ms"], 2000);
     assert_eq!(launch["idle_shutdown_secs"], 0);
@@ -436,7 +437,7 @@ fn path_open_and_idle_shutdown_refuse_http() {
     let store = text(&layout.store);
     let listen = ["--listen", "127.0.0.1:0", "--store", store];
     let token = [(
-        "ZWORD_MCP_HTTP_TOKEN",
+        "ZDA_MCP_HTTP_TOKEN",
         "host-launch-test-token-0123456789abcdef",
     )];
     let with = |extra: &[&'static str]| [&listen[..], extra].concat();
@@ -446,9 +447,9 @@ fn path_open_and_idle_shutdown_refuse_http() {
         "{error}"
     );
     let mut by_env = token.to_vec();
-    by_env.push(("ZWORD_MCP_ALLOW_PATH_OPEN", "1"));
+    by_env.push(("ZDA_MCP_ALLOW_PATH_OPEN", "1"));
     let error = refused_at_start(&layout.state, &listen, &by_env);
-    assert!(error.contains("ZWORD_MCP_ALLOW_PATH_OPEN"), "{error}");
+    assert!(error.contains("ZDA_MCP_ALLOW_PATH_OPEN"), "{error}");
     let error = refused_at_start(&layout.state, &with(&["--idle-shutdown-secs", "5"]), &token);
     assert!(error.contains("--idle-shutdown-secs"), "{error}");
     // Anything but 1 is refused, naming the variable, on stdio too.
@@ -456,19 +457,19 @@ fn path_open_and_idle_shutdown_refuse_http() {
         let error = refused_at_start(
             &layout.state,
             &["--store", store],
-            &[("ZWORD_MCP_ALLOW_PATH_OPEN", value)],
+            &[("ZDA_MCP_ALLOW_PATH_OPEN", value)],
         );
         assert!(
-            error.contains("ZWORD_MCP_ALLOW_PATH_OPEN"),
+            error.contains("ZDA_MCP_ALLOW_PATH_OPEN"),
             "{value:?}: {error}"
         );
     }
     for (args, env) in [
         (&["--call-budget-ms", "99"][..], &[][..]),
         (&["--max-output-bytes", "100"][..], &[][..]),
-        (&[][..], &[("ZWORD_MCP_CALL_BUDGET_MS", "soon")][..]),
-        (&[][..], &[("ZWORD_MCP_MAX_OUTPUT_BYTES", "4000000")][..]),
-        (&[][..], &[("ZWORD_MCP_IDLE_SHUTDOWN_SECS", "-1")][..]),
+        (&[][..], &[("ZDA_MCP_CALL_BUDGET_MS", "soon")][..]),
+        (&[][..], &[("ZDA_MCP_MAX_OUTPUT_BYTES", "4000000")][..]),
+        (&[][..], &[("ZDA_MCP_IDLE_SHUTDOWN_SECS", "-1")][..]),
     ] {
         let args = [&["--store", store][..], args].concat();
         refused_at_start(&layout.state, &args, env);
@@ -480,13 +481,13 @@ fn launch_options_are_reported_and_the_environment_sets_them() {
     let layout = layout("host-reported", None);
     let mut spawned = command(&layout.state, &["--store", text(&layout.store)]);
     spawned
-        .env("ZWORD_MCP_ALLOW_PATH_OPEN", "1")
-        .env("ZWORD_MCP_CALL_BUDGET_MS", "150")
-        .env("ZWORD_MCP_MAX_OUTPUT_BYTES", "4096")
-        .env("ZWORD_MCP_IDLE_SHUTDOWN_SECS", "600")
-        .env("ZWORD_MCP_NO_LOCAL_SESSION", "1");
+        .env("ZDA_MCP_ALLOW_PATH_OPEN", "1")
+        .env("ZDA_MCP_CALL_BUDGET_MS", "150")
+        .env("ZDA_MCP_MAX_OUTPUT_BYTES", "4096")
+        .env("ZDA_MCP_IDLE_SHUTDOWN_SECS", "600")
+        .env("ZDA_MCP_NO_LOCAL_SESSION", "1");
     let server = Server::spawn(spawned);
-    let launch = server.initialized["_meta"]["zword/launch"].clone();
+    let launch = server.initialized["_meta"]["zda/launch"].clone();
     assert_eq!(
         launch,
         json!({
@@ -513,10 +514,10 @@ fn launch_options_are_reported_and_the_environment_sets_them() {
             "--no-local-session",
         ],
     );
-    spawned.env("ZWORD_MCP_CALL_BUDGET_MS", "150");
+    spawned.env("ZDA_MCP_CALL_BUDGET_MS", "150");
     let server = Server::spawn(spawned);
     assert_eq!(
-        server.initialized["_meta"]["zword/launch"]["call_budget_ms"],
+        server.initialized["_meta"]["zda/launch"]["call_budget_ms"],
         900
     );
 }
@@ -580,7 +581,7 @@ fn idle_shutdown_waits_for_a_call_in_flight() {
         ],
     );
     let (failed, answer) = server.call(
-        "zword_worker_test_hook",
+        "zda_worker_test_hook",
         json!({"action": "sleep", "ms": 3000}),
     );
     assert!(!failed, "{answer}");

@@ -1,3 +1,4 @@
+// Modified by APIzero for ZDA. See NOTICE.
 //! Replies of the patch tools shared by the CLI and the MCP server.
 
 use anyhow::Result;
@@ -64,7 +65,7 @@ fn reply(
                 "length": bytes.len(),
                 "bytes": asm::hex_bytes(&bytes),
                 "instructions": rows.iter().map(asm::Assembled::json).collect::<Vec<_>>(),
-                "check": "every encoding was decoded again by zword's decoder and matched what was asked; decoded is the decoder's text",
+                "check": "every encoding was decoded again by zda's decoder and matched what was asked; decoded is the decoder's text",
             })
         }
         Err((index, error)) => json!({

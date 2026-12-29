@@ -1,3 +1,4 @@
+// Modified by APIzero for ZDA. See NOTICE.
 //! Arguments and handlers of the CLI's annotation commands: `annotate`,
 //! `annotations`, `annotations-export` and `annotations-import`. The target
 //! (binary ID or path, store) is the CLI's one-call target.
@@ -255,7 +256,7 @@ fn export_private_windows(session: &Session<'_>, path: &Path) -> Result<(u64, us
         .duration_since(UNIX_EPOCH)
         .map_or(0, |elapsed| elapsed.as_nanos());
     let staged = parent_pin.path().join(format!(
-        ".zword-annotations-export-{}-{nanos}-{}.tmp",
+        ".zda-annotations-export-{}-{nanos}-{}.tmp",
         std::process::id(),
         SEQUENCE.fetch_add(1, Ordering::Relaxed)
     ));
@@ -319,7 +320,7 @@ fn export_private_macos(session: &Session<'_>, path: &Path) -> Result<(u64, usiz
         .duration_since(UNIX_EPOCH)
         .map_or(0, |elapsed| elapsed.as_nanos());
     let staged = parent.join(format!(
-        ".zword-annotations-export-{}-{nanos}-{}.tmp",
+        ".zda-annotations-export-{}-{nanos}-{}.tmp",
         std::process::id(),
         SEQUENCE.fetch_add(1, Ordering::Relaxed)
     ));
@@ -395,7 +396,7 @@ mod private_windows_export_tests {
     fn export_protects_file_before_payload_and_refuses_unsafe_parent() -> Result<()> {
         let nanos = SystemTime::now().duration_since(UNIX_EPOCH)?.as_nanos();
         let parent = PathBuf::from(std::env::var_os("LOCALAPPDATA").context("LOCALAPPDATA")?).join(
-            format!("zword-annotations-export-{}-{nanos}", std::process::id()),
+            format!("zda-annotations-export-{}-{nanos}", std::process::id()),
         );
         fs::create_dir(&parent)?;
         grant(&parent, "R")?;

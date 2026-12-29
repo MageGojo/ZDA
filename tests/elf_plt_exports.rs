@@ -1,3 +1,4 @@
+// Modified by APIzero for ZDA. See NOTICE.
 //! PLT calls of an ELF shared object to its own exports (issue #25).
 //!
 //! The fixtures under `tests/fixtures/elf_plt` are built from the issue's
@@ -26,13 +27,13 @@ fn fixture(name: &str) -> PathBuf {
         .join(name)
 }
 
-fn zword(scratch: &fixtures::Scratch, arguments: &[&str]) -> String {
-    let output = Command::new(env!("CARGO_BIN_EXE_zword"))
+fn zda(scratch: &fixtures::Scratch, arguments: &[&str]) -> String {
+    let output = Command::new(env!("CARGO_BIN_EXE_zda"))
         .args(arguments)
         .arg("--store")
         .arg(scratch.0.join("store"))
         .answer()
-        .expect("running zword");
+        .expect("running zda");
     assert!(
         output.status.success(),
         "{arguments:?}: {}",
@@ -43,7 +44,7 @@ fn zword(scratch: &fixtures::Scratch, arguments: &[&str]) -> String {
 
 fn answer(scratch: &fixtures::Scratch, command: &str, file: &str, subject: &str) -> Value {
     let path = fixture(file);
-    let answer = zword(scratch, &[command, path.to_str().unwrap(), subject]);
+    let answer = zda(scratch, &[command, path.to_str().unwrap(), subject]);
     serde_json::from_str(&answer).expect("JSON output")
 }
 
@@ -61,7 +62,7 @@ fn a_plt_call_is_compared_with_the_declaration_of_the_librarys_own_function() {
             let address = address(name);
             let address = address.as_str().unwrap();
             let apply = ["types-apply", path, "--address", address];
-            let applied = zword(
+            let applied = zda(
                 &scratch,
                 &[&apply[..], &["--signature", declaration]].concat(),
             );
@@ -127,7 +128,7 @@ fn a_plt_call_of_the_librarys_own_export_is_named() {
             .as_str()
             .unwrap()
             .to_owned();
-        let graph = zword(
+        let graph = zda(
             &scratch,
             &[
                 "read",
@@ -242,7 +243,7 @@ fn sweep_rows_name_the_call() {
             .unwrap()
             .to_owned();
         let export = scratch.0.join("export.tsv");
-        zword(
+        zda(
             &scratch,
             &[
                 "sweep-export",

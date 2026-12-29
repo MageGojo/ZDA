@@ -1,3 +1,4 @@
+// Modified by APIzero for ZDA. See NOTICE.
 //! Programmatic fixtures: no system file is committed.
 
 use super::*;
@@ -889,7 +890,7 @@ fn hostile_mutated_trees_do_not_panic() {
 
 fn temp_dir(name: &str) -> PathBuf {
     let directory =
-        std::env::temp_dir().join(format!("zword-pe-resources-{name}-{}", std::process::id()));
+        std::env::temp_dir().join(format!("zda-pe-resources-{name}-{}", std::process::id()));
     let _ = std::fs::remove_dir_all(&directory);
     std::fs::create_dir_all(directory.join("en-US")).unwrap();
     directory

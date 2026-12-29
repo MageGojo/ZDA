@@ -1,3 +1,4 @@
+// Modified by APIzero for ZDA. See NOTICE.
 //! Types for the values that flow into and out of calls with a known
 //! prototype (semantic profiles with library types: see
 //! `profile::SemanticProfile::has_library_types`).
@@ -127,7 +128,7 @@ pub const fn is_entry_row(row: u32) -> bool {
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub enum ProtoSource {
-    /// The embedded prototype database or zword's own hand-written rows.
+    /// The embedded prototype database or zda's own hand-written rows.
     BuiltInTable,
     /// A symbol table's name of a statically linked function matched a
     /// declared name.
@@ -5885,7 +5886,7 @@ fn integer_arguments_keep_the_default_hasher() {
 mod tests;
 
 /// The native replay harness's definitions of every type name the pass can
-/// print (`benchmarks/replay/native-replay/shims/zword_types.h`), generated
+/// print (`benchmarks/replay/native-replay/shims/zda_types.h`), generated
 /// from the prototype tables and `known`.
 #[cfg(test)]
 mod type_shim;

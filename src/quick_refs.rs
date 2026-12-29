@@ -1,3 +1,4 @@
+// Modified by APIzero for ZDA. See NOTICE.
 //! A decode-only reference index: who calls, jumps to, or addresses what.
 //!
 //! This is the fast path behind the one-call `xrefs`, `callers`, `callees`,
@@ -3944,10 +3945,8 @@ pub(crate) mod tests {
 
     #[test]
     fn file_reads_past_the_end_are_refused_before_allocating() {
-        let path = std::env::temp_dir().join(format!(
-            "zword-quick-refs-read-at-{}.bin",
-            std::process::id()
-        ));
+        let path =
+            std::env::temp_dir().join(format!("zda-quick-refs-read-at-{}.bin", std::process::id()));
         std::fs::write(&path, (0u8..16).collect::<Vec<_>>()).unwrap();
         let mut file = std::fs::File::open(&path).unwrap();
         assert_eq!(read_file_at(&mut file, 12, 4), Some(vec![12, 13, 14, 15]));

@@ -1,8 +1,9 @@
+// Modified by APIzero for ZDA. See NOTICE.
 //! Where an address lives in a thin ELF, PE or Mach-O file, and which file
 //! ranges a patch must not touch.
 //!
 //! An independent, bounded reading of the headers of the stored input
-//! itself (not zword's image view): load segments or sections with their
+//! itself (not zda's image view): load segments or sections with their
 //! file offsets, the header area, PE checksum and certificate table, Mach-O
 //! code signature and encryption, ELF compressed sections and UPX packing.
 //! Every count and offset is bounded by the file; malformed headers are an

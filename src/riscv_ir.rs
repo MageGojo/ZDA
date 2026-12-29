@@ -1,4 +1,5 @@
-//! RV64 semantics for zword IR, from the RISC-V Unprivileged ISA.
+// Modified by APIzero for ZDA. See NOTICE.
+//! RV64 semantics for zda IR, from the RISC-V Unprivileged ISA.
 //!
 //! Exact effects describe successful execution of the modelled integer,
 //! load/store, LUI/AUIPC, branch and jump instructions, and of the

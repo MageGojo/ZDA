@@ -1,8 +1,9 @@
+// Modified by APIzero for ZDA. See NOTICE.
 //! Hand-assembled, non-executed inputs for issues #168 and #88.
 use super::*;
 
 fn sites(id: &str, store: &str, target: &str) -> Vec<(String, String)> {
-    let refs = zword(&[
+    let refs = zda(&[
         "xrefs",
         id,
         target,
@@ -48,7 +49,7 @@ fn retro_mos_vectors_calls_zero_page_and_cmos() {
     fs::write(&path, rom).unwrap();
     let path = path.to_str().unwrap();
     let select = |arch| {
-        zword(&[
+        zda(&[
             "firmware",
             "select",
             path,
@@ -66,9 +67,9 @@ fn retro_mos_vectors_calls_zero_page_and_cmos() {
     assert_eq!(mos["view"]["entry"], 0xff00);
     assert_eq!(mos["view"]["entries"][0]["slot"], 252);
     assert_eq!(mos["view"]["segments"][1]["executable"], false);
-    let plan = zword(&["sweep-prepare", id, "--store", store]);
+    let plan = zda(&["sweep-prepare", id, "--store", store]);
     assert_eq!(plan["candidate_count"], 3, "{plan}");
-    let call = zword(&[
+    let call = zda(&[
         "callers",
         id,
         "0xff10",
@@ -86,7 +87,7 @@ fn retro_mos_vectors_calls_zero_page_and_cmos() {
         sites(id, store, "0x8123"),
         [("0xff12".into(), "data_write".into())]
     );
-    let result = zword(&["decompile", id, "0xff10", "--store", store]);
+    let result = zda(&["decompile", id, "0xff10", "--store", store]);
     let text = result["pseudocode"].as_str().unwrap();
     assert!(
         text.contains("uint8_t sub_ff10()")
@@ -94,7 +95,7 @@ fn retro_mos_vectors_calls_zero_page_and_cmos() {
             && text.contains("g_8123 = 0x2a"),
         "{text}"
     );
-    let cmos = zword(&[
+    let cmos = zda(&[
         "firmware",
         "select",
         path,
@@ -114,7 +115,7 @@ fn retro_mos_vectors_calls_zero_page_and_cmos() {
         sites(id, store, "0x2"),
         [("0xff32".into(), "data_write".into())]
     );
-    let text = zword(&["decompile", id, "0xff30", "--store", store]);
+    let text = zda(&["decompile", id, "0xff30", "--store", store]);
     assert!(
         !text["pseudocode"].as_str().unwrap().contains("__opaque"),
         "{text}"
@@ -123,7 +124,7 @@ fn retro_mos_vectors_calls_zero_page_and_cmos() {
         ("0xff40", ["if (", "return 0xff", "== 3"]),
         ("0xff50", ["while (", "!= 4", "0x2000"]),
     ] {
-        let result = zword(&["decompile", id, entry, "--store", store, "--assume-entry"]);
+        let result = zda(&["decompile", id, entry, "--store", store, "--assume-entry"]);
         let text = result["pseudocode"].as_str().unwrap();
         assert!(
             tokens.iter().all(|token| text.contains(token)) && !text.contains("__opaque"),
@@ -148,7 +149,7 @@ fn retro_8051_division_reaches_pseudocode_and_keeps_device_reads() {
         (&[0x90, 0x12, 0x34, 0xe0, 0xe0, 0xf0, 0x22], "xdata_1234"),
     ] {
         fs::write(&input, bytes).unwrap();
-        let result = zword(&[
+        let result = zda(&[
             "firmware",
             "select",
             input.to_str().unwrap(),
@@ -157,7 +158,7 @@ fn retro_8051_division_reaches_pseudocode_and_keeps_device_reads() {
             "--store",
             store,
         ]);
-        let answer = zword(&[
+        let answer = zda(&[
             "decompile",
             result["binary_id"].as_str().unwrap(),
             "0x0",
@@ -185,7 +186,7 @@ fn retro_register_evidence_requires_every_incoming_path() {
     let input = root.join("join.bin");
     let select = |cpu: &str, bytes: &[u8]| {
         fs::write(&input, bytes).unwrap();
-        let selected = zword(&[
+        let selected = zda(&[
             "firmware",
             "select",
             input.to_str().unwrap(),
@@ -219,7 +220,7 @@ fn retro_register_evidence_requires_every_incoming_path() {
             .into_iter()
             .collect();
         assert_eq!(refs, expected, "{bytes:x?}");
-        let answer = zword(&["decompile", &id, "0x0", "--store", store]);
+        let answer = zda(&["decompile", &id, "0x0", "--store", store]);
         let text = answer["pseudocode"].as_str().unwrap();
         assert_eq!(
             text.contains("xdata_1234"),
@@ -230,7 +231,7 @@ fn retro_register_evidence_requires_every_incoming_path() {
     for (op, guarded) in [(0xea, false), (0xf8, true), (0x28, true)] {
         // CLD / BEQ skip / NOP, SED or PLP / ADC #1 / RTS
         let id = select("6502", &[0xd8, 0xf0, 1, op, 0x69, 1, 0x60]);
-        let answer = zword(&["decompile", &id, "0x0", "--store", store]);
+        let answer = zda(&["decompile", &id, "0x0", "--store", store]);
         let text = answer["pseudocode"].as_str().unwrap();
         assert_eq!(text.contains("__mos6502_adc"), guarded, "{op:#x}: {text}");
         assert!(!text.contains("__opaque"), "{op:#x}: {text}");
@@ -240,7 +241,7 @@ fn retro_register_evidence_requires_every_incoming_path() {
         ("65c02", &[0xf8, 0xf2, 0xff, 0x60], "__w65c02_sbc"),
     ] {
         let id = select(cpu, bytes);
-        let answer = zword(&["decompile", &id, "0x0", "--store", store]);
+        let answer = zda(&["decompile", &id, "0x0", "--store", store]);
         let text = answer["pseudocode"].as_str().unwrap();
         assert!(
             text.contains(op)
@@ -271,7 +272,7 @@ fn retro_8051_separate_spaces_and_selected_bank() {
     fs::write(&path, rom).unwrap();
     let path = path.to_str().unwrap();
     let select = |bank| {
-        zword(&[
+        zda(&[
             "firmware", "select", path, "--arch", "8051", "--store", store, "--map", "0:0:4",
             "--map", bank,
         ])
@@ -280,7 +281,7 @@ fn retro_8051_separate_spaces_and_selected_bank() {
     let second = select("0x18000:0x8000:0x8000");
     assert_ne!(first["binary_id"], second["binary_id"]);
     let id = second["binary_id"].as_str().unwrap();
-    let plan = zword(&["sweep-prepare", id, "--store", store]);
+    let plan = zda(&["sweep-prepare", id, "--store", store]);
     assert_eq!(plan["candidate_count"], 2, "{plan}");
     assert_eq!(
         sites(id, store, "0x11234"),
@@ -302,14 +303,14 @@ fn retro_8051_separate_spaces_and_selected_bank() {
         [("0x800c".into(), "data_write".into())]
     );
     assert!(sites(first["binary_id"].as_str().unwrap(), store, "0x11234").is_empty());
-    let answer = zword(&["decompile", id, "0x8000", "--store", store]);
+    let answer = zda(&["decompile", id, "0x8000", "--store", store]);
     let text = answer["pseudocode"].as_str().unwrap();
     for address in ["xdata_1234", "xdata_1235", "idata_90", "sfr_p1"] {
         assert!(text.contains(address), "{address}: {text}");
     }
-    let bad = zword_fails(&["firmware", "inspect", path, "--arch", "8051"]);
+    let bad = zda_fails(&["firmware", "inspect", path, "--arch", "8051"]);
     assert!(bad.contains("16-bit"), "{bad}");
-    let bad = zword_fails(&[
+    let bad = zda_fails(&[
         "firmware",
         "inspect",
         path,
@@ -355,7 +356,7 @@ fn retro_keil_follows_only_reachable_common_trampolines() {
         "--map",
         "bank:1:64:64:64:0x38",
     ];
-    let select = |operation| zword(&[&["firmware", operation, path][..], &args].concat());
+    let select = |operation| zda(&[&["firmware", operation, path][..], &args].concat());
     let info = select("inspect");
     let result = select("select");
     assert_eq!(info["transfers"], result["transfers"]);
@@ -384,7 +385,7 @@ fn retro_keil_follows_only_reachable_common_trampolines() {
     assert!(sites(first, store, "0x12345").is_empty());
     assert_eq!(banks[1]["view"]["entries"].as_array().unwrap().len(), 1);
     assert_eq!(banks[1]["view"]["entries"][0]["name"], "keil_target");
-    let answer = zword(&["decompile", first, "0x60", "--store", store]);
+    let answer = zda(&["decompile", first, "0x60", "--store", store]);
     assert!(
         answer["pseudocode"]
             .as_str()
@@ -394,9 +395,9 @@ fn retro_keil_follows_only_reachable_common_trampolines() {
     );
     // The saved mapping is revalidated against the actual trampoline
     // in the common area, even when the caller supplies the view directly.
-    let view: zword::raw_firmware::RawFirmwareView =
+    let view: zda::raw_firmware::RawFirmwareView =
         serde_json::from_value(banks[1]["view"].clone()).unwrap();
-    let reopen = |v| zword::image::Image::open_raw_firmware(std::path::Path::new(path), v);
+    let reopen = |v| zda::image::Image::open_raw_firmware(std::path::Path::new(path), v);
     assert!(reopen(&view).is_ok());
     let mut wrong = view.clone();
     wrong.entries[0].address += 1;
@@ -415,7 +416,7 @@ fn retro_keil_follows_only_reachable_common_trampolines() {
     wrong.architecture = "arm".into();
     assert!(reopen(&wrong).is_err());
     // A helper address cannot identify two different banks.
-    let message = zword_fails(
+    let message = zda_fails(
         &[
             &["firmware", "inspect", path][..],
             &args[..9],
@@ -463,10 +464,10 @@ fn retro_limits_entry_point_and_unmapped_reset() {
         ),
         (&["--arch", "65c02", "--map", "0:0:5"], "8051"),
     ] {
-        let message = zword_fails(&[&["firmware", "inspect", path][..], args].concat());
+        let message = zda_fails(&[&["firmware", "inspect", path][..], args].concat());
         assert!(message.contains(phrase), "{message}");
     }
-    let ok = zword(&[
+    let ok = zda(&[
         "firmware", "inspect", path, "--arch", "8051", "--base", "0x41", "--entry", "0x43",
     ]);
     assert_eq!(ok["entry"], 0x43);

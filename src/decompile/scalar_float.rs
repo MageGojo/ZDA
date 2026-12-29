@@ -1,3 +1,4 @@
+// Modified by APIzero for ZDA. See NOTICE.
 //! Semantic bit 118. A scalar SSE instruction keeps the upper lanes of
 //! its destination. Only narrow a register when every use of its value
 //! reads the same low lane. Keep the bit representation at memory edges

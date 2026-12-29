@@ -1,3 +1,4 @@
+// Modified by APIzero for ZDA. See NOTICE.
 //! The SELF wrapper and the ELF headers of a Vita module: headers and
 //! segment bytes, before any relocation.
 //!
@@ -253,13 +254,13 @@ impl Headers {
         })
     }
 
-    /// Why this file is not loaded, when it is one zword recognizes and
+    /// Why this file is not loaded, when it is one zda recognizes and
     /// does not read code from.
     pub fn unsupported_reason(&self) -> Option<String> {
         if self.encrypted() {
             return Some(
                 "this PlayStation Vita SELF is encrypted: its segment information marks \
-                 segments as encrypted, so the file holds no readable code. zword does not \
+                 segments as encrypted, so the file holds no readable code. zda does not \
                  decrypt SELF files; only unencrypted ones are analyzed"
                     .to_owned(),
             );
@@ -269,14 +270,14 @@ impl Headers {
         }) {
             return Some(format!(
                 "this PlayStation Vita SELF stores segment {} with encryption value {} and \
-                 compression value {}, which zword does not know, so its bytes are not read",
+                 compression value {}, which zda does not know, so its bytes are not read",
                 segment.index, segment.encryption_value, segment.compression_value
             ));
         }
         if self.elf.machine != super::EM_ARM {
             return Some(format!(
                 "this PlayStation Vita SELF holds code for ELF machine 0x{:04x}{}, not for ARM: \
-                 zword does not read it",
+                 zda does not read it",
                 self.elf.machine,
                 // `vita-make-fself.c:247-253`.
                 if self.elf.machine == 0xf00d {
@@ -288,7 +289,7 @@ impl Headers {
         }
         (!matches!(self.elf.elf_type, ET_SCE_EXEC | ET_SCE_RELEXEC)).then(|| {
             format!(
-                "PlayStation Vita ELF of type 0x{:04x} ({}): zword loads ET_SCE_EXEC and \
+                "PlayStation Vita ELF of type 0x{:04x} ({}): zda loads ET_SCE_EXEC and \
                  ET_SCE_RELEXEC modules only",
                 self.elf.elf_type, self.elf.elf_type_name
             )
@@ -334,7 +335,7 @@ impl<'a> Contents<'a> {
             .sum();
         ensure!(
             total <= MAX_IMAGE_BYTES,
-            "the segments declare {total} bytes; zword loads modules of at most {} MiB",
+            "the segments declare {total} bytes; zda loads modules of at most {} MiB",
             MAX_IMAGE_BYTES >> 20
         );
         let mut notes = Vec::new();

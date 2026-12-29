@@ -1,3 +1,4 @@
+// Modified by APIzero for ZDA. See NOTICE.
 use anyhow::{Context, Result, bail, ensure};
 use serde::Serialize;
 use std::{

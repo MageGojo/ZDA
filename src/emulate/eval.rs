@@ -1,4 +1,5 @@
-//! Concrete evaluation of zword's lifted effects (`crate::ir`).
+// Modified by APIzero for ZDA. See NOTICE.
+//! Concrete evaluation of zda's lifted effects (`crate::ir`).
 //!
 //! Every expression of an instruction reads the state before the
 //! instruction; the writes of one instruction commit together, in order. A

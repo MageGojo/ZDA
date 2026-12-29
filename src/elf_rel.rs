@@ -1,9 +1,10 @@
+// Modified by APIzero for ZDA. See NOTICE.
 //! Relocatable ELF objects (`ET_REL`: compiler `.o` files and Linux kernel
 //! modules `.ko`) laid out as a linked image.
 //!
 //! An object's sections have no addresses and its code holds placeholders
 //! where the linker will write call, jump and data targets. To analyze it as
-//! code, zword assigns each allocated section a synthetic address, applies
+//! code, zda assigns each allocated section a synthetic address, applies
 //! the object's relocations (x86-64 and AArch64 types that GCC and Clang
 //! emit), and writes the result as a linked ELF64 image (`ET_EXEC`):
 //!
@@ -13,7 +14,7 @@
 //!   are copied into one `PT_LOAD` region padded to whole pages (code is then
 //!   mapped without gaps), unchanged except at relocation sites, where the
 //!   linked value is written; the report keeps each section's object offset;
-//! - what zword synthesizes (import stubs, import slots, the page of the
+//! - what zda synthesizes (import stubs, import slots, the page of the
 //!   unresolved-branch marker, data cells of data externs) sits right after
 //!   the code (layout v2), before the object's data and zero-fill, so that
 //!   branches and PC-relative references from code reach it however large
@@ -209,7 +210,7 @@ pub struct LayoutReport {
     pub externs_omitted: u64,
     pub warnings: Vec<String>,
     /// Bytes of the derived image, from its start, that are the header and
-    /// contents of the input; what follows is zword's. PlayStation Vita
+    /// contents of the input; what follows is zda's. PlayStation Vita
     /// modules only (`crate::vita`).
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub input_bytes_end: Option<u64>,
@@ -300,7 +301,7 @@ pub fn unsupported_reason(header: &[u8]) -> Option<String> {
     let class = if header[4] == 2 { "ELF64" } else { "ELF32" };
     let order = if little { "little" } else { "big" };
     Some(format!(
-        "relocatable ELF object (ET_REL) for {machine} ({class}, {order}-endian): zword lays out \
+        "relocatable ELF object (ET_REL) for {machine} ({class}, {order}-endian): zda lays out \
          and relocates little-endian ELF64 x86-64 and AArch64 objects and little-endian ELF32 \
          ARM objects only, so this object's sections have no addresses and its code is not \
          analyzed"
@@ -1014,7 +1015,7 @@ pub fn layout(bytes: &[u8], source_sha256: &str) -> Result<ObjectLayout> {
     }
 
     // Addresses. The code group comes first; right after it, the regions
-    // zword synthesizes: a guard page (so the stubs do not continue the code
+    // zda synthesizes: a guard page (so the stubs do not continue the code
     // region), the stubs of code externs, one import slot per extern and the
     // GOT slots of defined symbols, a page reserved for the unresolved-branch
     // marker, and the data cells of data externs (zero-fill). Then read-only
@@ -1765,7 +1766,7 @@ pub fn layout(bytes: &[u8], source_sha256: &str) -> Result<ObjectLayout> {
     report.warnings.insert(
         0,
         format!(
-            "relocatable {architecture} ELF object laid out by zword (layout v{LAYOUT_VERSION}): \
+            "relocatable {architecture} ELF object laid out by zda (layout v{LAYOUT_VERSION}): \
              {} allocated sections were given synthetic addresses from 0x{LAYOUT_BASE:x} (code, \
              read-only data, writable data, zero-fill) and copied into one region per kind; the \
              layout report gives each section's object file offset; {} relocations were applied, so bytes at relocation sites are linked \
@@ -1780,7 +1781,7 @@ pub fn layout(bytes: &[u8], source_sha256: &str) -> Result<ObjectLayout> {
             "{} undefined symbols are imports of this layout: {} called ones are reached through \
              import stubs ({}) at 0x{stub_start:x}, {} others through zero-filled data cells \
              (.zword.extern) at 0x{data_start:x}, each with an import slot (.got) at \
-             0x{got_start:x}; zword synthesized these, they are not in the object",
+             0x{got_start:x}; zda synthesized these, they are not in the object",
             extern_names.len(),
             stub_index.len(),
             if x86 { ".plt.got" } else { ".plt" },
@@ -1815,7 +1816,7 @@ pub fn layout(bytes: &[u8], source_sha256: &str) -> Result<ObjectLayout> {
 pub(crate) fn unresolved_warning(count: u64, address: u64) -> String {
     format!(
         "{count} branches whose relocation was not applied were pointed at \
-         {UNRESOLVED_MARKER} (0x{address:x}), a trap function zword synthesized: their real \
+         {UNRESOLVED_MARKER} (0x{address:x}), a trap function zda synthesized: their real \
          targets are unknown, so a call or jump to it is unresolved, not a call to code of \
          the object"
     )

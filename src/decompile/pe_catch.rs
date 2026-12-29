@@ -1,3 +1,4 @@
+// Modified by APIzero for ZDA. See NOTICE.
 //! Continuations of a PE32+ x86-64 function that only an exception reaches:
 //! the address a C++ catch funclet hands back to the runtime (FH3, FH4) and
 //! the body of a C `__except` (`__C_specific_handler`).

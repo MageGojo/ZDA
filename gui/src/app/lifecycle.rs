@@ -1,4 +1,5 @@
 // theme-lint: 0
+// Modified by APIzero for ZDA. See NOTICE.
 //! Starting and stopping: launch and restore of the saved tabs, polling
 //! every tab each frame, saving state and shutting down.
 
@@ -35,7 +36,7 @@ struct ClosePrompt {
 }
 
 fn close_prompt_id() -> egui::Id {
-    egui::Id::unique("zword.discard_edits")
+    egui::Id::unique("zda.discard_edits")
 }
 
 /// The user acted in the tab this frame: a click below the toolbar and tab
@@ -93,7 +94,7 @@ fn saved_tab(tab: &Tab, zoom: f32, window: Option<WindowBounds>) -> Option<Saved
     })
 }
 
-impl ZwordApp {
+impl ZdaApp {
     /// Open what the command line asks for, or restore the saved tabs.
     pub(super) fn start(&mut self, cc: &eframe::CreationContext<'_>, options: LaunchOptions) {
         let app = self;
@@ -603,7 +604,7 @@ impl ZwordApp {
         let left = crate::mcp::client::wait_for_stopped_servers(EXIT_WAIT);
         if left > 0 {
             eprintln!(
-                "zword-gui: {left} engine process(es) killed but not reaped after {} ms",
+                "zda-gui: {left} engine process(es) killed but not reaped after {} ms",
                 started.elapsed().as_millis()
             );
         }
@@ -615,17 +616,17 @@ mod tests {
     use super::*;
     use egui::{ViewportCommand, ViewportEvent, ViewportId};
 
-    fn app() -> ZwordApp {
+    fn app() -> ZdaApp {
         let ctx = egui::Context::default();
         crate::theme::install(&ctx);
-        let mut app = ZwordApp::with_context(&ctx, Settings::default(), LaunchOptions::default());
+        let mut app = ZdaApp::with_context(&ctx, Settings::default(), LaunchOptions::default());
         for _ in 0..3 {
             app.tabs.push(Tab::new(&ctx, LaunchOptions::default()));
         }
         app
     }
 
-    fn close_frame(app: &mut ZwordApp, native: bool) -> Vec<ViewportCommand> {
+    fn close_frame(app: &mut ZdaApp, native: bool) -> Vec<ViewportCommand> {
         let ctx = app.ctx.clone();
         let mut input = egui::RawInput::default();
         if native {

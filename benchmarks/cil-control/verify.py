@@ -1,3 +1,4 @@
+# Modified by APIzero for ZDA. See NOTICE.
 """Compare CIL v5 with later readers, lexical transfers, two independent stores and .NET evidence."""
 import argparse
 from collections import Counter
@@ -24,7 +25,7 @@ class Compare:
     def __init__(self, root, args, server):
         self.version = args.version
         self.old = args.before
-        self.exe = args.bin_dir / ("zword" + SUFFIX)
+        self.exe = args.bin_dir / ("zda" + SUFFIX)
         self.cli_store = root / "cli"
         self.server = server
         self.counts = Counter()
@@ -188,7 +189,7 @@ def main():
             samples = args.samples
             oracle = {n: json.loads((samples / (n + ".json")).read_text(encoding="utf8"))
                       for n in ("Controls", "Violations")}
-        server = args.bin_dir / ("zword-mcp" + SUFFIX)
+        server = args.bin_dir / ("zda-mcp" + SUFFIX)
         mcp = Mcp(server, root / "ipc", samples, tools="core,bytecode",
                   extra=("--no-local-session",), client="cil-control-check")
         deadline = Timer(1200, mcp.p.kill)

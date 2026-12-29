@@ -1,3 +1,4 @@
+// Modified by APIzero for ZDA. See NOTICE.
 //! A krnl IM4P can hold a primary complzss stream and a separate executable.
 
 mod kernel_fixture;
@@ -7,7 +8,7 @@ mod native_fixtures;
 use kernel_fixture::*;
 use sha2::{Digest, Sha256};
 use std::io::Cursor;
-use zword::img4_decode::{DecodeOutcome, decode_plaintext, decode_range};
+use zda::img4_decode::{DecodeOutcome, decode_plaintext, decode_range};
 
 fn primary() -> Vec<u8> {
     let mut kernel = prelinked_kernelcache();
@@ -126,7 +127,7 @@ fn secondary_entry_preserves_low_bits_in_stored_and_reused_records() -> anyhow::
     payload.extend(secondary());
     std::fs::write(&input, im4p(&payload, None))?;
     for reused in [false, true] {
-        let record = zword::kernel_query::open(&store, &input)?.img4.unwrap();
+        let record = zda::kernel_query::open(&store, &input)?.img4.unwrap();
         assert_eq!(record["reused"], reused);
         let secondary = &record["decoded"]["decoded"]["secondary_payload"];
         assert_eq!(secondary["entry"], "0xfffffe0007006004");

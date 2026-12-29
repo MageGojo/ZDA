@@ -1,4 +1,5 @@
 // theme-lint: 0
+// Modified by APIzero for ZDA. See NOTICE.
 //! Keyboard shortcuts, their labels on each platform, and who has the keys.
 //!
 //! The command modifier is Cmd on macOS and Ctrl elsewhere (egui's
@@ -328,7 +329,7 @@ mod tests {
         let away = egui::pos2(20.0, 580.0);
         for (title, panes) in [
             ("Keyboard Shortcuts", false),
-            ("About Zword", false),
+            ("About ZDA", false),
             ("Log", true),
             ("Details", true),
         ] {

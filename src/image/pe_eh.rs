@@ -1,3 +1,4 @@
+// Modified by APIzero for ZDA. See NOTICE.
 //! PE x64 exception handlers and continuations backed by original image data.
 
 use std::{

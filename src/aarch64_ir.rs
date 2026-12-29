@@ -1,3 +1,4 @@
+// Modified by APIzero for ZDA. See NOTICE.
 //! A64 semantics derived from the Arm A-profile A64 ISA encodings.
 //! Exact effects describe successful execution of the modeled instructions.
 //! Fault behavior and optional state such as memory tags and the guarded control

@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# Modified by APIzero for ZDA. See NOTICE.
 """Compare independently stored CLI and real stdio MCP Android resource evidence."""
 import argparse
 from hashlib import sha256
@@ -122,7 +123,7 @@ if __name__ == "__main__":
     for name in ("exe", "server", "apk", "out"):
         parser.add_argument(name, type=Path)
     args = parser.parse_args()
-    with TemporaryDirectory(prefix="zword-resource-check-") as directory:
+    with TemporaryDirectory(prefix="zda-resource-check-") as directory:
         result = run(args.exe.resolve(), args.server.resolve(), args.apk.resolve(), Path(directory))
     with args.out.open("x", encoding="utf-8") as out:
         json.dump(result, out, indent=2)

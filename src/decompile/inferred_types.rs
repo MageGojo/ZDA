@@ -1,3 +1,4 @@
+// Modified by APIzero for ZDA. See NOTICE.
 //! Types inferred from use (semantic profiles with
 //! `PassSet::INFERRED_TYPES`, the twin at id offset 0x2000000 over the
 //! readable-text layer; docs/pseudocode-semantics.md "Inferred types").
@@ -371,7 +372,7 @@ enum Owner {
 /// type already types a variable; `typed_param(register)` whether a
 /// register's entry value cannot take a type: a library type types it, or
 /// the header does not declare it as a parameter (any other entry value is
-/// the register `include/zword.h` declares, whatever the text says).
+/// the register `include/zda.h` declares, whatever the text says).
 pub fn infer(
     function: &Function,
     calls: &CallTable,

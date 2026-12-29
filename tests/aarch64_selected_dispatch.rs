@@ -1,9 +1,10 @@
+// Modified by APIzero for ZDA. See NOTICE.
 //! A sparse selector established by data flow, without a branch guard.
 mod common;
 
 use anyhow::Result;
 use common::{Scratch, corpus::*};
-use zword::{
+use zda::{
     analysis::{AnalysisStatus, FunctionGraph, Limits, analyze_function},
     decompile::{DecompilationStatus, eval, pipeline},
     image::Image,

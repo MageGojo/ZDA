@@ -1,4 +1,5 @@
-//! A bounded emulator of one function, over zword's own lifted IR.
+// Modified by APIzero for ZDA. See NOTICE.
+//! A bounded emulator of one function, over zda's own lifted IR.
 //!
 //! No byte of the image is executed on the host: the instructions are
 //! interpreted from the effects `crate::ir` lifts for the decompiler, the
@@ -9,7 +10,7 @@
 //! `benchmarks/results/emu-batch10/NOTES.md` for the design.
 //!
 //! Everything this module reports about values is inferred: it is the
-//! result of running zword's model of the code, not the code.
+//! result of running zda's model of the code, not the code.
 
 mod eval;
 mod memory;
@@ -93,7 +94,7 @@ const PREVIEW_BYTES: usize = 64;
 /// ELF relative relocations applied.
 const MAX_RELOCATIONS: usize = 1 << 22;
 
-pub const INFERRED: &str = "Every value here is the result of emulating zword's lifted model of \
+pub const INFERRED: &str = "Every value here is the result of emulating zda's lifted model of \
     the code (its decoder and IR semantics), not of running the code. The model may be wrong where \
     the lifter is; unmodeled instructions stop the run instead of being guessed.";
 pub const OBSERVED: &str = "The image bytes mapped (read from the stored input at the image's \
@@ -1882,7 +1883,7 @@ impl<'e, 'a> Run<'e, 'a> {
             Stop::Undefined(what) => described(StopInfo::new("undefined_value", at).with(
                 "why",
                 json!(format!(
-                    "the instruction reads {what}, which zword's model leaves undefined at this \
+                    "the instruction reads {what}, which zda's model leaves undefined at this \
                      point"
                 )),
             )),
@@ -2115,7 +2116,7 @@ impl<'e, 'a> Run<'e, 'a> {
                 json!({
                     "ranges": code_written.iter().take(32).collect::<Vec<_>>(),
                     "note": "The run wrote to the image's code. Emulator memory holds the new \
-                             bytes, but the lifted code does not change: zword executes the \
+                             bytes, but the lifted code does not change: zda executes the \
                              instructions as originally lifted.",
                     "stale_instructions_executed": self.stale.iter().map(|at| hex(*at)).collect::<Vec<_>>(),
                 }),

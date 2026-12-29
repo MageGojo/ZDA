@@ -1,3 +1,4 @@
+// Modified by APIzero for ZDA. See NOTICE.
 //! The class model and each function's virtual calls, kept in the store
 //! (batch 11, track `readtime`).
 //!
@@ -916,10 +917,7 @@ mod tests {
         let base = PathBuf::from(std::env::var_os("LOCALAPPDATA").unwrap());
         #[cfg(not(windows))]
         let base = std::env::temp_dir();
-        let root = base.join(format!(
-            "zword-classes-persist-{name}-{}",
-            std::process::id()
-        ));
+        let root = base.join(format!("zda-classes-persist-{name}-{}", std::process::id()));
         let _ = fs::remove_dir_all(&root);
         let id = "ab".repeat(32);
         store::store_directory(&root, &["objects", "ab", &id], true).unwrap();

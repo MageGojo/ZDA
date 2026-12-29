@@ -1,12 +1,13 @@
+// Modified by APIzero for ZDA. See NOTICE.
 //! Public API contracts exercised as a downstream Rust client.
 use std::{
     fs,
     io::{self, Read},
 };
 
-#[cfg(zword_analyzer)]
-use zword::{Analyzer, CodeId, Function, RowStatus, SweepId};
-use zword::{Binary, Engine, Page, Result, artifact::ArtifactKind};
+#[cfg(zda_analyzer)]
+use zda::{Analyzer, CodeId, Function, RowStatus, SweepId};
+use zda::{Binary, Engine, Page, Result, artifact::ArtifactKind};
 
 #[path = "common/native_fixtures.rs"]
 mod fixtures;
@@ -33,16 +34,16 @@ fn host_owns_the_store_and_can_share_handles() -> Result<()> {
     let bytes = b"\0asm\x01\0\0\0";
     let source = fixtures::write(&temp.0, bytes);
     let input = engine.open(&source)?;
-    let root = zword::store::ImportRootAnchor::new(&temp.0)?;
+    let root = zda::store::ImportRootAnchor::new(&temp.0)?;
     let confined = engine.open_under(&root, &source)?;
     assert_eq!(confined.id(), input.id());
     assert!(engine.open_under(&root, store.join("objects")).is_err());
     assert_eq!(input.size(), 8);
     assert_eq!(input.kind(), ArtifactKind::Wasm);
-    #[cfg(all(zword_analyzer, not(feature = "wasm")))]
+    #[cfg(all(zda_analyzer, not(feature = "wasm")))]
     {
         let error = input.analyzer().unwrap_err();
-        let missing = error.downcast_ref::<zword::MissingFeature>().unwrap();
+        let missing = error.downcast_ref::<zda::MissingFeature>().unwrap();
         assert_eq!(missing.kind, input.kind());
         assert_eq!(missing.feature, "wasm");
     }
@@ -111,7 +112,7 @@ fn interrupted_short_and_failing_streams_are_bounded() -> Result<()> {
     Ok(())
 }
 
-#[cfg(zword_analyzer)]
+#[cfg(zda_analyzer)]
 fn round_trip(
     engine: &Engine,
     input: &Binary,
@@ -199,7 +200,7 @@ fn round_trip(
         check
             .entries
             .iter()
-            .all(|entry| entry.integrity != zword::engine::ResultIntegrity::Invalid)
+            .all(|entry| entry.integrity != zda::engine::ResultIntegrity::Invalid)
     );
     assert_eq!(
         counts.total,
@@ -268,7 +269,7 @@ fn wasm_pages_resume_without_the_input() -> Result<()> {
     let mut wrong = pin.clone();
     wrong.function = Function::Wasm { index: 1 };
     assert!(engine.read_code(&wrong, Page::default()).is_err());
-    let path = zword::store::open_snapshot(engine.store(), input.id())?;
+    let path = zda::store::open_snapshot(engine.store(), input.id())?;
     let moved = path.with_extension("detached");
     fs::rename(&path, &moved)?;
     let new_engine = Engine::new(&temp.0)?;
@@ -388,7 +389,7 @@ fn jar_results_retain_the_class_id_and_member_origin() -> Result<()> {
 #[cfg(feature = "native")]
 #[test]
 fn native_symbols_queries_and_evidence_use_one_store() -> Result<()> {
-    use zword::decomp_store::SemanticDocument;
+    use zda::decomp_store::SemanticDocument;
     let temp = Scratch::new("sdk-native");
     let engine = Engine::new(&temp.0)?;
     let input = engine.open_bytes(&fixtures::elf64())?;
@@ -436,7 +437,7 @@ fn native_symbols_queries_and_evidence_use_one_store() -> Result<()> {
         assert!(engine.read_semantics(&pin, document, 0, 128)?.page_bytes > 0);
     }
     let key = input.sweep()?.id().clone();
-    let original = zword::store::open_snapshot(engine.store(), input.id())?;
+    let original = zda::store::open_snapshot(engine.store(), input.id())?;
     fs::rename(&original, original.with_extension("detached"))?;
     let detached = Engine::new(&temp.0)?.resume(&key)?;
     assert!(detached.run_slice(1)?.is_finished());
@@ -447,7 +448,7 @@ fn native_symbols_queries_and_evidence_use_one_store() -> Result<()> {
 #[cfg(feature = "native")]
 #[test]
 fn raw_image_views_keep_the_original_snapshot() -> Result<()> {
-    use zword::RawLayout;
+    use zda::RawLayout;
     let temp = Scratch::new("sdk-mapping");
     let engine = Engine::new(&temp.0)?;
     let flash = include_bytes!("fixtures/arm32_semantics/cortexm-O2.bin");

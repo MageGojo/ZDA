@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# Modified by APIzero for ZDA. See NOTICE.
 """Compare binary XML typed rows with official AAPT2 listings of local SDK members."""
 import argparse
 from collections import Counter
@@ -173,10 +174,10 @@ if __name__ == "__main__":
     parser.add_argument("output", type=Path)
     operations = parser.add_mutually_exclusive_group(required=True)
     operations.add_argument("--capture", type=Path, help="path to aapt2")
-    operations.add_argument("--verify", type=Path, help="path to zword")
+    operations.add_argument("--verify", type=Path, help="path to zda")
     parser.add_argument("--reference", type=Path, help="local JSON from --capture, for --verify")
     args = parser.parse_args()
-    with tempfile.TemporaryDirectory(prefix="zword-xml-check-") as directory:
+    with tempfile.TemporaryDirectory(prefix="zda-xml-check-") as directory:
         if args.capture:
             result = capture(args.capture.resolve(), args.apk, Path(directory))
             print(result["tool"], len(result["files"]))

@@ -1,3 +1,4 @@
+// Modified by APIzero for ZDA. See NOTICE.
 //! Verified, streaming, random-access decryption of AEA profile 1 archives.
 //!
 //! Layout (all integers little-endian), as observed on Apple's cryptex
@@ -1151,7 +1152,7 @@ mod tests {
     #[test]
     fn sources_are_reported_without_host_paths() {
         let id = "ab".repeat(32);
-        let root = std::env::temp_dir().join(format!("zword-aea-source-{}", std::process::id()));
+        let root = std::env::temp_dir().join(format!("zda-aea-source-{}", std::process::id()));
         let object = root.join("objects").join("ab").join(&id);
         std::fs::create_dir_all(&object).unwrap();
         let input = object.join("input.bin");

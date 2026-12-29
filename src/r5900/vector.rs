@@ -1,3 +1,4 @@
+// Modified by APIzero for ZDA. See NOTICE.
 //! Packed integer operations and the VU0 macro instruction space.
 
 use super::{Decoded, Word, effect, gpr, gpr_effect, product};

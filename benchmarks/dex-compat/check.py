@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""Compare a Zword executable with D8, dexdump, JVM and independent stores."""
+# Modified by APIzero for ZDA. See NOTICE.
+"""Compare a ZDA executable with D8, dexdump, JVM and independent stores."""
 import argparse
 from collections import Counter
 import csv
@@ -332,7 +333,7 @@ def main():
         report["compact"] = samples["cdex-001"]
     failed = False
     for name, expected in samples.items():
-        with tempfile.TemporaryDirectory(prefix="zword-dex-check-") as temp:
+        with tempfile.TemporaryDirectory(prefix="zda-dex-check-") as temp:
             compact = args.compact if name == "cdex-001" else None
             result = check(args.exe.resolve(), args.corpus, name, expected, Path(temp), oracle, compact)
         report["samples"][name] = result
@@ -347,7 +348,7 @@ def main():
     for label, directory in [("large_039", None), ("large_compact", args.large_compact)]:
         if not (args.large_reference if label == "large_039" else directory):
             continue
-        with tempfile.TemporaryDirectory(prefix="zword-dex-large-") as temp:
+        with tempfile.TemporaryDirectory(prefix="zda-dex-large-") as temp:
             extra = check_large(args.exe.resolve(), directory, Path(temp) / "store", args.large_reference)
         report[label] = extra
         print(label, extra, flush=True)

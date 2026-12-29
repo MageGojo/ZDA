@@ -1,7 +1,8 @@
+// Modified by APIzero for ZDA. See NOTICE.
 //! Imported prototypes as saved types.
 //!
 //! An import keeps every prototype another tool states as text
-//! ([`super::PROTOTYPE`]). This module also reads that text with zword's C
+//! ([`super::PROTOTYPE`]). This module also reads that text with zda's C
 //! declaration parser and, when every type in it is known, writes a
 //! `type.function_signature` entry with `source: "imported"`, so `decompile`
 //! applies it at read time like a declared or debug-info signature, and says
@@ -57,7 +58,7 @@ pub struct Target {
     pub architecture: String,
 }
 
-/// Ghidra's built-in scalar names of fixed meaning, as the C type zword
+/// Ghidra's built-in scalar names of fixed meaning, as the C type zda
 /// lays out for them. `undefined` and `undefinedN` are Ghidra's placeholder
 /// for N bytes of unknown type: the name is kept and the size is exact; the
 /// unsigned integer is only how the bytes are stored here.

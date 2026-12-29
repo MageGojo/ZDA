@@ -1,6 +1,7 @@
+// Modified by APIzero for ZDA. See NOTICE.
 //! One C++ source linked with its relative relocations in `DT_RELA`, in
 //! `DT_RELR`, under the Android tags and in Android's older packing ("APS2",
-//! `DT_ANDROID_RELA`): what `zword` answers about classes, imported names,
+//! `DT_ANDROID_RELA`): what `zda` answers about classes, imported names,
 //! function pointers and references must not depend on the packing. The
 //! files are in `tests/fixtures/elf_relr`; the slots themselves are compared
 //! with `readelf` in `src/elf_relr_tests.rs`.
@@ -20,7 +21,7 @@ struct File {
 
 impl File {
     fn ask(&self, command: &str, rest: &[&str]) -> Value {
-        let output = Command::new(env!("CARGO_BIN_EXE_zword"))
+        let output = Command::new(env!("CARGO_BIN_EXE_zda"))
             .args([command, &self.path])
             .args(rest)
             // Loaded machines: this test is about the answers, not the time.
@@ -28,7 +29,7 @@ impl File {
             .arg("--store")
             .arg(&self.store)
             .output()
-            .expect("running zword");
+            .expect("running zda");
         let stdout = String::from_utf8_lossy(&output.stdout);
         serde_json::from_str(stdout.trim()).unwrap_or_else(|error| {
             let stderr = String::from_utf8_lossy(&output.stderr);
@@ -199,13 +200,13 @@ fn packed_and_plain_links_of_one_source_give_the_same_answers() {
 /// The address and text of each function of a sweep in a new store.
 fn swept(scratch: &Path, path: &str, name: &str) -> Vec<(i64, String)> {
     let rows = scratch.join(format!("{name}.tsv"));
-    let output = Command::new(env!("CARGO_BIN_EXE_zword"))
+    let output = Command::new(env!("CARGO_BIN_EXE_zda"))
         .args(["sweep-export", path, "--workers", "2", "--output"])
         .arg(&rows)
         .arg("--store")
         .arg(scratch.join(format!("sweep-{name}")))
         .output()
-        .expect("running zword");
+        .expect("running zda");
     assert!(output.status.success(), "{name}");
     let mut rows: Vec<_> = std::fs::read_to_string(&rows)
         .unwrap()
@@ -250,12 +251,12 @@ fn older_packed_and_plain_links_name_the_same_imports() {
         let path = directory.join(name);
         let store = scratch.0.join("store");
         let run = |arguments: &[&str]| -> Value {
-            let output = Command::new(env!("CARGO_BIN_EXE_zword"))
+            let output = Command::new(env!("CARGO_BIN_EXE_zda"))
                 .args(arguments)
                 .arg("--store")
                 .arg(&store)
                 .output()
-                .expect("running zword");
+                .expect("running zda");
             serde_json::from_slice(&output.stdout).unwrap_or_else(|error| {
                 let stderr = String::from_utf8_lossy(&output.stderr);
                 panic!("{name} {arguments:?}: {error}: {stderr}")

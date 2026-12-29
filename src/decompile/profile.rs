@@ -1,3 +1,4 @@
+// Modified by APIzero for ZDA. See NOTICE.
 //! Semantic profile table.
 //!
 //! A semantic profile freezes everything that decides the bytes of a saved
@@ -152,7 +153,7 @@ impl PassSet {
     /// pointer plus an index scaled by exactly the access's width prints as
     /// `p[i]`, and a fixed address only so indexed is an array global
     /// (`g_<address>[i]`); a pointer a documented prototype gives as a
-    /// pointer to a libc or Win32 structure whose layout zword holds for
+    /// pointer to a libc or Win32 structure whose layout zda holds for
     /// the target prints its fields by name; an internal function's
     /// parameter takes the type every one of its call sites agrees on; and
     /// a size whose every use is signed is no unsigned `size_t`. Archived
@@ -11218,7 +11219,7 @@ mod tests {
         checked
     }
 
-    const TWIN_ROW_ENV: &str = "ZWORD_TEST_LAZY_TWIN_ROW";
+    const TWIN_ROW_ENV: &str = "ZDA_TEST_LAZY_TWIN_ROW";
     const TWIN_ROW_TEST: &str = "decompile::profile::tests::lazy_twin_row_worker";
 
     #[test]

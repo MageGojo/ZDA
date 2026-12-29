@@ -1,7 +1,8 @@
+// Modified by APIzero for ZDA. See NOTICE.
 //! Run with --no-default-features --features wasm --example wasm_agent.
 use std::ops::ControlFlow;
 use std::path::PathBuf;
-use zword::{Engine, Function, Result};
+use zda::{Engine, Function, Result};
 
 // (module (func (result i32) i32.const 42))
 const MODULE: &[u8] =
@@ -11,7 +12,7 @@ fn main() -> Result<()> {
     let store = std::env::args_os()
         .nth(1)
         .map(PathBuf::from)
-        .unwrap_or_else(|| ".zword-example".into());
+        .unwrap_or_else(|| ".zda-example".into());
     let engine = Engine::new(store)?;
     let binary = engine.open_bytes(MODULE)?;
     let preview = binary.decompile(Function::Wasm { index: 0 })?;

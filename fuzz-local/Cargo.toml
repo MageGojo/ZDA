@@ -1,8 +1,9 @@
-# Local mutational fuzzer for the zword parsers (std-only engine, no
+# Modified by APIzero for ZDA. See NOTICE.
+# Local mutational fuzzer for the zda parsers (std-only engine, no
 # libFuzzer/AFL). Deliberately not a member of the root workspace: the root
 # Cargo.toml and Cargo.lock are untouched. See README.md.
 [package]
-name = "zword-fuzz-local"
+name = "zda-fuzz-local"
 version = "0.0.0"
 edition = "2024"
 publish = false
@@ -15,7 +16,7 @@ name = "zfuzz"
 path = "src/main.rs"
 
 [dependencies]
-zword = { path = ".." }
+zda = { path = ".." }
 # Every crate below is already in the root Cargo.lock; nothing new is fetched.
 anyhow = "1.0"
 serde = { version = "1.0", features = ["derive"] }

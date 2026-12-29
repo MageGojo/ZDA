@@ -1,3 +1,4 @@
+# Modified by APIzero for ZDA. See NOTICE.
 """Compare large JVM switch tables with javap, JVM execution, CLI and MCP."""
 
 import argparse
@@ -161,8 +162,8 @@ def compare(args, root):
     inputs.mkdir()
     path = fixture(args.jdk_bin, inputs)
     raw = path.read_bytes()
-    exe = args.bin_dir / ("zword" + SUFFIX)
-    server = args.bin_dir / ("zword-mcp" + SUFFIX)
+    exe = args.bin_dir / ("zda" + SUFFIX)
+    server = args.bin_dir / ("zda-mcp" + SUFFIX)
     java, javap = (args.jdk_bin / (n + SUFFIX) for n in ("java", "javap"))
     report = {"system": platform.platform(), "java": run(java, "--version").splitlines()[0],
               "cli_sha256": digest(exe), "mcp_sha256": digest(server), "class_sha256": digest(path),

@@ -1,3 +1,4 @@
+// Modified by APIzero for ZDA. See NOTICE.
 use std::cell::RefCell;
 use std::collections::HashSet;
 #[cfg(any(not(windows), all(test, feature = "native")))]
@@ -30,7 +31,7 @@ use crate::sweep::SweepResult;
 use crate::sweep::SweepResultStatus;
 #[cfg(any(
     test,
-    zword_linux,
+    zda_linux,
     feature = "wasm",
     feature = "cil",
     feature = "jvm",
@@ -1082,7 +1083,7 @@ pub(crate) fn create_private_sweep_file(path: &Path) -> Result<File> {
 
 #[cfg(any(
     test,
-    zword_linux,
+    zda_linux,
     feature = "wasm",
     feature = "cil",
     feature = "jvm",
@@ -2374,7 +2375,7 @@ mod tests {
         let base = std::env::temp_dir();
         #[cfg(windows)]
         let root = base.join(format!(
-            "zword-sweep-results-test-{}-{}-{}",
+            "zda-sweep-results-test-{}-{}-{}",
             std::process::id(),
             SystemTime::now().duration_since(UNIX_EPOCH)?.as_nanos(),
             NEXT_TEMP.fetch_add(1, Ordering::Relaxed)
@@ -3010,7 +3011,7 @@ mod tests {
         #[cfg(not(windows))]
         let base = std::env::temp_dir();
         let root = base.join(format!(
-            "zword-compact-batch-{}-{}",
+            "zda-compact-batch-{}-{}",
             std::process::id(),
             SystemTime::now()
                 .duration_since(UNIX_EPOCH)
@@ -3227,7 +3228,7 @@ mod tests {
             .as_nanos();
         let path = staging
             .directory()
-            .join(format!("zword-attempts-{}-{now}", std::process::id()));
+            .join(format!("zda-attempts-{}-{now}", std::process::id()));
         let error = anyhow::Error::from(std::io::Error::from(ErrorKind::TimedOut));
         for attempt in 1..MAX_TRANSIENT_ATTEMPTS {
             // Each slice opens and locks the claim again.
@@ -3268,7 +3269,7 @@ mod tests {
             .as_nanos();
         let path = staging
             .directory()
-            .join(format!("zword-claim-{}-{now}", std::process::id()));
+            .join(format!("zda-claim-{}-{now}", std::process::id()));
         // One byte more than the longest attempt record.
         let foreign = vec![b'7'; MAX_ATTEMPT_RECORD_BYTES as usize + 1];
         fs::write(&path, &foreign).unwrap();
@@ -3347,7 +3348,7 @@ mod tests {
         let base = PathBuf::from(std::env::var_os("LOCALAPPDATA").unwrap());
         #[cfg(not(windows))]
         let base = std::env::temp_dir();
-        let path = base.join(format!("zword-batch-test-{}-{now}", std::process::id()));
+        let path = base.join(format!("zda-batch-test-{}-{now}", std::process::id()));
         fs::create_dir(&path).unwrap();
         admit_private_write_directory(&path).unwrap();
         let directory = TestDirectory(path);

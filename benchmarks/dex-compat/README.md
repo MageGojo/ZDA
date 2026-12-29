@@ -1,6 +1,7 @@
+<!-- Modified by APIzero for ZDA. See NOTICE. -->
 # Android DEX compatibility and behavioral checks
 
-This directory exercises Zword's own reader, decoder, pseudocode, persistent
+This directory exercises ZDA's own reader, decoder, pseudocode, persistent
 pins, resumable sweeps and APK search. All sample source is here. The SDK,
 JVM and Python are test tools only. No APK from a third party is needed.
 
@@ -12,14 +13,14 @@ choose new output paths on each run. The following example uses Linux and
 the default Cargo target directory.
 
 ```sh
-cargo build --locked --release --bin zword --bin zword-mcp
+cargo build --locked --release --bin zda --bin zda-mcp
 suite=benchmarks/dex-compat
 out=$(mktemp -d)
 tools="$ANDROID_HOME/build-tools/35.0.0"
 python3 "$suite/build.py" "$tools" "$out/corpus"
-python3 "$suite/check.py" target/release/zword "$out/corpus" "$out/check.json"
-python3 "$suite/check_mcp.py" target/release/zword target/release/zword-mcp "$out/corpus"
-ZWORD_GUI_MCP="$PWD/target/release/zword-mcp" ZWORD_GUI_DEX_CORPUS="$out/corpus" \
+python3 "$suite/check.py" target/release/zda "$out/corpus" "$out/check.json"
+python3 "$suite/check_mcp.py" target/release/zda target/release/zda-mcp "$out/corpus"
+ZDA_GUI_MCP="$PWD/target/release/zda-mcp" ZDA_GUI_DEX_CORPUS="$out/corpus" \
   cargo test --manifest-path gui/Cargo.toml --locked --lib \
   live_android_browser_against_staged_files_and_the_real_server -- --ignored
 ```
@@ -33,7 +34,7 @@ paths for the desktop test. The stdio comparison uses the project's existing
 
 For timing on Linux, keep both release binaries and install GNU time at
 `/usr/bin/time`. Build from the same toolchain with `cargo build --locked
---release --bin zword`. Record any changes to the profile, dependency set
+--release --bin zda`. Record any changes to the profile, dependency set
 or CPU allocation.
 
 ```sh
@@ -84,9 +85,9 @@ The [Rust integration test](../../tests/android_unpack.rs) builds the local
 root, set these environment variables to the SDK and a fresh output folder.
 
 ```sh
-export ZWORD_BUILD_TOOLS="$ANDROID_HOME/build-tools/35.0.0"
-export ZWORD_ANDROID_JAR="$ANDROID_HOME/platforms/android-35/android.jar"
-export ZWORD_UNPACK_OUT="$PWD/target/unpack-check"
+export ZDA_BUILD_TOOLS="$ANDROID_HOME/build-tools/35.0.0"
+export ZDA_ANDROID_JAR="$ANDROID_HOME/platforms/android-35/android.jar"
+export ZDA_UNPACK_OUT="$PWD/target/unpack-check"
 cargo test --locked --no-default-features --features cli --test android_unpack -- --ignored --nocapture
 ```
 
@@ -99,7 +100,7 @@ R8 renaming remains visible in the output.
 
 The implementation takes inspiration from [JADX's file header checks](https://github.com/skylot/jadx/blob/master/jadx-plugins/jadx-dex-input/src/main/java/jadx/plugins/input/dex/DexFileLoader.java)
 and [bundletool APK sets](https://developer.android.com/tools/bundletool).
-The production reader uses Rust crates already linked by Zword.
+The production reader uses Rust crates already linked by ZDA.
 
 ## Dalvik v10 call signatures
 
@@ -107,7 +108,7 @@ Run the focused check with a JDK and a local Android SDK build-tools directory.
 The optional previous executable must use an older Dalvik profile.
 
 ```sh
-python check_typed_calls.py "$ZWORD" "$BUILD_TOOLS" --previous "$PREVIOUS_ZWORD"
+python check_typed_calls.py "$ZDA" "$BUILD_TOOLS" --previous "$PREVIOUS_ZDA"
 ```
 
 The check compiles [TypedCalls.java](TypedCalls.java) with D8 at API 26 and
@@ -152,7 +153,7 @@ mkdir "$out/packages" "$out/sysroot"
 bash "$suite/build_art_probe.sh" "$archives" "$out/sysroot" "$out/host"
 "$out/host/art_probe" "$out/corpus/039/classes.dex" "$out/small-cdex"
 "$out/host/art_probe" "$out/large/classes.dex" "$out/large-cdex"
-python3 "$suite/check.py" target/release/zword "$out/corpus" "$out/checked-art.json" \
+python3 "$suite/check.py" target/release/zda "$out/corpus" "$out/checked-art.json" \
   --compact "$out/small-cdex" --large-compact "$out/large-cdex" \
   --large-reference "$out/large"
 ```
@@ -170,8 +171,8 @@ path to `ld.lld` with `--lld` in the build step.
     --manifest "$suite/AndroidManifest.xml" "$out/jni-res.zip" -o "$out/jni-base.apk"
 python3 "$suite/build_jni.py" "$tools/lib/d8.jar" "$out/jni-base.apk" "$out/jni" \
     --second "$out/corpus/041-split/classes.dex"
-python3 "$suite/check_jni.py" target/release/zword "$out/jni" "$out/jni.json" \
-    --server target/release/zword-mcp
+python3 "$suite/check_jni.py" target/release/zda "$out/jni" "$out/jni.json" \
+    --server target/release/zda-mcp
 ```
 
 ## Compiled Android XML and resource IDs
@@ -185,8 +186,8 @@ the same SDK input. The second command verifies the input hashes.
 jar="$ANDROID_HOME/platforms/android-35/android.jar"
 python3 "$suite/check_xml.py" "$jar" "$out/oracle.json" --capture "$tools/aapt2"
 python3 "$suite/check_xml.py" "$jar" "$out/observed.json" \
-    --verify target/release/zword --reference "$out/oracle.json"
-python3 "$suite/check_resources.py" target/release/zword target/release/zword-mcp \
+    --verify target/release/zda --reference "$out/oracle.json"
+python3 "$suite/check_resources.py" target/release/zda target/release/zda-mcp \
     "$out/jni/main.apk" "$out/resources.json"
 ```
 
@@ -199,11 +200,11 @@ libraries, output or other pseudocode to it. QEMU user mode is a test
 tool and provides no security isolation.
 
 ```sh
-python3 "$suite/check_apk.py" target/release/zword target/release/zword-mcp \
+python3 "$suite/check_apk.py" target/release/zda target/release/zda-mcp \
     "$out/jni" "$out/apk.json" --views "$out/views.json"
 python3 "$suite/check_native_returns.py" "$out/jni" "$out/views.json" \
     "$out/returns.json" --qemu /path/to/qemu-user/bin --lld /path/to/ld.lld
-ZWORD_GUI_MCP="$PWD/target/release/zword-mcp" ZWORD_GUI_APK_FIXTURE="$out/jni/main.apk" \
+ZDA_GUI_MCP="$PWD/target/release/zda-mcp" ZDA_GUI_APK_FIXTURE="$out/jni/main.apk" \
   cargo test --manifest-path gui/Cargo.toml --locked --lib \
   live_apk_package_members_bindings_and_native_pins -- --ignored
 ```
@@ -211,7 +212,7 @@ ZWORD_GUI_MCP="$PWD/target/release/zword-mcp" ZWORD_GUI_APK_FIXTURE="$out/jni/ma
 ## Whole APK analysis
 
 ```sh
-python3 "$suite/check_apk_all.py" target/release/zword "$out/jni" \
+python3 "$suite/check_apk_all.py" target/release/zda "$out/jni" \
     "$out/all.json" --d8 "$tools/lib/d8.jar"
 ```
 

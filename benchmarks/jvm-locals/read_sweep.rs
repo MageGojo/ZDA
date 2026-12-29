@@ -1,3 +1,4 @@
+// Modified by APIzero for ZDA. See NOTICE.
 //! Check the public Rust readers against CLI selectors and a local JDK 17 index.
 //! The temporary binary input is the output of JdkMethods.java.
 use std::collections::BTreeMap;
@@ -5,7 +6,7 @@ use std::fs::File;
 use std::io::{BufRead, BufReader, Read};
 use std::path::Path;
 
-use zword::{jvm_store, jvm_sweep::Runner};
+use zda::{jvm_store, jvm_sweep::Runner};
 
 #[cfg(handler_pages)]
 mod read_handlers;
@@ -41,7 +42,7 @@ impl Name {
         }
     }
 
-    fn check(&self, actual: &zword::jvm::JvmName) {
+    fn check(&self, actual: &zda::jvm::JvmName) {
         assert_eq!(actual.constant_pool_index as usize, self.pool_index);
         assert_eq!(
             (actual.file_offset, actual.byte_length),

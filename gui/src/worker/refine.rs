@@ -1,4 +1,5 @@
 // theme-lint: 0
+// Modified by APIzero for ZDA. See NOTICE.
 //! Following a first-pass `decompile` answer to the better one, and asking
 //! the engine which functions a name printed in pseudocode belongs to.
 //!
@@ -169,16 +170,16 @@ pub fn name_arguments(binary_id: &str, name: &str) -> Value {
 /// QA builds only. The engine answers with `refinement` only while a
 /// binary has no function index, and the desktop lists a binary's
 /// functions before it decompiles one, so a scripted session cannot get
-/// that state from a real server. `ZWORD_GUI_QA_FIRST_PASS` names a file
+/// that state from a real server. `ZDA_GUI_QA_FIRST_PASS` names a file
 /// holding a recorded first-pass reply: the first `decompile` of the
 /// function it is for (same binary and address) is made as usual and then
 /// shown as that reply, and its `refinement.retry` is repeated against the
-/// real server. With `ZWORD_GUI_QA_FIRST_PASS_KEEP` set every repeat is
+/// real server. With `ZDA_GUI_QA_FIRST_PASS_KEEP` set every repeat is
 /// shown as the recorded reply too, so the better answer never arrives.
 #[cfg(feature = "qa")]
-pub const QA_FIRST_PASS: &str = "ZWORD_GUI_QA_FIRST_PASS";
+pub const QA_FIRST_PASS: &str = "ZDA_GUI_QA_FIRST_PASS";
 #[cfg(feature = "qa")]
-pub const QA_FIRST_PASS_KEEP: &str = "ZWORD_GUI_QA_FIRST_PASS_KEEP";
+pub const QA_FIRST_PASS_KEEP: &str = "ZDA_GUI_QA_FIRST_PASS_KEEP";
 
 #[cfg(feature = "qa")]
 pub(super) fn qa_first_pass(binary_id: &str, address: u64, repeat: bool) -> Option<Value> {
@@ -284,7 +285,7 @@ impl Worker {
                 result: Err(message),
             })
         };
-        self.spawn("zword-gui-find-name", failed, move |w| {
+        self.spawn("zda-gui-find-name", failed, move |w| {
             let current = || w.open_is_current(generation);
             let result = w
                 .query_panel("find_function", name_arguments(&binary_id, &name), current)

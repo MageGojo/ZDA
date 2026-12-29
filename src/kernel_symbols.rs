@@ -1,3 +1,4 @@
+// Modified by APIzero for ZDA. See NOTICE.
 //! Symbolication of Apple kernelcaches.
 //!
 //! Every name records where it came from and how far it can be trusted:
@@ -2877,7 +2878,7 @@ mod tests {
                 cache.source.size,
             )
         };
-        let force_full = std::env::var_os("ZWORD_FULL_VERIFY").is_some_and(|value| value == "1");
+        let force_full = std::env::var_os("ZDA_FULL_VERIFY").is_some_and(|value| value == "1");
         assert_eq!(verified(&current), !force_full);
         assert!(!verified(&earlier));
         assert_eq!(file_key(&earlier)?, old_key);
@@ -2903,7 +2904,7 @@ mod tests {
         input[64..72].copy_from_slice(&u64::MAX.to_le_bytes());
         input[92..96].copy_from_slice(&5u32.to_le_bytes());
         let path = std::env::temp_dir().join(format!(
-            "zword-kernel-symbols-unbacked-{}.bin",
+            "zda-kernel-symbols-unbacked-{}.bin",
             std::process::id()
         ));
         std::fs::write(&path, &input).unwrap();

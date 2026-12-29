@@ -1,19 +1,20 @@
+<!-- Modified by APIzero for ZDA. See NOTICE. -->
 # Library function signatures
 
-A stripped or statically linked binary keeps the code of the library functions it links, but not their names. zword names them from signatures built out of the libraries themselves: `zword libsig-build` reads static libraries and object files, `apply_signatures` (CLI `zword libsig-apply`) matches the binary's function starts against them, and later answers show the names found as `library_match`.
+A stripped or statically linked binary keeps the code of the library functions it links, but not their names. zda names them from signatures built out of the libraries themselves: `zda libsig-build` reads static libraries and object files, `apply_signatures` (CLI `zda libsig-apply`) matches the binary's function starts against them, and later answers show the names found as `library_match`.
 
 ## Workflow
 
 ```
-zword libsig-build --store .zword --system                 # libraries installed here
-zword libsig-build --store .zword /path/libfoo.a --set-version 1.2.3
-zword libsig-build --store .zword --list
-zword libsig-apply  --store .zword ./stripped-binary        # match and save
-zword libsig-matches --store .zword ./stripped-binary --min-confidence medium
-zword decompile --store .zword ./stripped-binary 0x401230   # sub_ names now show library names
+zda libsig-build --store .zda --system                 # libraries installed here
+zda libsig-build --store .zda /path/libfoo.a --set-version 1.2.3
+zda libsig-build --store .zda --list
+zda libsig-apply  --store .zda ./stripped-binary        # match and save
+zda libsig-matches --store .zda ./stripped-binary --min-confidence medium
+zda decompile --store .zda ./stripped-binary 0x401230   # sub_ names now show library names
 ```
 
-Over MCP: `apply_signatures` and `signature_matches`. When the store has no set for the binary's architecture, `apply_signatures` first builds sets from the libraries installed on the server's machine (`build_system_sets: false` to refuse). No set is shipped with zword, and nothing is downloaded.
+Over MCP: `apply_signatures` and `signature_matches`. When the store has no set for the binary's architecture, `apply_signatures` first builds sets from the libraries installed on the server's machine (`build_system_sets: false` to refuse). No set is shipped with zda, and nothing is downloaded.
 
 Sets are generated on the user's machine rather than shipped because the libraries installed there are the ones its binaries link, and because tables derived from some sources (glibc is LGPL; libstdc++ is GPL with the runtime exception) are not cleared for redistribution here.
 

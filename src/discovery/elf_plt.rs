@@ -1,3 +1,4 @@
+// Modified by APIzero for ZDA. See NOTICE.
 use std::fs::File;
 use std::io::{Read, Seek};
 use std::path::Path;
@@ -606,7 +607,7 @@ mod tests {
     fn orbis_direct_jump_import_needs_matching_code_and_relocation() {
         static NEXT: AtomicUsize = AtomicUsize::new(0);
         let path = std::env::temp_dir().join(format!(
-            "zword-elf-plt-{}-{}",
+            "zda-elf-plt-{}-{}",
             std::process::id(),
             NEXT.fetch_add(1, Ordering::Relaxed)
         ));

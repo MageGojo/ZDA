@@ -1,3 +1,4 @@
+// Modified by APIzero for ZDA. See NOTICE.
 //! A small verified container for derived navigation indexes.
 //!
 //! Layout, all integers little-endian:
@@ -235,7 +236,7 @@ mod tests {
 
     fn scratch(name: &str) -> std::path::PathBuf {
         let path = std::env::temp_dir().join(format!(
-            "zword-navfile-{name}-{}-{}",
+            "zda-navfile-{name}-{}-{}",
             std::process::id(),
             std::time::SystemTime::now()
                 .duration_since(std::time::UNIX_EPOCH)

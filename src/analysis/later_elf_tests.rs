@@ -1,3 +1,4 @@
+// Modified by APIzero for ZDA. See NOTICE.
 //! Calls that do not return in RISC-V and PowerPC ELF images, whose
 //! graphs settle them since 0.2.5 (`settles_later_elf_calls`).
 
@@ -701,7 +702,7 @@ fn a_table_whose_distance_is_in_the_code_names_the_stubs_too() {
 fn a_call_of_a_stub_without_a_name_is_said() {
     use crate::decompile::callees::CalleeNames;
     use crate::decompile::pipeline::signature_both_ways;
-    let root = std::env::temp_dir().join(format!("zword-later-names-{}", std::process::id()));
+    let root = std::env::temp_dir().join(format!("zda-later-names-{}", std::process::id()));
     std::fs::create_dir_all(&root).unwrap();
     // The stubs of RV64 images are read with those of x86-64.
     for machine in MACHINES

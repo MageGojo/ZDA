@@ -1,9 +1,10 @@
+// Modified by APIzero for ZDA. See NOTICE.
 //! Inferred index extents can include code that the proposed owner never reached.
 
 use std::{path::Path, process::Command};
 
 use serde_json::Value;
-use zword::{
+use zda::{
     lookup, native_view,
     onecall::{self, DecompileOptions, FunctionListing, Session, Subject},
     store,
@@ -137,19 +138,19 @@ fn onecall_requires_reachable_code_to_confirm_an_inferred_owner() -> anyhow::Res
 }
 
 fn cli(root: &Path, args: &[&str]) -> Value {
-    let output = Command::new(env!("CARGO_BIN_EXE_zword"))
+    let output = Command::new(env!("CARGO_BIN_EXE_zda"))
         .args(args)
         .arg("--store")
         .arg(root)
         .answer()
-        .expect("running zword");
+        .expect("running zda");
     assert!(
         output.status.success(),
         "{args:?}: {}\n{}",
         String::from_utf8_lossy(&output.stdout),
         String::from_utf8_lossy(&output.stderr)
     );
-    serde_json::from_slice(&output.stdout).expect("zword returned JSON")
+    serde_json::from_slice(&output.stdout).expect("zda returned JSON")
 }
 
 #[test]

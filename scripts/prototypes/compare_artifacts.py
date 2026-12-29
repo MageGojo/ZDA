@@ -1,11 +1,12 @@
 #!/usr/bin/env python3
+# Modified by APIzero for ZDA. See NOTICE.
 """Prove that a prototype-database change moved only artifact IDs and digests.
 
 Inputs are two dumps of the same tests built from two commits that differ in
 the prototype database:
 
-  ZWORD_ARTIFACT_DUMP=<file> cargo test --lib -- profile_36_pins
-  ZWORD_SWEEP_DUMP=<file>    cargo test --lib -- dump_pinned_sweep_profiles
+  ZDA_ARTIFACT_DUMP=<file> cargo test --lib -- profile_36_pins
+  ZDA_SWEEP_DUMP=<file>    cargo test --lib -- dump_pinned_sweep_profiles
 
 Each dump holds, per artifact, the stored manifest, every stored blob in hex,
 every pseudocode line page and every semantic document as served

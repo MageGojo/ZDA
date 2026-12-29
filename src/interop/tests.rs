@@ -1,3 +1,4 @@
+// Modified by APIzero for ZDA. See NOTICE.
 //! Import and export against a store, on the native fixtures.
 //!
 //! The IDA files here are hand-written from IDA's documented syntax, not
@@ -295,7 +296,7 @@ fn addresses_are_moved_to_the_image_base_and_the_move_is_reported() {
     assert_eq!(applied["addresses"]["rebased"], true);
     assert_eq!(applied["verification"]["recorded_sha256"], "match");
     assert_eq!(applied["verification"]["sections"]["matched"], 1);
-    assert_eq!(applied["functions"]["matched_zword"], 1);
+    assert_eq!(applied["functions"]["matched_zda"], 1);
     let set = annotations::load(root, &binary_id).unwrap();
     assert_eq!(
         set.get(FUNCTION_NAME, "0x400100").unwrap().value,
@@ -886,7 +887,7 @@ fn seed(root: &Path, binary_id: &str) {
 
 fn export_text(root: &Path, binary_id: &str, format: Format) -> (Value, String) {
     with_session(root, binary_id, |session| {
-        super::render(session, format, "ZwordAnnotations").unwrap()
+        super::render(session, format, "ZdaAnnotations").unwrap()
     })
 }
 
@@ -1094,7 +1095,7 @@ fn an_explicit_tag_target_must_match_the_saved_alias_on_reuse() {
 }
 
 #[test]
-fn an_imported_type_is_not_written_back_in_zwords_rendering() {
+fn an_imported_type_is_not_written_back_in_zdas_rendering() {
     let (scratch, binary_id) = elf_store("interop-export-imported");
     let root = &scratch.0;
     let xml = format!(
@@ -1212,17 +1213,17 @@ fn script_exports_carry_every_entry_and_check_the_input() {
     assert!(python.contains("(0x700280, \"char g_rw[10]\"),"));
     assert_eq!(reply["written"][FUNCTION_NAME], 2, "{reply:#}");
     assert_eq!(reply["not_exported"]["note"], 1);
-    assert!(python.contains(&format!("ZWORD_BINARY_ID = \"{binary_id}\"")));
-    assert!(python.contains("ZWORD_IMAGE_BASE = 0x400000"));
+    assert!(python.contains(&format!("ZDA_BINARY_ID = \"{binary_id}\"")));
+    assert!(python.contains("ZDA_IMAGE_BASE = 0x400000"));
     assert!(python.contains("(0x400100, \"start_parser\", True),"));
     assert!(python.contains("(0x700280, \"g_rw$quoted\", False),"));
     assert!(python.contains("(0x400120, 0x400129),"));
     assert!(python.contains("(0x600210, \"wide string, ünïcode\"),"));
     assert!(python.contains("# note summary:\n# a note\n# over two lines"));
     let (reply, java) = export_text(root, &binary_id, Format::GhidraScript);
-    assert_eq!(reply["save_as"], "ZwordAnnotations.java");
-    assert!(java.contains("public class ZwordAnnotations extends GhidraScript"));
-    assert!(java.contains("static final long ZWORD_IMAGE_BASE = 0x400000L;"));
+    assert_eq!(reply["save_as"], "ZdaAnnotations.java");
+    assert!(java.contains("public class ZdaAnnotations extends GhidraScript"));
+    assert!(java.contains("static final long ZDA_IMAGE_BASE = 0x400000L;"));
     assert!(java.contains("N\\t400100\\tstart_parser\\n"));
     assert!(java.contains("C\\t400100\\tline one\\\\nline two, with \\\"quotes\\\"\\\\ttab\\n"));
     assert!(java.contains("\\u00fc"), "non-ASCII is escaped");

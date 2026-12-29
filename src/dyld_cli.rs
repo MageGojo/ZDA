@@ -1,5 +1,6 @@
+// Modified by APIzero for ZDA. See NOTICE.
 //! One entry point for agent and CLI questions about a dyld shared cache
-//! named by path: `zword dyld-cache <cache> <action>` and the MCP
+//! named by path: `zda dyld-cache <cache> <action>` and the MCP
 //! `dyld_cache` tool share [`DyldQuery`] and [`answer`].
 //!
 //! Read-only actions answer straight from the cache files through
@@ -169,7 +170,7 @@ fn address(query: &DyldQuery, action: DyldAction) -> Result<u64> {
 fn image(query: &DyldQuery, action: DyldAction) -> Result<&str> {
     query.image.as_deref().with_context(|| {
         format!(
-            "{action:?} requires image (an index from dyld_cache action images or zword dyld-cache <cache> images, an install name, a basename, or a unique install-name substring)"
+            "{action:?} requires image (an index from dyld_cache action images or zda dyld-cache <cache> images, an install name, a basename, or a unique install-name substring)"
         )
     })
 }

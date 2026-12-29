@@ -1,8 +1,9 @@
+// Modified by APIzero for ZDA. See NOTICE.
 //! PlayStation Vita modules (src/vita.rs): SCE ELF and unencrypted SELF.
 //!
 //! The modules in tests/fixtures/vita are built from its sources by its
 //! build.sh: GNU ld links the program, and mkvita.py, which shares no code
-//! with zword, blanks every relocation site and writes the SCE relocations
+//! with zda, blanks every relocation site and writes the SCE relocations
 //! and the SELF. `linked.bin` holds the segments as ld linked them, and
 //! linked.txt ld's function symbols with their instruction set; expected
 //! values come from those and from tables.S.
@@ -10,8 +11,8 @@
 use std::path::{Path, PathBuf};
 
 use serde_json::Value;
-use zword::image::Image;
-use zword::vita::layout::{LAYOUT_POINTER, Module, layout};
+use zda::image::Image;
+use zda::vita::layout::{LAYOUT_POINTER, Module, layout};
 
 #[path = "common/ask_again.rs"]
 mod ask_again;
@@ -41,11 +42,11 @@ impl Scratch {
         let parent = PathBuf::from(std::env::var_os("LOCALAPPDATA").expect("LOCALAPPDATA"));
         #[cfg(not(windows))]
         let parent = std::env::temp_dir();
-        let dir = parent.join(format!("zword-vita-{name}-{}", std::process::id()));
+        let dir = parent.join(format!("zda-vita-{name}-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
         std::fs::create_dir_all(&dir).unwrap();
         #[cfg(windows)]
-        zword::windows_path_trust::windows_profile::admit_or_protect_empty_confidential_directory(
+        zda::windows_path_trust::windows_profile::admit_or_protect_empty_confidential_directory(
             &dir,
         )
         .unwrap();
@@ -59,7 +60,7 @@ impl Scratch {
     }
 
     fn output(&self, arguments: &[&str]) -> std::process::Output {
-        std::process::Command::new(env!("CARGO_BIN_EXE_zword"))
+        std::process::Command::new(env!("CARGO_BIN_EXE_zda"))
             .args(arguments)
             .answer()
             .unwrap()
@@ -116,7 +117,7 @@ fn word(bytes: &[u8], at: usize) -> u32 {
 }
 
 /// `bytes` with zeros where the module uses an imported variable: ld puts
-/// it at 0, and zword at an address of its own.
+/// it at 0, and zda at an address of its own.
 fn without_variables(module: &Module, address: u32, bytes: &[u8]) -> Vec<u8> {
     let mut out = bytes.to_vec();
     for site in module.tables.uses.iter().flat_map(|(_, uses)| uses) {
@@ -199,7 +200,7 @@ fn the_fixture_does_not_hold_the_linked_values() {
 fn module_information_libraries_and_modes_are_read() {
     let module = Module::load(&fixture("module.self")).unwrap();
     let info = module.tables.info.as_ref().unwrap();
-    assert_eq!(info.name, "zword_test_module");
+    assert_eq!(info.name, "zda_test_module");
     assert_eq!(info.nid, 0xdead_beef);
     assert_eq!(info.module_start, Some(function("module_start") | 1));
     assert_eq!(info.module_stop, Some(function("module_stop") | 1));
@@ -216,7 +217,7 @@ fn module_information_libraries_and_modes_are_read() {
         Some("SceOther"),
     ];
     assert_eq!(names, expected);
-    let row = |linked: &zword::vita::module::Linked| {
+    let row = |linked: &zda::vita::module::Linked| {
         let library = &module.tables.libraries[linked.library];
         (library.symbol_name(linked.nid), linked.address)
     };
@@ -262,7 +263,7 @@ fn the_derived_image_is_a_linked_elf() {
     let scratch = Scratch::new("image");
     let built = layout(&fixture("module.self"), "test").unwrap();
     assert_eq!(built.report.format, "vita_module");
-    // The unwind table names functions no other table does; each start zword
+    // The unwind table names functions no other table does; each start zda
     // takes from it is a function of ld's symbol table, in the same mode.
     let linked = linked_functions();
     let module = Module::load(&fixture("module.self")).unwrap();
@@ -483,7 +484,7 @@ fn compressed_segments_are_held_to_their_declared_size() {
     }
     let mut bytes = whole.clone();
     bytes[size..size + 8].fill(0xff);
-    assert!(format!("{:#}", Module::load(&bytes).err().unwrap()).contains("zword loads"));
+    assert!(format!("{:#}", Module::load(&bytes).err().unwrap()).contains("zda loads"));
 }
 
 /// Mutated headers, tables and relocations through the loader, the layout
@@ -521,7 +522,7 @@ fn vita_modules_survive_hostile_mutation() {
             return Ok(common::Outcome::Rejected);
         };
         common::bounded(&built.report)?;
-        // Segments are at most the declared 256 MiB; the tables zword adds
+        // Segments are at most the declared 256 MiB; the tables zda adds
         // come from at most 50,000 symbols.
         if built.bytes.len() > (256 << 20) + (32 << 20) {
             return Err(format!("{} bytes laid out", built.bytes.len()));

@@ -1,4 +1,5 @@
 // theme-lint: 0
+// Modified by APIzero for ZDA. See NOTICE.
 //! Keyboard-first navigation over the current binary and its MCP indexes:
 //! Quick Open (names, addresses, strings), Go to (an address expression,
 //! checked against the segments) and the command palette (`>`).
@@ -1055,7 +1056,7 @@ impl QuickOpen {
         let send = self.send.clone();
         let ctx = ctx.clone();
         match std::thread::Builder::new()
-            .name("zword-quick-open".into())
+            .name("zda-quick-open".into())
             .spawn(move || {
                 let current = || revision.load(Ordering::Relaxed) == active;
                 let result = search_remote(&client, &binary_id, &query, current);
@@ -2138,9 +2139,9 @@ mod tests {
     fn live_quick_open_searches_where_before_and_after_sweep_preparation() {
         use crate::worker::{Event, ServerSettings};
         let (Ok(mcp), Ok(store), Ok(sample)) = (
-            std::env::var("ZWORD_GUI_QUICK_MCP"),
-            std::env::var("ZWORD_GUI_QUICK_STORE"),
-            std::env::var("ZWORD_GUI_QUICK_SAMPLE"),
+            std::env::var("ZDA_GUI_QUICK_MCP"),
+            std::env::var("ZDA_GUI_QUICK_STORE"),
+            std::env::var("ZDA_GUI_QUICK_SAMPLE"),
         ) else {
             return;
         };

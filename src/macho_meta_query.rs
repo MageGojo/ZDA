@@ -1,5 +1,6 @@
+// Modified by APIzero for ZDA. See NOTICE.
 //! Objective-C and Swift metadata of an opened image, and the bounded,
-//! paged answers of the `metadata` agent query (CLI `zword metadata`, MCP
+//! paged answers of the `metadata` agent query (CLI `zda metadata`, MCP
 //! tool `metadata`).
 //!
 //! Every answer labels what is observed (names, selectors, type encodings,

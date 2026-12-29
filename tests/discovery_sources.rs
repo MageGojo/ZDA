@@ -1,3 +1,4 @@
+// Modified by APIzero for ZDA. See NOTICE.
 //! Function sources and transfer attributions of PE x86-64 code, against a
 //! hand-assembled image.
 //!
@@ -10,12 +11,12 @@ mod common;
 use anyhow::Result;
 use common::{Scratch, corpus};
 use serde_json::json;
-use zword::analysis::{Limits, analyze_function};
-use zword::discovery::{self, CandidateEvidence, DiscoveryLimits};
-use zword::function_index::NameQuery;
-use zword::image::Image;
-use zword::onecall::{self, Detail, Session, Subject, Tool};
-use zword::pe_metadata::PeImportTable;
+use zda::analysis::{Limits, analyze_function};
+use zda::discovery::{self, CandidateEvidence, DiscoveryLimits};
+use zda::function_index::NameQuery;
+use zda::image::Image;
+use zda::onecall::{self, Detail, Session, Subject, Tool};
+use zda::pe_metadata::PeImportTable;
 
 const BASE: u64 = 0x1_4000_0000;
 /// `.rdata` is at file offset 0x600 and RVA 0x2000.
@@ -230,12 +231,12 @@ fn one_call_delay_load_marks_the_observed_slot_even_with_duplicate_import_names(
         } else {
             path.clone()
         };
-        zword::store::snapshot_input(&input, &store, bytes.len() as u64)
+        zda::store::snapshot_input(&input, &store, bytes.len() as u64)
     };
     let snapshot = session(false)?;
     let open = || {
-        let image = zword::lookup::open_image(&snapshot.path, |path| {
-            zword::native_view::ImageSource::resolve_in_store(&store, path)
+        let image = zda::lookup::open_image(&snapshot.path, |path| {
+            zda::native_view::ImageSource::resolve_in_store(&store, path)
         })?;
         Ok((snapshot.path.clone(), image))
     };
@@ -315,8 +316,8 @@ fn one_call_delay_load_marks_the_observed_slot_even_with_duplicate_import_names(
 
     let incomplete = session(true)?;
     let open = || {
-        let image = zword::lookup::open_image(&incomplete.path, |path| {
-            zword::native_view::ImageSource::resolve_in_store(&store, path)
+        let image = zda::lookup::open_image(&incomplete.path, |path| {
+            zda::native_view::ImageSource::resolve_in_store(&store, path)
         })?;
         Ok((incomplete.path.clone(), image))
     };

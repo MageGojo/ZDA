@@ -1,3 +1,4 @@
+// Modified by APIzero for ZDA. See NOTICE.
 //! Wii U executables and libraries (`.rpx`, `.rpl`) laid out as images
 //! (src/wiiu_rpx.rs).
 //!
@@ -15,8 +16,8 @@ use std::process::Command;
 
 use base64::{Engine as _, engine::general_purpose::STANDARD};
 use object::{Object as _, ObjectSection as _, ObjectSymbol as _};
-use zword::elf_rel::LayoutReport;
-use zword::image::Image;
+use zda::elf_rel::LayoutReport;
+use zda::image::Image;
 
 #[path = "common/ask_again.rs"]
 mod ask_again;
@@ -30,11 +31,11 @@ impl Scratch {
         let parent = PathBuf::from(std::env::var_os("LOCALAPPDATA").expect("LOCALAPPDATA"));
         #[cfg(not(windows))]
         let parent = std::env::temp_dir();
-        let dir = parent.join(format!("zword-wiiu-{name}-{}", std::process::id()));
+        let dir = parent.join(format!("zda-wiiu-{name}-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
         std::fs::create_dir_all(&dir).unwrap();
         #[cfg(windows)]
-        zword::windows_path_trust::windows_profile::admit_or_protect_empty_confidential_directory(
+        zda::windows_path_trust::windows_profile::admit_or_protect_empty_confidential_directory(
             &dir,
         )
         .unwrap();
@@ -57,7 +58,7 @@ fn fixture(name: &str) -> PathBuf {
 fn open(scratch: &Scratch, name: &str) -> (Image, LayoutReport) {
     let mut file = std::fs::File::open(fixture(name)).unwrap();
     let length = file.metadata().unwrap().len();
-    let layout = zword::wiiu_rpx::layout(&mut file, length, "test").unwrap();
+    let layout = zda::wiiu_rpx::layout(&mut file, length, "test").unwrap();
     let path = scratch.0.join(format!("{name}.elf"));
     std::fs::write(&path, &layout.bytes).unwrap();
     (Image::open(&path).unwrap(), layout.report)
@@ -135,7 +136,7 @@ fn the_laid_out_image_is_the_linked_program() {
         }
         assert_eq!(report.relocations_applied, applied, "{name}");
         assert_eq!(imported, call_sites, "{name}");
-        // The stubs are zword's and carry the imports' names. Every function
+        // The stubs are zda's and carry the imports' names. Every function
         // of the linked program has its name, also `checksum` of the GNU
         // file, which only the export table names.
         let laid_out = std::fs::read(scratch.0.join(format!("{name}.elf"))).unwrap();
@@ -156,8 +157,8 @@ fn the_laid_out_image_is_the_linked_program() {
     }
 }
 
-fn zword(arguments: &[&str]) -> serde_json::Value {
-    let output = Command::new(env!("CARGO_BIN_EXE_zword"))
+fn zda(arguments: &[&str]) -> serde_json::Value {
+    let output = Command::new(env!("CARGO_BIN_EXE_zda"))
         .args(arguments)
         .answer()
         .unwrap();
@@ -184,25 +185,25 @@ fn stored_modules_are_swept_and_answer_by_name() {
     let store = store.to_str().unwrap();
     for (name, functions) in [("demo-gnu.rpx", 16), ("demo-llvm.rpl", 16)] {
         let path = fixture(name);
-        let inspected = zword(&["inspect", path.to_str().unwrap()]);
+        let inspected = zda(&["inspect", path.to_str().unwrap()]);
         let rpx = &inspected["wiiu_rpx"];
         assert_eq!(rpx["module_kind"], name[name.len() - 3..], "{inspected}");
         assert_eq!(rpx["import_modules"][0]["module"], "coreinit");
         assert_eq!(rpx["import_modules"][0]["declared_entries"], 3);
         assert_eq!(rpx["file_info"]["version"], "0xcafe0402");
-        let imported = zword(&["import", path.to_str().unwrap(), "--store", store]);
+        let imported = zda(&["import", path.to_str().unwrap(), "--store", store]);
         let id = imported["binary_id"].as_str().unwrap().to_owned();
         let ask = |arguments: &[&str]| {
             let mut all = vec![arguments[0], id.as_str()];
             all.extend(&arguments[1..]);
             all.extend(["--store", store]);
-            zword(&all)
+            zda(&all)
         };
         let plan = ask(&["sweep-prepare"]);
         assert_eq!(plan["candidate_count"], functions, "{name}: {plan}");
         assert_eq!(plan["discovery_status"], "partial", "{name}");
         let warnings = plan["discovery_warnings"].to_string();
-        for part in ["laid out by zword", "stubs zword synthesized", "zero-fill"] {
+        for part in ["laid out by zda", "stubs zda synthesized", "zero-fill"] {
             assert!(warnings.contains(part), "{name}: {part}: {warnings}");
         }
         let sweep_id = plan["sweep_id"].as_str().unwrap().to_owned();
@@ -318,7 +319,7 @@ fn unapplied_relocations_make_their_functions_partial() {
         ("item_add", Some("R_PPC_DTPMOD32 (68)")),
         ("find_item", None),
     ] {
-        let reply = zword(&[
+        let reply = zda(&[
             "decompile",
             path,
             function,

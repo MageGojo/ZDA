@@ -1,7 +1,8 @@
+// Modified by APIzero for ZDA. See NOTICE.
 //! AArch64 assembly for patches.
 //!
 //! A hand-written encoder of the integer forms patches need. Every word is
-//! decoded again by zword's AArch64 decoder; the decoder's text is parsed
+//! decoded again by zda's AArch64 decoder; the decoder's text is parsed
 //! and encoded once more, and must give the same word, so the assembler
 //! never emits an encoding the decoder reads as something else.
 
@@ -1570,7 +1571,7 @@ pub fn assemble(address: u64, line: &str, resolve: Resolve<'_>) -> Result<Assemb
         Ok(instruction) => instruction.to_string(),
         Err(error) => {
             return Err(AsmError::Failed(format!(
-                "`{line}`: zword's decoder rejects the encoding {word:#010x} ({error}); not emitted"
+                "`{line}`: zda's decoder rejects the encoding {word:#010x} ({error}); not emitted"
             )));
         }
     };
@@ -1579,7 +1580,7 @@ pub fn assemble(address: u64, line: &str, resolve: Resolve<'_>) -> Result<Assemb
     let again = parse(address, &decoded, none).and_then(|line| encode(address, &line));
     if again != Ok(word) {
         return Err(AsmError::Failed(format!(
-            "`{line}`: zword's decoder reads {word:#010x} as `{decoded}`, which does not \
+            "`{line}`: zda's decoder reads {word:#010x} as `{decoded}`, which does not \
              assemble back to the same word; not emitted"
         )));
     }

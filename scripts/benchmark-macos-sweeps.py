@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# Modified by APIzero for ZDA. See NOTICE.
 """Replay the pinned Apple Silicon CLI sweep benchmark."""
 
 import argparse
@@ -24,7 +25,7 @@ TARGETS = (
 )
 ARM64E = (0x0100000C, 0x80000002)
 STATES = ("complete", "partial", "unsupported", "failed")
-ENV = {key: value for key, value in os.environ.items() if not key.startswith("ZWORD_")}
+ENV = {key: value for key, value in os.environ.items() if not key.startswith("ZDA_")}
 ENV.update(LC_ALL="C")
 
 
@@ -143,20 +144,20 @@ def benchmark(builds, inputs, rounds, scratch):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("zword", type=Path, help="Path to the primary Apple Silicon CLI")
+    parser.add_argument("zda", type=Path, help="Path to the primary Apple Silicon CLI")
     parser.add_argument("--compare", type=Path, help="Optional second CLI to interleave")
     parser.add_argument("--rounds", type=int, default=8, help="Fresh-store rounds per CLI and input (default 8)")
     args = parser.parse_args()
     require(platform.system() == "Darwin" and platform.machine() == "arm64", "run on native Apple Silicon macOS")
     require(1 <= args.rounds <= 32, "rounds must be between 1 and 32")
-    builds = {"primary": args.zword.resolve(strict=True)}
+    builds = {"primary": args.zda.resolve(strict=True)}
     if args.compare is not None:
         builds["comparison"] = args.compare.resolve(strict=True)
     identity = {label: {"version": output(cli, "--version"), "sha256": file_hash(cli)}
                 for label, cli in builds.items()}
     require(all(build["version"].endswith(", aarch64-apple-darwin)") for build in identity.values()),
             "every CLI must report an aarch64-apple-darwin build")
-    with tempfile.TemporaryDirectory(prefix="zword-macos-benchmark-") as temp:
+    with tempfile.TemporaryDirectory(prefix="zda-macos-benchmark-") as temp:
         scratch = Path(temp)
         inputs = []
         for source, expected in TARGETS:

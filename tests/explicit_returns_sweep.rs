@@ -1,3 +1,4 @@
+// Modified by APIzero for ZDA. See NOTICE.
 //! A one-function request and a sweep of one image print one text.
 //!
 //! The explicit-returns layer (semantic profile bit 99) is carried by the
@@ -29,13 +30,13 @@ fn fixture(name: &str) -> PathBuf {
         .join(name)
 }
 
-fn zword(store: &Path, arguments: &[&str]) -> String {
-    let output = Command::new(env!("CARGO_BIN_EXE_zword"))
+fn zda(store: &Path, arguments: &[&str]) -> String {
+    let output = Command::new(env!("CARGO_BIN_EXE_zda"))
         .args(arguments)
         .arg("--store")
         .arg(store)
         .answer()
-        .expect("running zword");
+        .expect("running zda");
     assert!(
         output.status.success(),
         "{arguments:?}: {}",
@@ -48,7 +49,7 @@ fn zword(store: &Path, arguments: &[&str]) -> String {
 /// exports.
 fn swept(scratch: &fixtures::Scratch, file: &str) -> Vec<(String, String, String)> {
     let export = scratch.0.join(format!("{file}.tsv"));
-    zword(
+    zda(
         &scratch.0.join("sweep"),
         &[
             "sweep-export",
@@ -79,7 +80,7 @@ fn swept(scratch: &fixtures::Scratch, file: &str) -> Vec<(String, String, String
 /// The answer of `decompile` for the function at `address`, from a store
 /// no sweep has written to.
 fn one(scratch: &fixtures::Scratch, file: &str, address: &str) -> Value {
-    let answer = zword(
+    let answer = zda(
         &scratch.0.join("one"),
         &["decompile", fixture(file).to_str().unwrap(), address],
     );

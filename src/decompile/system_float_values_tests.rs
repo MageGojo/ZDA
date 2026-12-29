@@ -1,3 +1,4 @@
+// Modified by APIzero for ZDA. See NOTICE.
 //! Floating-point return values and call arguments of the System V AMD64
 //! and AAPCS64 conventions in the pseudocode (semantic row 83).
 //!
@@ -1141,7 +1142,7 @@ fn a_thunk_whose_graph_names_its_jump_target_is_a_thunk() {
     // that leaves the function, so a thunk.
     let target = ENTRY + 4 + 5 + 0x1000;
     let evidence = Evidence {
-        callee: Some((target, "zword_test_callee")),
+        callee: Some((target, "zda_test_callee")),
         unread: None,
     };
     let mut graph = sysv(&[&[0xf3, 0x0f, 0x1e, 0xfa], JUMP_OUT]);

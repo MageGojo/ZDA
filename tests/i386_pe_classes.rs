@@ -1,4 +1,5 @@
-//! C++ classes of 32-bit PE images through the `zword` CLI.
+// Modified by APIzero for ZDA. See NOTICE.
+//! C++ classes of 32-bit PE images through the `zda` CLI.
 //!
 //! Real compiler output (`tests/fixtures/classes/build-i686.sh`): `hier.cpp`
 //! built by MinGW GCC for i686 (Itanium typeinfo with 4-byte words, bound by
@@ -32,13 +33,13 @@ fn fixture(name: &str) -> PathBuf {
         .join(name)
 }
 
-fn zword(store: &Path, args: &[&str]) -> Value {
-    let output = Command::new(env!("CARGO_BIN_EXE_zword"))
+fn zda(store: &Path, args: &[&str]) -> Value {
+    let output = Command::new(env!("CARGO_BIN_EXE_zda"))
         .args(args)
         .arg("--store")
         .arg(store)
         .answer()
-        .expect("running zword");
+        .expect("running zda");
     let stdout = String::from_utf8_lossy(&output.stdout);
     assert!(
         output.status.success(),
@@ -107,7 +108,7 @@ fn pe32_runtime_entries_reopen_in_the_function_index_with_both_causes() {
         let path = path.to_str().unwrap();
         for n in [2, 5, 13, 2] {
             let address = format!("{:#x}", pe32::function(n));
-            let answer = zword(&store, &["function-at", path, &address, "--detail", "full"]);
+            let answer = zda(&store, &["function-at", path, &address, "--detail", "full"]);
             assert_eq!(answer["match"], "entry", "{answer}");
             let entry = &answer["function"];
             assert_eq!(entry["address"], address);
@@ -125,7 +126,7 @@ fn pe32_runtime_entries_reopen_in_the_function_index_with_both_causes() {
                 "{answer}"
             );
         }
-        let text = zword(&store, &["decompile", path, "0x401028"]);
+        let text = zda(&store, &["decompile", path, "0x401028"]);
         assert!(
             text["pseudocode"].as_str().is_some_and(|s| !s.is_empty()),
             "{text}"
@@ -164,7 +165,7 @@ fn classes_of_real_i386_compiler_output_are_recovered() {
     ] {
         let path = fixture(file);
         let path = path.to_str().unwrap();
-        let list = zword(&store, &["classes", path, "--limit", "100"]);
+        let list = zda(&store, &["classes", path, "--limit", "100"]);
         assert_eq!(list["status"], "complete", "{file}: {list}");
         assert_eq!(list["abi"], abi, "{file}: {list}");
         let found = names(&list);
@@ -175,7 +176,7 @@ fn classes_of_real_i386_compiler_output_are_recovered() {
             );
         }
         // Single inheritance.
-        let dog = zword(&store, &["class", path, "Dog"]);
+        let dog = zda(&store, &["class", path, "Dog"]);
         assert_eq!(
             bases(&dog),
             vec![("Animal".to_owned(), 0, false)],
@@ -185,7 +186,7 @@ fn classes_of_real_i386_compiler_output_are_recovered() {
         // Animal declares six virtual functions and a virtual destructor:
         // seven slots under the MSVC ABI, eight under the Itanium ABI (two
         // destructor entries).
-        let animal = zword(&store, &["class", path, "Animal"]);
+        let animal = zda(&store, &["class", path, "Animal"]);
         let animal_tables = tables(&animal);
         assert_eq!(animal_tables.len(), 1, "{file}: {animal}");
         assert_eq!(
@@ -204,7 +205,7 @@ fn classes_of_real_i386_compiler_output_are_recovered() {
         assert_eq!(dog_tables[0].2[1], animal_tables[0].2[1], "{file}");
         // Multiple inheritance: `Named { vptr, int }` is eight bytes, so
         // Printable sits at offset 8 and has its own table.
-        let widget = zword(&store, &["class", path, "Widget"]);
+        let widget = zda(&store, &["class", path, "Widget"]);
         assert_eq!(
             bases(&widget),
             vec![
@@ -223,12 +224,12 @@ fn classes_of_real_i386_compiler_output_are_recovered() {
             "{file}: {widget}"
         );
         // Virtual inheritance.
-        let left = zword(&store, &["class", path, "Left"]);
+        let left = zda(&store, &["class", path, "Left"]);
         let left_bases = bases(&left);
         assert_eq!(left_bases.len(), 1, "{file}: {left}");
         assert_eq!(left_bases[0].0, "Base", "{file}: {left}");
         assert!(left_bases[0].2, "{file}: virtual base: {left}");
-        let diamond = zword(&store, &["class", path, "Diamond"]);
+        let diamond = zda(&store, &["class", path, "Diamond"]);
         let diamond_bases: Vec<String> = bases(&diamond).into_iter().map(|b| b.0).collect();
         for base in ["Left", "Right"] {
             assert!(
@@ -239,7 +240,7 @@ fn classes_of_real_i386_compiler_output_are_recovered() {
         // The abstract class: its `area` slot is the pure-call routine or a
         // null word, not a method of its own, and both templates derive
         // from it.
-        let shape = zword(&store, &["class", path, "Shape"]);
+        let shape = zda(&store, &["class", path, "Shape"]);
         let derived: Vec<&str> = shape["class"]["derived"]
             .as_array()
             .unwrap()
@@ -249,7 +250,7 @@ fn classes_of_real_i386_compiler_output_are_recovered() {
         for class in ["Circle", "Square", "Box<int>", "Box<double>"] {
             assert!(derived.contains(&class), "{file}: {class} in {shape}");
         }
-        let missing = zword(&store, &["class", path, "NoSuchClass"]);
+        let missing = zda(&store, &["class", path, "NoSuchClass"]);
         assert_eq!(missing["status"], "not_found");
     }
 }
@@ -264,7 +265,7 @@ fn hand_built_msvc_rtti_of_a_pe32_is_read() {
     for relocations in [true, false] {
         let path = fixtures::write(&scratch.0, &pe32::msvc_rtti().finish(relocations));
         let path = path.to_str().unwrap();
-        let list = zword(&store, &["classes", path, "--limit", "100"]);
+        let list = zda(&store, &["classes", path, "--limit", "100"]);
         assert_eq!(list["status"], "complete", "{list}");
         assert_eq!(list["abi"], "msvc", "{list}");
         let mut found = names(&list);
@@ -284,7 +285,7 @@ fn hand_built_msvc_rtti_of_a_pe32_is_read() {
         );
         assert_eq!(list["vtables"], 8, "{list}");
 
-        let shape = zword(&store, &["class", path, "Shape"]);
+        let shape = zda(&store, &["class", path, "Shape"]);
         assert_eq!(shape["class"]["kind"], "single", "{shape}");
         assert_eq!(shape["class"]["raw_name"], ".?AUShape@@", "{shape}");
         assert_eq!(shape["class"]["evidence"]["type_info"], "0x403000");
@@ -305,7 +306,7 @@ fn hand_built_msvc_rtti_of_a_pe32_is_read() {
         let slots = shape["class"]["vtables"][0]["slots"].as_array().unwrap();
         assert_eq!(slots[2]["offset"], "0x8", "{shape}");
 
-        let circle = zword(&store, &["class", path, "Circle"]);
+        let circle = zda(&store, &["class", path, "Circle"]);
         assert_eq!(
             bases(&circle),
             vec![("Shape".to_owned(), 0, false)],
@@ -325,7 +326,7 @@ fn hand_built_msvc_rtti_of_a_pe32_is_read() {
             "{circle}"
         );
 
-        let widget = zword(&store, &["class", path, "Widget"]);
+        let widget = zda(&store, &["class", path, "Widget"]);
         assert_eq!(widget["class"]["kind"], "multiple", "{widget}");
         assert_eq!(
             bases(&widget),
@@ -344,7 +345,7 @@ fn hand_built_msvc_rtti_of_a_pe32_is_read() {
             "{widget}"
         );
 
-        let left = zword(&store, &["class", path, "Left"]);
+        let left = zda(&store, &["class", path, "Left"]);
         assert_eq!(left["class"]["kind"], "virtual", "{left}");
         // A virtual base reports `vdisp`, its offset in the virtual base
         // table, as the x86-64 reader does.
@@ -356,7 +357,7 @@ fn hand_built_msvc_rtti_of_a_pe32_is_read() {
         );
 
         // A class is also found by the address of its descriptor or table.
-        let by_table = zword(&store, &["class", path, "0x40233c"]);
+        let by_table = zda(&store, &["class", path, "0x40233c"]);
         assert_eq!(by_table["class"]["name"], "Widget", "{by_table}");
     }
 }
@@ -383,7 +384,7 @@ fn msvc_rtti_words_without_relocations_are_not_pointers() {
         pe.finish(relocations)
     };
     let path = fixtures::write(&scratch.0, &build(true));
-    let circle = zword(&store, &["class", path.to_str().unwrap(), "Circle"]);
+    let circle = zda(&store, &["class", path.to_str().unwrap(), "Circle"]);
     assert_eq!(
         tables(&circle)
             .iter()
@@ -393,7 +394,7 @@ fn msvc_rtti_words_without_relocations_are_not_pointers() {
         "{circle}"
     );
     let path = fixtures::write(&scratch.0, &build(false));
-    let circle = zword(&store, &["class", path.to_str().unwrap(), "Circle"]);
+    let circle = zda(&store, &["class", path.to_str().unwrap(), "Circle"]);
     assert_eq!(
         tables(&circle)
             .iter()
@@ -414,7 +415,7 @@ fn hand_built_static_mingw_typeinfo_of_a_pe32_is_read() {
     for relocations in [true, false] {
         let path = fixtures::write(&scratch.0, &pe32::itanium_static_rtti().finish(relocations));
         let path = path.to_str().unwrap();
-        let list = zword(&store, &["classes", path, "--limit", "100"]);
+        let list = zda(&store, &["classes", path, "--limit", "100"]);
         assert_eq!(list["status"], "complete", "{list}");
         assert_eq!(list["abi"], "itanium", "{list}");
         let found = names(&list);
@@ -432,7 +433,7 @@ fn hand_built_static_mingw_typeinfo_of_a_pe32_is_read() {
                 "{class} in {found:?}"
             );
         }
-        let shape = zword(&store, &["class", path, "Shape"]);
+        let shape = zda(&store, &["class", path, "Shape"]);
         assert_eq!(shape["class"]["kind"], "class", "{shape}");
         assert_eq!(shape["class"]["evidence"]["type_info"], "0x402080");
         assert_eq!(
@@ -444,7 +445,7 @@ fn hand_built_static_mingw_typeinfo_of_a_pe32_is_read() {
             )],
             "{shape}"
         );
-        let circle = zword(&store, &["class", path, "Circle"]);
+        let circle = zda(&store, &["class", path, "Circle"]);
         assert_eq!(circle["class"]["kind"], "si_class", "{circle}");
         assert_eq!(
             bases(&circle),
@@ -460,7 +461,7 @@ fn hand_built_static_mingw_typeinfo_of_a_pe32_is_read() {
             )],
             "{circle}"
         );
-        let widget = zword(&store, &["class", path, "Widget"]);
+        let widget = zda(&store, &["class", path, "Widget"]);
         assert_eq!(widget["class"]["kind"], "vmi_class", "{widget}");
         assert_eq!(
             bases(&widget),
@@ -478,7 +479,7 @@ fn hand_built_static_mingw_typeinfo_of_a_pe32_is_read() {
             ],
             "{widget}"
         );
-        let left = zword(&store, &["class", path, "Left"]);
+        let left = zda(&store, &["class", path, "Left"]);
         // A virtual base reports the offset of its vbase offset in the
         // vtable (-12: three words before the address point).
         assert_eq!(bases(&left), vec![("Base".to_owned(), -12, true)], "{left}");
@@ -490,7 +491,7 @@ fn hand_built_static_mingw_typeinfo_of_a_pe32_is_read() {
             ],
             "{left}"
         );
-        let info = zword(&store, &["class", path, "__cxxabiv1::__class_type_info"]);
+        let info = zda(&store, &["class", path, "__cxxabiv1::__class_type_info"]);
         assert_eq!(
             bases(&info),
             vec![("std::type_info".to_owned(), 0, false)],
@@ -557,12 +558,12 @@ fn corrupted_i386_rtti_never_panics() {
                 vec!["class", path.to_str().unwrap(), "Dog"],
                 vec!["class", path.to_str().unwrap(), "0x402010"],
             ] {
-                let output = Command::new(env!("CARGO_BIN_EXE_zword"))
+                let output = Command::new(env!("CARGO_BIN_EXE_zda"))
                     .args(&args)
                     .arg("--store")
                     .arg(&store)
                     .output()
-                    .expect("running zword");
+                    .expect("running zda");
                 assert_ne!(
                     output.status.code(),
                     Some(101),
@@ -593,7 +594,7 @@ fn msvc_rtti_merged_into_the_code_section_is_read_and_marked_partial() {
         pe.rdata_is_executable();
         let path = fixtures::write(&scratch.0, &pe.finish(relocations));
         let path = path.to_str().unwrap();
-        let list = zword(&store, &["classes", path, "--limit", "100"]);
+        let list = zda(&store, &["classes", path, "--limit", "100"]);
         assert_eq!(list["abi"], "msvc", "{list}");
         assert_eq!(list["status"], "partial", "{list}");
         assert!(
@@ -624,7 +625,7 @@ fn msvc_rtti_merged_into_the_code_section_is_read_and_marked_partial() {
         assert_eq!(list["vtables"], 8, "{list}");
         // A table ends at the next table's locator word, which is an
         // address of the same section but no slot.
-        let shape = zword(&store, &["class", path, "Shape"]);
+        let shape = zda(&store, &["class", path, "Shape"]);
         assert_eq!(
             tables(&shape),
             vec![(
@@ -638,7 +639,7 @@ fn msvc_rtti_merged_into_the_code_section_is_read_and_marked_partial() {
             )],
             "{shape}"
         );
-        let left = zword(&store, &["class", path, "Left"]);
+        let left = zda(&store, &["class", path, "Left"]);
         assert_eq!(
             tables(&left),
             vec![("0x40234c".to_owned(), 8, vec!["0x401050".to_owned()])],

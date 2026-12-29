@@ -1,7 +1,8 @@
+// Modified by APIzero for ZDA. See NOTICE.
 //! Saved annotations: what a user or an agent stated about one binary.
 //!
 //! An annotation is never observed (bytes, tables) and never inferred by
-//! zword. The set of a binary is keyed by its binary ID, so every import of
+//! zda. The set of a binary is keyed by its binary ID, so every import of
 //! the same bytes, from any client or process, shares it.
 //!
 //! # Storage
@@ -115,7 +116,7 @@ fn verify_annotation_directory(path: &Path, held: &File) -> Result<()> {
     Ok(())
 }
 
-#[cfg(zword_commands)]
+#[cfg(zda_commands)]
 pub mod cli;
 pub mod present;
 pub mod tools;
@@ -153,7 +154,7 @@ pub const MAX_SET_BYTES: usize = 256 * 1024 * 1024;
 pub const MAX_REVISION_BYTES: u64 = MAX_SNAPSHOT_BYTES;
 const MAX_SNAPSHOT_BYTES: u64 = 2 * MAX_SET_BYTES as u64;
 /// Bytes of a JSON document that is read as a tree in memory.
-#[cfg(zword_commands)]
+#[cfg(zda_commands)]
 const MAX_TREE_BYTES: u64 = 64 * 1024 * 1024;
 pub const MAX_KIND_BYTES: usize = 48;
 pub const MAX_KEY_BYTES: usize = 512;
@@ -174,7 +175,7 @@ const MAX_CACHED_SETS: usize = 16;
 const STALE_STAGING_SECONDS: u64 = 3600;
 
 /// Who stated an annotation: a person (the CLI's default) or an agent
-/// (the MCP server's default). The caller says which; zword cannot check.
+/// (the MCP server's default). The caller says which; zda cannot check.
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub enum Source {
@@ -631,7 +632,7 @@ fn is_identifier(text: &str, max: usize) -> bool {
 }
 
 /// Names the pseudocode printer makes itself. An annotation that used one
-/// would read as zword's own statement about another address or variable.
+/// would read as zda's own statement about another address or variable.
 fn is_generated_name(name: &str) -> bool {
     let digits = |text: &str, hex: bool| {
         !text.is_empty()
@@ -712,7 +713,7 @@ pub(crate) fn is_reserved_word(name: &str) -> bool {
 
 /// Check an annotated function or global name: 1 to 128 bytes of letters,
 /// digits and `_ $ . : @ ? ~ < >`, not starting with a digit, and not a
-/// name zword generates.
+/// name zda generates.
 pub fn validate_name(name: &str) -> std::result::Result<(), String> {
     if name.is_empty() || name.len() > MAX_NAME_BYTES {
         return Err(format!("a name must be 1 to {MAX_NAME_BYTES} bytes"));
@@ -734,7 +735,7 @@ pub fn validate_name(name: &str) -> std::result::Result<(), String> {
     }
     if is_generated_name(name) {
         return Err(format!(
-            "{name} has the form of a name zword generates (sub_<hex>, v<n>, stack_<hex>, unknown_, undefined_, __)"
+            "{name} has the form of a name zda generates (sub_<hex>, v<n>, stack_<hex>, unknown_, undefined_, __)"
         ));
     }
     Ok(())
@@ -753,7 +754,7 @@ pub fn validate_variable_name(name: &str) -> std::result::Result<(), String> {
     }
     if is_generated_name(name) {
         return Err(format!(
-            "{name} has the form of a name zword generates (sub_<hex>, v<n>, stack_<hex>, unknown_, undefined_, __)"
+            "{name} has the form of a name zda generates (sub_<hex>, v<n>, stack_<hex>, unknown_, undefined_, __)"
         ));
     }
     Ok(())
@@ -3148,7 +3149,7 @@ mod private_output_tests {
     fn publication_is_private_and_refuses_public_existing_file() -> Result<()> {
         let stamp = SystemTime::now().duration_since(UNIX_EPOCH)?.as_nanos();
         let root = std::env::temp_dir().join(format!(
-            "zword-annotation-private-{}-{stamp}",
+            "zda-annotation-private-{}-{stamp}",
             std::process::id()
         ));
         store::private_directory_builder(false).create(&root)?;
@@ -3171,7 +3172,7 @@ mod private_output_tests {
     fn publication_refuses_shared_writable_directory_before_bytes() -> Result<()> {
         let stamp = SystemTime::now().duration_since(UNIX_EPOCH)?.as_nanos();
         let root = std::env::temp_dir().join(format!(
-            "zword-annotation-shared-{}-{stamp}",
+            "zda-annotation-shared-{}-{stamp}",
             std::process::id()
         ));
         store::private_directory_builder(false).create(&root)?;

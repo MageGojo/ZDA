@@ -1,3 +1,4 @@
+# Modified by APIzero for ZDA. See NOTICE.
 """Build local Mach-O test inputs without an SDK. Does not run or sign them."""
 
 import argparse
@@ -64,7 +65,7 @@ def binaries(args, out, target, mode, chains):
 def info(executable, kind, binary=True):
     fields = {
         "CFBundleExecutable": executable,
-        "CFBundleIdentifier": "org.zword.samples." + executable,
+        "CFBundleIdentifier": "org.zda.samples." + executable,
         "CFBundleDisplayName": "方位 🧭 " + executable,
         "CFBundlePackageType": kind,
         "CFBundleVersion": "1",
@@ -86,7 +87,7 @@ def package_contents(folder):
         framework + "Directions": (folder / "Directions").read_bytes(),
         ext + "Info.plist": info("Widget", "XPC!"),
         ext + "Widget": (folder / "Widget").read_bytes(),
-        app + "Assets/notice.txt": b"zword development sample\n",
+        app + "Assets/notice.txt": b"zda development sample\n",
     }
 
 

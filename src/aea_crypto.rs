@@ -1,3 +1,4 @@
+// Modified by APIzero for ZDA. See NOTICE.
 //! Cryptographic building blocks of Apple Encrypted Archive decryption.
 //!
 //! Every primitive comes from a RustCrypto crate (`hkdf`, `hmac`, `sha2`,
@@ -13,7 +14,7 @@
 //!   archive key with HPKE base mode, DHKEM(P-256, HKDF-SHA256),
 //!   HKDF-SHA256, AES-256-GCM, empty `info` and `aad`.
 //!
-//! zword never fetches keys: the symmetric key or the P-256 private key is
+//! zda never fetches keys: the symmetric key or the P-256 private key is
 //! supplied by the user as a file or argument.
 
 use std::io::Read;
@@ -453,7 +454,7 @@ mod tests {
     #[test]
     fn aea_key_files_accept_raw_bytes_and_enforce_size_limits() -> Result<()> {
         let staging = crate::store::Materialization::new(
-            &std::env::temp_dir().join("zword-test-aea-key-files"),
+            &std::env::temp_dir().join("zda-test-aea-key-files"),
         )?;
         let path = staging.directory().join("key");
         let raw = [b'A'; 32];

@@ -1,3 +1,4 @@
+// Modified by APIzero for ZDA. See NOTICE.
 //! Tests of the argument registers a callee reads.
 //!
 //! Bit `i` stands for the `i`th integer argument register of the
@@ -825,7 +826,7 @@ fn a_body_read_while_the_capture_failed_is_not_remembered() {
     bytes[0x100..].copy_from_slice(&code);
     static NEXT: AtomicU64 = AtomicU64::new(0);
     let path = std::env::temp_dir().join(format!(
-        "zword-callee-reads-{}-{}.elf",
+        "zda-callee-reads-{}-{}.elf",
         std::process::id(),
         NEXT.fetch_add(1, Ordering::Relaxed)
     ));

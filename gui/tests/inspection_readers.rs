@@ -1,10 +1,11 @@
+// Modified by APIzero for ZDA. See NOTICE.
 use base64::Engine;
 use base64::engine::general_purpose::STANDARD;
 use serde_json::{Value, json};
-use zword_gui::mcp::inspection::{
+use zda_gui::mcp::inspection::{
     GRAPH_BLOCK_LIMIT, GraphDocument, SemanticDocument, SemanticKind, SemanticReader,
 };
-use zword_gui::mcp::tools::Status;
+use zda_gui::mcp::tools::Status;
 
 fn graph_page(offset: usize, count: usize, total: usize) -> Value {
     let blocks = (offset..offset + count).map(|index| {

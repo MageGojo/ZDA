@@ -1,3 +1,4 @@
+<!-- Modified by APIzero for ZDA. See NOTICE. -->
 # Durable JVM method decompilation
 
 For later profiles and historical replay, see [JVM locals, record methods, switches and whole-module checks](jvm-locals/README.md). The historical measurements below retain their original inputs and scope.
@@ -17,18 +18,18 @@ All 6,250 row offsets and mnemonics matched OpenJDK `javap -p -c -s`. An indepen
 
 ## Stock Ghidra fixture comparison
 
-Stock Ghidra 12.1.4 identified all 14 fixture methods and exported C for each. Its function bodies covered 3,252 of the 3,256 Code bytes. The four additional bytes implement the catch that returns `-52` when `guarded(0)` divides by zero. Zword saved and executed that handler in the fixture check. Ghidra's exported switches agreed with `javap`, and its wide-local expression simplified to `300 * seed + 44850` under JVM integer wrap semantics.
+Stock Ghidra 12.1.4 identified all 14 fixture methods and exported C for each. Its function bodies covered 3,252 of the 3,256 Code bytes. The four additional bytes implement the catch that returns `-52` when `guarded(0)` divides by zero. ZDA saved and executed that handler in the fixture check. Ghidra's exported switches agreed with `javap`, and its wide-local expression simplified to `300 * seed + 44850` under JVM integer wrap semantics.
 
-Three runs per tool used the same fixture, fresh project or store directories, WSL2 logical CPUs 12 and 14, and an AMD Ryzen 9 9950X3D. Ghidra used default auto-analysis with `-max-cpu 2` and exported all C bodies. The Zword MCP process imported the class, built all targeted method artifacts, retrieved all their pinned pages and exported them. Both measurements include startup and shutdown. The timings cover each tool's workflow and the coverage described above.
+Three runs per tool used the same fixture, fresh project or store directories, WSL2 logical CPUs 12 and 14, and an AMD Ryzen 9 9950X3D. Ghidra used default auto-analysis with `-max-cpu 2` and exported all C bodies. The ZDA MCP process imported the class, built all targeted method artifacts, retrieved all their pinned pages and exported them. Both measurements include startup and shutdown. The timings cover each tool's workflow and the coverage described above.
 
 | Tool | Wall time | CPU time | Peak RSS |
 | --- | ---: | ---: | ---: |
-| Zword | 0.08–0.12 s | 0.02–0.03 s | 14,060–14,876 KiB |
+| ZDA | 0.08–0.12 s | 0.02–0.03 s | 14,060–14,876 KiB |
 | Ghidra 12.1.4 | 4.35–5.22 s | 6.88–8.77 s | 288,132–378,820 KiB |
 
-The fixture SHA-256 was `bf06fbbf267293922f7c4e1a5d48f490f770db51300f6872e9c02d80f6e04baf`. The installed class digests were `44bc6d0e77a7f4965c2fa6bcecc9af63b841ef94eace398fcbc1f954c3835179` for Integer, `ce789482df27afe0c23804d1c903bebbb708355b8269c708b06ada7f365ccad2` for CRC32, and `492c25e4010be6e34e7f3ccb541258d4419abee093d2df4f58076c47a6fdf996` for ArrayList. The Zword MCP release SHA-256 was `a02cc42679d38f5524d9117cad313d460b0c08da9248ffd3c7e4d5249f510024`.
+The fixture SHA-256 was `bf06fbbf267293922f7c4e1a5d48f490f770db51300f6872e9c02d80f6e04baf`. The installed class digests were `44bc6d0e77a7f4965c2fa6bcecc9af63b841ef94eace398fcbc1f954c3835179` for Integer, `ce789482df27afe0c23804d1c903bebbb708355b8269c708b06ada7f365ccad2` for CRC32, and `492c25e4010be6e34e7f3ccb541258d4419abee093d2df4f58076c47a6fdf996` for ArrayList. The ZDA MCP release SHA-256 was `a02cc42679d38f5524d9117cad313d460b0c08da9248ffd3c7e4d5249f510024`.
 
-The fixture source, JVM oracle, saved rows, and verification scripts are under `/tmp/zword-jvm-final-20261119`. The paired fixture exports and timing logs are under `/tmp/zword-jvm-ghidra-20261119`.
+The fixture source, JVM oracle, saved rows, and verification scripts are under `/tmp/zda-jvm-final-20261119`. The paired fixture exports and timing logs are under `/tmp/zda-jvm-ghidra-20261119`.
 
 ## Resumable class and archive sweeps
 
@@ -51,7 +52,7 @@ The installed OpenJDK 21 `java.logging.jmod` replay accounted for all 66 class m
 
 On native Windows, two CLI processes finished all 42 method rows in an archive containing duplicate class paths, a multi-release variant, a malformed member, and a zero-method module descriptor. The two duplicate paths retained distinct member indexes. Identical class bytes shared method pins. The malformed member retained its class inventory diagnostic, and a saved handler page reopened with the archive and class snapshots moved.
 
-The timed targeted server SHA-256 was `a02cc42679d38f5524d9117cad313d460b0c08da9248ffd3c7e4d5249f510024` and the sweep server SHA-256 was `29764e86a1670c866e1049a43a7baaf5ca8771e7487523b07200bf5b282fe308`. The harness and reports are `verify_sweeps.py`, `timing.json`, and `recovery.json` under `/tmp/zword-jvm-sweep-final-20261119`. The independent instruction replay is under `/tmp/zword-gson-javap`. The JMOD script and report are `/tmp/zword-jvm-jmod-replay.py` and `/tmp/zword-jvm-jmod-replay-2mueljyf/report.json`.
+The timed targeted server SHA-256 was `a02cc42679d38f5524d9117cad313d460b0c08da9248ffd3c7e4d5249f510024` and the sweep server SHA-256 was `29764e86a1670c866e1049a43a7baaf5ca8771e7487523b07200bf5b282fe308`. The harness and reports are `verify_sweeps.py`, `timing.json`, and `recovery.json` under `/tmp/zda-jvm-sweep-final-20261119`. The independent instruction replay is under `/tmp/zda-gson-javap`. The JMOD script and report are `/tmp/zda-jvm-jmod-replay.py` and `/tmp/zda-jvm-jmod-replay-2mueljyf/report.json`.
 
 ## Dynamic JVM linkage
 
@@ -59,4 +60,4 @@ Profile v2 completed 525 of the installed `java.logging.jmod` methods. The other
 
 A separate Java fixture checked symbolic captured lambdas, `altMetafactory` flags, a virtual method reference, and concatenation recipes with escaped dynamic and static markers. A generated class distinguished a complete standard `nullConstant` from a typed partial custom bootstrap. An earlier release saved two methods in a v1 sweep, and the new release resumed it and independently prepared its v2 replacement. All 20 pins across the two ten-method plans reopened with the stored input moved. These checks cover decoded and symbolic linkage metadata. [JVM class-file format](https://docs.oracle.com/javase/specs/jvms/se26/html/jvms-4.html) · [LambdaMetafactory](https://docs.oracle.com/en/java/javase/26/docs/api/java.base/java/lang/invoke/LambdaMetafactory.html) · [StringConcatFactory](https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/invoke/StringConcatFactory.html)
 
-The verification scripts and Java fixtures are in `/tmp/zword-jvm-dynamic-final-20261119`. The replay reports are `/tmp/zword-jvm-dynamic-gate-4o9uw_92/report.json` and `/tmp/zword-jvm-v1-compat-o19_0bsj/report.json`.
+The verification scripts and Java fixtures are in `/tmp/zda-jvm-dynamic-final-20261119`. The replay reports are `/tmp/zda-jvm-dynamic-gate-4o9uw_92/report.json` and `/tmp/zda-jvm-v1-compat-o19_0bsj/report.json`.

@@ -1,6 +1,7 @@
+// Modified by APIzero for ZDA. See NOTICE.
 use super::super::render;
 use super::answer;
-use zword::decompile::{
+use zda::decompile::{
     SourceLine,
     origin::Basis,
     tokens::{EntityRef, Token, TokenKind},

@@ -1,6 +1,7 @@
+// Modified by APIzero for ZDA. See NOTICE.
 //! A small assembler for patches: x86-64 and AArch64.
 //!
-//! One instruction per item. Every encoding is decoded again by zword's own
+//! One instruction per item. Every encoding is decoded again by zda's own
 //! decoder (iced-x86, or yaxpeax-arm through [`crate::aarch64::decode`]) and
 //! compared operand by operand with what was parsed before it is returned. A
 //! form outside the supported list is [`AsmError::Unsupported`] with the
@@ -116,7 +117,7 @@ pub struct Assembled {
     /// The source text as given (trimmed).
     pub source: String,
     pub bytes: Vec<u8>,
-    /// The decoder's text for the bytes, as zword prints disassembly.
+    /// The decoder's text for the bytes, as zda prints disassembly.
     pub decoded: String,
     /// The name an operand named and the address it resolved to.
     pub resolved: Option<(String, u64)>,
@@ -218,7 +219,7 @@ pub fn assemble_one(
     }
 }
 
-/// Decode the bytes at `address` as zword prints them, one row per
+/// Decode the bytes at `address` as zda prints them, one row per
 /// instruction, at most `limit` rows. Undecodable bytes end the listing.
 pub fn disassemble(
     arch: Arch,

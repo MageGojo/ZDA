@@ -1,3 +1,4 @@
+// Modified by APIzero for ZDA. See NOTICE.
 //! Mach-O loader fixups, decoded from the bytes of the image.
 //!
 //! dyld writes every pointer of a linked Mach-O image that depends on where
@@ -2871,7 +2872,7 @@ mod tests {
             &slots,
         );
         let directory =
-            std::env::temp_dir().join(format!("zword-fixup-table-{}", std::process::id()));
+            std::env::temp_dir().join(format!("zda-fixup-table-{}", std::process::id()));
         std::fs::create_dir_all(&directory).unwrap();
         let path = directory.join("table.dylib");
         std::fs::write(&path, &bytes).unwrap();
@@ -2936,7 +2937,7 @@ mod tests {
         assert_eq!(bytes[12..16], 6_u32.to_le_bytes());
         bytes[12..16].copy_from_slice(&7_u32.to_le_bytes());
         let directory =
-            std::env::temp_dir().join(format!("zword-fixup-dylinker-{}", std::process::id()));
+            std::env::temp_dir().join(format!("zda-fixup-dylinker-{}", std::process::id()));
         std::fs::create_dir_all(&directory).unwrap();
         let path = directory.join("dyld");
         std::fs::write(&path, &bytes).unwrap();

@@ -1,3 +1,4 @@
+// Modified by APIzero for ZDA. See NOTICE.
 use std::fs::File;
 use std::io::{self, Cursor, ErrorKind, Read, Seek, SeekFrom};
 use std::ops::Range;
@@ -722,7 +723,7 @@ mod tests {
     #[test]
     fn sparse_inputs_keep_gaps_typed_and_clones_independent() -> anyhow::Result<()> {
         let root = std::env::temp_dir().join(format!(
-            "zword-sparse-input-{}-{}",
+            "zda-sparse-input-{}-{}",
             std::process::id(),
             SCRATCH_NEXT.fetch_add(1, Ordering::Relaxed)
         ));
@@ -781,7 +782,7 @@ mod tests {
         fn new(name: &str, bytes: &[u8]) -> Self {
             static NEXT: AtomicU64 = AtomicU64::new(0);
             let path = std::env::temp_dir().join(format!(
-                "zword-paged-{name}-{}-{}",
+                "zda-paged-{name}-{}-{}",
                 std::process::id(),
                 NEXT.fetch_add(1, Ordering::Relaxed)
             ));

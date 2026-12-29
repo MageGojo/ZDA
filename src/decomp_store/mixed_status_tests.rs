@@ -1,3 +1,4 @@
+// Modified by APIzero for ZDA. See NOTICE.
 //! Schema 9 records an SSA status both in the manifest and in provenance.
 //! A mixed register signature used to demote only the manifest's status.
 //! Replaying those pins still requires the original provenance bytes.

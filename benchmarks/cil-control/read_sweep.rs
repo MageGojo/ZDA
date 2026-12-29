@@ -1,3 +1,4 @@
+// Modified by APIzero for ZDA. See NOTICE.
 //! Compare all pinned methods with the existing local .NET PEReader oracle.
 //! No assembly is loaded or executed by this reader.
 use serde_json::{Value, json};
@@ -5,7 +6,7 @@ use std::collections::BTreeMap;
 use std::fs;
 use std::io::{BufRead, BufReader};
 use std::path::Path;
-use zword::{cil_pseudocode_store as store, cil_sweep::Runner, clr};
+use zda::{cil_pseudocode_store as store, cil_sweep::Runner, clr};
 
 fn check_bytes(hex: &str, data: &[u8]) {
     let digits = b"0123456789abcdef";
@@ -68,7 +69,7 @@ fn main() {
     let plan = &args[3];
     let raw = fs::read(&args[4]).unwrap();
     let oracle: Value = serde_json::from_slice(&fs::read(&args[5]).unwrap()).unwrap();
-    assert_eq!(oracle["schema"], "zword.cil.oracle.v1");
+    assert_eq!(oracle["schema"], "zda.cil.oracle.v1");
     assert_eq!(oracle["input_sha256"].as_str(), Some(id.as_str()));
     let expected = oracle["methods"].as_array().unwrap();
     let mut rows = BufReader::new(fs::File::open(&args[6]).unwrap()).lines();

@@ -1,10 +1,11 @@
+// Modified by APIzero for ZDA. See NOTICE.
 //! Find the PDB of a PE on local disk, match it, and load it.
 //!
 //! The image's CodeView (RSDS) record names a PDB and its identity (GUID,
 //! age). Candidates are searched in this order, all on local disk and
 //! never over a network:
 //!
-//! 1. the operator's symbol path (`--symbol-path` or `ZWORD_SYMBOL_PATH`,
+//! 1. the operator's symbol path (`--symbol-path` or `ZDA_SYMBOL_PATH`,
 //!    semicolon separated): each directory as a symbol store
 //!    (`<root>/<name>/<GUID><age>/<name>`, as symchk and symstore write it)
 //!    and then as a flat directory (`<root>/<name>`). `srv*` and `cache*`
@@ -44,7 +45,7 @@ use crate::{
 };
 
 /// Environment variable read when no symbol path option is given.
-pub const SYMBOL_PATH_ENV: &str = "ZWORD_SYMBOL_PATH";
+pub const SYMBOL_PATH_ENV: &str = "ZDA_SYMBOL_PATH";
 /// Bytes of a symbol path text.
 pub const MAX_SYMBOL_PATH_BYTES: usize = 32 * 1024;
 /// Directories of a symbol path.
@@ -56,7 +57,7 @@ pub const SEARCH_BUDGET: Duration = Duration::from_secs(20);
 /// Notes kept in a reply.
 const MAX_NOTES: usize = 16;
 /// Author recorded on an automatic import.
-pub const AUTHOR: &str = "zword pdb auto-load";
+pub const AUTHOR: &str = "zda pdb auto-load";
 
 /// One configured symbol directory.
 struct SymbolRoot {

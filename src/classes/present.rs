@@ -1,3 +1,4 @@
+// Modified by APIzero for ZDA. See NOTICE.
 //! Read-time presentation of classes in the one-call answers of
 //! `decompile`, `callees` and `callers`.
 //!
@@ -1427,7 +1428,7 @@ mod signature {
     /// The signature saved for a function (`type.function_signature`).
     struct Saved {
         source: String,
-        /// Parameter types as zword's C printer spells them.
+        /// Parameter types as zda's C printer spells them.
         params: Vec<String>,
     }
 
@@ -2430,15 +2431,15 @@ mod tests {
         }
     }
 
-    /// Counts why symbols are refused. `ZWORD_SIGNATURE_ROWS` names a file
+    /// Counts why symbols are refused. `ZDA_SIGNATURE_ROWS` names a file
     /// of `mangled<TAB>shown parameter count<TAB>APPLIED or nothing` lines:
     /// the third column says whether a `decompile` answer typed the
     /// declaration, so a symbol that places its parameters and is still
     /// not shown was refused by the body checks.
     #[test]
-    #[ignore = "measurement over the symbols named in ZWORD_SIGNATURE_ROWS"]
+    #[ignore = "measurement over the symbols named in ZDA_SIGNATURE_ROWS"]
     fn measure_symbol_signature_refusals() {
-        let path = std::env::var("ZWORD_SIGNATURE_ROWS").expect("ZWORD_SIGNATURE_ROWS");
+        let path = std::env::var("ZDA_SIGNATURE_ROWS").expect("ZDA_SIGNATURE_ROWS");
         let mut counts = std::collections::BTreeMap::<String, usize>::new();
         for row in std::fs::read_to_string(path).unwrap().lines() {
             let mut fields = row.split('\t');

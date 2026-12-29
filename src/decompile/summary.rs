@@ -1,3 +1,4 @@
+// Modified by APIzero for ZDA. See NOTICE.
 //! Local function summary: what one function's own body says about its
 //! interface, with no knowledge of its callers or callees.
 //!

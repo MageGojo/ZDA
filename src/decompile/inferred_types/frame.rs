@@ -1,3 +1,4 @@
+// Modified by APIzero for ZDA. See NOTICE.
 //! Frame slots and named globals: `Named`, and the frame and escape
 //! analysis of `Pass::named_memory`.
 

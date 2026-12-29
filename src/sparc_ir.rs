@@ -1,4 +1,5 @@
-//! SPARC semantics for zword IR, from "The SPARC Architecture Manual,
+// Modified by APIzero for ZDA. See NOTICE.
+//! SPARC semantics for zda IR, from "The SPARC Architecture Manual,
 //! Version 8" and "Version 9" (chapters 5 and 6 and appendix A).
 //!
 //! Register roots: `sparc_g1`..`sparc_g7`, `sparc_o0`..`sparc_o5`,
@@ -31,7 +32,7 @@
 //! decompiler reads like any other.
 //!
 //! Memory is big-endian: a load or store of more than one byte is a byte
-//! swap of zword's little-endian memory access (exact for every consumer).
+//! swap of zda's little-endian memory access (exact for every consumer).
 //!
 //! Not modelled (an explicit opaque effect naming the instruction):
 //! floating point and VIS, atomics, alternate-space accesses, tagged

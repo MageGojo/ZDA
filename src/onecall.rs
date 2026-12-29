@@ -1,3 +1,4 @@
+// Modified by APIzero for ZDA. See NOTICE.
 //! One-call agent tools: each answers from a file path or a binary ID alone,
 //! on a cold store, and prepares what it needs inside the call.
 //!
@@ -2938,7 +2939,7 @@ fn validate_query(text: &str) -> Result<()> {
 
 /// The ordinal a query names a PE export by: `Ordinal_270` (the name other
 /// tools give an export that has no name), `ordinal#270`, `#270`, or
-/// `shell32_ordinal_270` (how zword prints a call to it). Case is ignored.
+/// `shell32_ordinal_270` (how zda prints a call to it). Case is ignored.
 pub fn ordinal_query(text: &str) -> Option<u32> {
     ordinal_spelling(text).map(|(_, ordinal)| ordinal)
 }
@@ -2980,7 +2981,7 @@ fn ordinal_spelling(text: &str) -> Option<(Option<String>, u32)> {
 /// Whether `image`, the name a query gives first, names the binary whose
 /// export directory is named `own` (`SHELL32.dll`): the whole name or its
 /// stem, case ignored. `shell32_ordinal_270` is shell32's export, while
-/// `user32_ordinal_270` is how zword prints a call to an import of USER32
+/// `user32_ordinal_270` is how zda prints a call to an import of USER32
 /// and is never answered with shell32's export.
 fn names_own_image(image: &str, own: &str) -> bool {
     let stem = |name: &str| {
@@ -3496,7 +3497,7 @@ fn entry_role_answer(
     let exact = found.iter().any(|entry| entry.name == query.text);
     let note = if respelled {
         format!(
-            "No name is exactly {:?}. zword names this image's entry points by role, and the \
+            "No name is exactly {:?}. zda names this image's entry points by role, and the \
              same role here is spelled {}. Each row's basis says how the name was established \
              (crt_pattern and subsystem_derived are inferred).",
             query.text,
@@ -3507,14 +3508,14 @@ fn entry_role_answer(
                 .join(", ")
         )
     } else if exact {
-        "No table of the image names this function. zword named it by its entry-point role; \
+        "No table of the image names this function. zda named it by its entry-point role; \
          each row's basis says how (crt_pattern and subsystem_derived are inferred, symbol and \
          export are observed)."
             .to_owned()
     } else {
         format!(
             "No name is exactly {:?}. The row is the entry point that plays that role, under the \
-             name zword gave it by role; its basis and evidence say how far that is established.",
+             name zda gave it by role; its basis and evidence say how far that is established.",
             query.text
         )
     };
@@ -5459,7 +5460,7 @@ fn find_string_impl(
     let mut room = limit - page.strings.len().min(limit);
     let mut anchored = anchored_string_matches(&refs, search, offset.saturating_sub(total), room);
     let scope = string_scope(session);
-    // Said only for an image zword laid out, whose offsets are not the file's.
+    // Said only for an image zda laid out, whose offsets are not the file's.
     let laid_out_base = [
         crate::vita::layout::OFFSET_BASE,
         crate::wiiu_rpx::OFFSET_BASE,
@@ -6981,9 +6982,9 @@ fn assumed_entry_warning(
     let mut reasons = Vec::new();
     if index.is_some() {
         reasons.push(if references_checked {
-            "Zword found no function start at this address and no code that reaches it."
+            "ZDA found no function start at this address and no code that reaches it."
         } else {
-            "Zword found no function start at this address, and no recovered function covers it. \
+            "ZDA found no function start at this address, and no recovered function covers it. \
              References to it were not checked: no reference index is saved."
         });
     }
@@ -9435,7 +9436,7 @@ mod tests {
         });
         assert_eq!(missing["total"], 0, "{missing}");
         // The image's own name (its export directory says `test.dll`) may
-        // come first; another image's name is how zword prints a call to an
+        // come first; another image's name is how zda prints a call to an
         // import of that image by ordinal, which is not this export.
         for own in [
             "test_ordinal_270",
@@ -13856,11 +13857,11 @@ mod tests {
             assert_eq!(retry_of(call), expected, "{budget}");
             let text = budget.to_string();
             let flag = format!("--budget-ms={budget}");
-            let spaced = json!({"command": ["zword", "decompile", "f", "--budget-ms", text, "--store", "s"], "note": "n"});
+            let spaced = json!({"command": ["zda", "decompile", "f", "--budget-ms", text, "--store", "s"], "note": "n"});
             let joined =
-                json!({"command": ["zword", "decompile", "f", flag, "--store", "s"], "note": "n"});
+                json!({"command": ["zda", "decompile", "f", flag, "--store", "s"], "note": "n"});
             let without =
-                json!({"command": ["zword", "decompile", "f", "--store", "s"], "note": "n"});
+                json!({"command": ["zda", "decompile", "f", "--store", "s"], "note": "n"});
             assert_eq!(
                 retry_of(spaced.clone()),
                 if kept { spaced } else { without.clone() },

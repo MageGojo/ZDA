@@ -1,4 +1,5 @@
-use zword::ne;
+// Modified by APIzero for ZDA. See NOTICE.
+use zda::ne;
 fn main() {
     let path = std::env::args().nth(1).expect("usage: ne_relocs <file>");
     let mut file = std::fs::File::open(&path).unwrap();

@@ -1,3 +1,4 @@
+// Modified by APIzero for ZDA. See NOTICE.
 use std::path::{Path, PathBuf};
 use std::process::Command;
 
@@ -5,7 +6,7 @@ fn main() {
     println!("cargo:rerun-if-changed=build.rs");
     emit_build_commit();
     emit_platform_cfgs();
-    println!("cargo:rustc-check-cfg=cfg(zword_analyzer)");
+    println!("cargo:rustc-check-cfg=cfg(zda_analyzer)");
     if cfg!(any(
         feature = "native",
         feature = "wasm",
@@ -13,11 +14,11 @@ fn main() {
         feature = "jvm",
         feature = "cil"
     )) {
-        println!("cargo:rustc-cfg=zword_analyzer");
+        println!("cargo:rustc-cfg=zda_analyzer");
     }
-    println!("cargo:rustc-check-cfg=cfg(zword_commands)");
+    println!("cargo:rustc-check-cfg=cfg(zda_commands)");
     if cfg!(any(feature = "cli", feature = "mcp")) {
-        println!("cargo:rustc-cfg=zword_commands");
+        println!("cargo:rustc-cfg=zda_commands");
         embed_windows_resources();
     }
     if !cfg!(feature = "cli") || std::env::var("CARGO_CFG_TARGET_OS").as_deref() != Ok("windows") {
@@ -31,56 +32,56 @@ fn main() {
         Ok("gnu") => "-Wl,--stack,8388608",
         _ => return,
     };
-    println!("cargo:rustc-link-arg-bin=zword={flag}");
+    println!("cargo:rustc-link-arg-bin=zda={flag}");
 }
 
 /// The platform cfgs the sources use instead of `target_os = "linux"` and
-/// `target_os = "android"`: `zword_linux` and `zword_android`. They are set
-/// for those targets unless the build passes `--cfg zword_generic_unix`
-/// (`RUSTFLAGS='--cfg zword_generic_unix'`), a test switch for the
+/// `target_os = "android"`: `zda_linux` and `zda_android`. They are set
+/// for those targets unless the build passes `--cfg zda_generic_unix`
+/// (`RUSTFLAGS='--cfg zda_generic_unix'`), a test switch for the
 /// portable POSIX code paths that the BSDs and other Unix systems take:
 /// with it a Linux build sets neither alias, so it compiles and runs the
 /// generic Unix paths (no prctl, /proc, cgroups, O_PATH or Linux-only link
 /// calls) instead of the Linux ones. Normal builds never pass the flag and
 /// are unchanged. CI runs the Linux test suite both ways.
 fn emit_platform_cfgs() {
-    println!("cargo::rustc-check-cfg=cfg(zword_generic_unix)");
-    println!("cargo::rustc-check-cfg=cfg(zword_linux)");
-    println!("cargo::rustc-check-cfg=cfg(zword_android)");
-    let generic = std::env::var_os("CARGO_CFG_ZWORD_GENERIC_UNIX").is_some();
+    println!("cargo::rustc-check-cfg=cfg(zda_generic_unix)");
+    println!("cargo::rustc-check-cfg=cfg(zda_linux)");
+    println!("cargo::rustc-check-cfg=cfg(zda_android)");
+    let generic = std::env::var_os("CARGO_CFG_ZDA_GENERIC_UNIX").is_some();
     let os = std::env::var("CARGO_CFG_TARGET_OS").unwrap_or_default();
     if generic {
         // Only meaningful where it replaces Linux paths; anywhere else a
         // stale RUSTFLAGS would silently test nothing.
         assert!(
             os == "linux" || os == "android",
-            "--cfg zword_generic_unix is a Linux test switch; target_os is {os}"
+            "--cfg zda_generic_unix is a Linux test switch; target_os is {os}"
         );
         return;
     }
     match os.as_str() {
-        "linux" => println!("cargo::rustc-cfg=zword_linux"),
-        "android" => println!("cargo::rustc-cfg=zword_android"),
+        "linux" => println!("cargo::rustc-cfg=zda_linux"),
+        "android" => println!("cargo::rustc-cfg=zda_android"),
         _ => {}
     }
 }
 
-/// Sets `ZWORD_BUILD_COMMIT` for `--version`. Sources, in order: the
-/// `ZWORD_BUILD_COMMIT` environment variable, the git checkout, the
+/// Sets `ZDA_BUILD_COMMIT` for `--version`. Sources, in order: the
+/// `ZDA_BUILD_COMMIT` environment variable, the git checkout, the
 /// `build-commit.txt` line that `git archive` fills in through
 /// `export-subst`, and finally `unknown`.
 fn emit_build_commit() {
-    println!("cargo:rerun-if-env-changed=ZWORD_BUILD_COMMIT");
+    println!("cargo:rerun-if-env-changed=ZDA_BUILD_COMMIT");
     println!("cargo:rerun-if-changed=build-commit.txt");
-    let commit = std::env::var("ZWORD_BUILD_COMMIT")
+    let commit = std::env::var("ZDA_BUILD_COMMIT")
         .ok()
         .and_then(|value| clean_commit(&value))
         .or_else(git_commit)
         .or_else(archive_commit)
         .unwrap_or_else(|| "unknown".to_owned());
-    println!("cargo:rustc-env=ZWORD_BUILD_COMMIT={commit}");
+    println!("cargo:rustc-env=ZDA_BUILD_COMMIT={commit}");
     let target = std::env::var("TARGET").unwrap_or_else(|_| "unknown".to_owned());
-    println!("cargo:rustc-env=ZWORD_BUILD_TARGET={target}");
+    println!("cargo:rustc-env=ZDA_BUILD_TARGET={target}");
 }
 
 fn git(args: &[&str]) -> Option<String> {
@@ -172,7 +173,7 @@ pub fn clean_commit(value: &str) -> Option<String> {
     Some(value[..value.len().min(12)].to_ascii_lowercase())
 }
 
-/// Gives `zword.exe` and `zword-mcp.exe` the project icon (`assets/zword.ico`)
+/// Gives `zda.exe` and `zda-mcp.exe` the project icon (`assets/zda.ico`)
 /// and a version resource. A no-op for other target systems. The resource
 /// script is compiled with the toolchain's own resource compiler: `rc.exe` of
 /// the Windows SDK (or `llvm-rc`) for MSVC targets, `windres` for GNU targets.
@@ -180,10 +181,10 @@ pub fn clean_commit(value: &str) -> Option<String> {
 /// are built without the resources.
 fn embed_windows_resources() {
     const BINARIES: [(&str, &str); 2] = [
-        ("zword", "Zword reverse engineering engine"),
-        ("zword-mcp", "Zword MCP server"),
+        ("zda", "ZDA reverse engineering engine"),
+        ("zda-mcp", "ZDA MCP server"),
     ];
-    println!("cargo:rerun-if-changed=assets/zword.ico");
+    println!("cargo:rerun-if-changed=assets/zda.ico");
     println!("cargo:rerun-if-env-changed=RC");
     println!("cargo:rerun-if-env-changed=WINDRES");
     let env = |name: &str| std::env::var(name).unwrap_or_default();
@@ -199,8 +200,8 @@ fn embed_windows_resources() {
         let out = PathBuf::from(env("OUT_DIR"));
         // The compiler runs in OUT_DIR and reads the icon by its bare name,
         // so no checkout path reaches the command line or the script.
-        let icon = Path::new(&env("CARGO_MANIFEST_DIR")).join("assets/zword.ico");
-        std::fs::copy(&icon, out.join("zword.ico"))
+        let icon = Path::new(&env("CARGO_MANIFEST_DIR")).join("assets/zda.ico");
+        std::fs::copy(&icon, out.join("zda.ico"))
             .map_err(|error| format!("copying {}: {error}", icon.display()))?;
         let compiler = if msvc {
             find_msvc_resource_compiler()
@@ -225,14 +226,14 @@ fn embed_windows_resources() {
         );
         let mut outputs = Vec::new();
         for (name, title) in BINARIES {
-            if (name == "zword" && !cfg!(feature = "cli"))
-                || (name == "zword-mcp" && !cfg!(feature = "mcp"))
+            if (name == "zda" && !cfg!(feature = "cli"))
+                || (name == "zda-mcp" && !cfg!(feature = "mcp"))
             {
                 continue;
             }
             let script = format!(
                 "#pragma code_page(65001)\n\
-                 1 ICON \"zword.ico\"\n\
+                 1 ICON \"zda.ico\"\n\
                  1 VERSIONINFO\n\
                  FILEVERSION {version}\n\
                  PRODUCTVERSION {version}\n\
@@ -246,7 +247,7 @@ fn embed_windows_resources() {
                  BEGIN\n\
                  BLOCK \"040904b0\"\n\
                  BEGIN\n\
-                 VALUE \"ProductName\", \"Zword\"\n\
+                 VALUE \"ProductName\", \"ZDA\"\n\
                  VALUE \"FileDescription\", \"{title}\"\n\
                  VALUE \"Comments\", \"{comments}\"\n\
                  VALUE \"FileVersion\", \"{text}\"\n\

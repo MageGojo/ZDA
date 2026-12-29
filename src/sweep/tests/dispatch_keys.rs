@@ -1,3 +1,4 @@
+// Modified by APIzero for ZDA. See NOTICE.
 //! The sweep profiles that give new plans the dispatcher of a one-function
 //! command, and the plans made before them: Mach-O arm64 (v201, v202), raw
 //! ARM32 (v203), PE AArch64 and AArch64 COFF objects (v204), x86-64 COFF
@@ -509,7 +510,7 @@ fn v208_is_the_key_of_v203_with_explicit_returns_for_game_boy_advance_roms() -> 
     let (profile, _, cpu) = snapshot_sweep_profile(&folder, &folder.join("mixed.gba"))?;
     assert_eq!((profile, cpu), (name, SnapshotCpu::Other));
     // An ARM branch alone does not make a ROM.
-    let scratch = std::env::temp_dir().join(format!("zword-gba-key-{}", std::process::id()));
+    let scratch = std::env::temp_dir().join(format!("zda-gba-key-{}", std::process::id()));
     std::fs::create_dir_all(&scratch)?;
     let other = scratch.join("other.gba");
     let mut bytes = std::fs::read(folder.join("mixed.gba"))?;

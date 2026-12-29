@@ -1,4 +1,5 @@
 // theme-lint: 0
+// Modified by APIzero for ZDA. See NOTICE.
 //! One application-owned import root per open file, and the files staged
 //! beside an open file for one engine call (a PDB, an IDA script).
 //!
@@ -19,8 +20,8 @@ use sha2::{Digest, Sha256};
 use tempfile::Builder;
 
 const COPY_BUFFER_BYTES: usize = 128 * 1024;
-const STAGE: &str = "zword-gui-import-";
-const OWNER: &str = ".zword-gui-owner-";
+const STAGE: &str = "zda-gui-import-";
+const OWNER: &str = ".zda-gui-owner-";
 
 pub(crate) struct StagedImport {
     directory: PathBuf,
@@ -220,7 +221,7 @@ impl Lease {
 
     fn proof(&self, output: &File) -> io::Result<String> {
         Ok(format!(
-            "zword-import-v1 {} {}",
+            "zda-import-v1 {} {}",
             identity(&self.file)?,
             identity(output)?
         ))
@@ -504,7 +505,7 @@ mod tests {
 
     #[test]
     fn restart_reclaims_abandoned_copies_and_keeps_live_sessions() {
-        const CHILD: &str = "ZWORD_GUI_TEST_ABRUPT_EXIT";
+        const CHILD: &str = "ZDA_GUI_TEST_ABRUPT_EXIT";
         if let Some(parent) = std::env::var_os(CHILD) {
             let parent = PathBuf::from(parent);
             let source = parent.join("fixture.bin");

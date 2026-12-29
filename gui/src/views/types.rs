@@ -1,4 +1,5 @@
 // theme-lint: 0
+// Modified by APIzero for ZDA. See NOTICE.
 //! The Types view: the binary's stored types (`types`) as one searchable,
 //! paged list of structs, unions, enums, typedefs, function signatures,
 //! variable and global types, and the platform's built-in library. The
@@ -6,7 +7,7 @@
 //! Remove (asked first; Undo takes it back).
 //!
 //! Every stored type was stated by a user or an agent (Declared) or read
-//! from a debug file (Observed); Zword infers none. The Source column says
+//! from a debug file (Observed); ZDA infers none. The Source column says
 //! which, row by row.
 //!
 //! The declaration editor ([`editor`]) and Set Type ([`set_type`]) are

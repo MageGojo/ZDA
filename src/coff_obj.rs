@@ -1,3 +1,4 @@
+// Modified by APIzero for ZDA. See NOTICE.
 //! COFF object files (`.obj` from MSVC and Clang, `.o` from MinGW GCC) laid
 //! out as a linked PE32+ image.
 //!
@@ -158,7 +159,7 @@ pub fn unsupported_reason(kind: CoffKind) -> Option<String> {
             None
         }
         CoffKind::Object { machine, .. } => Some(format!(
-            "COFF object for {}: zword lays out and relocates AMD64 and ARM64 COFF objects only, \
+            "COFF object for {}: zda lays out and relocates AMD64 and ARM64 COFF objects only, \
              so this object's sections have no addresses and its code is not analyzed",
             machine_name(machine)
         )),
@@ -1122,7 +1123,7 @@ fn layout_with(
     report.warnings.insert(
         0,
         format!(
-            "{} COFF object laid out by zword as a PE32+ image (layout v{LAYOUT_VERSION}): {} \
+            "{} COFF object laid out by zda as a PE32+ image (layout v{LAYOUT_VERSION}): {} \
              object sections were merged into .text, .rdata, .pdata, .data and .bss at \
              synthetic addresses from image base 0x{IMAGE_BASE:x}; {} relocations were applied, \
              so bytes at relocation sites are linked values, not the stored bytes; file offsets \
@@ -1134,7 +1135,7 @@ fn layout_with(
     );
     if !exports.is_empty() {
         report.warnings.push(format!(
-            "{} function symbols{} are listed in an export directory zword synthesized, so \
+            "{} function symbols{} are listed in an export directory zda synthesized, so \
              the PE readers name them; they are not exports of any DLL",
             exports.len(),
             if x86 { "" } else { " and import stubs" }
@@ -1143,7 +1144,7 @@ fn layout_with(
     if !extern_names.is_empty() {
         report.warnings.push(format!(
             "{} undefined symbols are reached through import slots of the synthesized library \
-             '{EXTERNALS_LIBRARY}' and stubs (.stubs) that zword synthesized; those bytes are \
+             '{EXTERNALS_LIBRARY}' and stubs (.stubs) that zda synthesized; those bytes are \
              not in the object. {} of them are only read as data: a direct reference to one \
              resolves to its stub's address, which holds no data",
             extern_names.len(),

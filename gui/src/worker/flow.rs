@@ -1,4 +1,5 @@
 // theme-lint: 0
+// Modified by APIzero for ZDA. See NOTICE.
 //! Data-flow reads and define-function requests.
 //!
 //! [`FlowQuestion`] is one question to the engine: where a value comes
@@ -174,7 +175,7 @@ impl FlowKind {
             FlowKind::CallResult => "The result of a call (inferred)",
             FlowKind::Load => "A value read from memory that was not followed further (inferred)",
             FlowKind::StackAddress => "An address in the function's stack frame (inferred)",
-            FlowKind::Unknown => "Zword could not trace the value further",
+            FlowKind::Unknown => "ZDA could not trace the value further",
             FlowKind::CallArgument(_) => "Passed to a call (inferred)",
             FlowKind::CallTarget => "Called through (inferred)",
             FlowKind::StoreValue => "Stored to memory; not followed further (inferred)",

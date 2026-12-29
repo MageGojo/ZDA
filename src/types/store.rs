@@ -1,8 +1,9 @@
+// Modified by APIzero for ZDA. See NOTICE.
 //! The JSON form of the type model inside annotation entries.
 //!
 //! Type expressions are stored structurally (so nothing depends on parsing C
 //! again) next to a C spelling for reading. Every entry names its `source`:
-//! `declared` (C text from a user or an agent; layout computed by zword for
+//! `declared` (C text from a user or an agent; layout computed by zda for
 //! the ABI), `debug_info` (read from a debug file; layout observed in it),
 //! `imported` (stated by another tool's interchange file, read by
 //! `crate::interop`; the entry's `origin` names the format and the file) or

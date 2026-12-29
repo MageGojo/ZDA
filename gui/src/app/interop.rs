@@ -1,4 +1,5 @@
 // theme-lint: 0
+// Modified by APIzero for ZDA. See NOTICE.
 //! File > Import from IDA/Ghidra…, Import Annotations…, Load Debug Info
 //! (PDB/DWARF)…, Export Annotations…, Export for IDA/Ghidra and Analysis >
 //! Apply Library Signatures.
@@ -126,7 +127,7 @@ type Shared = Arc<Mutex<Interop>>;
 /// This window's runs.
 fn shared(ctx: &egui::Context) -> Shared {
     ctx.data_mut(|data| {
-        data.get_temp_mut_or_default::<Shared>(egui::Id::unique("zword.interop"))
+        data.get_temp_mut_or_default::<Shared>(egui::Id::unique("zda.interop"))
             .clone()
     })
 }
@@ -166,7 +167,7 @@ pub(super) fn interrupt_for(ctx: &egui::Context, uid: u64) {
     }
 }
 
-impl ZwordApp {
+impl ZdaApp {
     /// Run an interop command on the active tab: ask for its file, then
     /// start it.
     pub(super) fn run_interop(&mut self, ctx: &egui::Context, command: Command) {
@@ -211,7 +212,7 @@ impl ZwordApp {
             )
             .map(|file| write(Write::Interop, Some(file))),
             Command::ImportAnnotations => pick_file(
-                "Import Zword annotations",
+                "Import ZDA annotations",
                 Some((Export::Annotations.kind(), Export::Annotations.extension())),
                 folder.as_deref(),
             )
@@ -430,7 +431,7 @@ impl ZwordApp {
         let mut close = false;
         let mut retry = false;
         widgets::dialog(notice.title)
-            .id(egui::Id::unique("zword.interop.notice"))
+            .id(egui::Id::unique("zda.interop.notice"))
             .default_width(NOTICE_WIDTH)
             .show(ctx, |ui| {
                 ui.set_max_width(NOTICE_WIDTH);
@@ -490,7 +491,7 @@ fn ok_button(ui: &mut egui::Ui) -> bool {
     pressed
 }
 
-/// Ask for a file to read. A QA run answers from `ZWORD_GUI_QA_PICKS`.
+/// Ask for a file to read. A QA run answers from `ZDA_GUI_QA_PICKS`.
 fn pick_file(title: &str, filter: Option<(&str, &str)>, folder: Option<&Path>) -> Option<PathBuf> {
     #[cfg(feature = "qa")]
     if let Some(pick) = qa_picks::next() {
@@ -524,7 +525,7 @@ fn save_file(export: Export, stem: &str, folder: Option<&Path>) -> Option<PathBu
     dialog.save_file()
 }
 
-/// QA runs cannot drive the system's file dialogs: `ZWORD_GUI_QA_PICKS`
+/// QA runs cannot drive the system's file dialogs: `ZDA_GUI_QA_PICKS`
 /// names a file of answers, one per line, used in order (a path, relative
 /// to that file's folder, or `cancel`). Without it the dialogs show.
 #[cfg(feature = "qa")]
@@ -533,7 +534,7 @@ mod qa_picks {
     use std::path::PathBuf;
     use std::sync::Mutex;
 
-    pub const ENV: &str = "ZWORD_GUI_QA_PICKS";
+    pub const ENV: &str = "ZDA_GUI_QA_PICKS";
 
     static PICKS: Mutex<Option<VecDeque<Option<PathBuf>>>> = Mutex::new(None);
 
@@ -570,9 +571,9 @@ mod tests {
 
     /// An app with one tab that looks loaded (`main` at 0x1000, renamed
     /// nowhere yet), without a server.
-    fn app_with_tab(ctx: &egui::Context) -> ZwordApp {
+    fn app_with_tab(ctx: &egui::Context) -> ZdaApp {
         crate::theme::install(ctx);
-        let mut app = ZwordApp::with_context(ctx, Settings::default(), LaunchOptions::default());
+        let mut app = ZdaApp::with_context(ctx, Settings::default(), LaunchOptions::default());
         let mut tab = Tab::new(ctx, LaunchOptions::default());
         tab.state.begin_open(PathBuf::from("/nonexistent/ls"), 1);
         tab.state.apply(Event::FunctionsPage {
@@ -592,7 +593,7 @@ mod tests {
         app
     }
 
-    fn running(app: &ZwordApp, job: Job, answer: Result<Answer, String>) -> Running {
+    fn running(app: &ZdaApp, job: Job, answer: Result<Answer, String>) -> Running {
         let mut remote = Remote::default();
         let ctx = app.ctx.clone();
         remote.request(&ctx, &app.tabs[0].worker, move |_, _| answer);
@@ -615,7 +616,7 @@ mod tests {
     }
 
     /// Frames until the run in flight has been taken.
-    fn settle(ctx: &egui::Context, app: &mut ZwordApp) {
+    fn settle(ctx: &egui::Context, app: &mut ZdaApp) {
         for _ in 0..200 {
             let mut out = ctx.run_ui(Default::default(), |ui| app.poll_interop(ui.ctx()));
             out.textures_delta.clear();
@@ -750,14 +751,14 @@ mod tests {
         let run = running(
             &app,
             Job::Write(write_job(Write::DebugInfo)),
-            Err("load_debug_info: zword-mcp is not running".into()),
+            Err("load_debug_info: zda-mcp is not running".into()),
         );
         shared(&ctx).lock().unwrap().running = Some(run);
         settle(&ctx, &mut app);
         let notice = shared(&ctx).lock().unwrap().notice.clone().unwrap();
         assert_eq!(
             notice.text,
-            "other.csv was not loaded. Zword-mcp is not running."
+            "other.csv was not loaded. Zda-mcp is not running."
         );
         assert!(notice.retry.is_none());
         let export = Job::Export {

@@ -1,4 +1,5 @@
 // theme-lint: 0
+// Modified by APIzero for ZDA. See NOTICE.
 //! Binary diff reads. Each runs on a pane's [`crate::remote::Remote`]:
 //! its `current` check stops the repeats once a newer request, another
 //! pair of builds or a closed tab made the answer stale.
@@ -33,7 +34,7 @@ impl Worker {
         progress: &dyn Fn(Option<DiffPreparing>),
         current: &dyn Fn() -> bool,
     ) -> Result<Value, String> {
-        let client = self.client().ok_or("zword-mcp is not running")?;
+        let client = self.client().ok_or("zda-mcp is not running")?;
         let old = arguments["old_binary_id"].as_str().unwrap_or_default();
         let new = arguments["new_binary_id"].as_str().unwrap_or_default();
         let started = Instant::now();
@@ -159,6 +160,6 @@ mod tests {
         let error = worker
             .read_diff_list("a", "b", DiffList::Changed, 0, &progress, &|| true)
             .unwrap_err();
-        assert_eq!(error, "zword-mcp is not running");
+        assert_eq!(error, "zda-mcp is not running");
     }
 }

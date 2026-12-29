@@ -1,3 +1,4 @@
+// Modified by APIzero for ZDA. See NOTICE.
 //! Evidence for a selected conventional JNI export. Runtime registration and
 //! class-loader selection are outside the static proof.
 

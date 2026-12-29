@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# Modified by APIzero for ZDA. See NOTICE.
 """Cross-check MethodHandle calls emitted by D8 against the SDK disassembler."""
 import argparse
 from collections import Counter
@@ -94,7 +95,7 @@ def main():
     parser.add_argument("tools", type=Path, help="Android SDK build-tools directory")
     parser.add_argument("--previous", type=Path, help="also check saved pins from an older profile")
     args = parser.parse_args()
-    with TemporaryDirectory(prefix="zword-typed-") as temp:
+    with TemporaryDirectory(prefix="zda-typed-") as temp:
         work = Path(temp)
         run("javac", "--release", "8", "-d", work, Path(__file__).with_name("TypedCalls.java"))
         for api, version in [(26, "038"), (28, "039")]:

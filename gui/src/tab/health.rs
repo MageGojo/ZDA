@@ -1,4 +1,5 @@
 // theme-lint: 0
+// Modified by APIzero for ZDA. See NOTICE.
 //! Engine health for a tab: whether its own engine still runs, whether it
 //! has the local session agents attach to, and restarting it.
 //!
@@ -160,12 +161,12 @@ impl Tab {
                     ctx.request_repaint_after(RECHECK);
                     return;
                 }
-                "zword-mcp disconnected".to_owned()
+                "zda-mcp disconnected".to_owned()
             }
         };
         let activity = &mut self.state.activity;
         for line in client.stderr_tail(LAST_WORDS) {
-            let line = format!("zword-mcp: {line}");
+            let line = format!("zda-mcp: {line}");
             if !activity
                 .log
                 .iter()
@@ -251,11 +252,7 @@ fn no_session_reason(engine_said: Option<&str>) -> NoSession {
 /// Today's engine says only "the private local session could not be
 /// started. Stdio is available."
 fn engine_cause(line: &str) -> Option<String> {
-    let line = line
-        .trim()
-        .strip_prefix("zword-mcp:")
-        .unwrap_or(line)
-        .trim();
+    let line = line.trim().strip_prefix("zda-mcp:").unwrap_or(line).trim();
     let (_, rest) = line.split_once("could not be started")?;
     let cause = rest
         .trim()
@@ -283,7 +280,7 @@ mod tests {
         binary.binary_id = Some("a".repeat(64));
         tab.state.server = ServerState::Ready {
             info: ServerInfo::default(),
-            executable: "/x/zword-mcp".into(),
+            executable: "/x/zda-mcp".into(),
             import_root: "/x/import".into(),
         };
         tab
@@ -363,8 +360,8 @@ mod tests {
         assert!(!attached.restart);
     }
 
-    /// Against a real zword-mcp (ZWORD_GUI_MCP, ZWORD_GUI_STORE,
-    /// ZWORD_GUI_SAMPLE): an engine killed from outside turns the status
+    /// Against a real zda-mcp (ZDA_GUI_MCP, ZDA_GUI_STORE,
+    /// ZDA_GUI_SAMPLE): an engine killed from outside turns the status
     /// bad with the signal within 2 s, is reaped and leaves no session
     /// record, and Restart is offered; an engine stopped by the tab exits by
     /// itself and leaves no record either.
@@ -372,9 +369,9 @@ mod tests {
     #[cfg(unix)]
     fn live_a_killed_engine_is_reported_reaped_and_forgotten() {
         let (Ok(executable), Ok(base_store), Ok(sample)) = (
-            std::env::var("ZWORD_GUI_MCP"),
-            std::env::var("ZWORD_GUI_STORE"),
-            std::env::var("ZWORD_GUI_SAMPLE"),
+            std::env::var("ZDA_GUI_MCP"),
+            std::env::var("ZDA_GUI_STORE"),
+            std::env::var("ZDA_GUI_SAMPLE"),
         ) else {
             eprintln!("skipped: no real MCP fixture");
             return;
@@ -430,7 +427,7 @@ mod tests {
             tab.poll(&ctx, true);
             std::thread::sleep(Duration::from_millis(10));
         }
-        let stopped = "zword-mcp stopped (signal 9)";
+        let stopped = "zda-mcp stopped (signal 9)";
         assert_eq!(tab.engine_health().stopped.as_deref(), Some(stopped));
         assert!(matches!(&tab.state.server, ServerState::Failed { message } if message == stopped));
         assert_eq!(tab.state.activity.last_error.as_deref(), Some(stopped));
@@ -475,20 +472,20 @@ mod tests {
     fn the_engine_line_gives_a_cause_only_when_it_has_one() {
         assert_eq!(
             engine_cause(
-                "zword-mcp: the private local session could not be started. Stdio is available."
+                "zda-mcp: the private local session could not be started. Stdio is available."
             ),
             None
         );
         assert_eq!(
             engine_cause(
-                "zword-mcp: the private local session could not be started: the socket path is too long. Stdio is available."
+                "zda-mcp: the private local session could not be started: the socket path is too long. Stdio is available."
             )
             .as_deref(),
             Some("The socket path is too long.")
         );
-        assert_eq!(engine_cause("zword-mcp: ready"), None);
+        assert_eq!(engine_cause("zda-mcp: ready"), None);
         let fallback = no_session_reason(Some(
-            "zword-mcp: the private local session could not be started. Stdio is available.",
+            "zda-mcp: the private local session could not be started. Stdio is available.",
         ));
         assert!(!fallback.reason.is_empty());
     }

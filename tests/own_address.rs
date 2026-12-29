@@ -1,3 +1,4 @@
+// Modified by APIzero for ZDA. See NOTICE.
 //! Calls of the next instruction in x86-64 images (`call $+5; pop rax`),
 //! through the CLI. They only read their own address: no function starts
 //! behind one. `fixtures/own_address/README.md` lists the code.
@@ -74,12 +75,12 @@ impl Cli {
     }
 
     fn json(&self, arguments: &[&str]) -> Value {
-        let output = Command::new(env!("CARGO_BIN_EXE_zword"))
+        let output = Command::new(env!("CARGO_BIN_EXE_zda"))
             .args(arguments)
             .arg("--store")
             .arg(self.scratch.0.join("store"))
             .answer()
-            .expect("running zword");
+            .expect("running zda");
         assert!(output.status.success(), "{arguments:?}: {output:?}");
         serde_json::from_slice(&output.stdout).expect("JSON reply")
     }
@@ -87,7 +88,7 @@ impl Cli {
     /// The address and the text of every function, as a sweep stores them.
     fn exported(&self) -> Vec<(u64, String)> {
         let export = self.scratch.0.join("export.tsv");
-        let output = Command::new(env!("CARGO_BIN_EXE_zword"))
+        let output = Command::new(env!("CARGO_BIN_EXE_zda"))
             .args(["sweep-export", &self.input, "--store"])
             .arg(self.scratch.0.join("sweeps"))
             .arg("--output")

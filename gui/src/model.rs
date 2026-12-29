@@ -1,4 +1,5 @@
 // theme-lint: 0
+// Modified by APIzero for ZDA. See NOTICE.
 //! One tab's document state. The worker's events are applied here; the
 //! views read it and record user intent (selection, filter) back into it.
 //! [`Settings`] are the app's, shared by every tab.
@@ -22,10 +23,10 @@ use crate::worker::{DisasmSource, Event, ExactInstructionReply, ExactInstruction
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
 #[serde(default)]
 pub struct Settings {
-    /// Explicit zword-mcp path; empty means search (next to the GUI, PATH,
+    /// Explicit zda-mcp path; empty means search (next to the GUI, PATH,
     /// repository target directory).
     pub server_path: String,
-    /// Store directory shared with other zword clients.
+    /// Store directory shared with other zda clients.
     pub store: String,
     /// `--jobs` for the server; 0 means the server default.
     pub jobs: usize,
@@ -1026,7 +1027,7 @@ impl AppState {
                     return;
                 }
                 for line in stderr {
-                    self.activity.log(format!("zword-mcp: {line}"));
+                    self.activity.log(format!("zda-mcp: {line}"));
                 }
                 self.activity.error(message.clone());
                 self.server = ServerState::Failed { message };

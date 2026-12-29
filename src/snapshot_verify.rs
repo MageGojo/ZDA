@@ -1,3 +1,4 @@
+// Modified by APIzero for ZDA. See NOTICE.
 //! Cheap re-verification of stored input snapshots.
 //!
 //! A snapshot is named by the SHA-256 of its bytes. Hashing the whole file
@@ -44,7 +45,7 @@
 //! Edits of the raw device below the file system, writes through a memory
 //! mapping whose time update is still pending, and a wall clock set back by
 //! more than `RACY_WINDOW` are not detected either. Set
-//! `ZWORD_FULL_VERIFY=1` to force the full hash on every open.
+//! `ZDA_FULL_VERIFY=1` to force the full hash on every open.
 //!
 //! Who can write a record that is accepted: only a process holding the
 //! installation key. A record that arrives with a store (copied, mounted,
@@ -244,7 +245,7 @@ pub(crate) fn vouched_open_file(path: &Path, file: &mut File, digest: &str, size
 }
 
 fn authenticated_record(record_file: &Path, digest: &str, size: u64) -> Option<Record> {
-    if std::env::var_os("ZWORD_FULL_VERIFY").is_some_and(|value| value == "1") {
+    if std::env::var_os("ZDA_FULL_VERIFY").is_some_and(|value| value == "1") {
         return None;
     }
     let record_metadata = fs::symlink_metadata(record_file).ok()?;
@@ -551,7 +552,7 @@ mod tests {
         let base = PathBuf::from(std::env::var_os("LOCALAPPDATA").expect("LOCALAPPDATA"));
         #[cfg(not(windows))]
         let base = std::env::temp_dir();
-        let dir = base.join(format!("zword-verify-{name}-{}", fresh_key()));
+        let dir = base.join(format!("zda-verify-{name}-{}", fresh_key()));
         fs::create_dir_all(&dir).unwrap();
         #[cfg(windows)]
         crate::windows_path_trust::windows_profile::admit_or_protect_empty_confidential_directory(

@@ -1,27 +1,28 @@
+<!-- Modified by APIzero for ZDA. See NOTICE. -->
 # Wii U executables and libraries
 
-Zword reads the executables (`.rpx`) and libraries (`.rpl`) of the Wii U's operating system, Cafe OS. They are big-endian ELF32 PowerPC files with their own type number (`e_type` 0xFE01, ABI bytes `CA FE`), compressed sections, no program headers, and import and export tables that only the console's loader reads.
+ZDA reads the executables (`.rpx`) and libraries (`.rpl`) of the Wii U's operating system, Cafe OS. They are big-endian ELF32 PowerPC files with their own type number (`e_type` 0xFE01, ABI bytes `CA FE`), compressed sections, no program headers, and import and export tables that only the console's loader reads.
 
-Support is new, and was tested with files Zword's own test tools make from linked PowerPC programs. **No file from a game or from the console's own toolchain has been tested.** [What the format facts rest on](#what-the-format-facts-rest-on) says which of them that leaves open.
+Support is new, and was tested with files ZDA's own test tools make from linked PowerPC programs. **No file from a game or from the console's own toolchain has been tested.** [What the format facts rest on](#what-the-format-facts-rest-on) says which of them that leaves open.
 
 ```sh
-zword inspect game.rpx
-zword decompile game.rpx 0x02000254
-id=$(zword import game.rpx | jq -r .binary_id)
-zword sweep-prepare "$id"
-zword callers "$id" OSReport
-zword symbols "$id" --view imports
+zda inspect game.rpx
+zda decompile game.rpx 0x02000254
+id=$(zda import game.rpx | jq -r .binary_id)
+zda sweep-prepare "$id"
+zda callers "$id" OSReport
+zda symbols "$id" --view imports
 ```
 
-## What Zword does with the file
+## What ZDA does with the file
 
 `inspect` reads headers and small tables and does not decompress the code. `wiiu_rpx` in its answer gives the module kind (`rpx` or `rpl`, from the FILEINFO flags), the FILEINFO fields, the modules imported from with the entry counts their tables declare, the count of exports, and the tables that could not be read. `image.segments` is empty: the file has no program headers. A file whose section headers cannot be read has `status: "malformed"`.
 
-Every analysis reads a **laid-out image** that Zword derives from the stored file, as it does for a relocatable object:
+Every analysis reads a **laid-out image** that ZDA derives from the stored file, as it does for a relocatable object:
 
 - Each allocated section with contents is decompressed and mapped at the address its header gives. The console may load the module elsewhere.
 - The relocations are applied.
-- Each imported function gets a 16-byte stub in `.zword.import_stubs` with the import's name, and calls and pointers to the import go there. **Zword synthesizes these stubs.** They are not in the file; their graphs say so, and they are `partial` because nothing in the file fills the slot they jump through. When some code is out of reach of the stubs, a second set lies below the code, and an import then has two addresses. A question by name (`callers OSReport`) covers both. One by address covers that stub only.
+- Each imported function gets a 16-byte stub in `.zword.import_stubs` with the import's name, and calls and pointers to the import go there. **ZDA synthesizes these stubs.** They are not in the file; their graphs say so, and they are `partial` because nothing in the file fills the slot they jump through. When some code is out of reach of the stubs, a second set lies below the code, and an import then has two addresses. A question by name (`callers OSReport`) covers both. One by address covers that stub only.
 - An imported data symbol keeps its address inside its `.dimport_*` section, which is mapped as zero-fill. What the console binds there is unknown, so a load from it is never folded to a value.
 - Exported names that the symbol table lacks are added, and `symbols --view exports` and `--view imports` list both tables.
 
@@ -47,7 +48,7 @@ These are reported in the warnings (`discovery_warnings` in `sweep-prepare`) and
 
 ## The processor
 
-The Espresso is a 32-bit PowerPC 750 with paired singles. Its paired-single and quantized load and store instructions (`ps_*`, `psq_*`, `dcbz_l`) use opcodes that mean vector and quadword instructions on other PowerPC processors, so Zword decodes them separately for these files only. The 43 encodings in the test are compared with GNU objdump 2.42 (`-M 750cl`).
+The Espresso is a 32-bit PowerPC 750 with paired singles. Its paired-single and quantized load and store instructions (`ps_*`, `psq_*`, `dcbz_l`) use opcodes that mean vector and quadword instructions on other PowerPC processors, so ZDA decodes them separately for these files only. The 43 encodings in the test are compared with GNU objdump 2.42 (`-M 750cl`).
 
 Integer code is decompiled as for other 32-bit PowerPC files. Not done yet, for any PowerPC file:
 
@@ -66,6 +67,6 @@ Thread-local variables have no addresses. Debug sections are not read. Archives 
 | Meaning of the relocations | PowerPC processor supplement to the System V ABI, and the embedded ABI for `EMB_SDA21` |
 | Paired-single encodings | IBM PowerPC 750CL manual, and GNU objdump |
 
-These are **Zword's reading and are not confirmed by a file from the console's tools**: a compressed section starts with its size as a big-endian word; the CRC section holds one CRC-32 of the uncompressed contents for each section, and 0 where there is none; a relocation's offset is a virtual address; FILEINFO's small data bases are the values of `r13` and `r2`; a symbol's section number names the import section it comes from; the top bit of an export's name offset marks thread-local data; `OSFatal` and `OSPanic` do not return. If one is wrong, a real file gives a refusal, a checksum warning or unapplied relocations in most cases. A wrong section base for relocations would show as sites outside their section.
+These are **ZDA's reading and are not confirmed by a file from the console's tools**: a compressed section starts with its size as a big-endian word; the CRC section holds one CRC-32 of the uncompressed contents for each section, and 0 where there is none; a relocation's offset is a virtual address; FILEINFO's small data bases are the values of `r13` and `r2`; a symbol's section number names the import section it comes from; the top bit of an export's name offset marks thread-local data; `OSFatal` and `OSPanic` do not return. If one is wrong, a real file gives a refusal, a checksum warning or unapplied relocations in most cases. A wrong section base for relocations would show as sites outside their section.
 
-A second magic number, `7E 45 4C 46`, has been reported for these files. No public source for it was found, and Zword does not accept it.
+A second magic number, `7E 45 4C 46`, has been reported for these files. No public source for it was found, and ZDA does not accept it.

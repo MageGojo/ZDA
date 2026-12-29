@@ -1,3 +1,4 @@
+// Modified by APIzero for ZDA. See NOTICE.
 //! The section and symbol tables an SCE ELF may still have. The format does
 //! not use them: `vita-elf-create` leaves those of the linked program in
 //! place, a SELF has none. They are the file's own statement of names,
@@ -8,7 +9,7 @@ use super::module::Memory;
 use super::{Kind, slice, u16_at, u32_at};
 
 const MAX_SECTIONS: usize = 4096;
-/// The image reader takes at most 250,000 symbols, zword's own among them.
+/// The image reader takes at most 250,000 symbols, zda's own among them.
 const MAX_SYMBOLS: usize = 100_000;
 const MAX_NAME_BYTES: usize = 1024;
 const SHT_SYMTAB: u32 = 2;

@@ -1,3 +1,4 @@
+// Modified by APIzero for ZDA. See NOTICE.
 //! Revision 2, including pre-instruction reads and exception flags.
 use super::*;
 use crate::decompile::profile;
@@ -207,9 +208,9 @@ fn floating_pair_add_uses_both_lanes_only() {
 #[ignore = "generate the independent observations with benchmarks/output-revision-2/lanes.py"]
 fn compare_qemu_lane_observations() {
     // Fixed-size observations only. The test reads data and never runs guest binaries.
-    let path = std::env::var_os("ZWORD_A64_LANE_CASES").expect("path to generated observations");
+    let path = std::env::var_os("ZDA_A64_LANE_CASES").expect("path to generated observations");
     check_lane_observations(&std::fs::read(path).unwrap(), 8343, 12);
-    if let Some(stress) = std::env::var_os("ZWORD_A64_HALF_CASES") {
+    if let Some(stress) = std::env::var_os("ZDA_A64_HALF_CASES") {
         check_lane_observations(&std::fs::read(stress).unwrap(), 490, 512);
     }
 }

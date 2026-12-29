@@ -1,3 +1,4 @@
+// Modified by APIzero for ZDA. See NOTICE.
 use crate::semantic_pack;
 use crate::source_index::{self, SourceFile};
 use crate::source_rust::{self, RustSite};
@@ -215,7 +216,7 @@ fn valid_span(site: &RustSite, file: &SourceFile) -> bool {
 pub fn build(root: &Path, snapshot_id: &str, edition: RustEdition) -> Result<SymbolIndex> {
     std::thread::scope(|scope| {
         std::thread::Builder::new()
-            .name("zword-rust-symbols".to_owned())
+            .name("zda-rust-symbols".to_owned())
             .stack_size(16 * 1024 * 1024)
             .spawn_scoped(scope, || build_index(root, snapshot_id, edition))?
             .join()
@@ -550,7 +551,7 @@ mod tests {
                 .as_nanos();
             let sequence = NEXT.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
             let root = base.join(format!(
-                "zword-source-symbols-{}-{stamp}-{sequence}",
+                "zda-source-symbols-{}-{stamp}-{sequence}",
                 std::process::id()
             ));
             fs::create_dir(&root)?;
@@ -589,7 +590,7 @@ mod tests {
         #[cfg(windows)]
         let temp = WindowsTestMaterialization::new()?;
         #[cfg(not(windows))]
-        let temp = Materialization::new(&std::env::temp_dir().join("zword-tests"))?;
+        let temp = Materialization::new(&std::env::temp_dir().join("zda-tests"))?;
         let root = temp.directory().join("store");
         let source = temp.directory().join("source");
         fs::create_dir(&source)?;
@@ -666,7 +667,7 @@ mod tests {
         #[cfg(windows)]
         let temp = WindowsTestMaterialization::new()?;
         #[cfg(not(windows))]
-        let temp = Materialization::new(&std::env::temp_dir().join("zword-tests"))?;
+        let temp = Materialization::new(&std::env::temp_dir().join("zda-tests"))?;
         let root = temp.directory().join("store");
         let source = temp.directory().join("source");
         fs::create_dir(&source)?;

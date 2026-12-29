@@ -1,3 +1,4 @@
+# Modified by APIzero for ZDA. See NOTICE.
 name: CI
 
 # Every `uses:` is pinned to a full commit SHA; the comment names the tag or
@@ -151,7 +152,7 @@ jobs:
           cargo clippy --all-targets --locked --message-format=short 2>&1 | tee clippy.txt
           count=$(grep -cE '^[^ ]+:[0-9]+:[0-9]+: warning' clippy.txt || true)
           echo "clippy warnings on ${{ matrix.os }}: $count" | tee -a "$GITHUB_STEP_SUMMARY"
-      # The benchmark build (ZWORD_BENCH_* switches compiled in) must keep
+      # The benchmark build (ZDA_BENCH_* switches compiled in) must keep
       # compiling under the same denied lints; no other job builds it.
       - name: Clippy with the bench-switches feature
         run: cargo clippy --all-targets --locked --features bench-switches --message-format=short
@@ -187,7 +188,7 @@ jobs:
         # the generic-unix job.
         shell: bash
         run: |
-          swap=/mnt/zword-swap
+          swap=/mnt/zda-swap
           sudo mkdir -p /mnt
           free_gib=$(df --output=avail -BG /mnt | tail -n 1 | tr -dc '0-9')
           size=$(( free_gib - 6 < 6 ? free_gib - 6 : 6 ))
@@ -231,7 +232,7 @@ jobs:
 
   generic-unix:
     # The other-unix job only type-checks; this one runs. With
-    # --cfg zword_generic_unix (see build.rs) a Linux build takes the
+    # --cfg zda_generic_unix (see build.rs) a Linux build takes the
     # portable POSIX code paths of the BSDs and other Unix systems instead
     # of the Linux ones (no prctl, /proc, cgroups, O_PATH or descriptor
     # links), so the suite exercises them at run time. Tests that need a
@@ -241,7 +242,7 @@ jobs:
     if: needs.toolchain.outputs.full == 'true'
     runs-on: ubuntu-latest
     env:
-      RUSTFLAGS: "--cfg zword_generic_unix -D warnings"
+      RUSTFLAGS: "--cfg zda_generic_unix -D warnings"
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
@@ -261,7 +262,7 @@ jobs:
         shell: bash
         run: |
           free -m
-          swap=/mnt/zword-swap
+          swap=/mnt/zda-swap
           sudo mkdir -p /mnt
           # 8 GiB, leaving at least 6 GiB of the disk for the build.
           free_gib=$(df --output=avail -BG /mnt | tail -n 1 | tr -dc '0-9')
@@ -280,7 +281,7 @@ jobs:
         # SIGBUS when the disk filled).
         shell: bash
         run: |
-          if [ -f /mnt/zword-swap ]; then sudo swapoff /mnt/zword-swap && sudo rm -f /mnt/zword-swap; fi
+          if [ -f /mnt/zda-swap ]; then sudo swapoff /mnt/zda-swap && sudo rm -f /mnt/zda-swap; fi
           free -m
           df -h / "$GITHUB_WORKSPACE"
       - name: Worker isolation hooks (debug)
@@ -332,7 +333,7 @@ jobs:
         shell: bash
         run: |
           free -m
-          swap=/mnt/zword-swap
+          swap=/mnt/zda-swap
           sudo mkdir -p /mnt
           # 8 GiB, leaving at least 6 GiB of the disk for the build.
           free_gib=$(df --output=avail -BG /mnt | tail -n 1 | tr -dc '0-9')
@@ -351,7 +352,7 @@ jobs:
         # SIGBUS when the disk filled).
         shell: bash
         run: |
-          if [ -f /mnt/zword-swap ]; then sudo swapoff /mnt/zword-swap && sudo rm -f /mnt/zword-swap; fi
+          if [ -f /mnt/zda-swap ]; then sudo swapoff /mnt/zda-swap && sudo rm -f /mnt/zda-swap; fi
           free -m
           df -h / "$GITHUB_WORKSPACE"
       - name: Worker isolation hooks (debug)
@@ -366,7 +367,7 @@ jobs:
         run: |
           # Run readelf outside the conditions so a failed inspection also fails CI.
           export LC_ALL=C
-          for name in zword zword-mcp; do
+          for name in zda zda-mcp; do
             file="target/${{ matrix.target }}/release/$name"
             segments=$(readelf -lW "$file")
             dynamic=$(readelf -dW "$file")
@@ -384,7 +385,7 @@ jobs:
         shell: bash
         run: |
           python scripts/release_hardening.py check \
-            "target/${{ matrix.target }}/release/zword" "target/${{ matrix.target }}/release/zword-mcp"
+            "target/${{ matrix.target }}/release/zda" "target/${{ matrix.target }}/release/zda-mcp"
 
   test:
     name: test (${{ matrix.os }})
@@ -435,7 +436,7 @@ jobs:
         shell: bash
         run: |
           free -m
-          swap=/mnt/zword-swap
+          swap=/mnt/zda-swap
           sudo mkdir -p /mnt
           # 8 GiB, leaving at least 6 GiB of the disk for the build.
           free_gib=$(df --output=avail -BG /mnt | tail -n 1 | tr -dc '0-9')
@@ -476,7 +477,7 @@ jobs:
         shell: bash
         if: runner.os == 'Linux'
         run: |
-          if [ -f /mnt/zword-swap ]; then sudo swapoff /mnt/zword-swap && sudo rm -f /mnt/zword-swap; fi
+          if [ -f /mnt/zda-swap ]; then sudo swapoff /mnt/zda-swap && sudo rm -f /mnt/zda-swap; fi
           free -m
           df -h / "$GITHUB_WORKSPACE"
       - name: Worker isolation hooks (debug Linux)
@@ -493,14 +494,14 @@ jobs:
       - name: Version reports the commit
         shell: bash
         run: |
-          cargo run --release --locked --bin zword -- --version
-          cargo run --release --locked --bin zword -- --version | grep -q "commit ${GITHUB_SHA:0:12}"
+          cargo run --release --locked --bin zda -- --version
+          cargo run --release --locked --bin zda -- --version | grep -q "commit ${GITHUB_SHA:0:12}"
       - name: Exploit mitigations of the built executables
         shell: bash
         run: |
           ext=""
           if [[ "$RUNNER_OS" == Windows ]]; then ext=".exe"; fi
-          python scripts/release_hardening.py check "target/release/zword$ext" "target/release/zword-mcp$ext"
+          python scripts/release_hardening.py check "target/release/zda$ext" "target/release/zda-mcp$ext"
 
   hostile:
     # The structured-mutation harness (tests/hostile_inputs.rs) and the store
@@ -511,9 +512,9 @@ jobs:
     if: needs.toolchain.outputs.full == 'true'
     runs-on: ubuntu-latest
     env:
-      ZWORD_HOSTILE_SCALE: "4"
-      ZWORD_HOSTILE_REPORT: ${{ github.workspace }}/hostile-report.txt
-      ZWORD_HOSTILE_FAILURES: ${{ github.workspace }}/hostile-failures
+      ZDA_HOSTILE_SCALE: "4"
+      ZDA_HOSTILE_REPORT: ${{ github.workspace }}/hostile-report.txt
+      ZDA_HOSTILE_FAILURES: ${{ github.workspace }}/hostile-failures
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
@@ -526,7 +527,7 @@ jobs:
           key: test-release
       - name: Seed
         shell: bash
-        run: echo "ZWORD_HOSTILE_SEED=${GITHUB_RUN_ID}" >> "$GITHUB_ENV"
+        run: echo "ZDA_HOSTILE_SEED=${GITHUB_RUN_ID}" >> "$GITHUB_ENV"
       - name: Hostile inputs and store corruption
         run: cargo test --release --locked --test hostile_inputs --test store_corruption
       - name: Upload report and failing inputs

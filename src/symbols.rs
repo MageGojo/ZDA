@@ -1,3 +1,4 @@
+// Modified by APIzero for ZDA. See NOTICE.
 //! Paged symbol, import, and export tables for ELF and Mach-O images.
 //!
 //! Every row is an observed table entry with the file offset it was read

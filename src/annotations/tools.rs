@@ -1,3 +1,4 @@
+// Modified by APIzero for ZDA. See NOTICE.
 //! The annotation tools shared by the CLI and the MCP server: `annotate`,
 //! `annotations` (list, search, history), `export_annotations` and
 //! `import_annotations`. Requests arrive as JSON values so both front ends
@@ -752,7 +753,7 @@ pub fn list(root: &Path, binary_id: &str, listing: &Listing) -> Result<Value> {
         "offset": listing.offset,
         "next_offset": (end < total).then_some(end),
         "entries": rows,
-        "note": "Every entry was stated by a user or an agent (by), not observed or inferred by zword. A variable_name value pins the decompilation artifact it was checked against.",
+        "note": "Every entry was stated by a user or an agent (by), not observed or inferred by zda. A variable_name value pins the decompilation artifact it was checked against.",
     });
     // Only a filtered answer names its prefix, so other answers keep their
     // bytes.

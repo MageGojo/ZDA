@@ -1,7 +1,8 @@
 // theme-lint: 0
+// Modified by APIzero for ZDA. See NOTICE.
 //! The eframe application: the menus, the open tabs and the panes of the
 //! active tab. Each [`Tab`] owns one document (its own worker and
-//! `zword-mcp`); the app owns what they share: settings, the per-file
+//! `zda-mcp`); the app owns what they share: settings, the per-file
 //! workspace shelf, session discovery, the window and the saved tab set.
 //!
 //! Submodules: `frame` (the eframe entry points and window chrome),
@@ -76,12 +77,12 @@ pub struct LaunchOptions {
 
 /// The single workspace of the one-document app (still written, so an
 /// older build restores the active tab).
-const WORKSPACE_KEY: &str = "zword_workspace_v1";
+const WORKSPACE_KEY: &str = "zda_workspace_v1";
 /// One workspace per file digest, for any binary opened again.
-const SHELF_KEY: &str = "zword_workspaces_v1";
+const SHELF_KEY: &str = "zda_workspaces_v1";
 /// The open tabs, their order, groups and colours.
-const TABS_KEY: &str = "zword_tabs_v1";
-const LAYOUT_KEY: &str = "zword_layout_v1";
+const TABS_KEY: &str = "zda_tabs_v1";
+const LAYOUT_KEY: &str = "zda_layout_v1";
 
 /// Which side panels are shown, kept across launches.
 #[derive(Clone, Debug, Default, PartialEq, Deserialize, Serialize)]
@@ -117,7 +118,7 @@ struct SavedTabs {
     window: Option<WindowBounds>,
 }
 
-pub struct ZwordApp {
+pub struct ZdaApp {
     ctx: egui::Context,
     settings: Settings,
     tabs: Vec<Tab>,
@@ -194,7 +195,7 @@ impl Tabbed for Tab {
     }
 }
 
-impl ZwordApp {
+impl ZdaApp {
     pub fn new(cc: &eframe::CreationContext<'_>, options: LaunchOptions) -> Self {
         let settings: Settings = cc
             .storage
@@ -214,8 +215,8 @@ impl ZwordApp {
             None => {}
         }
         #[cfg(not(feature = "qa"))]
-        if std::env::var_os("ZWORD_GUI_QA_SCRIPT").is_some() {
-            app.error("ZWORD_GUI_QA_SCRIPT is ignored: this build has no QA hook (feature qa).");
+        if std::env::var_os("ZDA_GUI_QA_SCRIPT").is_some() {
+            app.error("ZDA_GUI_QA_SCRIPT is ignored: this build has no QA hook (feature qa).");
         }
         app.start(cc, options);
         app
@@ -228,7 +229,7 @@ impl ZwordApp {
         ctx.options_mut(|options| options.zoom_with_keyboard = false);
         let repaint = ctx.clone();
         let (discovery, discovery_events) = Worker::new(move || repaint.request_repaint());
-        ZwordApp {
+        ZdaApp {
             ctx: ctx.clone(),
             settings,
             tabs: Vec::new(),
@@ -286,11 +287,11 @@ impl ZwordApp {
             .or_else(|| (!saved_server.is_empty()).then(|| Path::new(saved_server)));
         let found = locate::find_server(configured).ok_or_else(|| match configured {
             Some(p) if self.options.server.is_some() => {
-                format!("zword-mcp not found at {} (from --server)", p.display())
+                format!("zda-mcp not found at {} (from --server)", p.display())
             }
-            Some(p) => format!("zword-mcp not found at {}; fix it in Settings", p.display()),
+            Some(p) => format!("zda-mcp not found at {}; fix it in Settings", p.display()),
             None => format!(
-                "{} was not found beside zword-gui or on PATH. Choose the engine in Settings.",
+                "{} was not found beside zda-gui or on PATH. Choose the engine in Settings.",
                 locate::executable_name()
             ),
         })?;
@@ -320,20 +321,20 @@ fn canonical(path: &Path) -> PathBuf {
 mod tests {
     use super::*;
 
-    fn app() -> ZwordApp {
-        ZwordApp::with_context(
+    fn app() -> ZdaApp {
+        ZdaApp::with_context(
             &egui::Context::default(),
             Settings::default(),
             LaunchOptions {
                 // No server: opening a file fails before anything starts.
-                server: Some(PathBuf::from("/nonexistent/zword-mcp")),
+                server: Some(PathBuf::from("/nonexistent/zda-mcp")),
                 ..Default::default()
             },
         )
     }
 
     /// A tab that looks loaded, without a server.
-    fn loaded(app: &ZwordApp, path: &str, id: char) -> Tab {
+    fn loaded(app: &ZdaApp, path: &str, id: char) -> Tab {
         let mut tab = Tab::new(&app.ctx, LaunchOptions::default());
         tab.state.begin_open(PathBuf::from(path), 1);
         let binary = tab.state.binary.as_mut().unwrap();
@@ -688,7 +689,7 @@ mod tests {
             let tab = loaded(&app, name, char::from(b'a' + i as u8));
             app.tabs.push(tab);
         }
-        let labels = |app: &ZwordApp| app.tabs.iter().map(Tab::label).collect::<Vec<_>>();
+        let labels = |app: &ZdaApp| app.tabs.iter().map(Tab::label).collect::<Vec<_>>();
         app.active = 2;
         app.run_command(&ctx, Command::PinTab);
         assert_eq!(labels(&app), ["c", "a", "b", "d"]);
@@ -732,7 +733,7 @@ mod tests {
             let tab = loaded(&app, name, char::from(b'a' + i as u8));
             app.tabs.push(tab);
         }
-        let labels = |app: &ZwordApp| app.tabs.iter().map(Tab::label).collect::<Vec<_>>();
+        let labels = |app: &ZdaApp| app.tabs.iter().map(Tab::label).collect::<Vec<_>>();
         app.active = 1;
         app.run_command(&ctx, Command::NewGroup);
         app.run_command(&ctx, Command::TagColor(Some(TagColor::Teal)));
@@ -837,7 +838,7 @@ mod tests {
             let tab = loaded(&app, name, char::from(b'a' + i as u8));
             app.tabs.push(tab);
         }
-        let labels = |app: &ZwordApp| app.tabs.iter().map(Tab::label).collect::<Vec<_>>();
+        let labels = |app: &ZdaApp| app.tabs.iter().map(Tab::label).collect::<Vec<_>>();
         app.active = 0;
         app.run_command(&ctx, Command::NewGroup);
         let first = app.tabs[0].meta.group.unwrap();
@@ -974,7 +975,7 @@ mod tests {
         app.tabs[0].session.id = Some("1".repeat(24));
         let gui = crate::mcp::session::SessionClient {
             client_id: 9,
-            name: "Zword".into(),
+            name: "ZDA".into(),
             role: SessionRole::Gui,
         };
         let entries = vec![
@@ -1047,7 +1048,7 @@ mod tests {
     #[test]
     fn session_tabs_take_the_file_name_this_window_knows() {
         let mut app = app();
-        let session_tab = |app: &ZwordApp, binary: &str| {
+        let session_tab = |app: &ZdaApp, binary: &str| {
             let mut tab = Tab::new(&app.ctx, LaunchOptions::default());
             tab.attach_for(
                 "1".repeat(24),
@@ -1184,8 +1185,8 @@ mod tests {
         let group = app.tabs[1].meta.group;
         app.tabs[2].meta.group = group;
         app.tabs[3].meta.group = group;
-        let labels = |app: &ZwordApp| app.tabs.iter().map(|tab| tab.label()).collect::<Vec<_>>();
-        let contiguous = |app: &mut ZwordApp| {
+        let labels = |app: &ZdaApp| app.tabs.iter().map(|tab| tab.label()).collect::<Vec<_>>();
+        let contiguous = |app: &mut ZdaApp| {
             let order = tabset::normalize(&mut app.tabs, &mut app.groups);
             order.iter().copied().eq(0..app.tabs.len())
         };
@@ -1220,7 +1221,7 @@ mod tests {
         app.tabs.push(loaded(&app, "/bin/ls", 'a'));
         app.tabs.push(loaded(&app, "/usr/bin/zip", 'b'));
         app.active = 1;
-        let navigate = |app: &mut ZwordApp, binary: char| {
+        let navigate = |app: &mut ZdaApp, binary: char| {
             app.tabs[0].session.id = Some("1".repeat(24));
             app.tabs[0].session.outbound = crate::session_view::Navigation::parse(
                 serde_json::json!({"binary_id": binary.to_string().repeat(64)}),
@@ -1433,16 +1434,16 @@ mod tests {
         assert!(state.document);
     }
 
-    /// Against a real zword-mcp (ZWORD_GUI_MCP, ZWORD_GUI_STORE,
-    /// ZWORD_GUI_SAMPLE): two tabs load two files side by side, a released
+    /// Against a real zda-mcp (ZDA_GUI_MCP, ZDA_GUI_STORE,
+    /// ZDA_GUI_SAMPLE): two tabs load two files side by side, a released
     /// tab comes back to the same artifact, and a released tab whose file
     /// changed asks before opening it.
     #[test]
     fn live_tabs_load_release_and_guard_by_hash() {
         let (Ok(executable), Ok(base_store), Ok(sample)) = (
-            std::env::var("ZWORD_GUI_MCP"),
-            std::env::var("ZWORD_GUI_STORE"),
-            std::env::var("ZWORD_GUI_SAMPLE"),
+            std::env::var("ZDA_GUI_MCP"),
+            std::env::var("ZDA_GUI_STORE"),
+            std::env::var("ZDA_GUI_SAMPLE"),
         ) else {
             eprintln!("skipped: no real MCP fixture");
             return;
@@ -1460,7 +1461,7 @@ mod tests {
         bytes.extend_from_slice(&[0; 16]);
         std::fs::write(&second, &bytes).unwrap();
         let ctx = egui::Context::default();
-        let mut app = ZwordApp::with_context(
+        let mut app = ZdaApp::with_context(
             &ctx,
             Settings {
                 auto_analysis: false,
@@ -1472,7 +1473,7 @@ mod tests {
                 ..Default::default()
             },
         );
-        let settle = |app: &mut ZwordApp| {
+        let settle = |app: &mut ZdaApp| {
             let deadline = Instant::now() + Duration::from_secs(120);
             loop {
                 let active = app.active;

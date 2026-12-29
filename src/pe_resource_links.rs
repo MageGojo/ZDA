@@ -1,3 +1,4 @@
+// Modified by APIzero for ZDA. See NOTICE.
 //! The `.mui` files a stored PE image is linked to, kept in the store.
 //!
 //! Analysis reads only stored snapshots, never the path an input came from.
@@ -16,7 +17,7 @@
 //! a language-neutral main file gets a record with no files, so later
 //! imports do not look again.
 //!
-//! The operator selects a language with `ZWORD_RESOURCE_LANG` (a language
+//! The operator selects a language with `ZDA_RESOURCE_LANG` (a language
 //! folder name such as `en-US`) when the record is written; without it,
 //! the first folder in name order is used.
 
@@ -37,7 +38,7 @@ use crate::pe_resources::{Limits, ResourceReader};
 pub const LINK_FILE: &str = "pe-resource-links.json";
 const LINK_VERSION: u32 = 1;
 /// The environment variable that selects a language folder.
-pub const LANGUAGE_VARIABLE: &str = "ZWORD_RESOURCE_LANG";
+pub const LANGUAGE_VARIABLE: &str = "ZDA_RESOURCE_LANG";
 /// `.mui` files linked to one image at most.
 const MAX_COMPANIONS: usize = 32;
 /// Bytes of one linked `.mui` file at most.
@@ -62,7 +63,7 @@ pub struct LinkRecord {
     pub version: u32,
     /// The image's own file name, as imported.
     pub file_name: Option<String>,
-    /// The language the operator selected (`ZWORD_RESOURCE_LANG`).
+    /// The language the operator selected (`ZDA_RESOURCE_LANG`).
     pub language: Option<String>,
     pub companions: Vec<Companion>,
 }

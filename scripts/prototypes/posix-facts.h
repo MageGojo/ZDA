@@ -1,8 +1,9 @@
+// Modified by APIzero for ZDA. See NOTICE.
 /* Declarations for the `posix` prototype table, written by hand as facts.
  *
  * Only names, parameter and return types (and parameter names where the
  * cited specification gives them) are recorded; no text is copied from any
- * header. zword-protogen appends this file to the preprocessed musl unit, so
+ * header. zda-protogen appends this file to the preprocessed musl unit, so
  * the types musl and posix-abi.h define are in scope. Each `# 1 "facts/<h>"`
  * line names the header the specification documents the function in; the
  * rows are flagged RowSource::Manual and win over musl's declarations.

@@ -1,10 +1,12 @@
-# Zword GUI notices
+# ZDA GUI notices
 
-Keep the executable and all files in this directory together. These notices cover the Windows desktop preview. The matching zword-mcp engine has its own notices.
+Modified by APIzero for ZDA. This desktop client derives from the Zword GUI by Patrick Saif and contributors. See NOTICE and LICENSE.
+
+Keep the executable and all files in this directory together. These notices cover the Windows desktop preview. The matching zda-mcp engine has its own notices.
 
 ## Contents
 
-- `LICENSE` contains the Apache License 2.0 for Zword GUI.
+- `LICENSE` contains the Apache License 2.0 for the ZDA GUI and its Zword predecessor.
 - `DEPENDENCIES.tsv` lists every third-party package reported for this Windows GNU release build, including build scripts and procedural macros. A crate’s presence in the build graph does not imply that all of its code was linked into the executable.
 - `THIRD-PARTY-NOTICES.txt` identifies the executable by SHA-256, records the Rust version, lists Cargo authors and collected source credits, and groups shared license texts by package. The inventory preserves the original Cargo license expressions.
 - `COPYRIGHT-library.html` is the matching Rust toolchain’s standard-library notice.
@@ -21,7 +23,7 @@ The egui fallback faces come from epaint_default_fonts 0.38.0. Hack uses the cre
 Run from `gui` on Windows with the Windows GNU Rust toolchain, its rust-docs component, the GNU linker on PATH and the locked dependencies already in the Cargo cache. The output must be a new absolute directory under an existing owner-controlled directory.
 
 ```powershell
-$output = Join-Path $env:LOCALAPPDATA 'Zword-Windows-Preview-0.2.6'
+$output = Join-Path $env:LOCALAPPDATA 'ZDA-Windows-Preview-0.2.6'
 cargo +stable-x86_64-pc-windows-gnu run -j 4 --release --locked --offline --example notices -- $output
 ```
 

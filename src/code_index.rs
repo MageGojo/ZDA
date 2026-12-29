@@ -1,3 +1,4 @@
+// Modified by APIzero for ZDA. See NOTICE.
 //! A persisted reference and function-extent index built by decoding the
 //! discovered code once. It needs no semantic sweep.
 //!

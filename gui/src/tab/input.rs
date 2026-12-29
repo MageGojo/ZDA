@@ -1,4 +1,5 @@
 // theme-lint: 0
+// Modified by APIzero for ZDA. See NOTICE.
 //! Keyboard input and the document commands a tab runs.
 
 use super::*;
@@ -790,7 +791,7 @@ impl Tab {
                 format!(", pseudocode lines {}–{}", lines.start + 1, lines.end)
             });
         Some(format!(
-            "In Zword session {session}, explain binary {binary} at {address:#x}{lines}."
+            "In ZDA session {session}, explain binary {binary} at {address:#x}{lines}."
         ))
     }
 }
@@ -1528,7 +1529,7 @@ mod tests {
         tab.state.view.as_mut().unwrap().select_instruction(0x1000);
         let screen = egui::Rect::from_min_size(egui::Pos2::ZERO, egui::vec2(800.0, 600.0));
         let selected = |tab: &Tab| tab.state.view.as_ref().unwrap().selected_instruction;
-        for title in ["Settings", "Keyboard Shortcuts", "About Zword"] {
+        for title in ["Settings", "Keyboard Shortcuts", "About ZDA"] {
             let run = |tab: &mut Tab, events: Vec<Event>| {
                 // The pointer is away from the dialog, over the panes.
                 let mut all = vec![Event::PointerMoved(egui::pos2(20.0, 580.0))];

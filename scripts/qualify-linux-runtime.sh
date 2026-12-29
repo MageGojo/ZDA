@@ -1,4 +1,5 @@
 #!/bin/bash
+# Modified by APIzero for ZDA. See NOTICE.
 # Stage the verifier and its inputs, then run it in clean distro userspace.
 set -euo pipefail
 
@@ -21,7 +22,7 @@ base_image=$(PYTHONPATH="$source_root/scripts" PYTHONDONTWRITEBYTECODE=1 python 
     'from release_linux_runtime import BASE_IMAGE; print(BASE_IMAGE)')
 output=$(cd "$output" && pwd -P)
 scratch=$(mktemp -d)
-image="zword/linux-qualification:$(basename "$scratch" | tr '[:upper:]' '[:lower:]')"
+image="zda/linux-qualification:$(basename "$scratch" | tr '[:upper:]' '[:lower:]')"
 cleanup() {
     docker image rm "$image" >/dev/null 2>&1 || true
     rm -r "$scratch"

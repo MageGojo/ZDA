@@ -1,3 +1,4 @@
+// Modified by APIzero for ZDA. See NOTICE.
 //! BuildManifest.plist / Restore.plist identity mapping for IPSWs and
 //! unpacked firmware trees: which iBoot, SEP, kernelcache, DeviceTree and
 //! other components a device or board uses, with the manifest digests
@@ -622,7 +623,7 @@ pub(crate) mod tests {
     #[test]
     fn maps_identities_and_checks_digests_in_a_firmware_directory() -> Result<()> {
         let root = std::env::temp_dir().join(format!(
-            "zword-build-manifest-{}-{:?}",
+            "zda-build-manifest-{}-{:?}",
             std::process::id(),
             std::thread::current().id()
         ));

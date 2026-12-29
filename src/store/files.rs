@@ -1,5 +1,6 @@
+// Modified by APIzero for ZDA. See NOTICE.
 //! Checked file opens and publication primitives shared by the stores.
-#[cfg(zword_analyzer)]
+#[cfg(zda_analyzer)]
 use super::is_redirect;
 use anyhow::Result;
 #[cfg(any(feature = "dex", feature = "jvm"))]
@@ -7,7 +8,7 @@ use anyhow::{Context, ensure};
 #[cfg(any(feature = "dex", feature = "jvm"))]
 use sha2::{Digest, Sha256};
 use std::{fs, io, path::Path};
-#[cfg(zword_analyzer)]
+#[cfg(zda_analyzer)]
 use std::{
     fs::{File, Metadata, OpenOptions},
     io::ErrorKind,
@@ -37,12 +38,12 @@ pub(crate) fn may_skip_sync(path: &Path) -> bool {
     }
 }
 
-#[cfg(zword_analyzer)]
+#[cfg(zda_analyzer)]
 pub(crate) fn open_checked(path: &Path, directory: bool) -> std::io::Result<File> {
     open_checked_with_write_sharing(path, directory, false)
 }
 
-#[cfg(zword_analyzer)]
+#[cfg(zda_analyzer)]
 pub(crate) fn open_checked_with_write_sharing(
     path: &Path,
     directory: bool,
@@ -100,7 +101,7 @@ pub(crate) fn open_checked_with_write_sharing(
     Ok(file)
 }
 
-#[cfg(zword_analyzer)]
+#[cfg(zda_analyzer)]
 fn expected_kind(metadata: &Metadata, directory: bool) -> bool {
     if directory {
         metadata.is_dir()
@@ -109,13 +110,13 @@ fn expected_kind(metadata: &Metadata, directory: bool) -> bool {
     }
 }
 
-#[cfg(zword_analyzer)]
+#[cfg(zda_analyzer)]
 pub(crate) const REPLACE_BUSY_ATTEMPTS: u32 = 40;
 
-#[cfg(zword_analyzer)]
+#[cfg(zda_analyzer)]
 pub(crate) const REPLACE_BUSY_PAUSE: Duration = Duration::from_millis(25);
 
-#[cfg(zword_analyzer)]
+#[cfg(zda_analyzer)]
 /// Replace a published file that another handle may hold for a moment.
 ///
 /// On Windows a handle opened without delete sharing (a scanner, an export

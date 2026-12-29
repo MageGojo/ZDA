@@ -1,6 +1,7 @@
 // theme-lint: 0
+// Modified by APIzero for ZDA. See NOTICE.
 //! Listings of recorded semantic documents: `ls` (macOS arm64e) through
-//! zword-mcp 0.2.2 (`tests/fixtures/semantic/`), `sub_100000700` and
+//! zda-mcp 0.2.2 (`tests/fixtures/semantic/`), `sub_100000700` and
 //! `sub_10000317c`. Each fixture is the list of `tools/call` results of
 //! `read_semantic_document`, page by page. In IR fixtures, each original
 //! instruction byte is replaced by `??` and the document digest recomputed.

@@ -1,4 +1,5 @@
 // theme-lint: 0
+// Modified by APIzero for ZDA. See NOTICE.
 //! Annotations: the editor popup for any item (a function, a local, a
 //! global or label, an address comment), the names and comments the code
 //! views show, and keeping them current.
@@ -1827,10 +1828,10 @@ mod tests {
             8,
         );
         tab.undo();
-        answer(&mut tab, &ctx, Err("zword-mcp is not running".into()));
+        answer(&mut tab, &ctx, Err("zda-mcp is not running".into()));
         assert_eq!(
             tab.state.activity.log.last().map(String::as_str),
-            Some("Undo failed (Renamed helper to worker): zword-mcp is not running")
+            Some("Undo failed (Renamed helper to worker): zda-mcp is not running")
         );
         assert_eq!(
             tab.annotate.history.len(&"a".repeat(64), Direction::Undo),

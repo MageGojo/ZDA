@@ -1,3 +1,4 @@
+// Modified by APIzero for ZDA. See NOTICE.
 //! Discovery, the sweep plan and the reference index at the scale of a large
 //! binary, with memory observed through a counting allocator.
 //!
@@ -11,7 +12,7 @@ use std::{path::PathBuf, time::Instant};
 
 use anyhow::Result;
 use common::{Scratch, allocation_peaks, corpus};
-use zword::{
+use zda::{
     discovery::{self, DiscoveryLimits, DiscoveryStatus},
     image::Image,
     references::code_index::{self, CodeReferenceKind},
@@ -199,20 +200,20 @@ fn a_hundred_thousand_functions_are_covered_in_bounded_memory() -> Result<()> {
 }
 
 /// Report discovery and index measurements for real binaries. Set
-/// `ZWORD_REAL_ARTIFACT` to one path; run one process per binary so the
-/// process peak belongs to it. `ZWORD_REAL_MODE` selects `graphs` (every
+/// `ZDA_REAL_ARTIFACT` to one path; run one process per binary so the
+/// process peak belongs to it. `ZDA_REAL_MODE` selects `graphs` (every
 /// function analyzed, with its noreturn evidence), `legacy` (v45
 /// limits), `discover` (v46 default limits) or `index` (reference index).
-/// `ZWORD_XREF_TARGETS` is a comma-separated list of hex addresses whose
-/// references are printed, and `ZWORD_FUNCTIONS_OUT` a file that receives
+/// `ZDA_XREF_TARGETS` is a comma-separated list of hex addresses whose
+/// references are printed, and `ZDA_FUNCTIONS_OUT` a file that receives
 /// every indexed function entry.
 #[test]
 #[ignore = "real-artifact measurement harness driven by environment variables"]
 fn real_artifact_report() -> Result<()> {
-    let Some(path) = std::env::var_os("ZWORD_REAL_ARTIFACT").map(PathBuf::from) else {
+    let Some(path) = std::env::var_os("ZDA_REAL_ARTIFACT").map(PathBuf::from) else {
         return Ok(());
     };
-    let mode = std::env::var("ZWORD_REAL_MODE").unwrap_or_else(|_| "index".into());
+    let mode = std::env::var("ZDA_REAL_MODE").unwrap_or_else(|_| "index".into());
     let name = path
         .file_name()
         .unwrap_or_default()
@@ -249,7 +250,7 @@ fn real_artifact_report() -> Result<()> {
         // it adds whole graphs in candidate order until 1,000,000
         // instructions or 262,144 references, then drops every later graph.
         "graph-budget" => {
-            use zword::analysis::{Limits, analyze_function};
+            use zda::analysis::{Limits, analyze_function};
             let image = Image::open(&store::open_snapshot(&root, &binary)?)?;
             let found = discovery::discover(&image, DiscoveryLimits::LEGACY_MAXIMUM);
             let limits = Limits {
@@ -285,7 +286,7 @@ fn real_artifact_report() -> Result<()> {
         }
         // The cost a first function analysis pays for image-wide evidence.
         "analyze" => {
-            use zword::analysis::{Limits, analyze_function};
+            use zda::analysis::{Limits, analyze_function};
             let limits = Limits {
                 max_instructions: 8192,
                 max_blocks: 2048,
@@ -309,14 +310,14 @@ fn real_artifact_report() -> Result<()> {
             );
         }
         // Every discovered function analyzed under the current profile, one
-        // line each in `ZWORD_FUNCTIONS_OUT`: entry, instruction count, bytes
+        // line each in `ZDA_FUNCTIONS_OUT`: entry, instruction count, bytes
         // covered by its blocks, status, boundary confidence, then each call
         // whose fallthrough was removed as `address:kind`. The kind is what
         // the evidence rests on: `name`, `stub`, `proof` (a callee that
         // makes no call) or `proof+site` (a callee proof and a dead call
         // site). Used to compare function bodies with another tool.
         "graphs" => {
-            use zword::analysis::{Limits, NORETURN_WARNING_PREFIX, analyze_function};
+            use zda::analysis::{Limits, NORETURN_WARNING_PREFIX, analyze_function};
             let image = Image::open(&store::open_snapshot(&root, &binary)?)?;
             let found = discovery::discover(&image, DiscoveryLimits::default());
             let limits = Limits {
@@ -375,7 +376,7 @@ fn real_artifact_report() -> Result<()> {
                 found.candidates.len(),
                 started.elapsed().as_secs_f64() * 1e3
             );
-            if let Some(out) = std::env::var_os("ZWORD_FUNCTIONS_OUT") {
+            if let Some(out) = std::env::var_os("ZDA_FUNCTIONS_OUT") {
                 std::fs::write(out, text)?;
             }
         }
@@ -415,7 +416,7 @@ fn real_artifact_report() -> Result<()> {
                 build_time.as_secs_f64() * 1e3,
                 import_time.as_secs_f64() * 1e3,
             );
-            if let Some(out) = std::env::var_os("ZWORD_FUNCTIONS_OUT") {
+            if let Some(out) = std::env::var_os("ZDA_FUNCTIONS_OUT") {
                 let mut text = String::new();
                 let mut offset = 0;
                 loop {
@@ -430,7 +431,7 @@ fn real_artifact_report() -> Result<()> {
                 }
                 std::fs::write(out, text)?;
             }
-            if let Ok(targets) = std::env::var("ZWORD_XREF_TARGETS") {
+            if let Ok(targets) = std::env::var("ZDA_XREF_TARGETS") {
                 for target in targets.split(',').filter(|target| !target.is_empty()) {
                     let target = u64::from_str_radix(target.trim_start_matches("0x"), 16)?;
                     let started = Instant::now();

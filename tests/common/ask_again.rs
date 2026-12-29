@@ -1,3 +1,4 @@
+// Modified by APIzero for ZDA. See NOTICE.
 //! Asks a one-call tool again while its reply says that it is preparing.
 //!
 //! A call whose budget ends before its answer is ready says so (`status:
@@ -75,7 +76,7 @@ const BUDGET_ENDED: [&str; 2] = [
     "warning: This call's budget ended",
 ];
 
-/// Runs a `zword` command line to its answer.
+/// Runs a `zda` command line to its answer.
 pub trait Answer {
     /// As [`Command::output`], but of the command the reply names for as
     /// long as the reply is preparing. `--text` and `--emit-c` print no

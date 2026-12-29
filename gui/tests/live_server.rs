@@ -1,19 +1,20 @@
-//! End-to-end check of the worker against a real zword-mcp, headless.
+// Modified by APIzero for ZDA. See NOTICE.
+//! End-to-end check of the worker against a real zda-mcp, headless.
 //!
 //! Required settings:
-//!   ZWORD_GUI_MCP     path of zword-mcp
-//!   ZWORD_GUI_STORE   a private store directory
-//!   ZWORD_GUI_SAMPLE  a harmless binary (it is analyzed, never executed)
-//! Optional: ZWORD_GUI_SELECT (hex address to decompile; default first function).
-//! Set ZWORD_GUI_TEST_ANNOTATION_WRITES=1 with a fresh isolated store to
+//!   ZDA_GUI_MCP     path of zda-mcp
+//!   ZDA_GUI_STORE   a private store directory
+//!   ZDA_GUI_SAMPLE  a harmless binary (it is analyzed, never executed)
+//! Optional: ZDA_GUI_SELECT (hex address to decompile; default first function).
+//! Set ZDA_GUI_TEST_ANNOTATION_WRITES=1 with a fresh isolated store to
 //! exercise rename, comment, and stale-revision rejection.
 
 use std::path::PathBuf;
 use std::time::{Duration, Instant};
 
-use zword_gui::mcp::tools::{FunctionAnnotations, ReferenceDirection};
-use zword_gui::model::AppState;
-use zword_gui::worker::{DisasmSource, Event, ServerSettings, Worker};
+use zda_gui::mcp::tools::{FunctionAnnotations, ReferenceDirection};
+use zda_gui::model::AppState;
+use zda_gui::worker::{DisasmSource, Event, ServerSettings, Worker};
 
 fn env(name: &str) -> Option<String> {
     std::env::var(name).ok().filter(|v| !v.is_empty())
@@ -23,11 +24,11 @@ fn env(name: &str) -> Option<String> {
 #[ignore = "requires live fixtures, run scripts/live.rs"]
 fn open_list_decompile_disassemble() {
     let (Some(mcp), Some(store), Some(sample)) = (
-        env("ZWORD_GUI_MCP"),
-        env("ZWORD_GUI_STORE"),
-        env("ZWORD_GUI_SAMPLE"),
+        env("ZDA_GUI_MCP"),
+        env("ZDA_GUI_STORE"),
+        env("ZDA_GUI_SAMPLE"),
     ) else {
-        panic!("live fixture required: set ZWORD_GUI_MCP, ZWORD_GUI_STORE and ZWORD_GUI_SAMPLE");
+        panic!("live fixture required: set ZDA_GUI_MCP, ZDA_GUI_STORE and ZDA_GUI_SAMPLE");
     };
     let (worker, events) = Worker::new(|| {});
     let mut state = AppState::default();
@@ -74,7 +75,7 @@ fn open_list_decompile_disassemble() {
         binary.list_status
     );
 
-    let chosen = env("ZWORD_GUI_SELECT")
+    let chosen = env("ZDA_GUI_SELECT")
         .and_then(|a| u64::from_str_radix(a.trim_start_matches("0x"), 16).ok())
         .unwrap_or(binary.functions[0].address);
     // Also the largest function with a declared extent: many graph pages.
@@ -149,7 +150,7 @@ fn check_inspection(
             _ => {}
         }
     }
-    if env("ZWORD_GUI_TEST_ANNOTATION_WRITES").as_deref() == Some("1") {
+    if env("ZDA_GUI_TEST_ANNOTATION_WRITES").as_deref() == Some("1") {
         check_annotation_writes(
             worker,
             events,
@@ -204,7 +205,7 @@ fn check_annotation_writes(
         }
     };
 
-    let name = "zword_gui_smoke_name";
+    let name = "zda_gui_smoke_name";
     let comment = "GUI smoke-test function comment";
     save(name, Some(comment), initial.revision).expect("save rename and comment");
     let written = read();
@@ -213,7 +214,7 @@ fn check_annotation_writes(
     assert_eq!(written.comment.as_deref(), Some(comment));
     assert_eq!(written.rename_by.as_deref(), Some("user"));
     assert_eq!(written.comment_by.as_deref(), Some("user"));
-    let conflict = save("zword_gui_stale_name", None, initial.revision)
+    let conflict = save("zda_gui_stale_name", None, initial.revision)
         .expect_err("stale revision must not overwrite the saved name");
     assert!(conflict.contains("expected_revision"), "{conflict}");
     assert_eq!(read(), written);

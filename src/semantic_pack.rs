@@ -1,3 +1,4 @@
+// Modified by APIzero for ZDA. See NOTICE.
 #[cfg(any(test, feature = "native"))]
 use std::collections::VecDeque;
 use std::fs::File;
@@ -255,7 +256,7 @@ mod tests {
             let now = SystemTime::now().duration_since(UNIX_EPOCH)?.as_nanos();
             let id = NEXT_TEMP.fetch_add(1, Ordering::Relaxed);
             let path = std::env::temp_dir().join(format!(
-                "zword-semantic-pack-test-{}-{now}-{id}",
+                "zda-semantic-pack-test-{}-{now}-{id}",
                 std::process::id()
             ));
             let file = OpenOptions::new()

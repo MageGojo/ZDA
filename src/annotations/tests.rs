@@ -1,3 +1,4 @@
+// Modified by APIzero for ZDA. See NOTICE.
 use super::*;
 use crate::strings::{fixtures, import_fixture};
 use std::fs::OpenOptions;
@@ -470,7 +471,7 @@ fn a_damaged_snapshot_falls_back_to_the_log_and_a_damaged_log_fails() {
 /// A batch of more than 64 MiB, the limit before 0.2.5, is one revision:
 /// saved whole, and refused whole when its file was cut. The document of
 /// such a set can be imported too.
-#[cfg(zword_commands)]
+#[cfg(zda_commands)]
 #[test]
 fn a_batch_of_more_than_64_mib_is_saved_as_one_revision() {
     const ROWS: usize = 4_200;

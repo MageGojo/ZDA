@@ -1,3 +1,4 @@
+// Modified by APIzero for ZDA. See NOTICE.
 //! Bounded inventory of an IPSW's outer ZIP directory.
 //!
 //! Names are classified as candidates only. This module does not mount disk
@@ -176,10 +177,8 @@ mod tests {
     #[test]
     fn pages_outer_members_and_preserves_component_paths() -> Result<()> {
         let nonce = SystemTime::now().duration_since(UNIX_EPOCH)?.as_nanos();
-        let path = std::env::temp_dir().join(format!(
-            "zword-ipsw-test-{}-{nonce}.ipsw",
-            std::process::id()
-        ));
+        let path =
+            std::env::temp_dir().join(format!("zda-ipsw-test-{}-{nonce}.ipsw", std::process::id()));
         let result = (|| -> Result<()> {
             let file = File::create(&path)?;
             let mut writer = ZipWriter::new(file);

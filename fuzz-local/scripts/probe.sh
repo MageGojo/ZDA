@@ -1,4 +1,5 @@
 #!/bin/bash
+# Modified by APIzero for ZDA. See NOTICE.
 # Reports which fuzzing tools are already installed. Installs nothing.
 export PATH=$HOME/.cargo/bin:$PATH
 echo "== cargo subcommands =="
@@ -12,6 +13,6 @@ echo "== machine =="
 nproc
 free -g | head -2
 echo "== corpus =="
-ls /root/zword-bench/
-ls /root/zword-bench/corpus | wc -l
-ls -laSr /root/zword-bench/corpus/ | head -60
+ls /root/zda-bench/
+ls /root/zda-bench/corpus | wc -l
+ls -laSr /root/zda-bench/corpus/ | head -60

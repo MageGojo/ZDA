@@ -1,3 +1,4 @@
+// Modified by APIzero for ZDA. See NOTICE.
 //! Mixed kernel collections and x1 dyld caches built from synthetic images.
 //! No system files are needed.
 mod dyld_builder;
@@ -7,7 +8,7 @@ use std::fs;
 use std::path::{Path, PathBuf};
 
 use dyld_builder::{Arch, Slide, Spec};
-use zword::{
+use zda::{
     dyld_cache::{self, DyldCacheStatus},
     dyld_cli::{self, DyldQuery},
     dyld_reader::DyldFiles,
@@ -19,7 +20,7 @@ struct Scratch(PathBuf);
 impl Scratch {
     fn new() -> Self {
         let path = std::env::temp_dir().join(format!(
-            "zword-x1-{}-{:?}-{}",
+            "zda-x1-{}-{:?}-{}",
             std::process::id(),
             std::thread::current().id(),
             std::time::SystemTime::now()
@@ -181,7 +182,7 @@ fn a_stored_slice_can_use_its_callers_verified_parent() {
     assert!(sweep::prepare_sweep(&plans, id, Default::default()).is_err());
     let prepare = || {
         sweep::prepare_sweep_with_source(&plans, id, Default::default(), || {
-            zword::native_view::ImageSource::resolve_in_store(&inputs, &view.path)
+            zda::native_view::ImageSource::resolve_in_store(&inputs, &view.path)
         })
         .unwrap()
     };
@@ -275,7 +276,7 @@ fn x1_split_cache_maps_auth_pointers_and_plans_all_view_kinds() {
     assert_eq!(read.target, Some(dyld_builder::READ));
     assert!(matches!(
         read.kind,
-        Some(zword::dyld_slide::PointerKind::Auth { .. })
+        Some(zda::dyld_slide::PointerKind::Auth { .. })
     ));
     for (name, copy, sparse) in [
         ("inplace", false, false),
@@ -324,7 +325,7 @@ fn x1_rejects_unverified_headers_embedded_cpus_and_slide_layouts() {
     let report = dyld_cache::inspect_image(&path, 0).unwrap();
     assert_eq!(report.status, DyldCacheStatus::Failed);
     let files = DyldFiles::open(&path).unwrap();
-    assert!(zword::dyld_macho::parse_image(&files, 0).is_err());
+    assert!(zda::dyld_macho::parse_image(&files, 0).is_err());
 
     let mut cache = x1_cache();
     let sub = &mut cache.files[1].1;
@@ -412,7 +413,7 @@ fn x1_companion_alone_has_no_inventory() {
     let files = DyldFiles::open(&companion).unwrap();
     assert_eq!(files.image_count(), 0);
     assert_eq!(files.status, DyldCacheStatus::Partial);
-    let page = zword::dyld_query::images(&files, None, 0, 4).unwrap();
+    let page = zda::dyld_query::images(&files, None, 0, 4).unwrap();
     assert_eq!(page["status"], "partial");
     assert!(page["images"].as_array().unwrap().is_empty());
     assert!(

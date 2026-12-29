@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# Modified by APIzero for ZDA. See NOTICE.
 """Build local AArch64 ELFs and check targeted and batch output without executing them."""
 import argparse
 import json
@@ -99,7 +100,7 @@ def main():
     ap.add_argument("--before", type=Path)
     ap.add_argument("--clang", default="clang")
     args = ap.parse_args()
-    with tempfile.TemporaryDirectory(prefix="zword-loops-") as d:
+    with tempfile.TemporaryDirectory(prefix="zda-loops-") as d:
         root = Path(d)
         cases = list(builds(args.clang, root))
         report = {"clang": subprocess.check_output([args.clang, "--version"], text=True).splitlines()[0]}

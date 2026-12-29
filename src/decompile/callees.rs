@@ -1,3 +1,4 @@
+// Modified by APIzero for ZDA. See NOTICE.
 //! Names and declared prototypes of call targets, read from the tables of
 //! the pinned binary.
 //!
@@ -905,7 +906,7 @@ pub struct CalleeNames {
     /// Verified on the same image as the VFP declaration. A later
     /// callee-body lookup need not be able to reopen the snapshot.
     arm32_output_layout: bool,
-    /// What zword gave the laid-out image of a PlayStation Vita module
+    /// What zda gave the laid-out image of a PlayStation Vita module
     /// (`CalleeSource::names_globals`).
     vita: Option<Arc<crate::vita::layout::Given>>,
     /// The separate symbol reader lost access to the opened i386 image.
@@ -5049,7 +5050,7 @@ impl CalleeSource for CalleeNames {
     }
 
     fn data_name(&self, address: u64) -> Option<String> {
-        // An address zword made up is a place of its variable, and nothing
+        // An address zda made up is a place of its variable, and nothing
         // else reads as one (`imported_place`, `callee_log`).
         let name = self.data.get(&address)?.to_string();
         let made_up = self.vita.is_some()

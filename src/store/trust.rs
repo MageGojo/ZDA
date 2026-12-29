@@ -1,3 +1,4 @@
+// Modified by APIzero for ZDA. See NOTICE.
 //! Installation trust: which stores and capsules this installation produced.
 //!
 //! Every integrity check inside a store or a capsule is a hash kept in or
@@ -210,11 +211,11 @@ impl std::fmt::Display for UnauthenticatedCache {
 
 impl std::error::Error for UnauthenticatedCache {}
 
-#[cfg(any(windows, zword_analyzer))]
+#[cfg(any(windows, zda_analyzer))]
 #[derive(Debug)]
 pub(crate) struct UnsafeLocalCache;
 
-#[cfg(any(windows, zword_analyzer))]
+#[cfg(any(windows, zda_analyzer))]
 impl std::fmt::Display for UnsafeLocalCache {
     fn fmt(&self, out: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         out.write_str(
@@ -223,7 +224,7 @@ impl std::fmt::Display for UnsafeLocalCache {
     }
 }
 
-#[cfg(any(windows, zword_analyzer))]
+#[cfg(any(windows, zda_analyzer))]
 impl std::error::Error for UnsafeLocalCache {}
 
 #[cfg(windows)]
@@ -249,7 +250,7 @@ pub(crate) fn admit_local_cached_directory(root: &Path, directory: &Path) -> Res
     local_cached_directory_is_private(root, directory).map_err(|_| UnsafeLocalCache.into())
 }
 
-#[cfg(all(not(windows), zword_analyzer))]
+#[cfg(all(not(windows), zda_analyzer))]
 pub(crate) fn admit_local_cached_directory(root: &Path, directory: &Path) -> Result<()> {
     let _ = (root, directory);
     Ok(())
@@ -294,7 +295,7 @@ pub(crate) fn checks_are_settled(root: &Path) -> bool {
     !cfg!(windows) || origin(root) == Origin::Local
 }
 
-#[cfg(zword_analyzer)]
+#[cfg(zda_analyzer)]
 /// [`admit_local_cached_directory`] for a caller about to list `directory`
 /// and admit files in it with [`admit_local_cached_listed_file`]. Returns
 /// whether the store is [`Origin::Local`], which is when the directory was
@@ -309,7 +310,7 @@ pub(crate) fn admit_local_cached_listing(root: &Path, directory: &Path) -> Resul
     Ok(true)
 }
 
-#[cfg(zword_analyzer)]
+#[cfg(zda_analyzer)]
 /// [`admit_local_cached_file`] for a file directly in a directory for which
 /// [`admit_local_cached_listing`] just returned true, opened under a name
 /// of the listing made after that call. The origin of the store and the
@@ -357,7 +358,7 @@ fn local_cached_file_is_private(root: &Path, path: &Path, opened: &File) -> Resu
     }
 }
 
-#[cfg(all(not(windows), zword_analyzer))]
+#[cfg(all(not(windows), zda_analyzer))]
 pub(crate) fn admit_local_cached_file(root: &Path, path: &Path, opened: &File) -> Result<()> {
     let _ = (root, path, opened);
     Ok(())
@@ -500,11 +501,11 @@ fn default_state_directory() -> Option<PathBuf> {
                 .elapsed()
                 .map_or(0, |elapsed| elapsed.as_nanos())
         });
-        Some(base.join(format!("zword-test-trust-{}-{started}", std::process::id())))
+        Some(base.join(format!("zda-test-trust-{}-{started}", std::process::id())))
     }
     #[cfg(not(test))]
     {
-        std::env::var_os("ZWORD_STATE_DIR")
+        std::env::var_os("ZDA_STATE_DIR")
             .map(PathBuf::from)
             .filter(|path| path.is_absolute())
             .or_else(user_state_directory)
@@ -512,7 +513,7 @@ fn default_state_directory() -> Option<PathBuf> {
 }
 
 /// The user's own state directory of this platform, whatever
-/// ZWORD_STATE_DIR names: where another installation of the same user
+/// ZDA_STATE_DIR names: where another installation of the same user
 /// keeps its key and session registry. The MCP server's path opens refuse
 /// it beside the chosen one.
 #[doc(hidden)]
@@ -529,13 +530,13 @@ pub fn user_state_directory() -> Option<PathBuf> {
                 .filter(|path| path.is_absolute())
         };
         if cfg!(windows) {
-            variable("LOCALAPPDATA").map(|base| base.join("zword"))
+            variable("LOCALAPPDATA").map(|base| base.join("zda"))
         } else if cfg!(target_os = "macos") {
-            variable("HOME").map(|home| home.join("Library/Application Support/zword"))
+            variable("HOME").map(|home| home.join("Library/Application Support/zda"))
         } else {
             variable("XDG_STATE_HOME")
                 .or_else(|| variable("HOME").map(|home| home.join(".local/state")))
-                .map(|base| base.join("zword"))
+                .map(|base| base.join("zda"))
         }
     }
 }
@@ -692,7 +693,7 @@ fn read_key(path: &Path) -> Result<Option<[u8; KEY_BYTES]>, String> {
 
 fn load_installation() -> Result<Installation, String> {
     let directory =
-        state_directory().ok_or("no per-user state directory is known (set ZWORD_STATE_DIR)")?;
+        state_directory().ok_or("no per-user state directory is known (set ZDA_STATE_DIR)")?;
     load_installation_at(directory)
 }
 
@@ -1035,7 +1036,7 @@ fn store_entry(root: &Path) -> Option<(PathBuf, String, PathBuf)> {
 /// link in it). Recording the origin first means a process stopped right
 /// after the rename leaves a generation the next one can recognise as its
 /// own; an entry whose rename never happened names nothing.
-#[cfg(all(zword_linux, feature = "native"))]
+#[cfg(all(zda_linux, feature = "native"))]
 pub(crate) fn register_store_before_rename(
     staged: &Path,
     final_path: &Path,
@@ -1526,7 +1527,7 @@ static HOLD_ROOTS: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool
 
 /// Keep every store root this process binds open, without sharing
 /// deletion, until the process ends (Windows; see
-/// `bind_windows_store_root`). `zword` and `zword-mcp` call this at
+/// `bind_windows_store_root`). `zda` and `zda-mcp` call this at
 /// start-up. A program that embeds the library decides for itself: while a
 /// root is held, the program cannot remove or rename that folder either.
 pub fn hold_store_roots() {
@@ -1594,18 +1595,18 @@ fn prune_store_root_records(directory: &Path) {
 /// with such a parent:
 ///
 /// * the folder's identity (volume serial number and file ID) is recorded
-///   in the per-user state directory when Zword creates the store or first
+///   in the per-user state directory when ZDA creates the store or first
 ///   writes to it (`record`), under the installation key;
 /// * on every later call in any process, the folder at that path must be
 ///   the recorded one, and its owner and access list must still pass;
 ///   otherwise the call is refused;
-/// * in a process that called [`hold_store_roots`] (`zword`, `zword-mcp`
+/// * in a process that called [`hold_store_roots`] (`zda`, `zda-mcp`
 ///   and its workers), the folder is held open without sharing deletion
 ///   until the process ends, so it and its parents cannot be renamed or
 ///   deleted meanwhile.
 ///
 /// A store with no such parent is left as it was: nobody else can swap it.
-/// A store Zword just made (`created`) replaces an older record of the
+/// A store ZDA just made (`created`) replaces an older record of the
 /// same path. Without an installation key nothing is recorded and a note
 /// says so. In strict mode this does nothing: such parents are refused.
 #[cfg(windows)]
@@ -1849,7 +1850,7 @@ pub(crate) mod tests {
         #[cfg(not(windows))]
         let base = std::env::temp_dir();
         let path = base.join(format!(
-            "zword-trust-{name}-{}-{}",
+            "zda-trust-{name}-{}-{}",
             std::process::id(),
             NEXT_TEMPORARY.fetch_add(1, Ordering::Relaxed)
         ));
@@ -2329,7 +2330,7 @@ pub(crate) mod tests {
         use crate::windows_path_trust::{principal, windows_profile, with_strict_path_trust};
 
         let parent = stock_drive("swap");
-        let root = parent.join(".zword");
+        let root = parent.join(".zda");
         with_strict_path_trust(false, || {
             prepare_store_root(&root).unwrap();
             // Owner-only although the parent hands modify rights down.
@@ -2347,21 +2348,15 @@ pub(crate) mod tests {
             windows_profile::create_private_directory(&root).unwrap();
             let refused = format!("{:#}", admit_store_location(&root).unwrap_err());
             assert!(refused.starts_with(principal::REFUSAL_MARKER), "{refused}");
-            assert!(
-                refused.contains("not the folder Zword recorded"),
-                "{refused}"
-            );
+            assert!(refused.contains("not the folder ZDA recorded"), "{refused}");
             let refused = prepare_store_root(&root).unwrap_err().to_string();
-            assert!(
-                refused.contains("not the folder Zword recorded"),
-                "{refused}"
-            );
+            assert!(refused.contains("not the folder ZDA recorded"), "{refused}");
             // A refusal holds nothing and records nothing.
             fs::remove_dir(&root).unwrap();
             fs::rename(parent.join("away"), &root).unwrap();
             admit_store_location(&root).unwrap();
             forget_bound_root(&root);
-            // A store Zword makes again under the name is the new record.
+            // A store ZDA makes again under the name is the new record.
             fs::remove_dir_all(&root).unwrap();
             prepare_store_root(&root).unwrap();
             forget_bound_root(&root);
@@ -2385,8 +2380,8 @@ pub(crate) mod tests {
 
         let parent = scratch("private-parent");
         windows_profile::create_private_directory(&parent).unwrap();
-        let root = parent.join(".zword");
-        let resolved = parent.canonicalize().unwrap().join(".zword");
+        let root = parent.join(".zda");
+        let resolved = parent.canonicalize().unwrap().join(".zda");
         if windows_profile::exposed_parent(&resolved)
             .unwrap()
             .is_some()

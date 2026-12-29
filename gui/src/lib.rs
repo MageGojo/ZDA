@@ -1,6 +1,7 @@
 // theme-lint: 0
-//! zword-gui: a desktop front end that drives the zword engine only through
-//! the `zword-mcp` stdio interface.
+// Modified by APIzero for ZDA. See NOTICE.
+//! zda-gui: a desktop front end that drives the zda engine only through
+//! the `zda-mcp` stdio interface.
 //!
 //! - [`mcp`]: protocol (framing, client, typed tool requests and replies,
 //!   locating the server executable).

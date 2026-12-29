@@ -1,25 +1,26 @@
+// Modified by APIzero for ZDA. See NOTICE.
 //! Measurement harness, not a correctness test: for each binary named in
-//! `ZWORD_CAUSES_PATHS` (separated by `;`), discover its functions with the
+//! `ZDA_CAUSES_PATHS` (separated by `;`), discover its functions with the
 //! limits the Borer gate gives `sweep-prepare`, analyze and decompile every
 //! candidate as sweep profile v47 does, and report why functions end
 //! partial, how many jump tables were recovered and how much of the
 //! translation-validation trace check runs. The report is JSON on stdout,
-//! or in `ZWORD_CAUSES_OUT` when that is set.
+//! or in `ZDA_CAUSES_OUT` when that is set.
 //!
 //! Run with `cargo test --release --test discovery_partial_causes -- --ignored --nocapture`.
 
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::Path;
 
-use zword::analysis::{FunctionGraph, Limits, analyze_function};
-use zword::decompile::DecompilationStatus;
-use zword::decompile::eval::{self, HirError};
-use zword::decompile::hir::Op;
-use zword::decompile::pipeline::{self, Context};
-use zword::decompile::ssa_build::{self, BuildOptions};
-use zword::discovery::{DiscoveryLimits, discover};
-use zword::image::Image;
-use zword::ir::LiftStatus;
+use zda::analysis::{FunctionGraph, Limits, analyze_function};
+use zda::decompile::DecompilationStatus;
+use zda::decompile::eval::{self, HirError};
+use zda::decompile::hir::Op;
+use zda::decompile::pipeline::{self, Context};
+use zda::decompile::ssa_build::{self, BuildOptions};
+use zda::discovery::{DiscoveryLimits, discover};
+use zda::image::Image;
+use zda::ir::LiftStatus;
 
 const FUNCTION_LIMITS: Limits = Limits {
     max_instructions: 8192,
@@ -118,7 +119,7 @@ fn measure(path: &Path, trace_check: bool) -> serde_json::Value {
     let image = Image::open(path).expect("open image");
     let limits = DiscoveryLimits::default();
     let discovery = discover(&image, limits);
-    if let Ok(list) = std::env::var("ZWORD_CAUSES_LIST") {
+    if let Ok(list) = std::env::var("ZDA_CAUSES_LIST") {
         let text: Vec<String> = discovery
             .candidates
             .iter()
@@ -139,7 +140,7 @@ fn measure(path: &Path, trace_check: bool) -> serde_json::Value {
     let context = Context::current();
     // The sweep names callees from the binary's own tables; so does this
     // harness, so noreturn callees and tail targets resolve the same way.
-    let callees = zword::decompile::callees::CalleeNames::build(&image, None);
+    let callees = zda::decompile::callees::CalleeNames::build(&image, None);
     let mut statuses = BTreeMap::<String, usize>::new();
     let mut reasons = BTreeMap::<String, usize>::new();
     let mut sole_reasons = BTreeMap::<String, usize>::new();
@@ -162,9 +163,9 @@ fn measure(path: &Path, trace_check: bool) -> serde_json::Value {
     let (mut tables, mut table_functions, mut compared, mut trace_functions) = (0, 0, 0, 0);
     let mut skipped_functions = 0;
     let mut failed = 0;
-    let dump_jumps = std::env::var("ZWORD_DUMP_JUMPS").is_ok_and(|value| value == "1");
+    let dump_jumps = std::env::var("ZDA_DUMP_JUMPS").is_ok_and(|value| value == "1");
     let mut dumped = 0;
-    let only = std::env::var("ZWORD_CAUSES_ONLY")
+    let only = std::env::var("ZDA_CAUSES_ONLY")
         .ok()
         .and_then(|value| u64::from_str_radix(value.trim_start_matches("0x"), 16).ok());
     for candidate in &discovery.candidates {
@@ -346,7 +347,7 @@ fn measure(path: &Path, trace_check: bool) -> serde_json::Value {
             let mut used = vec![false; function.values.len()];
             for value in &function.values {
                 let merge = match value.op {
-                    Op::Bin(zword::ir::BinaryOp::And, _, other) => {
+                    Op::Bin(zda::ir::BinaryOp::And, _, other) => {
                         matches!(function.value(other).op, Op::Const(_))
                     }
                     Op::Insert { .. } => true,
@@ -452,12 +453,12 @@ fn measure(path: &Path, trace_check: bool) -> serde_json::Value {
                 continue;
             };
             let mut built = build.function;
-            zword::decompile::calls::prepare(
+            zda::decompile::calls::prepare(
                 &mut built,
                 output.side.as_ref(),
                 output.ir.schema_version,
             );
-            zword::decompile::structure_tail::indirect_tail_calls(
+            zda::decompile::structure_tail::indirect_tail_calls(
                 &mut built,
                 output.side.as_ref(),
                 false,
@@ -556,19 +557,19 @@ fn measure(path: &Path, trace_check: bool) -> serde_json::Value {
 }
 
 #[test]
-#[ignore = "measurement over real binaries named in ZWORD_CAUSES_PATHS"]
+#[ignore = "measurement over real binaries named in ZDA_CAUSES_PATHS"]
 fn partial_causes_of_real_binaries() {
-    let Ok(paths) = std::env::var("ZWORD_CAUSES_PATHS") else {
+    let Ok(paths) = std::env::var("ZDA_CAUSES_PATHS") else {
         return;
     };
-    let trace_check = std::env::var("ZWORD_CAUSES_TRACE").is_ok_and(|value| value == "1");
+    let trace_check = std::env::var("ZDA_CAUSES_TRACE").is_ok_and(|value| value == "1");
     let reports: Vec<_> = paths
         .split(';')
         .filter(|path| !path.is_empty())
         .map(|path| measure(Path::new(path), trace_check))
         .collect();
     let text = serde_json::to_string_pretty(&reports).unwrap();
-    match std::env::var("ZWORD_CAUSES_OUT") {
+    match std::env::var("ZDA_CAUSES_OUT") {
         Ok(out) => std::fs::write(out, text).unwrap(),
         Err(_) => println!("{text}"),
     }

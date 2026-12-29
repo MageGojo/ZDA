@@ -1,10 +1,11 @@
+// Modified by APIzero for ZDA. See NOTICE.
 //! Render a binary's saved annotations for another tool: an IDAPython
 //! script, a Ghidra Java script, a MAP file, a symbol list or CSV.
 //!
 //! The scripts are text the user runs in their own IDA or Ghidra on the
-//! database they open; zword runs nothing. Each script checks the open
+//! database they open; zda runs nothing. Each script checks the open
 //! input's SHA-256 against the binary ID and moves every address by the
-//! difference between the open database's image base and zword's.
+//! difference between the open database's image base and zda's.
 
 use std::{collections::BTreeMap, fmt::Write as _};
 
@@ -177,12 +178,12 @@ pub struct Header<'a> {
 pub fn not_exported_reason(kind: &str) -> &'static str {
     match kind {
         crate::annotations::VARIABLE_NAME => {
-            "zword's pseudocode identifiers are not IDA's or Ghidra's variable names; listed in the scripts' header only"
+            "zda's pseudocode identifiers are not IDA's or Ghidra's variable names; listed in the scripts' header only"
         }
         crate::annotations::NOTE => "free text; written in the scripts' header as comments",
         crate::annotations::TAG => "labels of the whole binary have no place in the other tools",
         STRUCT => "structure definitions are listed in the scripts' header, not created",
-        super::ORIGIN => "import records of zword itself",
+        super::ORIGIN => "import records of zda itself",
         UNSAFE_NAME => {
             "the stored name does not pass the name rules; a line-based format cannot hold it"
         }
@@ -242,17 +243,17 @@ fn header_comment(
     gathered: &Gathered,
     what: &str,
 ) {
-    let _ = writeln!(out, "{prefix} zword annotations: {what}");
+    let _ = writeln!(out, "{prefix} zda annotations: {what}");
     let _ = writeln!(
         out,
         "{prefix} zword-binary-id: {}",
         comment_text(header.binary_id)
     );
     let _ = writeln!(out, "{prefix} zword-image-base: {:#x}", header.image_base);
-    let _ = writeln!(out, "{prefix} zword-revision: {}", header.revision);
+    let _ = writeln!(out, "{prefix} zda-revision: {}", header.revision);
     let _ = writeln!(
         out,
-        "{prefix} Annotations are statements by a user or an agent (or imported from another tool), not zword's analysis."
+        "{prefix} Annotations are statements by a user or an agent (or imported from another tool), not zda's analysis."
     );
     if !gathered.notes.is_empty() || !gathered.structs.is_empty() {
         let _ = writeln!(
@@ -355,14 +356,14 @@ fn ida_python(header: &Header<'_>, gathered: &Gathered) -> String {
         "#\n# Run it in IDA on the database of the same input: File > Script file.\n\
          # It sets names, creates functions, sets comments and function comments, and\n\
          # applies prototypes and data types. Nothing else is run. Addresses move by\n\
-         # the difference between the database's image base and zword's.\n\
+         # the difference between the database's image base and zda's.\n\
          # If the database's input SHA-256 differs from zword-binary-id, it stops unless\n\
-         # ZWORD_FORCE is set to True below.\n\n",
+         # ZDA_FORCE is set to True below.\n\n",
     );
     out.push_str("import ida_bytes\nimport ida_funcs\nimport ida_kernwin\nimport ida_name\nimport ida_nalt\nimport idc\n\n");
-    let _ = writeln!(out, "ZWORD_FORCE = False");
-    let _ = writeln!(out, "ZWORD_BINARY_ID = {}", py(header.binary_id));
-    let _ = writeln!(out, "ZWORD_IMAGE_BASE = {:#x}", header.image_base);
+    let _ = writeln!(out, "ZDA_FORCE = False");
+    let _ = writeln!(out, "ZDA_BINARY_ID = {}", py(header.binary_id));
+    let _ = writeln!(out, "ZDA_IMAGE_BASE = {:#x}", header.image_base);
     out.push_str("\n# (start, end or None)\nFUNCTIONS = [\n");
     for (address, row) in &gathered.rows {
         if let Some(end) = row.start {
@@ -424,11 +425,11 @@ def _decl(text):
 
 def main():
     sha = _input_sha256()
-    if sha and sha != ZWORD_BINARY_ID and not ZWORD_FORCE:
-        print("zword: the database's input SHA-256 is %s, these annotations are for %s; "
-              "nothing was changed (set ZWORD_FORCE = True to apply anyway)" % (sha, ZWORD_BINARY_ID))
+    if sha and sha != ZDA_BINARY_ID and not ZDA_FORCE:
+        print("zda: the database's input SHA-256 is %s, these annotations are for %s; "
+              "nothing was changed (set ZDA_FORCE = True to apply anyway)" % (sha, ZDA_BINARY_ID))
         return
-    delta = ida_nalt.get_imagebase() - ZWORD_IMAGE_BASE
+    delta = ida_nalt.get_imagebase() - ZDA_IMAGE_BASE
     done = {"functions": 0, "names": 0, "comments": 0, "function_comments": 0,
             "prototypes": 0, "data_types": 0}
     failed = dict((key, 0) for key in done)
@@ -467,7 +468,7 @@ def main():
             done["data_types"] += 1
         else:
             failed["data_types"] += 1
-    print("zword: applied %r; failed %r (delta %#x)" % (done, failed, delta))
+    print("zda: applied %r; failed %r (delta %#x)" % (done, failed, delta))
 
 
 main()
@@ -555,9 +556,9 @@ fn ghidra_java(header: &Header<'_>, gathered: &Gathered, class: &str) -> String 
         "// the same input (Script Manager, or analyzeHeadless -postScript). It creates\n\
          // functions, sets names, end-of-line and function comments, and applies\n\
          // prototypes and data types. Addresses move by the difference between the\n\
-         // program's image base and zword's. If the program's SHA-256 differs from\n\
+         // program's image base and zda's. If the program's SHA-256 differs from\n\
          // zword-binary-id it stops, unless the script argument \"force\" is given.\n\
-         //@category zword\n\n",
+         //@category zda\n\n",
     );
     out.push_str(
         "import ghidra.app.cmd.function.ApplyFunctionSignatureCmd;\n\
@@ -580,7 +581,7 @@ fn ghidra_java(header: &Header<'_>, gathered: &Gathered, class: &str) -> String 
     );
     let _ = writeln!(
         out,
-        "    static final long ZWORD_IMAGE_BASE = {:#x}L;",
+        "    static final long ZDA_IMAGE_BASE = {:#x}L;",
         header.image_base
     );
     out.push_str("    // Records: kind TAB hex address TAB text. F function start (end), N function\n    // name, G global name, C comment, P function comment, T prototype, D data type.\n");
@@ -618,11 +619,11 @@ fn ghidra_java(header: &Header<'_>, gathered: &Gathered, class: &str) -> String 
         }
         String sha = currentProgram.getExecutableSHA256();
         if (sha != null && !sha.isEmpty() && !sha.equalsIgnoreCase(BINARY_ID) && !force) {
-            printerr("zword: the program's SHA-256 is " + sha + ", these annotations are for "
+            printerr("zda: the program's SHA-256 is " + sha + ", these annotations are for "
                 + BINARY_ID + "; nothing was changed (pass the script argument force to apply anyway)");
             return;
         }
-        long delta = currentProgram.getImageBase().getOffset() - ZWORD_IMAGE_BASE;
+        long delta = currentProgram.getImageBase().getOffset() - ZDA_IMAGE_BASE;
         StringBuilder all = new StringBuilder();
         for (String chunk : DATA) {
             all.append(chunk);
@@ -700,13 +701,13 @@ fn ghidra_java(header: &Header<'_>, gathered: &Gathered, class: &str) -> String 
                     count(ok ? done : failed, what);
                 } catch (Exception error) {
                     if (!failed.containsKey(what)) {
-                        printerr("zword: first failure of " + what + " at " + at + ": " + error);
+                        printerr("zda: first failure of " + what + " at " + at + ": " + error);
                     }
                     count(failed, what);
                 }
             }
         }
-        println("zword: applied " + done + "; failed " + failed + " (delta 0x" + Long.toHexString(delta) + ")");
+        println("zda: applied " + done + "; failed " + failed + " (delta 0x" + Long.toHexString(delta) + ")");
     }
 }
 "#);
@@ -769,7 +770,7 @@ fn map_file(
         };
         let _ = writeln!(
             out,
-            " {:04X}:{:08X}       {name:<26} {address:016x} {}  zword",
+            " {:04X}:{:08X}       {name:<26} {address:016x} {}  zda",
             number + 1,
             address - start,
             if row.function { "f" } else { " " },
@@ -862,7 +863,7 @@ pub fn java_class(stem: Option<&str>) -> String {
                 .bytes()
                 .all(|byte| byte.is_ascii_alphanumeric() || byte == b'_')
     })
-    .unwrap_or("ZwordAnnotations")
+    .unwrap_or("ZdaAnnotations")
     .to_owned()
 }
 
@@ -1163,15 +1164,15 @@ mod tests {
                 .filter(|line| !line.starts_with(prefix))
                 .count()
         };
-        // With ZWORD_EXPORT_DUMP_DIR set, the renderings are also written
+        // With ZDA_EXPORT_DUMP_DIR set, the renderings are also written
         // there, to parse them with the real Python and Java compilers.
-        let dump = std::env::var_os("ZWORD_EXPORT_DUMP_DIR").map(std::path::PathBuf::from);
+        let dump = std::env::var_os("ZDA_EXPORT_DUMP_DIR").map(std::path::PathBuf::from);
         for (index, payload) in hostile().into_iter().enumerate() {
             for ((format, text), (_, plain)) in render_all(&payload).into_iter().zip(&plain) {
                 if let Some(dump) = &dump {
                     let (directory, name) = match format {
-                        Format::IdaPython => (format!("py{index}"), "zword_annotations.py"),
-                        Format::GhidraScript => (format!("java{index}"), "ZwordAnnotations.java"),
+                        Format::IdaPython => (format!("py{index}"), "zda_annotations.py"),
+                        Format::GhidraScript => (format!("java{index}"), "ZdaAnnotations.java"),
                         _ => (format!("other{index}"), format.id()),
                     };
                     std::fs::create_dir_all(dump.join(&directory)).unwrap();
@@ -1206,7 +1207,7 @@ mod tests {
                         );
                         assert!(!code.contains("PWNED"), "{context}");
                         assert!(
-                            code.contains("public class ZwordAnnotations extends GhidraScript {"),
+                            code.contains("public class ZdaAnnotations extends GhidraScript {"),
                             "{context}"
                         );
                     }

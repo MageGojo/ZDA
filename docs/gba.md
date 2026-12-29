@@ -1,16 +1,17 @@
+<!-- Modified by APIzero for ZDA. See NOTICE. -->
 # Game Boy Advance ROMs
 
-Zword opens a flat Game Boy Advance cartridge image (`.gba`, up to 32 MiB) like any other executable: no options, no load address. It finds functions in both instruction sets of the ARM7TDMI (ARMv4T), follows `BX` between them, and names the console's I/O registers and BIOS calls in pseudocode.
+ZDA opens a flat Game Boy Advance cartridge image (`.gba`, up to 32 MiB) like any other executable: no options, no load address. It finds functions in both instruction sets of the ARM7TDMI (ARMv4T), follows `BX` between them, and names the console's I/O registers and BIOS calls in pseudocode.
 
 It was tested on ROMs built for the purpose from the sources in `tests/fixtures/gba`, not on commercial games.
 
 ## Use
 
 ```sh
-zword inspect game.gba                     # header, save type, memory map
-zword decompile game.gba 0x80002e4         # one function
-zword callers game.gba 0x80002e4
-zword sweep-export game.gba --output game.tsv
+zda inspect game.gba                     # header, save type, memory map
+zda decompile game.gba 0x80002e4         # one function
+zda callers game.gba 0x80002e4
+zda sweep-export game.gba --output game.tsv
 ```
 
 Over MCP, `import_artifact` returns the ROM's `binary_id`; `decompile`, `find_function`, `find_string`, `search_bytes`, `xrefs`, `callers` and the sweep tools take it. A ROM has no symbol table, so `symbols` answers `unsupported`.
@@ -18,8 +19,8 @@ Over MCP, `import_artifact` returns the ROM's `binary_id`; `decompile`, `find_fu
 When the program copies code to work RAM and runs it there, say so:
 
 ```sh
-zword firmware select game.gba --map 0x8012340:0x3000000:0x1a0
-zword firmware select game.gba --map 0x8012340:0x3000000:0x1a0 --entry 0x3000040 --entry 0x8004001
+zda firmware select game.gba --map 0x8012340:0x3000000:0x1a0
+zda firmware select game.gba --map 0x8012340:0x3000000:0x1a0 --entry 0x3000040 --entry 0x8004001
 ```
 
 The result's `binary_id` is a view of the ROM that also holds those bytes at their run address. Over MCP: `apple_firmware` with `operation: "select"`, `map` and `entry` lists.
@@ -37,21 +38,21 @@ For one function, `decompile game.gba 0x8004001 --assume-entry` works without a 
 
 ### Multiboot programs
 
-A multiboot program has the header of a cartridge but is linked for 0x02000000. Nothing in the header says so. Zword warns (`load_address_warning`, in `inspect` and in every answer about the image) when an image of at most 256 KiB holds addresses of its own functions at 0x02000000 and no address of anything in it at 0x08000000. Map it where it runs:
+A multiboot program has the header of a cartridge but is linked for 0x02000000. Nothing in the header says so. ZDA warns (`load_address_warning`, in `inspect` and in every answer about the image) when an image of at most 256 KiB holds addresses of its own functions at 0x02000000 and no address of anything in it at 0x08000000. Map it where it runs:
 
 ```sh
-zword firmware select demo.gba --base 0x2000000
+zda firmware select demo.gba --base 0x2000000
 ```
 
 The entry is then 0x020000c0, the word behind the cartridge header where the BIOS enters a program it received over the link cable, if an ARM branch stands there. The first word, which the BIOS overwrites, is listed as a second entry. A program sent over the GameCube cable (JOYBUS) is entered at 0x020000e0: name it with `--entry 0x20000e0:arm`.
 
-The program may write any of its own memory there. Zword then reads only literal pool words as constants, and only in functions that do not write them.
+The program may write any of its own memory there. ZDA then reads only literal pool words as constants, and only in functions that do not write them.
 
 ## What is taken for a ROM
 
 A `.gba` file has no container and no magic number. The file name is never used. In every case the first word must be an unconditional ARM branch to an instruction of the file past the 192-byte header. Beyond that one of these must hold:
 
-- the boot logo is the one the BIOS checks (compared by checksum; Zword does not contain the logo). A wrong header checksum or fixed byte is then accepted;
+- the boot logo is the one the BIOS checks (compared by checksum; ZDA does not contain the logo). A wrong header checksum or fixed byte is then accepted;
 - the logo is blank or different, as in many homebrew images, and the fixed byte is 0x96, the header checksum is right, the unit code is 0, and the title, game code and maker code are printable ASCII or zero.
 
 `inspect` reports which rule applied (`recognized_by`), each header check, and `boots_on_hardware`. Any other file needs `--arch gba`.

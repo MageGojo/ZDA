@@ -1,9 +1,10 @@
+// Modified by APIzero for ZDA. See NOTICE.
 //! dyld shared cache support on synthetic caches written from Apple's
 //! published layouts (see `tests/dyld_builder`). Expected values are the
-//! builder's layout constants and hand-encoded pointers, never zword output.
+//! builder's layout constants and hand-encoded pointers, never zda output.
 //!
 //! No real dyld shared cache is available to this test suite; these caches
-//! exercise every slide info version zword decodes on full images (v1
+//! exercise every slide info version zda decodes on full images (v1
 //! legacy, v2, v3, v5; v4 and the v1 32-bit case at the slide-info level),
 //! cache-local symbols in the main file and in a `.symbols` file, export
 //! tries with re-exports and stub-and-resolver entries, split subcaches with
@@ -24,7 +25,7 @@ use std::{
 
 use dyld_builder::*;
 use serde_json::Value;
-use zword::{
+use zda::{
     dyld_cli::{self, DyldAction, DyldQuery},
     dyld_code, dyld_objc, dyld_query,
     dyld_reader::DyldFiles,
@@ -34,7 +35,7 @@ use zword::{
 
 fn scratch(name: &str) -> PathBuf {
     let dir = std::env::temp_dir().join(format!(
-        "zword-dyld-{name}-{}-{:?}",
+        "zda-dyld-{name}-{}-{:?}",
         std::process::id(),
         std::thread::current().id()
     ));
@@ -592,14 +593,14 @@ fn selection_pins_only_selected_backing_and_reports_omitted_cache_files() {
     assert_eq!(selected["imported_bytes"], selected_bytes);
     assert!(selected["warnings"].to_string().contains("not pinned"));
     let id = selected["binary_id"].as_str().unwrap();
-    let found = zword(&store, &["find-function", id, "_bar"]);
+    let found = zda(&store, &["find-function", id, "_bar"]);
     assert_eq!(found["matches"][0]["address"], hex(BAR));
 }
 
 /// The names of `FooClass` in a view of image 1: the class and its methods as
 /// `metadata` answers them, and the functions that carry the names.
 fn assert_shared_names(store: &Path, id: &str, name: &str) {
-    let class = zword(
+    let class = zda(
         store,
         &["metadata", id, "--kind", "class", "--name", "FooClass"],
     );
@@ -617,7 +618,7 @@ fn assert_shared_names(store: &Path, id: &str, name: &str) {
     assert_eq!(superclass["kind"], "other_image", "{name}: {class}");
     assert_eq!(superclass["address"], hex(SUPERCLASS));
     assert_eq!(superclass["name"], "BaseClass");
-    let protocol = zword(
+    let protocol = zda(
         store,
         &["metadata", id, "--kind", "protocol", "--name", "Drawable"],
     );
@@ -627,7 +628,7 @@ fn assert_shared_names(store: &Path, id: &str, name: &str) {
         ("-[FooClass doThing]", METHOD),
         ("+[FooClass init]", META_METHOD),
     ] {
-        let found = zword(store, &["find-function", id, function]);
+        let found = zda(store, &["find-function", id, function]);
         assert_eq!(
             found["matches"][0]["address"],
             hex(address),
@@ -690,11 +691,11 @@ fn a_limit_keeps_out_the_shared_strings_and_not_the_image() {
         "{selected}"
     );
     let id = selected["binary_id"].as_str().unwrap();
-    let classes = zword(&store, &["metadata", id, "--kind", "classes"]);
+    let classes = zda(&store, &["metadata", id, "--kind", "classes"]);
     assert_eq!(classes["classes"][0]["address"], hex(CLASS), "{classes}");
     assert_eq!(classes["classes"][0]["name"], Value::Null, "{classes}");
     assert_eq!(classes["classes"][0]["status"], "partial", "{classes}");
-    let found = zword(&store, &["find-function", id, "_bar"]);
+    let found = zda(&store, &["find-function", id, "_bar"]);
     assert_eq!(found["matches"][0]["address"], hex(BAR));
     let _ = std::fs::remove_dir_all(path.parent().unwrap());
 }
@@ -734,7 +735,7 @@ fn a_names_file_above_a_limit_never_fails_the_selection() {
     let assert_unnamed = |store: &Path, selected: &Value| {
         assert_eq!(selected["status"], "partial", "{selected}");
         let id = selected["binary_id"].as_str().unwrap();
-        let classes = zword(store, &["metadata", id, "--kind", "classes"]);
+        let classes = zda(store, &["metadata", id, "--kind", "classes"]);
         assert_eq!(classes["classes"][0]["address"], hex(CLASS), "{classes}");
         assert_eq!(classes["classes"][0]["name"], Value::Null, "{classes}");
     };
@@ -806,10 +807,10 @@ fn damaged_shared_names_leave_the_rest_of_the_class() {
         );
         let files = DyldFiles::open(&path).unwrap();
         let layout = files.layout(1).unwrap();
-        let read = zword::dyld_meta::read(&files, &layout).unwrap();
+        let read = zda::dyld_meta::read(&files, &layout).unwrap();
         let class = &read.objc.classes[0];
         assert_eq!(class.address, CLASS, "{name}");
-        assert_ne!(class.status, zword::macho_meta::MetaStatus::Complete);
+        assert_ne!(class.status, zda::macho_meta::MetaStatus::Complete);
         assert_eq!(!class.methods.instance.is_empty(), has_methods, "{name}");
         // The metaclass has a list of its own in the image.
         assert_eq!(class.methods.class[0].selector, "init", "{name}");
@@ -832,7 +833,7 @@ fn warm_selection_does_not_reuse_a_same_size_modified_stored_cache() {
     let store = main.parent().unwrap().join("store");
     let selected = dyld_cli::select(&store, &main, &copy_query("libfoo"), u64::MAX).unwrap();
     let cache_id = selected["cache_binary_id"].as_str().unwrap();
-    let pinned = zword::store::open_snapshot(&store, cache_id).unwrap();
+    let pinned = zda::store::open_snapshot(&store, cache_id).unwrap();
     let original = std::fs::read(&pinned).unwrap();
     let mut bytes = original.clone();
     let length = bytes.len();
@@ -868,7 +869,7 @@ fn warm_selection_does_not_reuse_a_same_size_modified_stored_cache() {
         assert_eq!(repaired["binary_id"], selected["binary_id"]);
         assert_eq!(repaired["cache_binary_id"], cache_id);
         assert_eq!(repaired["imported"], 1);
-        let verified = zword::store::open_snapshot(&store, cache_id).unwrap();
+        let verified = zda::store::open_snapshot(&store, cache_id).unwrap();
         assert_ne!(verified, pinned);
         assert_eq!(std::fs::read(verified).unwrap(), original);
         assert_eq!(std::fs::read(pinned).unwrap()[length - 1], 0x5a);
@@ -938,9 +939,9 @@ fn admitted_cache_reports_a_directory_sidecar_as_partial() {
     let sidecar = imports.join("dyld_shared_cache_test.01");
     std::fs::remove_file(&sidecar).unwrap();
     std::fs::create_dir(&sidecar).unwrap();
-    let anchor = zword::store::ImportRootAnchor::new(&imports.canonicalize().unwrap()).unwrap();
+    let anchor = zda::store::ImportRootAnchor::new(&imports.canonicalize().unwrap()).unwrap();
     let family = DyldFiles::open_with_import_root_anchor(&main, &anchor).unwrap();
-    assert_eq!(family.status, zword::dyld_cache::DyldCacheStatus::Partial);
+    assert_eq!(family.status, zda::dyld_cache::DyldCacheStatus::Partial);
     assert_eq!(family.subcache_paths().len(), 1);
     assert!(
         family
@@ -960,7 +961,7 @@ fn admitted_cache_reports_a_directory_sidecar_as_partial() {
             &store,
         )
         .unwrap();
-        assert_eq!(family.status, zword::dyld_cache::DyldCacheStatus::Partial);
+        assert_eq!(family.status, zda::dyld_cache::DyldCacheStatus::Partial);
         assert!(
             family
                 .issues
@@ -1010,7 +1011,7 @@ fn missing_image_selector_explains_where_to_find_indexes() {
         .to_string();
     assert!(message.contains("Symbols requires image"));
     assert!(message.contains("index from dyld_cache action images"));
-    assert!(message.contains("zword dyld-cache <cache> images"));
+    assert!(message.contains("zda dyld-cache <cache> images"));
 }
 
 #[test]
@@ -1176,8 +1177,8 @@ fn agent_queries_find_callers_callees_strings_and_objc() {
     }
 }
 
-fn zword(store: &Path, arguments: &[&str]) -> Value {
-    let output = Command::new(env!("CARGO_BIN_EXE_zword"))
+fn zda(store: &Path, arguments: &[&str]) -> Value {
+    let output = Command::new(env!("CARGO_BIN_EXE_zda"))
         .args(arguments)
         .arg("--store")
         .arg(store)
@@ -1204,7 +1205,7 @@ fn a_selected_cache_image_decompiles_and_sweeps_with_cache_names() {
         let path = write(&spec, name);
         let store = path.parent().unwrap().join("store");
         let cache = path.to_str().unwrap();
-        let selected = zword(
+        let selected = zda(
             &store,
             &["dyld-cache", cache, "select", "--image", "libfoo", "--copy"],
         );
@@ -1234,7 +1235,7 @@ fn a_selected_cache_image_decompiles_and_sweeps_with_cache_names() {
         assert_eq!(selected["imported"], cache_files.len(), "{selected}");
         assert_eq!(selected["imported_bytes"], bytes, "{selected}");
         // What `info` announced before anything was copied.
-        let info = zword(
+        let info = zda(
             &path.parent().unwrap().join("unused-store"),
             &["dyld-cache", cache, "info"],
         );
@@ -1244,7 +1245,7 @@ fn a_selected_cache_image_decompiles_and_sweeps_with_cache_names() {
             "{info}"
         );
         // Selecting again reuses the stored files and the same view.
-        let again = zword(
+        let again = zda(
             &store,
             &["dyld-cache", cache, "select", "--image", IMAGE1, "--copy"],
         );
@@ -1253,9 +1254,9 @@ fn a_selected_cache_image_decompiles_and_sweeps_with_cache_names() {
         assert_eq!(again["imported_bytes"], 0);
         assert_eq!(again["cache_bytes"], bytes);
 
-        let found = zword(&store, &["find-function", &id, "_bar"]);
+        let found = zda(&store, &["find-function", &id, "_bar"]);
         assert_eq!(found["matches"][0]["address"], hex(BAR), "{name}: {found}");
-        let decompiled = zword(&store, &["decompile", &id, "_foo"]);
+        let decompiled = zda(&store, &["decompile", &id, "_foo"]);
         let text = decompiled["pseudocode"]
             .as_str()
             .unwrap_or_default()
@@ -1267,11 +1268,11 @@ fn a_selected_cache_image_decompiles_and_sweeps_with_cache_names() {
             );
         }
         // One call from the cache path selects the image itself.
-        let direct = zword(&store, &["decompile", cache, "--image", "libfoo", "_bar"]);
+        let direct = zda(&store, &["decompile", cache, "--image", "libfoo", "_bar"]);
         assert_eq!(direct["dyld_image"]["binary_id"], id.as_str());
         // Without an image, the answer names the argument that selects one
         // in the same call, and the tools that list and pin images.
-        let output = Command::new(env!("CARGO_BIN_EXE_zword"))
+        let output = Command::new(env!("CARGO_BIN_EXE_zda"))
             .args(["find-function", cache, "_bar", "--store"])
             .arg(&store)
             .output()
@@ -1287,11 +1288,11 @@ fn a_selected_cache_image_decompiles_and_sweeps_with_cache_names() {
         ] {
             assert!(message.contains(hint), "{name}: {hint} missing: {plain}");
         }
-        let callers = zword(&store, &["callers", &id, "_bar"]);
+        let callers = zda(&store, &["callers", &id, "_bar"]);
         assert_eq!(callers["callers"][0]["name"], "_foo", "{name}: {callers}");
         // ObjC metadata parses over slid cache memory, with the selector
         // read from the cache's direct selector base.
-        let class = zword(
+        let class = zda(
             &store,
             &["metadata", &id, "--kind", "class", "--name", "FooClass"],
         );
@@ -1303,7 +1304,7 @@ fn a_selected_cache_image_decompiles_and_sweeps_with_cache_names() {
         assert_eq!(class["methods"][0]["imp"], hex(METHOD));
         assert_eq!(class["class"]["metaclass"], hex(METACLASS));
         // The stub's pointer slot is an import named from the other image.
-        let found = zword(&store, &["find-function", &id, "_read"]);
+        let found = zda(&store, &["find-function", &id, "_read"]);
         let import = found["matches"]
             .as_array()
             .unwrap()
@@ -1312,7 +1313,7 @@ fn a_selected_cache_image_decompiles_and_sweeps_with_cache_names() {
             .unwrap_or_else(|| panic!("{name}: {found}"));
         assert_eq!(import["address"], hex(GOT));
         assert_eq!(import["library"], IMAGE0);
-        let callers = zword(&store, &["callers", &id, "_read"]);
+        let callers = zda(&store, &["callers", &id, "_read"]);
         assert_eq!(callers["callers"][0]["name"], "_foo", "{name}: {callers}");
         let site = if spec.arch == Arch::X86_64 {
             FOO + 4
@@ -1322,16 +1323,16 @@ fn a_selected_cache_image_decompiles_and_sweeps_with_cache_names() {
         assert_eq!(callers["callers"][0]["call_sites"][0], hex(site));
 
         // A whole-image sweep finishes and a repeat resumes from the record.
-        let prepared = zword(&store, &["sweep-prepare", &id]);
+        let prepared = zda(&store, &["sweep-prepare", &id]);
         let sweep = prepared["sweep_id"].as_str().unwrap().to_owned();
-        let run = zword(
+        let run = zda(
             &store,
             &["sweep-run", &id, &sweep, "--all", "--workers", "1"],
         );
         assert!(run.to_string().contains("complete"), "{name}: {run}");
-        let progress = zword(&store, &["sweep-progress", &id, &sweep]);
+        let progress = zda(&store, &["sweep-progress", &id, &sweep]);
         assert_eq!(progress["pending"], 0, "{name}: {progress}");
-        let again = zword(
+        let again = zda(
             &store,
             &["sweep-run", &id, &sweep, "--all", "--workers", "1"],
         );
@@ -1340,15 +1341,15 @@ fn a_selected_cache_image_decompiles_and_sweeps_with_cache_names() {
 }
 
 /// Write synthetic caches for manual and memory-scaling runs:
-/// `ZWORD_DYLD_OUT=<dir> [ZWORD_DYLD_PADDING=<bytes>] cargo test --test
+/// `ZDA_DYLD_OUT=<dir> [ZDA_DYLD_PADDING=<bytes>] cargo test --test
 /// dyld_cache_support write_caches -- --ignored`.
 #[test]
 #[ignore = "writes caches for manual measurement"]
 fn write_caches() {
-    let Ok(out) = std::env::var("ZWORD_DYLD_OUT") else {
+    let Ok(out) = std::env::var("ZDA_DYLD_OUT") else {
         return;
     };
-    let padding = std::env::var("ZWORD_DYLD_PADDING")
+    let padding = std::env::var("ZDA_DYLD_PADDING")
         .ok()
         .and_then(|value| value.parse().ok())
         .unwrap_or(0);
@@ -1370,7 +1371,7 @@ fn slide_decoders_agree_with_the_inspection_decoder() {
         let built = build(&spec);
         let holder = if spec.split { ".01" } else { "" };
         let file = built.file(holder);
-        let inspection = zword::dyld_cache::inspect(
+        let inspection = zda::dyld_cache::inspect(
             &write(&spec, &format!("{name}-x"))
                 .with_file_name(format!("dyld_shared_cache_test{holder}")),
             0,
@@ -1390,7 +1391,7 @@ fn slide_decoders_agree_with_the_inspection_decoder() {
             bytes.copy_from_slice(&file[at..at + bytes.len()]);
             Ok(())
         };
-        let (fixups, problems) = zword::dyld_cache::decode_slide_pages(
+        let (fixups, problems) = zda::dyld_cache::decode_slide_pages(
             slide,
             mapping.mapping.address,
             0..64,
@@ -1436,11 +1437,11 @@ fn companions_with_wrong_identity_are_not_used_and_tries_with_cycles_end() {
             "{wrong}: {:?}",
             files.issues
         );
-        assert_ne!(files.status, zword::dyld_cache::DyldCacheStatus::Complete);
+        assert_ne!(files.status, zda::dyld_cache::DyldCacheStatus::Complete);
     }
     // A node that is its own child: the walk reports it once and ends.
     let trie = [0, 1, b'a', 0, 5, 0, 1, b'b', 0, 5];
-    let walk = zword::dyld_symbols::walk_export_trie(&trie, 0, &[], 16);
+    let walk = zda::dyld_symbols::walk_export_trie(&trie, 0, &[], 16);
     assert!(!walk.complete);
     assert!(
         walk.issues
@@ -1449,7 +1450,7 @@ fn companions_with_wrong_identity_are_not_used_and_tries_with_cycles_end() {
     );
     // A child count larger than the bytes: truncated, not a long loop.
     let trie = [0, 255, b'a', 0];
-    let walk = zword::dyld_symbols::walk_export_trie(&trie, 0, &[], 16);
+    let walk = zda::dyld_symbols::walk_export_trie(&trie, 0, &[], 16);
     assert!(!walk.complete);
     // The export limit is explicit.
     let many = export_trie(&[
@@ -1457,10 +1458,10 @@ fn companions_with_wrong_identity_are_not_used_and_tries_with_cycles_end() {
         ("_b", regular_export(2)),
         ("_c", regular_export(3)),
     ]);
-    let walk = zword::dyld_symbols::walk_export_trie(&many, 0x1000, &[], 2);
+    let walk = zda::dyld_symbols::walk_export_trie(&many, 0x1000, &[], 2);
     assert_eq!(walk.exports.len(), 2);
     assert!(!walk.complete);
-    let walk = zword::dyld_symbols::walk_export_trie(&many, 0x1000, &[], 16);
+    let walk = zda::dyld_symbols::walk_export_trie(&many, 0x1000, &[], 16);
     assert!(walk.complete);
     let addresses: Vec<_> = walk
         .exports
@@ -1486,9 +1487,9 @@ fn the_mcp_dyld_cache_tool_answers_and_selects() {
     let spec = Spec::new(Arch::Arm64e, Slide::V3);
     let path = write(&spec, "mcp");
     let root = path.parent().unwrap().to_owned();
-    let mut child = Command::new(env!("CARGO_BIN_EXE_zword-mcp"))
+    let mut child = Command::new(env!("CARGO_BIN_EXE_zda-mcp"))
         .args(
-            std::env::var("ZWORD_TEST_MCP_ARGS")
+            std::env::var("ZDA_TEST_MCP_ARGS")
                 .unwrap_or_default()
                 .split_whitespace(),
         )
@@ -1677,7 +1678,7 @@ fn cache_aware_view_descriptors_are_validated() {
         }
         let path = dir.join("view");
         std::fs::write(&path, bytes).unwrap();
-        zword::dyld_view::read(&path)
+        zda::dyld_view::read(&path)
     };
     let (b, c, d) = (id('b'), id('c'), id('d'));
     let view = descriptor(1, Some(&d), &[&b, &c]).unwrap().unwrap();
@@ -1703,13 +1704,13 @@ fn legacy_v1_dyld_view_reopens_its_pinned_bytes() {
     let spec = Spec::new(Arch::Arm64, Slide::V2);
     let main = write(&spec, "legacy-v1-reopen");
     let store = main.parent().unwrap().join("store");
-    let parent = zword::store::snapshot_input(&main, &store, u64::MAX).unwrap();
+    let parent = zda::store::snapshot_input(&main, &store, u64::MAX).unwrap();
     let (snapshot, view, _) =
-        zword::dyld_view::select(&store, &parent.path, &parent.binary_id, 1, &[]).unwrap();
+        zda::dyld_view::select(&store, &parent.path, &parent.binary_id, 1, &[]).unwrap();
     assert!(!view.cache_aware);
-    let stored = zword::store::open_snapshot(&store, &snapshot.binary_id).unwrap();
+    let stored = zda::store::open_snapshot(&store, &snapshot.binary_id).unwrap();
     assert!(std::fs::read(&stored).unwrap().starts_with(b"ZWDYV001"));
-    let output = zword(
+    let output = zda(
         &store,
         &[
             "instructions-at",
@@ -1740,12 +1741,12 @@ fn a_remembered_dyld_view_is_verified_again_when_a_pinned_file_changes() {
     let selected = dyld_cli::select(&store, &main, &copy_query("libfoo"), u64::MAX).unwrap();
     let view_id = selected["binary_id"].as_str().unwrap();
     let cache_id = selected["cache_binary_id"].as_str().unwrap();
-    let descriptor = zword::store::open_snapshot(&store, view_id).unwrap();
-    let resolve = || zword::native_view::ImageSource::resolve_in_store(&store, &descriptor);
+    let descriptor = zda::store::open_snapshot(&store, view_id).unwrap();
+    let resolve = || zda::native_view::ImageSource::resolve_in_store(&store, &descriptor);
     // Verified once, then answered from the memo.
     assert!(resolve().is_ok());
     assert!(resolve().is_ok());
-    let pinned = zword::store::open_snapshot(&store, cache_id).unwrap();
+    let pinned = zda::store::open_snapshot(&store, cache_id).unwrap();
     #[cfg(unix)]
     {
         use std::os::unix::fs::PermissionsExt;
@@ -1772,7 +1773,7 @@ fn a_remembered_dyld_view_is_verified_again_when_a_pinned_file_changes() {
 /// was moved to another image. A protected local range is different.
 #[test]
 fn dyld_outside_reads_cannot_restore_protected_runtime_records() {
-    use zword::macho_meta::MetaStatus;
+    use zda::macho_meta::MetaStatus;
     for (name, at, cryptid) in [
         ("plain", CLASS + 3, 0_u32),
         ("record", CLASS + 3, 1),
@@ -1800,7 +1801,7 @@ fn dyld_outside_reads_cannot_restore_protected_runtime_records() {
         {
             let files = DyldFiles::open(&path).unwrap();
             let layout = files.layout(1).unwrap();
-            let read = zword::dyld_meta::read(&files, &layout).unwrap();
+            let read = zda::dyld_meta::read(&files, &layout).unwrap();
             let direct = dyld_objc::class_names(&files, &layout, 8).unwrap();
             assert_eq!(direct.len(), 1);
             assert_eq!(read.objc.classes.len(), 1);
@@ -1879,7 +1880,7 @@ fn selector_reads_stop_at_protected_intervals_without_discarding_clear_strings()
     {
         let files = DyldFiles::open(&path).unwrap();
         let mut layout = (*files.layout(1).unwrap()).clone();
-        let one = |layout: &zword::dyld_macho::ImageLayout| {
+        let one = |layout: &zda::dyld_macho::ImageLayout| {
             dyld_objc::selector_references(&files, layout, 0, 1)
         };
         layout.protected_ranges.push(SEL_INIT..SEL_INIT + 1);

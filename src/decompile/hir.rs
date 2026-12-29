@@ -1,3 +1,4 @@
+// Modified by APIzero for ZDA. See NOTICE.
 //! High-level IR of the native decompiler pipeline.
 //!
 //! A function is a control-flow graph of blocks over one value arena in

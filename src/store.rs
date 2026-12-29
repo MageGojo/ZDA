@@ -1,3 +1,4 @@
+// Modified by APIzero for ZDA. See NOTICE.
 use std::{
     fs::{self, File},
     io::{BufReader, BufWriter, ErrorKind, Read, Seek, SeekFrom, Write},
@@ -1631,7 +1632,7 @@ impl ImportRootAnchor {
         mut at_step: F,
     ) -> Result<(PathBuf, File)> {
         // The store is compared by its open directory, which needs an
-        // absolute path: a relative one (the CLI's default `.zword`) is
+        // absolute path: a relative one (the CLI's default `.zda`) is
         // resolved against the working directory first. macOS checks the
         // spelling it was given, then canonicalizes it itself.
         #[cfg(not(target_os = "macos"))]
@@ -1948,9 +1949,9 @@ pub fn transient_input_under_root(
 /// stop at a fixed count and share the file offset of the descriptor.
 pub struct PinnedInput {
     path: PathBuf,
-    #[cfg(any(zword_linux, zword_android, target_os = "macos"))]
+    #[cfg(any(zda_linux, zda_android, target_os = "macos"))]
     _file: File,
-    #[cfg(not(any(zword_linux, zword_android, target_os = "macos")))]
+    #[cfg(not(any(zda_linux, zda_android, target_os = "macos")))]
     _captured: TransientInput,
 }
 
@@ -1972,18 +1973,18 @@ pub fn pin_input_under_root(
 
 pub fn pin_input_from_file(file: File, store_root: &Path, max_bytes: u64) -> Result<PinnedInput> {
     validate_bounded_input(&file, max_bytes)?;
-    #[cfg(any(zword_linux, zword_android, target_os = "macos"))]
+    #[cfg(any(zda_linux, zda_android, target_os = "macos"))]
     {
         use std::os::fd::AsRawFd;
 
-        #[cfg(any(zword_linux, zword_android))]
+        #[cfg(any(zda_linux, zda_android))]
         let path = PathBuf::from(format!("/proc/self/fd/{}", file.as_raw_fd()));
         #[cfg(target_os = "macos")]
         let path = PathBuf::from(format!("/dev/fd/{}", file.as_raw_fd()));
         let _ = store_root;
         Ok(PinnedInput { path, _file: file })
     }
-    #[cfg(not(any(zword_linux, zword_android, target_os = "macos")))]
+    #[cfg(not(any(zda_linux, zda_android, target_os = "macos")))]
     {
         let captured = transient_input_from_file(file, store_root, max_bytes)?;
         Ok(PinnedInput {
@@ -3099,7 +3100,7 @@ fn rename_new(_staged: &Path, _path: &Path) -> std::io::Result<()> {
     Err(ErrorKind::Unsupported.into())
 }
 
-#[cfg(zword_analyzer)]
+#[cfg(zda_analyzer)]
 /// Whether an entry of a directory is a regular file. Some containers turn a
 /// hard link into a symbolic one behind the program's back (PRoot's
 /// `--link2symlink`): the listing then calls a published file a symbolic
@@ -3110,7 +3111,7 @@ pub(crate) fn entry_is_file(entry: &fs::DirEntry) -> std::io::Result<bool> {
     listed_is_file(kind.is_file(), kind.is_symlink(), &entry.path())
 }
 
-#[cfg(zword_analyzer)]
+#[cfg(zda_analyzer)]
 fn listed_is_file(file: bool, symlink: bool, path: &Path) -> std::io::Result<bool> {
     if cfg!(windows) || !symlink {
         return Ok(file);
@@ -3129,7 +3130,7 @@ pub(crate) fn is_redirect(metadata: &fs::Metadata) -> bool {
     metadata.file_type().is_symlink()
 }
 
-#[cfg(zword_analyzer)]
+#[cfg(zda_analyzer)]
 #[cfg(test)]
 thread_local! {
     /// The directories whose sync was requested on this thread while a test
@@ -3143,7 +3144,7 @@ thread_local! {
         const { std::cell::RefCell::new(None) };
 }
 
-#[cfg(zword_analyzer)]
+#[cfg(zda_analyzer)]
 #[cfg(test)]
 fn injected_directory_sync_failure(path: &Path) -> Result<()> {
     FAILING_DIRECTORY_SYNCS.with(|failing| match failing.borrow_mut().as_mut() {
@@ -3156,7 +3157,7 @@ fn injected_directory_sync_failure(path: &Path) -> Result<()> {
     })
 }
 
-#[cfg(zword_analyzer)]
+#[cfg(zda_analyzer)]
 #[cfg(test)]
 fn record_directory_sync(path: &Path) {
     SYNCED_DIRECTORIES.with(|recorded| {
@@ -3166,7 +3167,7 @@ fn record_directory_sync(path: &Path) {
     });
 }
 
-#[cfg(zword_analyzer)]
+#[cfg(zda_analyzer)]
 pub(crate) fn sync_directory(path: &Path) -> Result<()> {
     if may_skip_sync(path) {
         return Ok(());
@@ -3375,7 +3376,7 @@ pub(crate) fn create_private_directory(path: &Path) -> std::io::Result<()> {
 
 /// [`create_private_directory`] for a directory that may exist, with its
 /// missing parents. On Windows the parents inherit as usual: only the
-/// directory named is Zword's own.
+/// directory named is ZDA's own.
 pub(crate) fn create_private_directory_all(path: &Path) -> std::io::Result<()> {
     #[cfg(windows)]
     {
@@ -6384,7 +6385,7 @@ pub fn import_names_note(
 
 #[cfg(feature = "native")]
 pub(crate) const IMPORT_NAMES_UNKNOWN: &str = "the store holds no input for this binary, so \
-     Zword cannot tell whether this graph was made before releases read the imports of images \
+     ZDA cannot tell whether this graph was made before releases read the imports of images \
      with more than 8,192 import slots: an unresolved call may be a call of an import. Import \
      the binary again to have it checked";
 
@@ -6905,7 +6906,7 @@ pub fn saved_function_count(root: &Path, binary_id: &str, max: usize) -> Result<
 /// damaged (or that the external decoder of the encoding's instruction
 /// model now spells an instruction differently, which a test of that model
 /// guards); it is reported, never served.
-/// A stored graph an earlier Zword release made, which this build does not
+/// A stored graph an earlier ZDA release made, which this build does not
 /// read.
 ///
 /// A graph's artifact ID is the digest of its manifest, which names the
@@ -6927,7 +6928,7 @@ impl std::fmt::Display for ArtifactFromOtherVersion {
     fn fmt(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         write!(
             formatter,
-            "the graph {} at 0x{:x} was made by an older Zword version ({}) than this one \
+            "the graph {} at 0x{:x} was made by an older ZDA version ({}) than this one \
              ({}), which does not read it; analyze the function again (`decompile`, \
              `analyze` or a new sweep) for a graph of this version. The stored graph is left \
              as it is",
@@ -7879,7 +7880,7 @@ mod tests {
     #[test]
     fn persists_pages_and_preserves_complete_analysis() -> Result<()> {
         let root = std::env::temp_dir().join(format!(
-            "zword-store-test-{}-{}",
+            "zda-store-test-{}-{}",
             std::process::id(),
             SystemTime::now().duration_since(UNIX_EPOCH)?.as_nanos()
         ));
@@ -8094,7 +8095,7 @@ mod tests {
 
     #[test]
     fn packed_graph_preserves_legacy_records_and_verifies_paged_blocks() -> Result<()> {
-        let root = std::env::temp_dir().join(format!("zword-graph-layout-{}", unique_suffix()?));
+        let root = std::env::temp_dir().join(format!("zda-graph-layout-{}", unique_suffix()?));
         let binary_id = "a".repeat(64);
         let address = 0x1000;
         let graph = FunctionGraph {
@@ -8274,7 +8275,7 @@ mod tests {
         let root = trust::tests::scratch("snapshot-id");
         #[cfg(not(windows))]
         let root = std::env::temp_dir().join(format!(
-            "zword-snapshot-test-{}-{}",
+            "zda-snapshot-test-{}-{}",
             std::process::id(),
             SystemTime::now().duration_since(UNIX_EPOCH)?.as_nanos()
         ));
@@ -8320,7 +8321,7 @@ mod tests {
             private_file_options().open(path)?.write_all(bytes)?;
             Ok(())
         };
-        let root = std::env::temp_dir().join(format!("zword-child-{}", unique_suffix()?));
+        let root = std::env::temp_dir().join(format!("zda-child-{}", unique_suffix()?));
         let bytes = b"completed materialized child";
         let id = format!("{:x}", Sha256::digest(bytes));
         let dir = object_directory(&root, &id, true)?;
@@ -8383,7 +8384,7 @@ mod tests {
     fn materialization_rejects_redirected_store_components_and_children() -> Result<()> {
         use std::os::unix::fs::symlink;
 
-        let root = std::env::temp_dir().join(format!("zword-child-links-{}", unique_suffix()?));
+        let root = std::env::temp_dir().join(format!("zda-child-links-{}", unique_suffix()?));
         let outside = root.join("outside");
         private_directory_builder(true).create(&outside)?;
         symlink(&outside, root.join("staging"))?;
@@ -8422,7 +8423,7 @@ mod tests {
         use std::sync::{Arc, Barrier};
 
         let root = std::env::temp_dir().join(format!(
-            "zword-concurrent-store-{}-{}",
+            "zda-concurrent-store-{}-{}",
             std::process::id(),
             SystemTime::now().duration_since(UNIX_EPOCH)?.as_nanos()
         ));
@@ -8558,7 +8559,7 @@ mod tests {
 
     /// An earlier encoder can have stored the same graph in other bytes. In
     /// a store others may have written, the graph is then stored once more,
-    /// and from then on that copy is found. In its own store Zword uses what
+    /// and from then on that copy is found. In its own store ZDA uses what
     /// is there.
     #[test]
     fn a_graph_stored_in_another_encoding_is_stored_again_once() -> Result<()> {
@@ -8747,7 +8748,7 @@ mod tests {
         assert!(
             error
                 .to_string()
-                .contains("made by an older Zword version (0.0.9) than this one (0.1.0)"),
+                .contains("made by an older ZDA version (0.0.9) than this one (0.1.0)"),
             "{error:#}"
         );
         assert_eq!(
@@ -10191,14 +10192,14 @@ mod tests {
     /// Time of the compact graph encoding over every graph of a swept store:
     /// what a sweep adds per graph (encode, the verifying decode and
     /// comparison) next to the JSON encoding it already does, and what a
-    /// fresh read of one graph costs. Run with `ZWORD_GRAPH_BENCH=<store>,
+    /// fresh read of one graph costs. Run with `ZDA_GRAPH_BENCH=<store>,
     /// <binary id> cargo test --release --lib graph_codec_cost -- --ignored
     /// --nocapture`.
     #[test]
     #[ignore]
     fn graph_codec_cost() -> Result<()> {
         use std::time::{Duration, Instant};
-        let Some(spec) = std::env::var_os("ZWORD_GRAPH_BENCH") else {
+        let Some(spec) = std::env::var_os("ZDA_GRAPH_BENCH") else {
             return Ok(());
         };
         let spec = spec.to_string_lossy().into_owned();
@@ -10336,7 +10337,7 @@ mod tests {
     #[test]
     fn a_graph_with_more_than_1024_call_targets_is_saved_and_paged_bounded() -> Result<()> {
         let root = std::env::temp_dir().join(format!(
-            "zword-store-calls-{}-{}",
+            "zda-store-calls-{}-{}",
             std::process::id(),
             SystemTime::now().duration_since(UNIX_EPOCH)?.as_nanos()
         ));
@@ -11053,7 +11054,7 @@ mod tests {
     fn a_file_import_can_exclude_the_store_inside_the_import_root() -> Result<()> {
         let scratch = trust::tests::scratch("import-excludes-store");
         let imports = scratch.join("imports");
-        let store = imports.join(".zword");
+        let store = imports.join(".zda");
         let objects = store.join("objects");
         fs::create_dir_all(&objects)?;
         #[cfg(unix)]
@@ -11066,7 +11067,7 @@ mod tests {
         fs::write(objects.join("record"), b"stored")?;
         fs::write(imports.join("sample.bin"), b"input")?;
         let imports = imports.canonicalize()?;
-        let store = imports.join(".zword");
+        let store = imports.join(".zda");
         let anchor = ImportRootAnchor::new(&imports)?;
         let inside = store.join("objects").join("record");
         // Before: the plain policy admits it.
@@ -11420,7 +11421,7 @@ mod tests {
         use crate::decompile::profile;
 
         let root = std::env::temp_dir().join(format!(
-            "zword-store-arc-pin-{}-{}",
+            "zda-store-arc-pin-{}-{}",
             std::process::id(),
             SystemTime::now().duration_since(UNIX_EPOCH)?.as_nanos()
         ));

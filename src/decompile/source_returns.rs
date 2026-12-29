@@ -1,3 +1,4 @@
+// Modified by APIzero for ZDA. See NOTICE.
 //! Returns where an unoptimized frame has them (the source-returns layer,
 //! `PassSet::SOURCE_RETURNS`, profile bit 42).
 //!

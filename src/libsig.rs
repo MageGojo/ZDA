@@ -1,3 +1,4 @@
+// Modified by APIzero for ZDA. See NOTICE.
 //! Library function signatures: name the statically linked library code
 //! of a stripped binary from signatures built out of the libraries
 //! themselves.
@@ -16,7 +17,7 @@
 //! signature never replaces a name the image's tables give, and an
 //! annotation wins over it.
 
-#[cfg(zword_commands)]
+#[cfg(zda_commands)]
 pub mod cli;
 pub mod format;
 pub mod generate;
@@ -214,7 +215,7 @@ pub fn build_system_sets(root: &Path) -> Vec<Value> {
 }
 
 pub fn generator() -> String {
-    format!("zword {}", env!("CARGO_PKG_VERSION"))
+    format!("zda {}", env!("CARGO_PKG_VERSION"))
 }
 
 fn image_arch(image: &Image) -> Option<Arch> {
@@ -357,7 +358,7 @@ pub fn apply(session: &Session<'_>, options: &ApplyOptions) -> Result<Value> {
             "binary_id": binary_id,
             "unknown_sets": unknown,
             "set_file_errors": file_errors,
-            "message": "Some requested sets are not in the store or could not be read. zword libsig-build adds sets; omit sets to use every stored set that fits.",
+            "message": "Some requested sets are not in the store or could not be read. zda libsig-build adds sets; omit sets to use every stored set that fits.",
         }));
     }
     if chosen.is_empty() {
@@ -369,7 +370,7 @@ pub fn apply(session: &Session<'_>, options: &ApplyOptions) -> Result<Value> {
             "not_fitting": skipped_sets,
             "generated": generated,
             "damaged_sets": damaged,
-            "message": "No signature set fits this binary. Build sets from the libraries it links with `zword libsig-build --store <store> <library.a>...` (or --system for the libraries installed here), then apply again.",
+            "message": "No signature set fits this binary. Build sets from the libraries it links with `zda libsig-build --store <store> <library.a>...` (or --system for the libraries installed here), then apply again.",
         }));
     }
     let index = match session.function_index()? {
@@ -534,7 +535,7 @@ pub fn matches(session: &Session<'_>, listing: &Listing, full: bool) -> Result<V
         return Ok(json!({
             "status": "not_applied",
             "binary_id": binary_id,
-            "message": "No signatures were applied to this binary. Call apply_signatures (CLI: zword libsig-apply) first.",
+            "message": "No signatures were applied to this binary. Call apply_signatures (CLI: zda libsig-apply) first.",
         }));
     };
     let min = listing.min_confidence.as_deref().map_or(0, rank);

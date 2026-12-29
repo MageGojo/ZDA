@@ -1,3 +1,4 @@
+// Modified by APIzero for ZDA. See NOTICE.
 //! Stored descriptors that pin one dyld cache image for native analysis.
 //!
 //! `ZWDYV001` descriptors pin the main cache, an image index, and companion
@@ -506,7 +507,7 @@ pub(crate) fn source_stamps(
 ) -> Option<Vec<snapshot_verify::Stamp>> {
     // Both lookups and insertions require these stamps. Full verification
     // must bypass even a memo populated before it was requested.
-    if std::env::var_os("ZWORD_FULL_VERIFY").is_some_and(|value| value == "1") {
+    if std::env::var_os("ZDA_FULL_VERIFY").is_some_and(|value| value == "1") {
         return None;
     }
     full_sources(parent, companions, symbols)
@@ -1504,7 +1505,7 @@ fn create_test_directory(path: &Path) {
 #[test]
 fn sparse_parallel_preparation_is_ordered_and_discards_failed_batch() {
     let scratch = std::env::temp_dir().join(format!(
-        "zword-dyld-v3-parallel-{}-{:?}",
+        "zda-dyld-v3-parallel-{}-{:?}",
         std::process::id(),
         std::thread::current().id()
     ));
@@ -1600,7 +1601,7 @@ fn sparse_descriptor_is_canonical_and_keeps_original_source_identities() {
     ];
     let encoded = encode_v3(2677, &sources).unwrap();
     let scratch = std::env::temp_dir().join(format!(
-        "zword-dyld-v3-descriptor-{}-{:?}",
+        "zda-dyld-v3-descriptor-{}-{:?}",
         std::process::id(),
         std::thread::current().id()
     ));
@@ -1635,7 +1636,7 @@ fn sparse_descriptor_rejects_duplicate_or_reordered_source_indices() {
 #[test]
 fn sparse_view_enforces_one_budget_across_all_sources() {
     let root = std::env::temp_dir().join(format!(
-        "zword-dyld-v3-budget-{}-{:?}",
+        "zda-dyld-v3-budget-{}-{:?}",
         std::process::id(),
         std::thread::current().id()
     ));
@@ -1690,7 +1691,7 @@ fn sparse_selection_reopens_synthetic_split_cache_without_original_paths() {
     use test_builder::{Arch, Slide, Spec, T1, build};
 
     let scratch = std::env::temp_dir().join(format!(
-        "zword-dyld-v3-select-{}-{:?}",
+        "zda-dyld-v3-select-{}-{:?}",
         std::process::id(),
         std::thread::current().id()
     ));
@@ -1730,7 +1731,7 @@ fn sparse_selection_captures_the_shared_objective_c_strings() {
     use test_builder::{Arch, META_METHOD, METHOD, Slide, Spec, build};
 
     let scratch = std::env::temp_dir().join(format!(
-        "zword-dyld-v3-names-{}-{:?}",
+        "zda-dyld-v3-names-{}-{:?}",
         std::process::id(),
         std::thread::current().id()
     ));
@@ -1775,13 +1776,13 @@ fn sparse_selection_captures_the_shared_objective_c_strings() {
 }
 
 #[cfg(test)]
-#[cfg(zword_commands)]
+#[cfg(zda_commands)]
 #[test]
 fn sparse_cli_selection_is_explicit_and_leaves_v2_default() {
     use test_builder::{Arch, Slide, Spec, build};
 
     let scratch = std::env::temp_dir().join(format!(
-        "zword-dyld-v3-cli-{}-{:?}",
+        "zda-dyld-v3-cli-{}-{:?}",
         std::process::id(),
         std::thread::current().id()
     ));
@@ -1828,7 +1829,7 @@ fn selected_reader_keeps_inspection_and_import_on_opened_bytes_after_path_swap()
     use test_builder::{Arch, Slide, Spec, build};
 
     let scratch = std::env::temp_dir().join(format!(
-        "zword-dyld-held-fd-{}-{:?}",
+        "zda-dyld-held-fd-{}-{:?}",
         std::process::id(),
         std::thread::current().id()
     ));

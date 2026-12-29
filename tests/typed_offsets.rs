@@ -1,3 +1,4 @@
+// Modified by APIzero for ZDA. See NOTICE.
 //! A step of typed-pointer arithmetic is printed in elements, because C
 //! scales it: a declared `uint32_t *p` at byte offset 4 is `p + 1`, and a
 //! step that is no whole element is taken through `(char*)` (tester report
@@ -28,12 +29,12 @@ fn write_image(scratch: &fixtures::Scratch, name: &str, code: &[u8]) -> String {
 }
 
 fn run(scratch: &fixtures::Scratch, arguments: &[&str]) -> String {
-    let output = Command::new(env!("CARGO_BIN_EXE_zword"))
+    let output = Command::new(env!("CARGO_BIN_EXE_zda"))
         .args(arguments)
         .arg("--store")
         .arg(scratch.0.join("store"))
         .answer()
-        .expect("running zword");
+        .expect("running zda");
     assert!(
         output.status.success(),
         "{arguments:?}: {}",

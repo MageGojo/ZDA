@@ -1,3 +1,4 @@
+// Modified by APIzero for ZDA. See NOTICE.
 //! Match signature sets against the function starts of a binary.
 //!
 //! The lookup key of a signature is its first [`KEY_BYTES`] bytes under its

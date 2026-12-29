@@ -1,4 +1,5 @@
 // theme-lint: 0
+// Modified by APIzero for ZDA. See NOTICE.
 //! One frame of the window: the eframe entry points, the menu bar and
 //! tab strip, side panels, the start screen, dropped files, the QA script
 //! hook and repaint scheduling. The detached windows are in `windows.rs`.
@@ -9,7 +10,7 @@ use crate::pane_layout;
 use crate::rails::Rail;
 use crate::theme::{DARK, fonts, text, tokens, widgets};
 
-impl ZwordApp {
+impl ZdaApp {
     pub(super) fn status_extra(&self) -> status_bar::Extra {
         let Some(tab) = self.tabs.get(self.active) else {
             let store = self
@@ -105,7 +106,7 @@ impl ZwordApp {
             .data_mut(|data| data.get_temp::<egui::TextureHandle>(egui::Id::unique("start_mark")))
             .or_else(|| {
                 let mark = eframe::icon_data::from_png_bytes(include_bytes!(
-                    "../../assets/zword-window.png"
+                    "../../assets/zda-window.png"
                 ))
                 .ok()?;
                 let image = egui::ColorImage::from_rgba_unmultiplied(
@@ -114,7 +115,7 @@ impl ZwordApp {
                 );
                 let handle = ui
                     .ctx()
-                    .load_texture("Zword", image, egui::TextureOptions::LINEAR);
+                    .load_texture("ZDA", image, egui::TextureOptions::LINEAR);
                 ui.ctx().data_mut(|data| {
                     data.insert_temp(egui::Id::unique("start_mark"), handle.clone())
                 });
@@ -124,7 +125,7 @@ impl ZwordApp {
             ui.image((mark.id(), egui::Vec2::splat(80.0)));
         }
         ui.label(
-            RichText::new("Zword")
+            RichText::new("ZDA")
                 .font(fonts::sans_semibold(29.0))
                 .color(DARK.text_strong),
         );
@@ -543,7 +544,7 @@ fn paint_drop_overlay(painter: &egui::Painter, rect: egui::Rect, files: usize) {
     );
 }
 
-impl eframe::App for ZwordApp {
+impl eframe::App for ZdaApp {
     #[cfg(feature = "qa")]
     fn logic(&mut self, ctx: &egui::Context, _frame: &mut eframe::Frame) {
         // A covered window gets no egui pass, and a script's input and
@@ -669,7 +670,7 @@ impl eframe::App for ZwordApp {
     }
 
     /// After the last save: stop every tab's server (see
-    /// [`ZwordApp::exit`]).
+    /// [`ZdaApp::exit`]).
     fn on_exit(&mut self, _gl: Option<&eframe::glow::Context>) {
         self.exit();
     }
@@ -690,7 +691,7 @@ mod tests {
             screenshot: Some("home.png".into()),
             ..Default::default()
         };
-        let mut app = ZwordApp::with_context(&ctx, Settings::default(), options);
+        let mut app = ZdaApp::with_context(&ctx, Settings::default(), options);
         let mut requests = 0;
         for _ in 0..5 {
             let mut output = ctx.run_ui(Default::default(), |ui| app.capture_start(ui.ctx()));

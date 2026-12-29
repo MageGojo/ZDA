@@ -1,3 +1,4 @@
+// Modified by APIzero for ZDA. See NOTICE.
 //! Function starts from the compact unwind index of a Mach-O arm64 image,
 //! on a synthetic image laid out by hand from `<mach-o/loader.h>` and
 //! `<mach-o/compact_unwind_encoding.h>`. Expected values are the values
@@ -8,9 +9,9 @@ mod common;
 mod objc_builder;
 
 use objc_builder::*;
-use zword::discovery::{self, CandidateConfidence, CandidateEvidence, DiscoveryLimits};
-use zword::image::Image;
-use zword::{store, sweep};
+use zda::discovery::{self, CandidateConfidence, CandidateEvidence, DiscoveryLimits};
+use zda::image::Image;
+use zda::{store, sweep};
 
 const CODE: u32 = S_ATTR_PURE_INSTRUCTIONS | S_ATTR_SOME_INSTRUCTIONS;
 const RET: u32 = 0xd65f_03c0;

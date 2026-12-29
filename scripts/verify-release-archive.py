@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""Verify native Zword packages with snapshot-free replay and sweep resumption."""
+# Modified by APIzero for ZDA. See NOTICE.
+"""Verify native ZDA packages with snapshot-free replay and sweep resumption."""
 
 import argparse
 import base64
@@ -154,7 +155,7 @@ def unpack(archive, destination):
 
 
 def executables(files, suffix):
-    wanted = ("zword" + suffix, "zword-mcp" + suffix)
+    wanted = ("zda" + suffix, "zda-mcp" + suffix)
     matches = [[file for file in files if file.name == name] for name in wanted]
     require(all(len(found) == 1 for found in matches), "expected one packaged CLI and MCP server")
     cli, mcp = [found[0] for found in matches]
@@ -194,7 +195,7 @@ def verify_packaged_licenses(install, expected_notices, target):
     lock = (checkout / "Cargo.lock").read_bytes().replace(b"\r\n", b"\n")
     lock_sha256 = hashlib.sha256(lock).hexdigest()
     feature_key, _, features = header[3].partition(": ")
-    require(header[:3] == ["Zword third-party notices v1", f"Target: {target}",
+    require(header[:3] == ["ZDA third-party notices v1", f"Target: {target}",
                            f"Cargo.lock SHA-256: {lock_sha256}"]
             and feature_key == "Features" and features.strip(),
             "notice reference does not match the target or dependency lock")
@@ -284,9 +285,9 @@ def verify_arm64e_coverage(cli, env):
 def private_store_root(store):
     """Create an empty store root that only this user can enter.
 
-    On macOS Zword refuses an existing store root with group or other access
+    On macOS ZDA refuses an existing store root with group or other access
     ("store root is not private to this user"); a default `mkdir` leaves 0755.
-    The mode has no effect on Windows, where Zword sets the DACL of an empty
+    The mode has no effect on Windows, where ZDA sets the DACL of an empty
     root itself.
     """
     store.mkdir(mode=0o700)
@@ -335,6 +336,7 @@ def boundary_archive(child_data=None):
                   + b"DATB" + struct.pack("<I", len(data)))
         return b"AA01" + struct.pack("<H", len(fields) + 6) + fields + data
 
+    # The release verification fixture has a pinned digest across projects.
     data = b"zword release boundary" if child_data is None else child_data
     return entry("first.bin", b"A" * 128) + entry("target.bin", data), data
 
@@ -358,7 +360,7 @@ WINDOWS_PARENT_NOTE = "can be changed by other accounts"
 
 def windows_strict_env(env):
     """The release environment with Windows strict path trust turned on."""
-    return {**env, "ZWORD_STRICT_PATH_TRUST": "1"}
+    return {**env, "ZDA_STRICT_PATH_TRUST": "1"}
 
 
 def windows_shared_modify_folder(folder):
@@ -404,7 +406,7 @@ def windows_private_acl(path):
     # and integers need no escaping. ConvertTo-Json took 22 to 29 seconds a call on
     # the hosted Windows ARM64 runners, against this probe's 30-second limit.
     script = """$ErrorActionPreference = 'Stop'
-$a = [System.IO.File]::GetAccessControl($env:ZWORD_ACL_TARGET)
+$a = [System.IO.File]::GetAccessControl($env:ZDA_ACL_TARGET)
 $owner = $a.GetOwner([System.Security.Principal.SecurityIdentifier]).Value
 $current = [System.Security.Principal.WindowsIdentity]::GetCurrent().User.Value
 $rules = @($a.GetAccessRules($true, $true, [System.Security.Principal.SecurityIdentifier]) | ForEach-Object { '{"sid":"' + $_.IdentityReference.Value + '","type":"' + $_.AccessControlType.ToString() + '","inherited":' + $_.IsInherited.ToString().ToLowerInvariant() + ',"rights":' + ([int]$_.FileSystemRights).ToString() + '}' })
@@ -412,7 +414,7 @@ $rules = @($a.GetAccessRules($true, $true, [System.Security.Principal.SecurityId
 """
     powershell = Path(os.environ["SystemRoot"]) / "System32" / "WindowsPowerShell" / "v1.0" / "powershell.exe"
     probe_env = os.environ.copy()
-    probe_env["ZWORD_ACL_TARGET"] = str(path)
+    probe_env["ZDA_ACL_TARGET"] = str(path)
     try:
         probe = subprocess.run([powershell, "-NoProfile", "-NonInteractive", "-Command", script],
                                capture_output=True, text=True, encoding="utf-8", env=probe_env,
@@ -446,7 +448,7 @@ def windows_private_directory_acl(path, allow_inherited=False):
     require(path.is_dir() and not path.is_symlink() and not path.is_junction(),
             "Windows confidential directory is missing or redirected")
     script = """$ErrorActionPreference = 'Stop'
-$a = [System.IO.Directory]::GetAccessControl($env:ZWORD_ACL_TARGET)
+$a = [System.IO.Directory]::GetAccessControl($env:ZDA_ACL_TARGET)
 $owner = $a.GetOwner([System.Security.Principal.SecurityIdentifier]).Value
 $current = [System.Security.Principal.WindowsIdentity]::GetCurrent().User.Value
 $rules = @($a.GetAccessRules($true, $true, [System.Security.Principal.SecurityIdentifier]) | ForEach-Object { '{"sid":"' + $_.IdentityReference.Value + '","type":"' + $_.AccessControlType.ToString() + '","inherited":' + $_.IsInherited.ToString().ToLowerInvariant() + ',"rights":' + ([int]$_.FileSystemRights).ToString() + '}' })
@@ -454,7 +456,7 @@ $rules = @($a.GetAccessRules($true, $true, [System.Security.Principal.SecurityId
 """
     powershell = Path(os.environ["SystemRoot"]) / "System32" / "WindowsPowerShell" / "v1.0" / "powershell.exe"
     probe_env = os.environ.copy()
-    probe_env["ZWORD_ACL_TARGET"] = str(path)
+    probe_env["ZDA_ACL_TARGET"] = str(path)
     try:
         probe = subprocess.run([powershell, "-NoProfile", "-NonInteractive", "-Command", script],
                                capture_output=True, text=True, encoding="utf-8", env=probe_env,
@@ -549,7 +551,7 @@ def windows_other_account_access(child, generated, work, allow_hosted=False):
     control = generated / "cross-account-control"
     require(not control.exists() and direct_child(control, generated),
             "Windows alternate-account control path is not private")
-    control.write_bytes(b"zword cross-account control")
+    control.write_bytes(b"zda cross-account control")
     original_sha256 = digest(child)
     original_acl = windows_private_acl(child)
     require(original_acl["status"] == "complete",
@@ -563,7 +565,7 @@ $principal = [Security.Principal.WindowsPrincipal]::new($identity)
 if ($principal.IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)) { exit 51 }
 try {
     $bytes = [IO.File]::ReadAllBytes($control)
-    if ([Text.Encoding]::UTF8.GetString($bytes) -ne 'zword cross-account control') { exit 11 }
+    if ([Text.Encoding]::UTF8.GetString($bytes) -ne 'zda cross-account control') { exit 11 }
 } catch { exit 10 }
 try { [IO.File]::ReadAllBytes($target) | Out-Null; exit 20 }
 catch [System.UnauthorizedAccessException] { }
@@ -587,7 +589,7 @@ exit 0
     # module PowerShell has to find and load took 15 to 33 seconds on the hosted
     # Windows runners. Measured there after these changes: 1 to 2 seconds a probe.
     script = r"""$ErrorActionPreference = 'Stop'
-$name = $env:ZWORD_ACCOUNT_NAME
+$name = $env:ZDA_ACCOUNT_NAME
 $result = @{ status = 'unsupported'; reason = 'Windows second-account setup unavailable' }
 $attempted = $false
 $removed = $false
@@ -596,23 +598,23 @@ try {
     Get-Command New-LocalUser,Get-LocalUser,Remove-LocalUser -ErrorAction Stop | Out-Null
     if (Get-LocalUser -Name $name -ErrorAction SilentlyContinue) { throw 'account collision' }
     $secure = [Security.SecureString]::new()
-    foreach ($character in $env:ZWORD_ACCOUNT_PASSWORD.ToCharArray()) { $secure.AppendChar($character) }
+    foreach ($character in $env:ZDA_ACCOUNT_PASSWORD.ToCharArray()) { $secure.AppendChar($character) }
     $secure.MakeReadOnly()
-    $env:ZWORD_ACCOUNT_PASSWORD = $null
+    $env:ZDA_ACCOUNT_PASSWORD = $null
     $attempted = $true
-    $user = New-LocalUser -Name $name -Password $secure -Description 'ephemeral zword boundary probe'
+    $user = New-LocalUser -Name $name -Password $secure -Description 'ephemeral zda boundary probe'
     $sid = $user.SID.Value
     if ($sid -eq [Security.Principal.WindowsIdentity]::GetCurrent().User.Value) { throw 'same account' }
     $grantRx = '*' + $sid + ':(RX)'
     $grantR = '*' + $sid + ':(R)'
-    & "$env:SystemRoot\System32\icacls.exe" $env:ZWORD_SMOKE_ROOT /grant $grantRx | Out-Null
+    & "$env:SystemRoot\System32\icacls.exe" $env:ZDA_SMOKE_ROOT /grant $grantRx | Out-Null
     if ($LASTEXITCODE -ne 0) { throw 'scratch traverse grant failed' }
-    & "$env:SystemRoot\System32\icacls.exe" $env:ZWORD_OUTPUT_DIR /grant $grantRx | Out-Null
+    & "$env:SystemRoot\System32\icacls.exe" $env:ZDA_OUTPUT_DIR /grant $grantRx | Out-Null
     if ($LASTEXITCODE -ne 0) { throw 'output traverse grant failed' }
-    & "$env:SystemRoot\System32\icacls.exe" $env:ZWORD_PUBLIC_CONTROL /grant $grantR | Out-Null
+    & "$env:SystemRoot\System32\icacls.exe" $env:ZDA_PUBLIC_CONTROL /grant $grantR | Out-Null
     if ($LASTEXITCODE -ne 0) { throw 'control read grant failed' }
-    $body = $env:ZWORD_CHILD_SCRIPT.Replace('__SID__', $sid)
-    $env:ZWORD_CHILD_SCRIPT = $null
+    $body = $env:ZDA_CHILD_SCRIPT.Replace('__SID__', $sid)
+    $env:ZDA_CHILD_SCRIPT = $null
     $program = "$env:SystemRoot\System32\WindowsPowerShell\v1.0\powershell.exe"
     $start = [Diagnostics.ProcessStartInfo]::new($program, '-NoProfile -NonInteractive -Command "$s = [Console]::In.ReadToEnd(); & ([scriptblock]::Create($s.Substring($s.IndexOf([char]36))))"')
     $start.UseShellExecute = $false
@@ -681,10 +683,10 @@ $fields = foreach ($key in $result.Keys) {
         "SystemRoot", "WINDIR", "PATH", "PATHEXT", "PSModulePath", "TEMP", "TMP",
         "USERPROFILE", "LOCALAPPDATA", "APPDATA", "COMPUTERNAME") if key in os.environ}
     account = "zwsmk" + secrets.token_hex(5)
-    probe_env.update(ZWORD_ACCOUNT_NAME=account,
-                     ZWORD_ACCOUNT_PASSWORD=secrets.token_urlsafe(24),
-                     ZWORD_SMOKE_ROOT=str(work), ZWORD_OUTPUT_DIR=str(generated),
-                     ZWORD_PUBLIC_CONTROL=str(control), ZWORD_CHILD_SCRIPT=child_script)
+    probe_env.update(ZDA_ACCOUNT_NAME=account,
+                     ZDA_ACCOUNT_PASSWORD=secrets.token_urlsafe(24),
+                     ZDA_SMOKE_ROOT=str(work), ZDA_OUTPUT_DIR=str(generated),
+                     ZDA_PUBLIC_CONTROL=str(control), ZDA_CHILD_SCRIPT=child_script)
 
     def verify_cleanup():
         confirm_windows_account_removed(account)
@@ -699,7 +701,7 @@ $fields = foreach ($key in $result.Keys) {
     except OSError:
         return {"status": "unsupported", "reason": "Windows alternate-account PowerShell is unavailable"}
     finally:
-        probe_env.pop("ZWORD_ACCOUNT_PASSWORD", None)
+        probe_env.pop("ZDA_ACCOUNT_PASSWORD", None)
         control.unlink(missing_ok=True)
     if result.returncode != 0 or result.stderr or len(result.stdout) > MAX_REPLY_BYTES:
         verify_cleanup()
@@ -768,13 +770,13 @@ def macos_check_file_denial(root, output_dir, child, expected_bytes):
             and child.read_bytes() == expected_bytes,
             "macOS alternate-account fixture has the wrong private bytes")
     control = output_dir / "cross-account-control"
-    control.write_bytes(b"zword cross-account control")
+    control.write_bytes(b"zda cross-account control")
     control.chmod(0o644)
     root.chmod(0o711)
     output_dir.chmod(0o711)
     readable = subprocess.run([sudo, "-n", "-u", "_www", "/bin/cat", control],
                               capture_output=True, env=sudo_env, timeout=TIMEOUT)
-    if readable.returncode != 0 or readable.stdout != b"zword cross-account control":
+    if readable.returncode != 0 or readable.stdout != b"zda cross-account control":
         return {"status": "unsupported",
                 "reason": "macOS alternate account could not read the same-directory control"}
     protected_read = subprocess.run([sudo, "-n", "-u", "_www", "/bin/cat", child],
@@ -909,7 +911,7 @@ def boundary_apple_and_generated(cli, env, work, allow_hosted_accounts=False):
         require(not any(path.is_file() and re.fullmatch(r"[0-9a-f]{64}", path.name)
                         for path in generated.iterdir()),
                 "partial Apple Archive extraction published a child")
-        temporary = generated / ".zword-generated-tmp"
+        temporary = generated / ".zda-generated-tmp"
         if temporary.exists() or temporary.is_symlink():
             require(direct_child(temporary, generated) and temporary.is_dir(),
                     "generated temporary path escaped the requested directory")
@@ -931,7 +933,7 @@ def boundary_apple_and_generated(cli, env, work, allow_hosted_accounts=False):
     apple = {"status": "complete", "archive_sha256": hashlib.sha256(archive).hexdigest(),
              "first_page": 1, "later_page": 1, "partial_bytes_scanned": limited["bytes_scanned"],
              "child_sha256": child_sha256, "child_bytes": len(child_bytes)}
-    temporary = generated / ".zword-generated-tmp"
+    temporary = generated / ".zda-generated-tmp"
     if temporary.exists() or temporary.is_symlink():
         require(direct_child(temporary, generated) and temporary.is_dir()
                 and not any(path.is_file() and path.name.startswith("entry-v2-")
@@ -1043,7 +1045,7 @@ def boundary_apple_and_generated(cli, env, work, allow_hosted_accounts=False):
                 and WINDOWS_PARENT_NOTE in admitted.stderr,
                 "Windows default path trust did not admit a named shared output folder with its note")
         shared_acl = windows_private_acl(shared_child)
-        temporary = generated / ".zword-generated-tmp"
+        temporary = generated / ".zda-generated-tmp"
         admission = temporary / ".generated-admission.lock"
         require(direct_child(temporary, generated) and temporary.is_dir()
                 and direct_child(admission, temporary) and admission.is_file(),
@@ -1076,7 +1078,7 @@ def boundary_apple_and_generated(cli, env, work, allow_hosted_accounts=False):
 
 
 def boundary_concurrent_materialization(cli, env, work):
-    pattern = b"zword concurrent artifact "
+    pattern = b"zda concurrent artifact "
     data = (pattern * ((8 * 1024 * 1024 // len(pattern)) + 1))[:8 * 1024 * 1024]
     archive, child_bytes = boundary_archive(data)
     source = work / "concurrent.aar"
@@ -1126,7 +1128,7 @@ def boundary_concurrent_materialization(cli, env, work):
         if direct_child(generated, work) and generated.is_dir():
             report["output_entries"] = sorted(
                 path.name for _, path in zip(range(32), generated.iterdir()))
-            temporary = generated / ".zword-generated-tmp"
+            temporary = generated / ".zda-generated-tmp"
             if direct_child(temporary, generated) and temporary.is_dir():
                 report["temporary_entries"] = sorted(
                     path.name for _, path in zip(range(32), temporary.iterdir()))
@@ -1188,10 +1190,10 @@ def boundary_concurrent_materialization(cli, env, work):
             and child_path.is_file() and child_path.stat().st_size == len(child_bytes)
             and child_path.read_bytes() == child_bytes,
             "concurrent materialization final bytes differ from all reported digests")
-    require(not any(path.is_file() and path.name.startswith(".zword-entry-")
+    require(not any(path.is_file() and path.name.startswith(".zda-entry-")
                     for path in generated.iterdir()),
             "concurrent materialization left an old temporary in the output directory")
-    temporary = generated / ".zword-generated-tmp"
+    temporary = generated / ".zda-generated-tmp"
     if temporary.exists() or temporary.is_symlink():
         require(direct_child(temporary, generated) and temporary.is_dir(),
                 "concurrent materialization temporary path was redirected")
@@ -1377,8 +1379,8 @@ def boundary_http_concurrency(mcp, fixture, env, work):
     private_store_root(store)
     sample = samples / "sample.dylib"
     shutil.copyfile(fixture, sample)
-    token = "zword-release-boundary-token-2026"
-    http_env = dict(env, ZWORD_MCP_HTTP_TOKEN=token)
+    token = "zda-release-boundary-token-2026"
+    http_env = dict(env, ZDA_MCP_HTTP_TOKEN=token)
     with socket.socket() as chosen:
         chosen.bind(("127.0.0.1", 0))
         port = chosen.getsockname()[1]
@@ -1395,9 +1397,9 @@ def boundary_http_concurrency(mcp, fixture, env, work):
             try:
                 status, initialized = http_rpc(port, token, "initialize", {
                     "protocolVersion": "2025-03-26", "capabilities": {},
-                    "clientInfo": {"name": "zword-release-boundary", "version": "1"},
+                    "clientInfo": {"name": "zda-release-boundary", "version": "1"},
                 }, 1)
-                require(status == 200 and initialized["serverInfo"]["name"] == "zword-mcp",
+                require(status == 200 and initialized["serverInfo"]["name"] == "zda-mcp",
                         "HTTP MCP initialization failed")
                 return process
             except (ConnectionError, OSError):
@@ -1560,7 +1562,7 @@ def boundary_debugger_paths(mcp, fixture, env, work):
                 input=b"", capture_output=True, cwd=mcp.parent, env=env, timeout=TIMEOUT)
             refusal = refused.stderr.decode("utf-8", "replace")
             # Programs the debugger launches are checked strictly in every path
-            # trust mode (src/bin/zword_mcp/security.rs); since 0.2.0 the refusal
+            # trust mode (src/bin/zda_mcp/security.rs); since 0.2.0 the refusal
             # names the folder, the principal and the rights instead of the
             # earlier "grants replacement rights" wording.
             require(refused.returncode != 0
@@ -1615,7 +1617,7 @@ def boundary_windows_store_state(mcp, fixture, env, work, allow_hosted_accounts=
     wasm_id = hashlib.sha256(wasm_bytes).hexdigest()
     store = scope / "store"
     state = scope / "state"
-    case_env = dict(env, ZWORD_STATE_DIR=str(state))
+    case_env = dict(env, ZDA_STATE_DIR=str(state))
     with server(mcp, samples, store, case_env, scope / "mcp-store-state.stderr") as client:
         binary_id = client.call("import_artifact", path=source.name)["binary_id"]
         sweep_id = client.call("prepare_sweep", binary_id=binary_id)["sweep_id"]
@@ -1704,7 +1706,7 @@ def boundary_windows_store_state(mcp, fixture, env, work, allow_hosted_accounts=
             "Windows received store did not label public cached evidence as unauthenticated")
     sentinel = staging / "existing-control"
     require(not sentinel.exists(), "Windows staging control name already exists")
-    sentinel.write_bytes(b"zword staged refusal control")
+    sentinel.write_bytes(b"zda staged refusal control")
     exposed = subprocess.run([icacls, staging, "/grant", "*S-1-1-0:(OI)(CI)(M)"],
                              capture_output=True, text=True, encoding="utf-8", timeout=TIMEOUT)
     require(exposed.returncode == 0,
@@ -1804,9 +1806,9 @@ class StdioClient:
         self.reader.start()
         reply = self.request("initialize", {
             "protocolVersion": "2025-03-26", "capabilities": {},
-            "clientInfo": {"name": "zword-release-smoke", "version": "1"},
+            "clientInfo": {"name": "zda-release-smoke", "version": "1"},
         })
-        require(reply["serverInfo"]["name"] == "zword-mcp", "unexpected MCP server")
+        require(reply["serverInfo"]["name"] == "zda-mcp", "unexpected MCP server")
         self.request("notifications/initialized", {}, notification=True)
         self.protocol = reply["protocolVersion"]
 
@@ -2121,8 +2123,8 @@ def main():
 
             linux_abi = verify_linux_abi(cli, mcp, args.target)
         env = environment(work)
-        cli_version, cli_build = version(cli, "zword", args.target, env)
-        mcp_version, mcp_build = version(mcp, "zword-mcp", args.target, env)
+        cli_version, cli_build = version(cli, "zda", args.target, env)
+        mcp_version, mcp_build = version(mcp, "zda-mcp", args.target, env)
         require(cli_build == mcp_build, "CLI and MCP version or build commit differ")
         if revision is not None:
             require(cli_build[1] in (revision, revision[:12]),

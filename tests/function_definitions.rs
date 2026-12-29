@@ -1,4 +1,5 @@
-//! User-defined function starts through the `zword` binary (issue #22):
+// Modified by APIzero for ZDA. See NOTICE.
+//! User-defined function starts through the `zda` binary (issue #22):
 //! define-function, its batch form, remove-function-definition, and what
 //! function-at, decompile, the function index and sweeps then report.
 //!
@@ -24,13 +25,13 @@ const MACHO: &[u8] = include_bytes!("fixtures/function_definitions/hidden.macho"
 
 /// Run one command against `store`: its exit success and the last JSON
 /// document it printed.
-fn zword(store: &Path, args: &[&str]) -> (bool, Value) {
-    let output = Command::new(env!("CARGO_BIN_EXE_zword"))
+fn zda(store: &Path, args: &[&str]) -> (bool, Value) {
+    let output = Command::new(env!("CARGO_BIN_EXE_zda"))
         .args(args)
         .arg("--store")
         .arg(store)
         .answer()
-        .expect("running zword");
+        .expect("running zda");
     let stdout = String::from_utf8_lossy(&output.stdout);
     let last = stdout.lines().last().unwrap_or_default();
     let value = serde_json::from_str(last).unwrap_or_else(|error| {
@@ -43,13 +44,13 @@ fn zword(store: &Path, args: &[&str]) -> (bool, Value) {
 }
 
 fn ok(store: &Path, args: &[&str]) -> Value {
-    let (success, value) = zword(store, args);
+    let (success, value) = zda(store, args);
     assert!(success, "{args:?} failed: {value}");
     value
 }
 
 fn refused(store: &Path, args: &[&str]) -> Value {
-    let (success, value) = zword(store, args);
+    let (success, value) = zda(store, args);
     assert!(!success, "{args:?} succeeded: {value}");
     value
 }

@@ -1,5 +1,6 @@
+// Modified by APIzero for ZDA. See NOTICE.
 //! Engine answer states read from structured fields, against replies
-//! recorded from `zword-mcp` (`tests/fixtures/states`):
+//! recorded from `zda-mcp` (`tests/fixtures/states`):
 //!
 //! - `refine-pending.json`, `refine-final.json`: a brief `decompile` of
 //!   `use_shape` in the Mach-O C++ hierarchy fixture with a 1 ms budget,
@@ -20,15 +21,13 @@ use std::path::PathBuf;
 use std::time::{Duration, Instant};
 
 use serde_json::{Value, json};
-use zword_gui::mcp::states::{RefinementState, UnappliedRelocations};
-use zword_gui::mcp::tools::{
-    Decompilation, FunctionPage, ReferenceDirection, ReferencePage, Status,
-};
-use zword_gui::mcp::xrefs::XrefPage;
-use zword_gui::model::{AppState, NAME_LOOKUP_DELAY, RefineState};
-use zword_gui::views::{function_list, pseudocode};
-use zword_gui::worker::Event;
-use zword_gui::worker::refine::{self, MAX_REPEATS, NameAnswer, Outcome, RefineUpdate};
+use zda_gui::mcp::states::{RefinementState, UnappliedRelocations};
+use zda_gui::mcp::tools::{Decompilation, FunctionPage, ReferenceDirection, ReferencePage, Status};
+use zda_gui::mcp::xrefs::XrefPage;
+use zda_gui::model::{AppState, NAME_LOOKUP_DELAY, RefineState};
+use zda_gui::views::{function_list, pseudocode};
+use zda_gui::worker::Event;
+use zda_gui::worker::refine::{self, MAX_REPEATS, NameAnswer, Outcome, RefineUpdate};
 
 fn fixture(name: &str) -> Value {
     let path = format!(

@@ -1,3 +1,4 @@
+// Modified by APIzero for ZDA. See NOTICE.
 #![allow(unsafe_code)]
 
 // What the SAFETY comments of this module leave out because it holds for all
@@ -530,7 +531,7 @@ mod tests {
                     .as_nanos();
                 let sequence = FIXTURE_COUNTER.fetch_add(1, Ordering::Relaxed);
                 let path = std::env::temp_dir().join(format!(
-                    "zword-macos-acl-guard-{}-{nonce}-{sequence}",
+                    "zda-macos-acl-guard-{}-{nonce}-{sequence}",
                     std::process::id()
                 ));
                 match fs::create_dir(&path) {

@@ -1,3 +1,4 @@
+// Modified by APIzero for ZDA. See NOTICE.
 //! Discovery of a PE32+ x64 exception directory larger than the readers of
 //! sweep v124 read in full (sweep v129,
 //! [`DiscoveryPolicy::pe_any_size_runtime_table`]).
@@ -119,7 +120,7 @@ struct Found {
 fn discover_bytes_with_tolerance(bytes: &[u8], any_size: bool, tolerant: bool) -> Found {
     static NEXT: AtomicUsize = AtomicUsize::new(0);
     let path = std::env::temp_dir().join(format!(
-        "zword-pe-any-size-discovery-{}-{}",
+        "zda-pe-any-size-discovery-{}-{}",
         std::process::id(),
         NEXT.fetch_add(1, Ordering::Relaxed)
     ));
@@ -263,7 +264,7 @@ fn current_reads_a_small_directory_with_a_reversed_row() {
         );
         static NEXT: AtomicUsize = AtomicUsize::new(0);
         let path = std::env::temp_dir().join(format!(
-            "zword-pe-reversed-row-analysis-{}-{}",
+            "zda-pe-reversed-row-analysis-{}-{}",
             std::process::id(),
             NEXT.fetch_add(1, Ordering::Relaxed)
         ));

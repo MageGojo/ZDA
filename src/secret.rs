@@ -1,7 +1,8 @@
+// Modified by APIzero for ZDA. See NOTICE.
 //! Key material that is cleared when it is dropped.
 //!
 //! The crate has no `zeroize` dependency, so this module provides the small
-//! part of it that zword needs: [`wipe`] overwrites a buffer with volatile
+//! part of it that zda needs: [`wipe`] overwrites a buffer with volatile
 //! writes followed by a compiler fence, which the optimiser may not remove
 //! as dead stores, and the wrappers below call it on drop. Their `Debug`
 //! output never shows the bytes.

@@ -1,4 +1,5 @@
-//! Names that zword did not choose, made safe to print as code.
+// Modified by APIzero for ZDA. See NOTICE.
+//! Names that zda did not choose, made safe to print as code.
 //!
 //! Names from a sample's own debug information (DWARF, PDB), from imports
 //! of other tools' files and from annotations are text someone else wrote.

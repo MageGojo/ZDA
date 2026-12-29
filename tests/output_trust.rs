@@ -1,3 +1,4 @@
+// Modified by APIzero for ZDA. See NOTICE.
 //! macOS: the commands that write a file where the caller says
 //! (`patch-write --out`, `interop-export --out`, `libsig-build --output`)
 //! refuse an output directory that an access-control entry opens to another
@@ -27,7 +28,7 @@ struct Scratch(PathBuf);
 impl Scratch {
     fn new(label: &str) -> Self {
         let path =
-            std::env::temp_dir().join(format!("zword-output-trust-{label}-{}", std::process::id()));
+            std::env::temp_dir().join(format!("zda-output-trust-{label}-{}", std::process::id()));
         std::fs::create_dir(&path).unwrap();
         std::fs::set_permissions(&path, std::fs::Permissions::from_mode(0o700)).unwrap();
         Self(path.canonicalize().unwrap())
@@ -87,11 +88,11 @@ impl Drop for Scratch {
     }
 }
 
-fn zword(arguments: &[&std::ffi::OsStr]) -> Output {
-    Command::new(env!("CARGO_BIN_EXE_zword"))
+fn zda(arguments: &[&std::ffi::OsStr]) -> Output {
+    Command::new(env!("CARGO_BIN_EXE_zda"))
         .args(arguments)
         .output()
-        .expect("running zword")
+        .expect("running zda")
 }
 
 fn reply(output: &Output) -> serde_json::Value {
@@ -105,7 +106,7 @@ fn reply(output: &Output) -> serde_json::Value {
 }
 
 fn patch_write(store: &Path, out: &Path) -> Output {
-    zword(&[
+    zda(&[
         "patch-write".as_ref(),
         FIXTURE.as_ref(),
         "--set".as_ref(),
@@ -123,7 +124,7 @@ fn patch_write_refuses_a_named_acl_output_directory() {
     assert_eq!(original[0x450..0x454], [0xff, 0x43, 0x00, 0xd1]);
     let scratch = Scratch::new("patch");
     let store = scratch.0.join("store");
-    let applied = zword(&[
+    let applied = zda(&[
         "patch".as_ref(),
         FIXTURE.as_ref(),
         "--set".as_ref(),
@@ -163,7 +164,7 @@ fn interop_export_refuses_a_named_acl_output_directory() {
     let scratch = Scratch::new("interop");
     let store = scratch.0.join("store");
     let export = |out: &Path| {
-        zword(&[
+        zda(&[
             "interop-export".as_ref(),
             FIXTURE.as_ref(),
             "--format".as_ref(),
@@ -190,7 +191,7 @@ fn libsig_build_refuses_a_named_acl_output_directory() {
     let scratch = Scratch::new("libsig");
     let store = scratch.0.join("store");
     let build = |out: &Path| {
-        zword(&[
+        zda(&[
             "libsig-build".as_ref(),
             OBJECT.as_ref(),
             "--store".as_ref(),

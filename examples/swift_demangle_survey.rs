@@ -1,3 +1,4 @@
+// Modified by APIzero for ZDA. See NOTICE.
 //! Survey the Swift demangler on real dyld shared cache images.
 //!
 //! `cargo run --release --example swift_demangle_survey -- <cache> <image>...`
@@ -13,8 +14,8 @@
 use std::collections::{BTreeMap, HashMap};
 use std::path::Path;
 
-use zword::demangle_swift::{self, Demangled};
-use zword::dyld_reader::DyldFiles;
+use zda::demangle_swift::{self, Demangled};
+use zda::dyld_reader::DyldFiles;
 
 fn main() -> anyhow::Result<()> {
     let args: Vec<String> = std::env::args().skip(1).collect();
@@ -49,7 +50,7 @@ fn main() -> anyhow::Result<()> {
             }
         }
         // Descriptor names from metadata vs. demangled descriptor symbols.
-        let metadata = zword::dyld_meta::read(&files, &layout).map_err(anyhow::Error::msg)?;
+        let metadata = zda::dyld_meta::read(&files, &layout).map_err(anyhow::Error::msg)?;
         let by_address: HashMap<u64, &str> = metadata
             .swift
             .types

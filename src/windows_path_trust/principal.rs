@@ -1,3 +1,4 @@
+// Modified by APIzero for ZDA. See NOTICE.
 //! Windows security identifiers, access rights and the wording of a trust
 //! refusal. Nothing here calls the operating system, so the rules are
 //! tested on every platform.
@@ -6,16 +7,16 @@ use anyhow::{Result, bail, ensure};
 
 /// The environment variable that names extra trusted SIDs (the operator
 /// override). Read once per process, never from an MCP request.
-pub const TRUST_ENV: &str = "ZWORD_TRUST_WINDOWS_SIDS";
-/// The `zword-mcp` flag that does the same.
+pub const TRUST_ENV: &str = "ZDA_TRUST_WINDOWS_SIDS";
+/// The `zda-mcp` flag that does the same.
 pub const TRUST_FLAG: &str = "--trust-windows-sid";
 /// The environment variable that turns strict path trust on.
-pub const STRICT_ENV: &str = "ZWORD_STRICT_PATH_TRUST";
-/// The `zword` and `zword-mcp` flag that does the same.
+pub const STRICT_ENV: &str = "ZDA_STRICT_PATH_TRUST";
+/// The `zda` and `zda-mcp` flag that does the same.
 pub const STRICT_FLAG: &str = "--strict-path-trust";
 
 /// Whether a value of [`STRICT_ENV`] asks for strict path trust. Only an
-/// empty value, `0`, `false`, `no` and `off` do not: a value Zword does not
+/// empty value, `0`, `false`, `no` and `off` do not: a value ZDA does not
 /// know is read as a request for the stricter mode.
 pub fn strict_value(value: &str) -> bool {
     !matches!(
@@ -25,19 +26,19 @@ pub fn strict_value(value: &str) -> bool {
 }
 
 /// The note, said once per process, when a parent folder lets another
-/// principal rename or replace what is below it and Zword goes on. It
+/// principal rename or replace what is below it and ZDA goes on. It
 /// states facts and names the stricter mode; it asks for no change to any
 /// access list.
 pub fn parents_note(parent: &str, who: &str) -> String {
     format!(
-        "\"{parent}\" can be changed by other accounts ({who}), so they could rename or replace folders below it. Zword continues: the store folder and the files it creates are private to your account, and a store folder that is later swapped for another is refused. To refuse such locations instead, use {STRICT_FLAG} or {STRICT_ENV}=1."
+        "\"{parent}\" can be changed by other accounts ({who}), so they could rename or replace folders below it. ZDA continues: the store folder and the files it creates are private to your account, and a store folder that is later swapped for another is refused. To refuse such locations instead, use {STRICT_FLAG} or {STRICT_ENV}=1."
     )
 }
 
 /// The refusal for a store folder that is not the one recorded.
 pub fn substituted_store(path: &str, record: &str) -> String {
     format!(
-        "{REFUSAL_MARKER} \"{path}\": this is not the folder Zword recorded as its store at this path (the volume serial number or the file ID differs). Folders above it can be changed by other accounts, so it may have been swapped for another folder; nothing in it is read or written. If you moved, restored or re-created the folder yourself, delete the record \"{record}\" and run again."
+        "{REFUSAL_MARKER} \"{path}\": this is not the folder ZDA recorded as its store at this path (the volume serial number or the file ID differs). Folders above it can be changed by other accounts, so it may have been swapped for another folder; nothing in it is read or written. If you moved, restored or re-created the folder yourself, delete the record \"{record}\" and run again."
     )
 }
 
@@ -205,7 +206,7 @@ pub enum Verdict {
 ///
 /// What remains: if the computer later joins the directory the SID came
 /// from, that account becomes live. The rule is evaluated in every process,
-/// so Zword then refuses; files written before stay as exposed as the rest
+/// so ZDA then refuses; files written before stay as exposed as the rest
 /// of the folder that carries the entry.
 pub fn classify(
     sid: &[u8],
@@ -298,7 +299,7 @@ pub fn override_note(sids: &[Vec<u8>]) -> Option<String> {
         .join(", ");
     Some(if cfg!(windows) {
         format!(
-            "operator override ON ({TRUST_FLAG} / {TRUST_ENV}): the Windows access-control check treats {list} as trusted, like you, SYSTEM and Administrators. Whoever holds such a SID can replace or read Zword's store and output files."
+            "operator override ON ({TRUST_FLAG} / {TRUST_ENV}): the Windows access-control check treats {list} as trusted, like you, SYSTEM and Administrators. Whoever holds such a SID can replace or read ZDA's store and output files."
         )
     } else {
         format!(
@@ -385,7 +386,7 @@ pub struct Refusal {
     /// The rule protects against reading too, not only replacement.
     pub confidential: bool,
     pub verdict: Verdict,
-    /// The SID of the user running Zword, for the commands.
+    /// The SID of the user running ZDA, for the commands.
     pub user_sid: String,
 }
 
@@ -417,13 +418,13 @@ impl Refusal {
                 "This computer is joined to a domain or to Microsoft Entra ID (or registered with it), so the SID may be a directory account whose controller cannot be reached now. Ask the administrator before removing it.",
             ),
             Verdict::JoinUnknown => Some(
-                "Zword could not read whether this computer is joined to a domain or to Microsoft Entra ID, so the SID may be a directory account.",
+                "ZDA could not read whether this computer is joined to a domain or to Microsoft Entra ID, so the SID may be a directory account.",
             ),
             Verdict::OwnDomain => Some(
                 "The SID belongs to this computer's own account domain (a deleted local account), so it is not ignored automatically.",
             ),
             Verdict::MachineDomainUnknown => Some(
-                "Zword could not read this computer's account domain, so it cannot tell the SID from a local one.",
+                "ZDA could not read this computer's account domain, so it cannot tell the SID from a local one.",
             ),
         }
     }
@@ -473,7 +474,7 @@ impl Refusal {
             ),
         };
         let mut text = format!(
-            "{REFUSAL_MARKER} \"{path}\": {holds}. Zword trusts only you, SYSTEM, Administrators and TrustedInstaller there, because any other principal with these rights could {risk} Zword's store or output files."
+            "{REFUSAL_MARKER} \"{path}\": {holds}. ZDA trusts only you, SYSTEM, Administrators and TrustedInstaller there, because any other principal with these rights could {risk} ZDA's store or output files."
         );
         if let Some(reason) = self.why_not_ignored() {
             text.push(' ');
@@ -482,7 +483,7 @@ impl Refusal {
         text.push_str("\nWays forward:\n");
         text.push_str(&fix);
         text.push_str(&format!(
-            "\n  (b) Or use a location that passes: create an owner-only folder and keep the store, and Zword's own state, in it:\n        mkdir \"{drive}\\zword-data\"\n        icacls \"{drive}\\zword-data\" /inheritance:r /grant:r \"*{user}:(OI)(CI)F\" \"*S-1-5-18:(OI)(CI)F\" \"*S-1-5-32-544:(OI)(CI)F\"\n      then pass --store \"{drive}\\zword-data\\store\" (zword, zword-mcp, zword-mcp setup) and set the environment variable ZWORD_STATE_DIR={drive}\\zword-data\\state (Zword's state is otherwise in %LOCALAPPDATA%\\zword, which is checked the same way). Give other output folders inside it too.\n  (c) Or, if you know what holds this SID and accept it, name it at start-up: zword-mcp {TRUST_FLAG} {sid}, or set {TRUST_ENV}={sid} for zword and zword-mcp. No MCP client can set this."
+            "\n  (b) Or use a location that passes: create an owner-only folder and keep the store, and ZDA's own state, in it:\n        mkdir \"{drive}\\zda-data\"\n        icacls \"{drive}\\zda-data\" /inheritance:r /grant:r \"*{user}:(OI)(CI)F\" \"*S-1-5-18:(OI)(CI)F\" \"*S-1-5-32-544:(OI)(CI)F\"\n      then pass --store \"{drive}\\zda-data\\store\" (zda, zda-mcp, zda-mcp setup) and set the environment variable ZDA_STATE_DIR={drive}\\zda-data\\state (ZDA's state is otherwise in %LOCALAPPDATA%\\zda, which is checked the same way). Give other output folders inside it too.\n  (c) Or, if you know what holds this SID and accept it, name it at start-up: zda-mcp {TRUST_FLAG} {sid}, or set {TRUST_ENV}={sid} for zda and zda-mcp. No MCP client can set this."
         ));
         text
     }
@@ -514,9 +515,9 @@ mod tests {
         );
         assert!(note.starts_with("\"D:\\\" can be changed by other accounts (S-1-5-11 "));
         assert!(note.contains(STRICT_FLAG) && note.contains(STRICT_ENV));
-        let swapped = substituted_store("D:\\work\\.zword", "C:\\state\\store-roots\\ab");
+        let swapped = substituted_store("D:\\work\\.zda", "C:\\state\\store-roots\\ab");
         assert!(swapped.starts_with(REFUSAL_MARKER));
-        assert!(swapped.contains("not the folder Zword recorded"));
+        assert!(swapped.contains("not the folder ZDA recorded"));
         // Nothing an agent could take as an order to change permissions.
         for text in [note, swapped, unrecorded_store("D:\\s", "no key")] {
             for word in ["icacls", "/grant", "/remove", "SetAccessControl", "takeown"] {
@@ -719,12 +720,12 @@ mod tests {
             &format!(
                 r"$f = Get-Item -LiteralPath 'C:\Users\example'; $a = $f.GetAccessControl('Access'); $a.PurgeAccessRules([System.Security.Principal.SecurityIdentifier]'{ORPHAN}'); $f.SetAccessControl($a)"
             ),
-            r#"mkdir "C:\zword-data""#,
-            r#"icacls "C:\zword-data" /inheritance:r /grant:r "*S-1-5-21-7-8-9-1001:(OI)(CI)F" "*S-1-5-18:(OI)(CI)F" "*S-1-5-32-544:(OI)(CI)F""#,
-            r#"--store "C:\zword-data\store""#,
-            r"ZWORD_STATE_DIR=C:\zword-data\state",
-            &format!("zword-mcp --trust-windows-sid {ORPHAN}"),
-            &format!("ZWORD_TRUST_WINDOWS_SIDS={ORPHAN}"),
+            r#"mkdir "C:\zda-data""#,
+            r#"icacls "C:\zda-data" /inheritance:r /grant:r "*S-1-5-21-7-8-9-1001:(OI)(CI)F" "*S-1-5-18:(OI)(CI)F" "*S-1-5-32-544:(OI)(CI)F""#,
+            r#"--store "C:\zda-data\store""#,
+            r"ZDA_STATE_DIR=C:\zda-data\state",
+            &format!("zda-mcp --trust-windows-sid {ORPHAN}"),
+            &format!("ZDA_TRUST_WINDOWS_SIDS={ORPHAN}"),
             "No MCP client can set this",
         ] {
             assert!(
@@ -757,7 +758,7 @@ mod tests {
             remove_entry_command(r"C:\it's", ORPHAN, &Account::NoneMapped)
                 .contains(r"-LiteralPath 'C:\it''s'")
         );
-        assert!(message.contains(r#"mkdir "D:\zword-data""#), "{message}");
+        assert!(message.contains(r#"mkdir "D:\zda-data""#), "{message}");
         assert!(
             !message.contains("no account on this computer"),
             "{message}"

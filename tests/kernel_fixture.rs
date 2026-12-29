@@ -1,7 +1,8 @@
+// Modified by APIzero for ZDA. See NOTICE.
 //! Synthetic Apple kernelcaches built byte by byte from the public formats
 //! (mach-o/loader.h, mach-o/fixup-chains.h, xnu sysent/syscall_sw/mig.h,
 //! libkern kmod.h, the Arm A64 encodings). Expected values in the tests are
-//! the values written here, never values read back through zword.
+//! the values written here, never values read back through zda.
 //!
 //! Included by `tests/kernelcache.rs` and `tests/hostile_inputs.rs`.
 #![allow(dead_code)]

@@ -1,3 +1,4 @@
+// Modified by APIzero for ZDA. See NOTICE.
 //! Image4 manifest (IM4M) decoding and digest matching.
 //!
 //! Accepts a bare IM4M, an IMG4 that carries one, or an SHSH plist whose
@@ -536,7 +537,7 @@ pub(crate) mod tests {
 
     #[test]
     fn decodes_manifest_properties_and_matches_component_digests() -> Result<()> {
-        let root = std::env::temp_dir().join(format!("zword-im4m-{}", std::process::id()));
+        let root = std::env::temp_dir().join(format!("zda-im4m-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&root);
         crate::build_manifest::tests::write_tree(&root)?;
         let sep = std::fs::read(root.join("Firmware/sep.im4p"))?;
@@ -591,7 +592,7 @@ pub(crate) mod tests {
     /// is spent the report is partial and says so.
     #[test]
     fn payload_matching_stops_at_the_member_read_budget() -> Result<()> {
-        let root = std::env::temp_dir().join(format!("zword-im4m-budget-{}", std::process::id()));
+        let root = std::env::temp_dir().join(format!("zda-im4m-budget-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&root);
         crate::build_manifest::tests::write_tree(&root)?;
         let tree = FirmwareTree::open(&root)?;
@@ -626,7 +627,7 @@ pub(crate) mod tests {
     /// One opened reader serves many members, present and absent.
     #[test]
     fn a_tree_reader_reads_many_members_from_one_open() -> Result<()> {
-        let root = std::env::temp_dir().join(format!("zword-im4m-reader-{}", std::process::id()));
+        let root = std::env::temp_dir().join(format!("zda-im4m-reader-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&root);
         crate::build_manifest::tests::write_tree(&root)?;
         let mut reader = FirmwareTree::open(&root)?.reader()?;

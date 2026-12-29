@@ -1,3 +1,4 @@
+// Modified by APIzero for ZDA. See NOTICE.
 //! Pinned string index for one stored native image.
 //!
 //! The file offset, byte length, and bytes of every row are observed. The
@@ -1177,7 +1178,7 @@ pub(crate) fn build_with_limits(
         }
     };
     // A PlayStation Vita module is read through its derived image: offsets
-    // are offsets there, and what zword appended is not listed.
+    // are offsets there, and what zda appended is not listed.
     let derived_end = match &source {
         crate::native_view::ImageSource::Native(path) if path != snapshot => {
             crate::vita::layout::input_bytes_end(path, binary_id)
@@ -2392,23 +2393,17 @@ mod tests {
     fn only_old_directories_of_tests_are_taken_for_left_over() {
         let time = 1_798_000_000_000_000_000;
         for (name, old) in [
-            (
-                "zword-nav-mcp-reply-once-99128-1797999999999999999-82",
-                true,
-            ),
-            (
-                "zword-nav-mcp-reply-once-99128-1798000000000000000-82",
-                false,
-            ),
-            ("zword-mcp-children-99128-1797999999999999999", true),
-            ("zword-mcp-children-99128-1798031786107054900", false),
+            ("zda-nav-mcp-reply-once-99128-1797999999999999999-82", true),
+            ("zda-nav-mcp-reply-once-99128-1798000000000000000-82", false),
+            ("zda-mcp-children-99128-1797999999999999999", true),
+            ("zda-mcp-children-99128-1798031786107054900", false),
             // What a user may have there.
-            ("zword-mcp-1797999999999999999", false),
-            ("zword-mcp-store", false),
-            ("zword-mcp-store-2026-12", false),
-            ("zword-nav-1797999999999999999-1", false),
-            ("zword-1-1797999999999999999", false),
-            ("zword", false),
+            ("zda-mcp-1797999999999999999", false),
+            ("zda-mcp-store", false),
+            ("zda-mcp-store-2026-12", false),
+            ("zda-nav-1797999999999999999-1", false),
+            ("zda-1-1797999999999999999", false),
+            ("zda", false),
         ] {
             assert_eq!(fixtures::made_before(name, time), old, "{name}");
         }
@@ -2965,14 +2960,14 @@ mod tests {
         let scratch = fixtures::Scratch::new("strings-past-end");
         let (binary_id, index) = built(&scratch.0, &fixtures::elf64());
         let total = index.metadata.coverage.strings;
-        let zword = StringQuery {
+        let zda = StringQuery {
             contains: Some("zword".to_owned()),
             ..StringQuery::default()
         };
         let loaded = load(&scratch.0, &binary_id, &index.index_id)
             .unwrap()
             .unwrap();
-        for (query, matches) in [(StringQuery::default(), total), (zword, 1)] {
+        for (query, matches) in [(StringQuery::default(), total), (zda, 1)] {
             let on_disk = |offset| page(&scratch.0, &binary_id, &index.index_id, &query, offset, 4);
             // At the end: an empty page, not an error.
             assert!(on_disk(matches).unwrap().strings.is_empty());

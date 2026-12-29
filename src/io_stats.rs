@@ -1,6 +1,7 @@
+// Modified by APIzero for ZDA. See NOTICE.
 //! Opt-in counters for the storage operations of the durable write path.
 //!
-//! Set `ZWORD_IO_STATS` to a file path to enable them. Each call to
+//! Set `ZDA_IO_STATS` to a file path to enable them. Each call to
 //! [`flush`] then appends one JSON line with the operation counts and the
 //! wall time spent in each kind since the previous flush. With the variable
 //! unset every probe is one relaxed atomic load.
@@ -142,7 +143,7 @@ static TARGET: OnceLock<Option<std::path::PathBuf>> = OnceLock::new();
 
 fn target() -> Option<&'static std::path::PathBuf> {
     TARGET
-        .get_or_init(|| std::env::var_os("ZWORD_IO_STATS").map(Into::into))
+        .get_or_init(|| std::env::var_os("ZDA_IO_STATS").map(Into::into))
         .as_ref()
 }
 

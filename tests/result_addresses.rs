@@ -1,3 +1,4 @@
+// Modified by APIzero for ZDA. See NOTICE.
 //! AArch64 functions that write a large result to the address in x8, and the
 //! calls that pass one there. Such an address is the first parameter of the
 //! function and the first argument of its calls. The callee may write the
@@ -453,14 +454,14 @@ fn a_declared_callee_keeps_the_arguments_behind_the_address() {
     let input = input.join(FIXTURE);
     let scratch = fixtures::Scratch::new("result-addresses-declared");
     let run = |arguments: &[&str]| -> serde_json::Value {
-        let output = Command::new(env!("CARGO_BIN_EXE_zword"))
+        let output = Command::new(env!("CARGO_BIN_EXE_zda"))
             .args(&arguments[..1])
             .arg(&input)
             .args(&arguments[1..])
             .arg("--store")
             .arg(scratch.0.join("store"))
             .output()
-            .expect("running zword");
+            .expect("running zda");
         let error = String::from_utf8_lossy(&output.stderr);
         assert!(output.status.success(), "{error}");
         serde_json::from_slice(&output.stdout).unwrap()
@@ -716,13 +717,13 @@ fn an_address_that_one_way_leaves_unknown_keeps_its_place() {
     let scratch = fixtures::Scratch::new("result-addresses-one-way");
     let patched = scratch.0.join("calls.a64");
     fs::write(&patched, bytes).unwrap();
-    let output = Command::new(env!("CARGO_BIN_EXE_zword"))
+    let output = Command::new(env!("CARGO_BIN_EXE_zda"))
         .arg("decompile")
         .arg(&patched)
         .args(["over_slot_or_unknown", "--store"])
         .arg(scratch.0.join("store"))
         .output()
-        .expect("running zword decompile");
+        .expect("running zda decompile");
     let error = String::from_utf8_lossy(&output.stderr);
     assert!(output.status.success(), "{error}");
     let answer: serde_json::Value = serde_json::from_slice(&output.stdout).unwrap();
@@ -771,13 +772,13 @@ fn the_c_export_shows_what_a_call_gets_in_x8_in_a_comment() {
         .join("tests/fixtures")
         .join(FIXTURE);
     for name in ["over_import", "sets_copy", "loads_only", "by_number"] {
-        let output = Command::new(env!("CARGO_BIN_EXE_zword"))
+        let output = Command::new(env!("CARGO_BIN_EXE_zda"))
             .arg("decompile")
             .arg(&input)
             .args([name, "--emit-c", "--store"])
             .arg(scratch.0.join("store"))
             .output()
-            .expect("running zword");
+            .expect("running zda");
         let source = String::from_utf8_lossy(&output.stdout);
         assert!(output.status.success(), "{name}: {output:?}");
         let line = |line: &str| line == "extern uint64_t x8;";
@@ -950,7 +951,7 @@ fn a_sweep_says_the_same_with_one_worker_and_with_eight() {
     let rows = |workers: &str| {
         let scratch = fixtures::Scratch::new(&format!("result-addresses-{workers}"));
         let export = scratch.0.join("sweep.tsv");
-        let output = Command::new(env!("CARGO_BIN_EXE_zword"))
+        let output = Command::new(env!("CARGO_BIN_EXE_zda"))
             .arg("sweep-export")
             .arg(&input)
             .arg("--output")
@@ -959,7 +960,7 @@ fn a_sweep_says_the_same_with_one_worker_and_with_eight() {
             .arg(scratch.0.join("sweep"))
             .args(["--workers", workers])
             .output()
-            .expect("running zword sweep-export");
+            .expect("running zda sweep-export");
         assert!(
             output.status.success(),
             "{}",

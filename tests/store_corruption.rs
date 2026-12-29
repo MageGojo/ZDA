@@ -1,3 +1,4 @@
+// Modified by APIzero for ZDA. See NOTICE.
 //! Corruption evidence for every persisted artifact kind.
 //!
 //! One store is populated through the public interface with a native sweep
@@ -13,8 +14,8 @@
 //! A reader that returns different content from a corrupted store has
 //! returned unverified bytes. A reader that panics has failed outright.
 //!
-//! `ZWORD_HOSTILE_SCALE` multiplies the number of seeded bit positions per
-//! file. `ZWORD_HOSTILE_SEED` changes the positions.
+//! `ZDA_HOSTILE_SCALE` multiplies the number of seeded bit positions per
+//! file. `ZDA_HOSTILE_SEED` changes the positions.
 
 mod common;
 
@@ -31,7 +32,7 @@ use std::{
 use anyhow::{Context, Result};
 use common::{Rng, base_seed, corpus, files_under, guarded, make_writable, remove_tree, scale};
 use serde_json::Value;
-use zword::{
+use zda::{
     cil_store, decomp_store, dex_store,
     discovery::DiscoveryLimits,
     jvm_store, references, store,
@@ -174,14 +175,14 @@ impl Scratch {
             .canonicalize()
             .context("resolving the scratch parent")?;
         let path = parent.join(format!(
-            "zword-store-{label}-{}-{:x}",
+            "zda-store-{label}-{}-{:x}",
             std::process::id(),
             base_seed()
         ));
         let _ = remove_tree(&path);
         fs::create_dir(&path)?;
         #[cfg(windows)]
-        zword::windows_path_trust::windows_profile::admit_or_protect_empty_confidential_directory(
+        zda::windows_path_trust::windows_profile::admit_or_protect_empty_confidential_directory(
             &path,
         )?;
         Ok(Self(path))
@@ -261,7 +262,7 @@ fn build_store() -> Result<Store> {
     {
         let mut runner = sweep::SweepRunner::open(&root, &binary, &sweep_id)?;
         runner.use_function_files();
-        let open = || zword::image::Image::open(&store::open_snapshot(&root, &binary)?);
+        let open = || zda::image::Image::open(&store::open_snapshot(&root, &binary)?);
         anyhow::ensure!(
             runner.run(1, open)?.processed_this_call == Some(1),
             "the pack-file slice published nothing"
@@ -809,7 +810,7 @@ fn damaged_store_files_are_reported_and_never_returned_as_content() -> Result<()
             let mut detected = false;
             // A batch container's verified index is cached by the process.
             // Start cold so every reader sees the file as it is now.
-            zword::batch_pack::clear_caches();
+            zda::batch_pack::clear_caches();
             for (reader, expected) in store.readers.iter().zip(&intact) {
                 checks += 1;
                 let outcome = guarded(|| (reader.read)());
@@ -859,7 +860,7 @@ fn damaged_store_files_are_reported_and_never_returned_as_content() -> Result<()
             #[cfg(not(unix))]
             fs::write(file, &original)?;
             fs::set_permissions(file, writable_permissions.clone())?;
-            zword::batch_pack::clear_caches();
+            zda::batch_pack::clear_caches();
         }
         fs::set_permissions(file, original_permissions)?;
     }
@@ -949,7 +950,7 @@ fn damaged_store_files_are_reported_and_never_returned_as_content() -> Result<()
 /// (magic, manifest length). Every block is JSON followed by one newline.
 /// The per-block digests cover the JSON, and nothing covered the newline: a
 /// damaged separator byte was accepted without a diagnostic. The exhaustive
-/// bit-flip run (`ZWORD_HOSTILE_SCALE=64`) found it. Readers now verify each
+/// bit-flip run (`ZDA_HOSTILE_SCALE=64`) found it. Readers now verify each
 /// separator they pass.
 #[test]
 fn graph_pack_block_separators_are_verified() -> Result<()> {
@@ -971,7 +972,7 @@ fn graph_pack_block_separators_are_verified() -> Result<()> {
     let mut runner = sweep::SweepRunner::open(&root, &binary, &prepared.sweep_id)?;
     runner.use_function_files();
     for _ in 0..64 {
-        let open = || zword::image::Image::open(&store::open_snapshot(&root, &binary)?);
+        let open = || zda::image::Image::open(&store::open_snapshot(&root, &binary)?);
         if runner.run(8, open)?.pending == 0 {
             break;
         }

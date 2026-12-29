@@ -1,3 +1,4 @@
+// Modified by APIzero for ZDA. See NOTICE.
 //! The parent side: a pool of worker processes, a fair queue in front of
 //! them, per-request deadlines, failure classification and the memory of
 //! inputs that keep killing workers.
@@ -427,7 +428,7 @@ impl Timers {
         });
         let weak = Arc::downgrade(&timers);
         thread::Builder::new()
-            .name("zword-worker-timers".into())
+            .name("zda-worker-timers".into())
             .spawn(move || Self::run(weak))
             .expect("starting the worker timer thread");
         timers
@@ -661,7 +662,7 @@ struct Worker {
     stderr_tail: Arc<Mutex<String>>,
     stderr_done: Mutex<Option<mpsc::Receiver<()>>>,
     containment: Containment,
-    #[cfg(any(zword_linux, zword_android))]
+    #[cfg(any(zda_linux, zda_android))]
     cgroup: Option<super::cgroup::Group>,
     ready_at: Instant,
     /// Asked to exit while idle: takes no new calls. Set under the pending
@@ -975,13 +976,13 @@ impl Pool {
         {
             let watched = Arc::downgrade(&pool);
             thread::Builder::new()
-                .name("zword-worker-memory".into())
+                .name("zda-worker-memory".into())
                 .spawn(move || Self::monitor_memory(watched))
                 .expect("starting the macOS worker memory monitor");
         }
         // Arrange the worker cgroups before any worker exists: the server
         // may have to leave its cgroup first (cgroup.rs).
-        #[cfg(any(zword_linux, zword_android))]
+        #[cfg(any(zda_linux, zda_android))]
         let _ = super::cgroup::prepare();
         // The warm workers now; the rest when concurrent calls need them.
         pool.dispatch(&mut pool.lock());
@@ -1064,7 +1065,7 @@ impl Pool {
         let generation = state.generation;
         let pool = self.this.clone();
         let spawned = thread::Builder::new()
-            .name(format!("zword-worker-{slot}"))
+            .name(format!("zda-worker-{slot}"))
             .spawn(move || {
                 let Some(pool) = pool.upgrade() else {
                     return;
@@ -1084,7 +1085,7 @@ impl Pool {
                         monitor(weak, worker, stdout);
                     }
                     Err(error) => {
-                        eprintln!("zword-mcp: analysis worker {slot} did not start: {error}");
+                        eprintln!("zda-mcp: analysis worker {slot} did not start: {error}");
                         pool.spawn_failed(&mut pool.lock(), slot, error);
                     }
                 }
@@ -1156,7 +1157,7 @@ impl Pool {
     /// made and limited first and the child enters it before exec, so the
     /// worker never runs outside it. Without a group, the worker starts
     /// with `RLIMIT_DATA` only and the reason is returned instead.
-    #[cfg(any(zword_linux, zword_android))]
+    #[cfg(any(zda_linux, zda_android))]
     #[allow(unsafe_code)]
     fn start_contained(
         &self,
@@ -1172,7 +1173,7 @@ impl Pool {
                     // layout; a single worker that lost its group is worth a
                     // line of its own.
                     if super::cgroup::prepare().is_ok() {
-                        eprintln!("zword-mcp: analysis worker {slot}: {note}; RLIMIT_DATA only");
+                        eprintln!("zda-mcp: analysis worker {slot}: {note}; RLIMIT_DATA only");
                     }
                     return self
                         .start_process(self.command(slot))
@@ -1198,18 +1199,18 @@ impl Pool {
                 // A start that fails without the group too was not refused
                 // by the cgroup; report that failure instead.
                 let child = self.start_process(self.command(slot))?;
-                eprintln!("zword-mcp: analysis worker {slot}: {note}; RLIMIT_DATA only");
+                eprintln!("zda-mcp: analysis worker {slot}: {note}; RLIMIT_DATA only");
                 Ok((child, Err(note)))
             }
         }
     }
 
     fn launch(&self, slot: usize, generation: u64) -> Result<(Arc<Worker>, ChildStdout), String> {
-        #[cfg(any(zword_linux, zword_android))]
+        #[cfg(any(zda_linux, zda_android))]
         let (mut child, cgroup) = self.start_contained(slot, generation)?;
-        #[cfg(not(any(zword_linux, zword_android)))]
+        #[cfg(not(any(zda_linux, zda_android)))]
         let mut child = self.start_process(self.command(slot))?;
-        #[cfg(not(any(zword_linux, zword_android)))]
+        #[cfg(not(any(zda_linux, zda_android)))]
         let _ = generation;
         let pid = child.id();
         let (stdin, stdout, stderr) =
@@ -1238,7 +1239,7 @@ impl Pool {
                 }
             }
         };
-        #[cfg(any(zword_linux, zword_android))]
+        #[cfg(any(zda_linux, zda_android))]
         let cgroup = match cgroup {
             Ok(group) => {
                 notes.push(group.describe());
@@ -1252,7 +1253,7 @@ impl Pool {
 
         let (sender, frames) = mpsc::channel::<Vec<u8>>();
         let writer = thread::Builder::new()
-            .name(format!("zword-worker-{slot}-stdin"))
+            .name(format!("zda-worker-{slot}-stdin"))
             .spawn(move || {
                 let mut stdin = stdin;
                 for frame in frames {
@@ -1269,7 +1270,7 @@ impl Pool {
         let reader = {
             let tail = tail.clone();
             thread::Builder::new()
-                .name(format!("zword-worker-{slot}-stderr"))
+                .name(format!("zda-worker-{slot}-stderr"))
                 .spawn(move || {
                     forward_stderr(slot, stderr, &tail);
                     let _ = stderr_sender.send(());
@@ -1322,7 +1323,7 @@ impl Pool {
         if let Ok(mut shared) = NOTES.lock()
             && shared.iter().all(|note| note.starts_with("unavailable: "))
         {
-            eprintln!("zword-mcp: worker containment: {}", notes.join("; "));
+            eprintln!("zda-mcp: worker containment: {}", notes.join("; "));
             shared.clear();
             shared.extend(notes);
         }
@@ -1341,7 +1342,7 @@ impl Pool {
                 stderr_tail: tail,
                 stderr_done: Mutex::new(Some(stderr_done)),
                 containment,
-                #[cfg(any(zword_linux, zword_android))]
+                #[cfg(any(zda_linux, zda_android))]
                 cgroup,
                 ready_at: Instant::now(),
                 retiring: AtomicBool::new(false),
@@ -1629,7 +1630,7 @@ impl Pool {
                     && !worker.finalized.load(Ordering::SeqCst)
                 {
                     let _ = thread::Builder::new()
-                        .name("zword-worker-settle".into())
+                        .name("zda-worker-settle".into())
                         .spawn(move || finalize(&pool, &worker));
                 }
             }),
@@ -2228,7 +2229,7 @@ fn forward_stderr(slot: usize, stderr: std::process::ChildStderr, tail: &Mutex<S
         }
         let text = String::from_utf8_lossy(&kept);
         let text = text.trim_end();
-        eprintln!("zword-mcp worker {slot}: {text}");
+        eprintln!("zda-mcp worker {slot}: {text}");
         if let Ok(mut tail) = tail.lock() {
             tail.push_str(text);
             tail.push('\n');
@@ -2302,7 +2303,7 @@ fn classify(
     if stderr.contains("memory allocation of") && stderr.contains("failed") {
         return Reason::OutOfMemory;
     }
-    #[cfg(any(zword_linux, zword_android))]
+    #[cfg(any(zda_linux, zda_android))]
     if worker
         .cgroup
         .as_ref()
@@ -2522,7 +2523,7 @@ fn finalize(pool: &Pool, worker: &Arc<Worker>) {
         "peak_memory_bytes": worker.containment.peak_memory(),
     });
     eprintln!(
-        "zword-mcp: analysis worker {} (pid {}) ended: {} ({exit}); {} call(s) failed",
+        "zda-mcp: analysis worker {} (pid {}) ended: {} ({exit}); {} call(s) failed",
         worker.slot,
         worker.pid,
         reason.code(),

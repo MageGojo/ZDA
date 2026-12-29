@@ -1,3 +1,4 @@
+// Modified by APIzero for ZDA. See NOTICE.
 //! Which sweep keys carry the explicit-returns layer (semantic bit 99), and
 //! that a one-function request selects the bit for the graphs of exactly
 //! the images whose sweep plans such a key.
@@ -171,7 +172,7 @@ pub(super) fn elf(class: u8, data: u8, machine: u16, kind: u16, code: &[u8]) -> 
 fn a_one_function_request_selects_explicit_returns_where_the_sweep_key_carries_them() -> Result<()>
 {
     let root = std::env::temp_dir().join(format!(
-        "zword-sweep-returns-{}-{}",
+        "zda-sweep-returns-{}-{}",
         std::process::id(),
         NEXT_TEMP.fetch_add(1, Ordering::Relaxed)
     ));

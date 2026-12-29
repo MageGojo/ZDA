@@ -1,3 +1,4 @@
+// Modified by APIzero for ZDA. See NOTICE.
 //! Bounded, resumable pseudocode sweeps of the managed PE MethodDef table.
 
 use std::fs;
@@ -536,7 +537,7 @@ mod tests {
                 static NEXT: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(0);
                 let sequence = NEXT.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
                 let path = PathBuf::from(std::env::var_os("LOCALAPPDATA").expect("LOCALAPPDATA"))
-                    .join(format!("zword-cil-sweep-{}-{sequence}", std::process::id()));
+                    .join(format!("zda-cil-sweep-{}-{sequence}", std::process::id()));
                 Self {
                     path,
                     cleanup: true,

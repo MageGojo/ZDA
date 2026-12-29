@@ -1,3 +1,4 @@
+// Modified by APIzero for ZDA. See NOTICE.
 //! The return-types layer drops a result every caller ignores; the reply and
 //! the pseudocode must say so (tester report H2).
 //!
@@ -41,7 +42,7 @@ const RETURNS_SEVEN: [u8; 6] = [0xb8, 7, 0, 0, 0, 0xc3];
 fn decompile(scratch: &fixtures::Scratch, callee: &[u8; 6], text: bool) -> String {
     let path = scratch.0.join("ignored-result");
     std::fs::write(&path, image(callee)).unwrap();
-    let mut command = Command::new(env!("CARGO_BIN_EXE_zword"));
+    let mut command = Command::new(env!("CARGO_BIN_EXE_zda"));
     command
         .arg("decompile")
         .arg(&path)
@@ -51,7 +52,7 @@ fn decompile(scratch: &fixtures::Scratch, callee: &[u8; 6], text: bool) -> Strin
     if text {
         command.arg("--text");
     }
-    let output = command.answer().expect("running zword decompile");
+    let output = command.answer().expect("running zda decompile");
     assert!(
         output.status.success(),
         "{}",
@@ -111,14 +112,14 @@ fn a_read_return_keeps_its_value_and_carries_no_disclosure() {
     let scratch = fixtures::Scratch::new("read-return");
     let path = scratch.0.join("read-result");
     std::fs::write(&path, fixtures::elf64_code(&code)).unwrap();
-    let output = Command::new(env!("CARGO_BIN_EXE_zword"))
+    let output = Command::new(env!("CARGO_BIN_EXE_zda"))
         .arg("decompile")
         .arg(&path)
         .arg("0x1020")
         .arg("--store")
         .arg(scratch.0.join("store"))
         .answer()
-        .expect("running zword decompile");
+        .expect("running zda decompile");
     assert!(output.status.success());
     let answer: serde_json::Value = serde_json::from_slice(&output.stdout).expect("JSON output");
     let text = answer["pseudocode"].as_str().expect("pseudocode");

@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""Regenerate the Windows and desktop window icons from zword-logo.png.
+# Modified by APIzero for ZDA. See NOTICE.
+"""Regenerate the Windows and desktop window icons from zda-logo.png.
 
     python assets/make-icon.py
 
@@ -18,9 +19,9 @@ import struct
 from PIL import Image
 
 ASSETS = Path(__file__).resolve().parent
-SOURCE = ASSETS / "zword-logo.png"
-OUTPUT = ASSETS / "zword.ico"
-WINDOW_ICON = ASSETS / "zword-window.png"
+SOURCE = ASSETS / "zda-logo.png"
+OUTPUT = ASSETS / "zda.ico"
+WINDOW_ICON = ASSETS / "zda-window.png"
 SIZES = (16, 24, 32, 48, 64, 128, 256)
 # Transparent margin on each side, as a fraction of the square.
 MARGIN = 0.02

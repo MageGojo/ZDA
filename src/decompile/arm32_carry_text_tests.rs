@@ -1,8 +1,9 @@
+// Modified by APIzero for ZDA. See NOTICE.
 //! Additions with a carry, logic that sets the flags and operands shifted by a
 //! register (`arm32_ir::carry`) through the pipeline, over
 //! `tests/fixtures/arm32_carry` (see its README, which says how the same text
 //! is executed against the instructions). Expected values come from `forms.S`
-//! and the Arm ARM, never from zword's output.
+//! and the Arm ARM, never from zda's output.
 
 use super::DecompilationStatus;
 use super::arm32_predicated_tests::{decompile, graph_in};

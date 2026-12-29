@@ -1,4 +1,5 @@
 // theme-lint: 0
+// Modified by APIzero for ZDA. See NOTICE.
 use std::fs::{self, File, Metadata, OpenOptions};
 use std::io;
 use std::net::Shutdown;
@@ -41,8 +42,8 @@ pub(super) fn endpoint_fits(directory: &Path) -> io::Result<()> {
         return Err(io::Error::new(
             io::ErrorKind::InvalidInput,
             format!(
-                "The Zword session folder {} is too long for a local socket ({length} bytes, limit {SOCKET_PATH_MAX}). \
-                 Set ZWORD_STATE_DIR to a shorter absolute folder for the engine and the GUI.",
+                "The ZDA session folder {} is too long for a local socket ({length} bytes, limit {SOCKET_PATH_MAX}). \
+                 Set ZDA_STATE_DIR to a shorter absolute folder for the engine and the GUI.",
                 directory.display()
             ),
         ));
@@ -93,7 +94,7 @@ fn problem_with(folder: &Path) -> Option<String> {
     if real != folder {
         return Some(format!(
             "The session folder is reached through a symbolic link, which the engine refuses. \
-             Set ZWORD_STATE_DIR to a folder without one, such as {}.",
+             Set ZDA_STATE_DIR to a folder without one, such as {}.",
             real.parent().unwrap_or(&real).display()
         ));
     }
@@ -106,7 +107,7 @@ fn problem_with(folder: &Path) -> Option<String> {
     }
     match fs::symlink_metadata(folder) {
         Ok(metadata) if !metadata.is_dir() || !private(&metadata) => Some(
-            "The session folder is not private: Zword needs a folder that you own and no one else can read."
+            "The session folder is not private: ZDA needs a folder that you own and no one else can read."
                 .to_owned(),
         ),
         _ => None,
@@ -167,7 +168,7 @@ pub(super) fn local_path(path: &Path) -> bool {
 pub(super) fn check_directory(path: &Path) -> io::Result<()> {
     let metadata = fs::symlink_metadata(path)?;
     if !metadata.is_dir() || !private(&metadata) {
-        return Err(invalid("Zword session directory is not private."));
+        return Err(invalid("ZDA session directory is not private."));
     }
     Ok(())
 }
@@ -180,7 +181,7 @@ pub(super) fn open_private_file(path: &Path) -> io::Result<File> {
     let metadata = file.metadata()?;
     if !metadata.is_file() || !private(&metadata) || metadata.nlink() != 1 {
         return Err(invalid(
-            "Zword session metadata is not a private regular file.",
+            "ZDA session metadata is not a private regular file.",
         ));
     }
     Ok(file)
@@ -202,14 +203,14 @@ pub(super) fn connect(entry: &SessionEntry) -> io::Result<Streams> {
     if !process_is_current_user(entry.pid) {
         return Err(io::Error::new(
             io::ErrorKind::NotFound,
-            "Zword session process is unavailable.",
+            "ZDA session process is unavailable.",
         ));
     }
     let path = entry.directory.join(format!("{}.sock", entry.session_id));
     let metadata = fs::symlink_metadata(&path)?;
     if !metadata.file_type().is_socket() || !private(&metadata) {
         return Err(invalid(
-            "Zword session endpoint is not a private Unix socket.",
+            "ZDA session endpoint is not a private Unix socket.",
         ));
     }
     let connection = Socket::new(Domain::UNIX, Type::STREAM, None)?;
@@ -255,7 +256,7 @@ fn check_peer(socket: &UnixStream, pid: u32) -> io::Result<()> {
     }
     if peer.uid != unsafe { libc::geteuid() } || u32::try_from(peer.pid) != Ok(pid) {
         return Err(invalid(
-            "Zword session socket peer did not match the registry.",
+            "ZDA session socket peer did not match the registry.",
         ));
     }
     Ok(())
@@ -270,7 +271,7 @@ fn check_peer(socket: &UnixStream, _pid: u32) -> io::Result<()> {
     }
     if uid != unsafe { libc::geteuid() } {
         return Err(invalid(
-            "Zword session socket peer is owned by a different user.",
+            "ZDA session socket peer is owned by a different user.",
         ));
     }
     Ok(())
@@ -288,7 +289,7 @@ mod tests {
     fn long_session_folders_are_reported() {
         assert!(
             endpoint_fits(Path::new(
-                "/Users/u/Library/Application Support/zword/sessions"
+                "/Users/u/Library/Application Support/zda/sessions"
             ))
             .is_ok()
         );
@@ -296,7 +297,7 @@ mod tests {
             .join("d".repeat(SOCKET_PATH_MAX))
             .join("sessions");
         let error = endpoint_fits(&deep).unwrap_err();
-        assert!(error.to_string().contains("ZWORD_STATE_DIR"));
+        assert!(error.to_string().contains("ZDA_STATE_DIR"));
     }
 
     /// A private folder short enough for a socket (macOS's own temporary

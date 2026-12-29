@@ -1,3 +1,4 @@
+// Modified by APIzero for ZDA. See NOTICE.
 //! No access is printed on the other side of an instruction that orders the
 //! accesses around it. Each case is given by its instruction bytes; the
 //! expected text is worked out from the instructions, never from the output.

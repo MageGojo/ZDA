@@ -1,3 +1,4 @@
+// Modified by APIzero for ZDA. See NOTICE.
 //! Floating-point arguments of AArch64 and ARM32 calls on compiled code
 //! (`tests/fixtures/arm_float_arguments`, built from the source beside
 //! them; see their README).
@@ -30,12 +31,12 @@ fn decompile(scratch: &fixtures::Scratch, file: &str, function: &str) -> (String
     let path = Path::new(env!("CARGO_MANIFEST_DIR"))
         .join("tests/fixtures/arm_float_arguments")
         .join(file);
-    let output = Command::new(env!("CARGO_BIN_EXE_zword"))
+    let output = Command::new(env!("CARGO_BIN_EXE_zda"))
         .args(["decompile", path.to_str().unwrap(), function, "--store"])
         .arg(scratch.0.join("store"))
         .args(["--budget-ms", "600000"])
         .output()
-        .expect("running zword");
+        .expect("running zda");
     assert!(
         output.status.success(),
         "{file} {function}: {}",
@@ -56,7 +57,7 @@ fn decompile(scratch: &fixtures::Scratch, file: &str, function: &str) -> (String
 /// Why the answer is not complete.
 fn reasons(scratch: &fixtures::Scratch, answer: &Value) -> Value {
     let field = |value: &Value| value.as_str().expect("a field").to_owned();
-    let output = Command::new(env!("CARGO_BIN_EXE_zword"))
+    let output = Command::new(env!("CARGO_BIN_EXE_zda"))
         .arg("read-decompilation-diagnostics")
         .arg(field(&answer["binary_id"]))
         .arg(field(&answer["address"]))
@@ -64,7 +65,7 @@ fn reasons(scratch: &fixtures::Scratch, answer: &Value) -> Value {
         .arg("--store")
         .arg(scratch.0.join("store"))
         .output()
-        .expect("running zword");
+        .expect("running zda");
     assert!(
         output.status.success(),
         "{}",
@@ -604,12 +605,12 @@ fn soft_float_calls_keep_their_integer_arguments() {
 fn a_declaration_knows_which_register_a_call_leaves_empty() {
     let scratch = fixtures::Scratch::new("arm-pairs-declared");
     let run = |arguments: &[&str]| -> Value {
-        let output = Command::new(env!("CARGO_BIN_EXE_zword"))
+        let output = Command::new(env!("CARGO_BIN_EXE_zda"))
             .args(arguments)
             .arg("--store")
             .arg(scratch.0.join("store"))
             .output()
-            .expect("running zword");
+            .expect("running zda");
         let error = String::from_utf8_lossy(&output.stderr);
         assert!(output.status.success(), "{arguments:?}: {error}");
         serde_json::from_slice(&output.stdout).expect("JSON output")

@@ -1,9 +1,10 @@
+// Modified by APIzero for ZDA. See NOTICE.
 //! APCS frames and `-pg` profiling calls of ARM32 ELF code through the CLI.
 //!
 //! The fixtures in `tests/fixtures/arm32_apcs` are GCC output in the frame
 //! style of ARM Linux kernels built with `CONFIG_FRAME_POINTER` (see its
 //! README). Expected expressions come from the C and assembly sources and
-//! the reference disassembly next to them, never from zword's output.
+//! the reference disassembly next to them, never from zda's output.
 
 use std::{fs, path::PathBuf, process::Command};
 
@@ -30,18 +31,18 @@ const OBJECTS: [(&str, &[u8]); 4] = [
 ];
 
 fn scratch(name: &str) -> PathBuf {
-    let path = std::env::temp_dir().join(format!("zword-arm32-apcs-{name}-{}", std::process::id()));
+    let path = std::env::temp_dir().join(format!("zda-arm32-apcs-{name}-{}", std::process::id()));
     let _ = fs::remove_dir_all(&path);
     fs::create_dir_all(&path).unwrap();
     path
 }
 
-/// One `zword` call; its JSON reply, whatever the exit status.
-fn zword(args: &[&str]) -> Value {
-    let output = Command::new(env!("CARGO_BIN_EXE_zword"))
+/// One `zda` call; its JSON reply, whatever the exit status.
+fn zda(args: &[&str]) -> Value {
+    let output = Command::new(env!("CARGO_BIN_EXE_zda"))
         .args(args)
         .output()
-        .expect("running zword");
+        .expect("running zda");
     let stdout = String::from_utf8_lossy(&output.stdout);
     serde_json::from_str(stdout.trim()).unwrap_or_else(|error| {
         panic!(
@@ -53,7 +54,7 @@ fn zword(args: &[&str]) -> Value {
 
 fn decompile(root: &PathBuf, input: &str, function: &str) -> Value {
     let store = root.join("store");
-    zword(&[
+    zda(&[
         "decompile",
         input,
         function,
@@ -250,7 +251,7 @@ fn arm32_relocatable_objects_are_laid_out_and_decompile_whole() {
         let classify = decompile(&root, &input, "classify");
         assert_eq!(classify["status"], "partial", "{name}: {classify}");
 
-        let plan = zword(&["sweep-prepare", &input, "--store", store]);
+        let plan = zda(&["sweep-prepare", &input, "--store", store]);
         // The 7 functions of apcs.c and one stub per undefined function.
         let stubs = if profiled { 2 } else { 1 };
         assert_eq!(plan["candidate_count"], 7 + stubs, "{name}: {plan}");
@@ -258,7 +259,7 @@ fn arm32_relocatable_objects_are_laid_out_and_decompile_whole() {
             plan["binary_id"].as_str().unwrap(),
             plan["sweep_id"].as_str().unwrap(),
         );
-        let run = zword(&[
+        let run = zda(&[
             "sweep-run",
             binary,
             sweep,
@@ -288,13 +289,13 @@ fn a_sweep_stores_the_framed_functions_whole() {
     let input = write(&root, "pg-O2.elf", LINKED[3].1);
     let store = root.join("store");
     let store = store.to_str().unwrap();
-    let plan = zword(&["sweep-prepare", &input, "--store", store]);
+    let plan = zda(&["sweep-prepare", &input, "--store", store]);
     assert_eq!(plan["candidate_count"], 13, "{plan}");
     let (binary, sweep) = (
         plan["binary_id"].as_str().unwrap(),
         plan["sweep_id"].as_str().unwrap(),
     );
-    let run = zword(&[
+    let run = zda(&[
         "sweep-run",
         binary,
         sweep,

@@ -1,9 +1,10 @@
+// Modified by APIzero for ZDA. See NOTICE.
 //! libFuzzer entry for the `preview` target of `fuzz-local/src/targets.rs`.
 #![no_main]
 
 use libfuzzer_sys::fuzz_target;
 #[allow(unused_imports)]
-use zword_fuzz::common;
+use zda_fuzz::common;
 
 #[path = "../../fuzz-local/src/targets.rs"]
 mod targets;

@@ -1,5 +1,6 @@
-//! Containment by analysis worker processes (`zword::isolation`), through
-//! the `zword-mcp` binary over Streamable HTTP with two client sessions.
+// Modified by APIzero for ZDA. See NOTICE.
+//! Containment by analysis worker processes (`zda::isolation`), through
+//! the `zda-mcp` binary over Streamable HTTP with two client sessions.
 //!
 //! A debug-build test hook in the worker overflows its stack, allocates
 //! past the memory limit, sleeps past the deadline or writes a malformed
@@ -24,8 +25,8 @@ mod fixtures;
 #[path = "common/onecall_fixtures.rs"]
 mod onecall_fixtures;
 
-const HOOK: &str = "zword_worker_test_hook";
-/// The HTTP transport's bearer token (ZWORD_MCP_HTTP_TOKEN) for the test
+const HOOK: &str = "zda_worker_test_hook";
+/// The HTTP transport's bearer token (ZDA_MCP_HTTP_TOKEN) for the test
 /// servers.
 const TOKEN: &str = "worker-isolation-test-token-0123456789abcdef";
 
@@ -174,18 +175,18 @@ impl Drop for Server {
 }
 
 fn server(store: &std::path::Path, import_root: &std::path::Path, extra: &[&str]) -> Server {
-    let mut child = Command::new(env!("CARGO_BIN_EXE_zword-mcp"))
+    let mut child = Command::new(env!("CARGO_BIN_EXE_zda-mcp"))
         .args(["--listen", "127.0.0.1:0", "--jobs", "2", "--store"])
         .arg(store)
         .arg("--import-root")
         .arg(import_root)
         .args(extra)
-        .env("ZWORD_MCP_HTTP_TOKEN", TOKEN)
+        .env("ZDA_MCP_HTTP_TOKEN", TOKEN)
         .stdin(Stdio::null())
         .stdout(Stdio::null())
         .stderr(Stdio::piped())
         .spawn()
-        .expect("starting zword-mcp");
+        .expect("starting zda-mcp");
     let mut stderr = BufReader::new(child.stderr.take().unwrap());
     let address = loop {
         let mut line = String::new();
@@ -197,7 +198,7 @@ fn server(store: &std::path::Path, import_root: &std::path::Path, extra: &[&str]
     std::thread::spawn(move || {
         let mut line = String::new();
         while stderr.read_line(&mut line).is_ok_and(|read| read > 0) {
-            if std::env::var_os("ZWORD_TEST_SHOW_STDERR").is_some() {
+            if std::env::var_os("ZDA_TEST_SHOW_STDERR").is_some() {
                 eprint!("{line}");
             }
             line.clear();
@@ -318,7 +319,7 @@ fn a_stack_overflow_fails_only_its_call() {
 // dumpable flag with prctl, a Linux-only call the generic Unix paths do not
 // make. The BSDs honour RLIMIT_CORE=0, so only this Linux build skips it.
 #[cfg_attr(
-    all(zword_generic_unix, target_os = "linux"),
+    all(zda_generic_unix, target_os = "linux"),
     ignore = "a Linux pipe core_pattern ignores RLIMIT_CORE=0; the generic Unix path has no PR_SET_DUMPABLE"
 )]
 fn an_allocation_past_the_memory_limit_fails_only_its_call() {

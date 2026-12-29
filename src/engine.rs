@@ -1,3 +1,4 @@
+// Modified by APIzero for ZDA. See NOTICE.
 //! High-level Rust entry points over the existing analysis and storage APIs.
 //!
 //! Keep one [`Engine`] per store. Clones share verified indexes and input
@@ -27,24 +28,24 @@ use crate::jvm_store::JvmInputCache;
 #[cfg(feature = "dex")]
 use crate::dex_pseudocode_store::DexInputCache;
 
-#[cfg(zword_analyzer)]
+#[cfg(zda_analyzer)]
 mod code;
 #[cfg(any(feature = "archive", feature = "native"))]
 mod containers;
-#[cfg(zword_analyzer)]
+#[cfg(zda_analyzer)]
 mod evidence;
 #[cfg(feature = "native")]
 mod mapping;
 #[cfg(feature = "native")]
 mod native;
-#[cfg(zword_analyzer)]
+#[cfg(zda_analyzer)]
 mod plan;
 
-#[cfg(zword_analyzer)]
+#[cfg(zda_analyzer)]
 pub use crate::sweep_results::{IntegrityEntry, IntegrityPage, ResultIntegrity};
-#[cfg(zword_analyzer)]
+#[cfg(zda_analyzer)]
 pub use code::{CodeId, CodePage, Function};
-#[cfg(zword_analyzer)]
+#[cfg(zda_analyzer)]
 pub use evidence::EvidencePage;
 #[cfg(feature = "native")]
 pub use mapping::{
@@ -52,7 +53,7 @@ pub use mapping::{
 };
 #[cfg(feature = "native")]
 pub use native::{NativeAnnotations, NativePage, Symbols};
-#[cfg(zword_analyzer)]
+#[cfg(zda_analyzer)]
 pub use plan::{
     Analyzer, Counts, MissingFeature, Progress, RowStatus, Sweep, SweepId, SweepPage, SweepRow,
 };

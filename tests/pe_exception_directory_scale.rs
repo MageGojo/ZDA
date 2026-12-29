@@ -1,3 +1,4 @@
+// Modified by APIzero for ZDA. See NOTICE.
 //! A PE x64 exception directory at the scale of a large program, and the
 //! hostile directories next to it, with time and memory observed.
 //!
@@ -13,7 +14,7 @@ mod common;
 use std::time::{Duration, Instant};
 
 use common::{Scratch, allocation_peaks};
-use zword::{
+use zda::{
     analysis::{AnalysisStatus, FunctionGraph, Limits, analyze_function},
     image::Image,
 };

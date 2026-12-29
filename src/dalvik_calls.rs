@@ -1,3 +1,4 @@
+// Modified by APIzero for ZDA. See NOTICE.
 //! Symbolic calls and filled arrays against encoded method and type IDs.
 //! Register types, target resolution, and exception edges are outside this analysis.
 

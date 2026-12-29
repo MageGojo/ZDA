@@ -1,3 +1,4 @@
+// Modified by APIzero for ZDA. See NOTICE.
 // FFI: getxattr (whether systemd delegated a cgroup) and, in a worker
 // between fork and exec, open, write, getpid and close (moving the child
 // into its cgroup). None of them is reachable from file contents.
@@ -14,7 +15,7 @@
 //! the server moves itself into the leaf `base/supervisor` and enables
 //! `memory` on `base` (systemd's delegation layout,
 //! systemd.io/CGROUP_DELEGATION). Each worker gets a sibling leaf
-//! `base/zword-worker-<server>-<slot>-<generation>` with `memory.max` and
+//! `base/zda-worker-<server>-<slot>-<generation>` with `memory.max` and
 //! `memory.swap.max` 0, made before the worker is started.
 //!
 //! The worker enters its leaf before it runs: the child writes itself into
@@ -56,7 +57,7 @@ use std::{
 
 const ROOT: &str = "/sys/fs/cgroup";
 const SUPERVISOR: &str = "supervisor";
-const WORKER_PREFIX: &str = "zword-worker-";
+const WORKER_PREFIX: &str = "zda-worker-";
 
 /// What a cgroup v2 filesystem does: the kernel's, or a fake one in tests.
 trait Cgroupfs {
@@ -290,7 +291,7 @@ fn prepare_in(
             .count();
         if others > 0 {
             return Err(format!(
-                "cgroup v2: {others} other process{} in {} keep its memory controller from being enabled for worker cgroups (run zword-mcp alone in a unit with Delegate=memory)",
+                "cgroup v2: {others} other process{} in {} keep its memory controller from being enabled for worker cgroups (run zda-mcp alone in a unit with Delegate=memory)",
                 if others == 1 { "" } else { "es" },
                 base.display()
             ));
@@ -385,7 +386,7 @@ pub struct Group {
 }
 
 impl Group {
-    /// Make `zword-worker-<server>-<slot>-<generation>` for a worker about
+    /// Make `zda-worker-<server>-<slot>-<generation>` for a worker about
     /// to start, with its limits.
     pub fn create(slot: usize, generation: u64, memory: u64) -> Result<Self, String> {
         let parent = prepare().map_err(str::to_owned)?;
@@ -546,7 +547,7 @@ mod tests {
         fn new(root_control: &str) -> Self {
             static NEXT: AtomicU64 = AtomicU64::new(0);
             let root = std::env::temp_dir().join(format!(
-                "zword-cgroup-test-{}-{}",
+                "zda-cgroup-test-{}-{}",
                 std::process::id(),
                 NEXT.fetch_add(1, Ordering::SeqCst)
             ));
@@ -714,7 +715,7 @@ mod tests {
         }
     }
 
-    const SCOPE: &str = "system.slice/zword.scope";
+    const SCOPE: &str = "system.slice/zda.scope";
 
     /// A delegated scope with the server (pid 100) in it, as
     /// `systemd-run --scope -p Delegate=memory` leaves it.
@@ -733,7 +734,7 @@ mod tests {
     #[test]
     fn a_delegated_scope_moves_the_server_into_a_supervisor_leaf() {
         let (fake, base) = delegated_scope();
-        let parent = prepare_in(&fake, &fake.root, "0::/system.slice/zword.scope\n", 100).unwrap();
+        let parent = prepare_in(&fake, &fake.root, "0::/system.slice/zda.scope\n", 100).unwrap();
         assert_eq!(parent.base, base);
         assert_eq!(
             parent.layout,
@@ -754,10 +755,10 @@ mod tests {
         // enters it, and `base` never holds a worker.
         let parent = leak(parent);
         let group = create_in(&fake, parent, 100, 0, 1, 1 << 30).unwrap();
-        assert_eq!(group.path, base.join("zword-worker-100-0-1"));
+        assert_eq!(group.path, base.join("zda-worker-100-0-1"));
         assert_eq!(
             group.procs.to_bytes(),
-            base.join("zword-worker-100-0-1/cgroup.procs")
+            base.join("zda-worker-100-0-1/cgroup.procs")
                 .as_os_str()
                 .as_bytes()
         );
@@ -780,20 +781,20 @@ mod tests {
         // The kernel's rule holds for the worker's leaf too: a second
         // worker gets its own sibling.
         let second = create_in(&fake, parent, 100, 1, 1, 1 << 30).unwrap();
-        assert_eq!(second.path, base.join("zword-worker-100-1-1"));
+        assert_eq!(second.path, base.join("zda-worker-100-1-1"));
     }
 
     #[test]
     fn a_server_started_again_in_its_supervisor_leaf_reuses_the_layout() {
         let (fake, base) = delegated_scope();
-        prepare_in(&fake, &fake.root, "0::/system.slice/zword.scope\n", 100).unwrap();
+        prepare_in(&fake, &fake.root, "0::/system.slice/zda.scope\n", 100).unwrap();
         // The first server exec'd a new one in place (same leaf).
         fake.write(&base.join(SUPERVISOR).join("cgroup.procs"), "200")
             .unwrap();
         let parent = prepare_in(
             &fake,
             &fake.root,
-            "0::/system.slice/zword.scope/supervisor\n",
+            "0::/system.slice/zda.scope/supervisor\n",
             200,
         )
         .unwrap();
@@ -812,7 +813,7 @@ mod tests {
     fn an_existing_supervisor_leaf_is_reused_when_the_server_is_in_base() {
         let (fake, base) = delegated_scope();
         fake.create_dir(&base.join(SUPERVISOR)).unwrap();
-        let parent = prepare_in(&fake, &fake.root, "0::/system.slice/zword.scope\n", 100).unwrap();
+        let parent = prepare_in(&fake, &fake.root, "0::/system.slice/zda.scope\n", 100).unwrap();
         assert_eq!(
             parent.layout,
             Layout::Supervisor {
@@ -832,7 +833,7 @@ mod tests {
         let parent = prepare_in(
             &fake,
             &fake.root,
-            "0::/system.slice/zword.scope/supervisor\n",
+            "0::/system.slice/zda.scope/supervisor\n",
             100,
         )
         .unwrap();
@@ -854,7 +855,7 @@ mod tests {
         assert_eq!(parent.layout, Layout::Own);
         assert!(!fake.root.join(SUPERVISOR).exists());
         let group = create_in(&fake, leak(parent), 100, 0, 1, 4096).unwrap();
-        assert_eq!(group.path, fake.root.join("zword-worker-100-0-1"));
+        assert_eq!(group.path, fake.root.join("zda-worker-100-0-1"));
         assert_eq!(fake.procs(&fake.root), ["100"]);
     }
 
@@ -875,7 +876,7 @@ mod tests {
         let base = fake.unit(SCOPE);
         fake.write(&base.join("cgroup.procs"), "100").unwrap();
         let refused =
-            prepare_in(&fake, &fake.root, "0::/system.slice/zword.scope\n", 100).unwrap_err();
+            prepare_in(&fake, &fake.root, "0::/system.slice/zda.scope\n", 100).unwrap_err();
         assert!(refused.contains("without Delegate=memory"), "{refused}");
         assert_eq!(fake.procs(&base), ["100"]);
         assert!(!base.join(SUPERVISOR).exists());
@@ -886,7 +887,7 @@ mod tests {
         // `systemd-run --user --scope -p Delegate=memory`: systemd 255's
         // user manager sets no delegation attribute.
         let fake = Fake::new("cpu memory pids");
-        let relative = "user.slice/user-1000.slice/user@1000.service/app.slice/zword.scope";
+        let relative = "user.slice/user-1000.slice/user@1000.service/app.slice/zda.scope";
         let base = fake.unit(relative);
         fake.write(&base.join("cgroup.procs"), "100").unwrap();
         let parent = prepare_in(&fake, &fake.root, &format!("0::/{relative}\n"), 100).unwrap();
@@ -902,7 +903,7 @@ mod tests {
         let (fake, base) = delegated_scope();
         fake.write(&base.join("cgroup.procs"), "300").unwrap();
         let refused =
-            prepare_in(&fake, &fake.root, "0::/system.slice/zword.scope\n", 100).unwrap_err();
+            prepare_in(&fake, &fake.root, "0::/system.slice/zda.scope\n", 100).unwrap_err();
         assert!(refused.contains("1 other process in"), "{refused}");
         assert_eq!(fake.procs(&base), ["100", "300"]);
         assert!(!base.join(SUPERVISOR).exists());
@@ -910,19 +911,19 @@ mod tests {
         let (fake, base) = delegated_scope();
         fs::write(base.join("cgroup.procs"), "0\n0\n100").unwrap();
         let refused =
-            prepare_in(&fake, &fake.root, "0::/system.slice/zword.scope\n", 100).unwrap_err();
+            prepare_in(&fake, &fake.root, "0::/system.slice/zda.scope\n", 100).unwrap_err();
         assert!(refused.contains("2 other processes"), "{refused}");
     }
 
     #[test]
     fn memory_not_available_in_base_is_reported() {
         let fake = Fake::new("cpu memory pids");
-        let base = fake.path("custom/zword");
+        let base = fake.path("custom/zda");
         fake.create_dir(&fake.path("custom")).unwrap();
         // `custom` does not enable memory for its children.
         fake.create_dir(&base).unwrap();
         fake.write(&base.join("cgroup.procs"), "100").unwrap();
-        let refused = prepare_in(&fake, &fake.root, "0::/custom/zword\n", 100).unwrap_err();
+        let refused = prepare_in(&fake, &fake.root, "0::/custom/zda\n", 100).unwrap_err();
         assert!(refused.contains("not delegated to"), "{refused}");
         assert!(!base.join(SUPERVISOR).exists());
     }
@@ -932,7 +933,7 @@ mod tests {
         let (mut fake, base) = delegated_scope();
         fake.refuse(base.join(SUPERVISOR));
         let refused =
-            prepare_in(&fake, &fake.root, "0::/system.slice/zword.scope\n", 100).unwrap_err();
+            prepare_in(&fake, &fake.root, "0::/system.slice/zda.scope\n", 100).unwrap_err();
         assert!(refused.contains("not writable"), "{refused}");
         assert_eq!(fake.procs(&base), ["100"]);
 
@@ -940,7 +941,7 @@ mod tests {
         let (mut fake, base) = delegated_scope();
         fake.refuse(base.join(SUPERVISOR).join("cgroup.procs"));
         let refused =
-            prepare_in(&fake, &fake.root, "0::/system.slice/zword.scope\n", 100).unwrap_err();
+            prepare_in(&fake, &fake.root, "0::/system.slice/zda.scope\n", 100).unwrap_err();
         assert!(refused.contains("moving the server"), "{refused}");
         assert!(!base.join(SUPERVISOR).exists());
         assert_eq!(fake.procs(&base), ["100"]);
@@ -951,7 +952,7 @@ mod tests {
         let (mut fake, base) = delegated_scope();
         fake.refuse(base.join("cgroup.subtree_control"));
         let refused =
-            prepare_in(&fake, &fake.root, "0::/system.slice/zword.scope\n", 100).unwrap_err();
+            prepare_in(&fake, &fake.root, "0::/system.slice/zda.scope\n", 100).unwrap_err();
         assert!(refused.contains("enabling memory"), "{refused}");
         assert!(refused.contains("stays in"), "{refused}");
         assert_eq!(fake.procs(&base.join(SUPERVISOR)), ["100"]);
@@ -971,20 +972,20 @@ mod tests {
         let (mut fake, base) = delegated_scope();
         fake.dead.insert(555);
         let unrelated = [
-            "zword-worker-555",
-            "zword-worker-555-archive",
-            "zword-worker-555-1",
-            "zword-worker-555-1-2-extra",
-            "zword-worker-555-1-2.scope",
-            "zword-worker-555-0-18446744073709551616",
-            "zword-worker-0555-0-1",
-            "zword-worker-555-+1-1",
-            "zword-worker-555-0-01",
+            "zda-worker-555",
+            "zda-worker-555-archive",
+            "zda-worker-555-1",
+            "zda-worker-555-1-2-extra",
+            "zda-worker-555-1-2.scope",
+            "zda-worker-555-0-18446744073709551616",
+            "zda-worker-0555-0-1",
+            "zda-worker-555-+1-1",
+            "zda-worker-555-0-01",
         ];
         for name in unrelated {
             fake.create_dir(&base.join(name)).unwrap();
         }
-        let stale = base.join("zword-worker-555-1-2");
+        let stale = base.join("zda-worker-555-1-2");
         fake.create_dir(&stale).unwrap();
         remove_stale(&fake, &base, 100);
         assert!(!stale.exists());
@@ -999,18 +1000,18 @@ mod tests {
         // Leaves of a killed server (555), of a live one (556), and one of
         // this server's names left by an earlier server with its pid.
         fake.dead.insert(555);
-        let parent = prepare_in(&fake, &fake.root, "0::/system.slice/zword.scope\n", 100).unwrap();
+        let parent = prepare_in(&fake, &fake.root, "0::/system.slice/zda.scope\n", 100).unwrap();
         for name in [
-            "zword-worker-555-0-1",
-            "zword-worker-556-0-1",
-            "zword-worker-100-0-1",
+            "zda-worker-555-0-1",
+            "zda-worker-556-0-1",
+            "zda-worker-100-0-1",
         ] {
             fake.create_dir(&base.join(name)).unwrap();
         }
         let parent = prepare_in(
             &fake,
             &fake.root,
-            "0::/system.slice/zword.scope/supervisor\n",
+            "0::/system.slice/zda.scope/supervisor\n",
             100,
         )
         .map(|again| {
@@ -1018,8 +1019,8 @@ mod tests {
             again
         })
         .unwrap();
-        assert!(!base.join("zword-worker-555-0-1").exists());
-        assert!(base.join("zword-worker-556-0-1").exists());
+        assert!(!base.join("zda-worker-555-0-1").exists());
+        assert!(base.join("zda-worker-556-0-1").exists());
         let parent = leak(parent);
         let group = create_in(&fake, parent, 100, 0, 1, 8192).unwrap();
         assert_eq!(fake.read(&group.path.join("memory.max")).unwrap(), "8192");
@@ -1028,17 +1029,17 @@ mod tests {
         fs::write(base.join("cgroup.subtree_control"), "pids").unwrap();
         let refused = create_in(&fake, parent, 100, 2, 1, 8192).err().unwrap();
         assert!(refused.contains("no longer enabled"), "{refused}");
-        assert!(!base.join("zword-worker-100-2-1").exists());
+        assert!(!base.join("zda-worker-100-2-1").exists());
     }
 
     #[test]
     fn kernels_without_swap_accounting_still_get_memory_max() {
         let (fake, base) = delegated_scope();
         let parent =
-            leak(prepare_in(&fake, &fake.root, "0::/system.slice/zword.scope\n", 100).unwrap());
+            leak(prepare_in(&fake, &fake.root, "0::/system.slice/zda.scope\n", 100).unwrap());
         // As without CONFIG_MEMCG_SWAP: the write finds no file.
         let mut fake = fake;
-        fake.refuse(base.join("zword-worker-100-0-1/memory.swap.max"));
+        fake.refuse(base.join("zda-worker-100-0-1/memory.swap.max"));
         let group = create_in(&fake, parent, 100, 0, 1, 8192).unwrap();
         assert!(!group.swap);
         assert!(group.describe().contains("memory.swap.max not set"));

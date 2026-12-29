@@ -1,4 +1,5 @@
-//! AVR semantics for zword IR, from the "AVR Instruction Set Manual"
+// Modified by APIzero for ZDA. See NOTICE.
+//! AVR semantics for zda IR, from the "AVR Instruction Set Manual"
 //! (Microchip DS40002198).
 //!
 //! Registers: the 32 byte registers live in 16 register-pair roots,
@@ -89,7 +90,7 @@ fn extend(value: Value, bits: u16, signed: bool) -> Value {
     }
 }
 
-/// A comparison on AVR's 8- and 16-bit values as zword's 32-bit compares:
+/// A comparison on AVR's 8- and 16-bit values as zda's 32-bit compares:
 /// both operands extended by the predicate's signedness.
 fn widen(predicate: MipsPredicate, left: Value, right: Value) -> (MipsPredicate, Value, Value) {
     let signed = matches!(

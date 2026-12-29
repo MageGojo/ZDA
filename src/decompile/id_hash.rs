@@ -1,3 +1,4 @@
+// Modified by APIzero for ZDA. See NOTICE.
 //! A fast hasher for the maps the pipeline keys by its own identifiers.
 //!
 //! Values, blocks, instructions, origins, variables and tree nodes are
@@ -354,7 +355,7 @@ mod tests {
 
     /// Set in a child run of this test binary: print the secret's
     /// fingerprint instead of running the test.
-    const SEED_PROBE: &str = "ZWORD_ID_HASH_SEED_PROBE";
+    const SEED_PROBE: &str = "ZDA_ID_HASH_SEED_PROBE";
     const SEED_PREFIX: &str = "zword-shared-seed=";
 
     /// A value that changes with the shared secret: hashes of fixed keys

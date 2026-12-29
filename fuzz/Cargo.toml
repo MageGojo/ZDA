@@ -1,8 +1,9 @@
-# cargo-fuzz targets for the zword parsers. This crate is deliberately not a
+# Modified by APIzero for ZDA. See NOTICE.
+# cargo-fuzz targets for the zda parsers. This crate is deliberately not a
 # member of the root workspace: libFuzzer does not link on windows-gnu, and
 # the default build must not depend on it. See README.md.
 [package]
-name = "zword-fuzz"
+name = "zda-fuzz"
 version = "0.0.0"
 edition = "2024"
 publish = false
@@ -18,7 +19,7 @@ path = "src/lib.rs"
 
 [dependencies]
 libfuzzer-sys = "0.4"
-zword = { path = ".." }
+zda = { path = ".." }
 # The shared corpus builders and checks in ../tests/common use these.
 anyhow = "1.0"
 axum = "0.8"

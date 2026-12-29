@@ -1,3 +1,4 @@
+# Modified by APIzero for ZDA. See NOTICE.
 """Native behaviour replay of decompiled C on the real corpus binaries.
 
 For a seeded sample of functions of each binary (sample.py), the original
@@ -1204,7 +1205,7 @@ def competitor_result(cfg, tool, row, address, lines, meta, run, vectors, extent
                     original_statuses=[r["status"] for r in run["native"]], defined=run["defined"],
                     set_aside=sorted(run.get("set_aside") or {}),
                     original_sha256=cachelib.digest([observed(run["native"][k]) for k in run["defined"]]))
-    # zword's text compiles against include/zword.h and the generated type shim.
+    # zword's text compiles against include/zda.h and the generated type shim.
     specs = REPLAY_PRODUCER + [(f"native-replay/shims/{'zword_types' if tool == 'zword' else tool}.h", None)]
     key = cachelib.make_key(ident, borer_cache.input_sha256(cfg, row["path"]), "m5_native.replay",
                       f"seed{cfg.seed}:{address}:{tool}", settings, _replay_producer(specs))

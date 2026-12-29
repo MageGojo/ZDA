@@ -1,20 +1,21 @@
+// Modified by APIzero for ZDA. See NOTICE.
 // theme-lint: 0
-//! The binary diff reads against a real zword-mcp, headless.
+//! The binary diff reads against a real zda-mcp, headless.
 //!
-//! Compare ZWORD_GUI_SAMPLE with itself. Every matched pair must be
+//! Compare ZDA_GUI_SAMPLE with itself. Every matched pair must be
 //! identical. Nothing is added, removed or changed, and each inspected
 //! pair has the same pseudocode on both sides.
 //!
-//! A separate test requires ZWORD_GUI_DIFF_OLD and ZWORD_GUI_DIFF_NEW.
+//! A separate test requires ZDA_GUI_DIFF_OLD and ZDA_GUI_DIFF_NEW.
 //! The changed list names both sides, least similar first, and every
-//! changed pair opens. Both tests require ZWORD_GUI_MCP and ZWORD_GUI_STORE.
+//! changed pair opens. Both tests require ZDA_GUI_MCP and ZDA_GUI_STORE.
 
 use std::path::PathBuf;
 use std::sync::mpsc::Receiver;
 use std::time::Duration;
 
-use zword_gui::mcp::diff::{DiffList, DiffRow, ListReply, PairReply, Which};
-use zword_gui::worker::{Event, ServerSettings, Worker};
+use zda_gui::mcp::diff::{DiffList, DiffRow, ListReply, PairReply, Which};
+use zda_gui::worker::{Event, ServerSettings, Worker};
 
 fn env(name: &str) -> Option<String> {
     std::env::var(name).ok().filter(|v| !v.is_empty())
@@ -89,18 +90,18 @@ fn list(worker: &Worker, old: &str, new: &str, list: DiffList) -> Vec<DiffRow> {
 #[ignore = "requires live fixtures, run scripts/live.rs"]
 fn a_build_compared_with_itself_is_identical() {
     let (Some(mcp), Some(store), Some(sample)) = (
-        env("ZWORD_GUI_MCP"),
-        env("ZWORD_GUI_STORE"),
-        env("ZWORD_GUI_SAMPLE"),
+        env("ZDA_GUI_MCP"),
+        env("ZDA_GUI_STORE"),
+        env("ZDA_GUI_SAMPLE"),
     ) else {
-        panic!("live fixture required: set ZWORD_GUI_MCP, ZWORD_GUI_STORE and ZWORD_GUI_SAMPLE");
+        panic!("live fixture required: set ZDA_GUI_MCP, ZDA_GUI_STORE and ZDA_GUI_SAMPLE");
     };
     let (server, _events, binary, _) = open(&mcp, &store, &sample);
     let worker = &server.0;
 
     // The first call prepares; the read repeats it until the diff is in.
     let seen = std::sync::Mutex::new(Vec::new());
-    let progress = |preparing: Option<zword_gui::mcp::diff::DiffPreparing>| {
+    let progress = |preparing: Option<zda_gui::mcp::diff::DiffPreparing>| {
         if let Some(preparing) = preparing {
             seen.lock().unwrap().push(preparing.describe());
         }
@@ -154,11 +155,11 @@ fn a_build_compared_with_itself_is_identical() {
 #[test]
 #[ignore = "requires two source builds, run scripts/live.rs"]
 fn two_builds_have_reviewable_changes() {
-    let mcp = env("ZWORD_GUI_MCP").expect("supply ZWORD_GUI_MCP");
-    let store = env("ZWORD_GUI_STORE").expect("supply ZWORD_GUI_STORE");
-    let (Some(old_path), Some(new_path)) = (env("ZWORD_GUI_DIFF_OLD"), env("ZWORD_GUI_DIFF_NEW"))
+    let mcp = env("ZDA_GUI_MCP").expect("supply ZDA_GUI_MCP");
+    let store = env("ZDA_GUI_STORE").expect("supply ZDA_GUI_STORE");
+    let (Some(old_path), Some(new_path)) = (env("ZDA_GUI_DIFF_OLD"), env("ZDA_GUI_DIFF_NEW"))
     else {
-        panic!("live fixture required: set ZWORD_GUI_DIFF_OLD and ZWORD_GUI_DIFF_NEW");
+        panic!("live fixture required: set ZDA_GUI_DIFF_OLD and ZDA_GUI_DIFF_NEW");
     };
     let (old_server, _old_events, old, _) = open(&mcp, &store, &old_path);
     let (new_server, _new_events, new, _) = open(&mcp, &store, &new_path);

@@ -1,15 +1,16 @@
+// Modified by APIzero for ZDA. See NOTICE.
 //! A client of the GDB remote serial protocol, for a debug server
-//! (`gdbserver`, `lldb-server gdbserver`, QEMU's gdbstub). zword makes no
+//! (`gdbserver`, `lldb-server gdbserver`, QEMU's gdbstub). zda makes no
 //! network connection. It talks to the standard input and output of a
-//! command, or to a Unix-domain socket path. A command is started by zword
+//! command, or to a Unix-domain socket path. A command is started by zda
 //! and usually starts the program (`gdbserver - ./prog`): on the command
 //! line the user types it; an MCP server runs only complete commands its
 //! operator configured by name, never one a client gives. A connection to
-//! a command zword started kills the program when it closes, unless the
+//! a command zda started kills the program when it closes, unless the
 //! caller asks to detach.
 //!
 //! Everything read from the process is observed (from that process at that
-//! moment); the mapping of a run-time address to zword's function and
+//! moment); the mapping of a run-time address to zda's function and
 //! pseudocode line is inferred. The one-call tools are in
 //! `crate::onecall::debugger`; this module holds the protocol, the
 //! transports and the connections of a session.
@@ -49,7 +50,7 @@ static OPEN_CONNECTIONS: AtomicUsize = AtomicUsize::new(0);
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Breakpoint {
     pub hardware: bool,
-    /// zword's address of the same instruction, when the slide was known.
+    /// zda's address of the same instruction, when the slide was known.
     pub static_address: Option<u64>,
     /// The function name the caller gave.
     pub function: Option<String>,
@@ -77,7 +78,7 @@ impl Watchpoint {
 /// A breakpoint waiting for its library to be mapped.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct PendingBreakpoint {
-    /// zword's address in the library.
+    /// zda's address in the library.
     pub static_address: u64,
     pub function: Option<String>,
     pub hardware: bool,
@@ -212,7 +213,7 @@ pub struct Connection {
 
 impl Connection {
     /// Whether closing without a choice kills the process: yes for a
-    /// command zword started, no for a socket of a server someone else
+    /// command zda started, no for a socket of a server someone else
     /// started (detaching there leaves their session as it was).
     pub fn kill_by_default(&self) -> bool {
         self.endpoint.launched()
@@ -232,7 +233,7 @@ impl Drop for Connection {
     }
 }
 
-/// What to say a binary's architecture is, from zword's image name.
+/// What to say a binary's architecture is, from zda's image name.
 pub fn arch_of(image_architecture: &str) -> Arch {
     Arch::from_image(image_architecture)
 }

@@ -1,3 +1,4 @@
+<!-- Modified by APIzero for ZDA. See NOTICE. -->
 # Prototype database: sources, rules and regeneration
 
 `src/decompile/protos` holds an embedded database of function prototypes that the
@@ -17,7 +18,7 @@ name matched (`Lookup::basis`, `Lookup::name`).
 | `src/decompile/protos/libc.rs` | generated table, family `posix` |
 | `src/decompile/protos/digest.rs` | generated: `PROTO_DB_DIGEST`, `PROTO_DB_ROWS`, `PROTO_DB_SOURCES` |
 | `src/decompile/protos/mod.rs` | hand-written: encoding, type model, lookup |
-| `src/bin/zword-protogen.rs` | generator and inspection tool |
+| `src/bin/zda-protogen.rs` | generator and inspection tool |
 | `scripts/prototypes/msdocs_windows.py` | writes `msdocs-windows.h` from Microsoft's API documentation |
 | `scripts/prototypes/msdocs-windows.h` | generated: declarations that replace the Wine-derived (LGPL) rows |
 | `scripts/prototypes/msdocs-windows-sources.tsv` | the documentation page behind each of those declarations |
@@ -40,14 +41,14 @@ Before the Wine-derived rows were replaced (2026-12-06) the
 database had 18,793 rows (15,575 `windows`),
 `sha256:c12b3517221930559e0a629113787cf299b39065168f019b8d4cc441a87e8c3e`;
 the binary sizes below are from that time. Measured on the release build for `x86_64-pc-windows-gnu`,
-`zword.exe` is 20,301,142 bytes with `abi` and `protos` compiled in and 18,508,526
+`zda.exe` is 20,301,142 bytes with `abi` and `protos` compiled in and 18,508,526
 bytes when built from the commit before they were added (`eb1c2e4`), same
 toolchain and flags: 1,792,616 bytes added (9.7%).
 
 Typical use:
 
 ```rust
-use zword::decompile::{abi::AbiId, protos};
+use zda::decompile::{abi::AbiId, protos};
 
 let family = protos::Family::for_format("pe").unwrap();
 let found = protos::lookup(family, Some("KERNEL32.dll"), "CreateFileW").unwrap();
@@ -191,7 +192,7 @@ export's declaration, marked as an alias. This produced 82 rows.
 Until 2026-12-07 this table was generated from glibc's headers (`libc6-dev`,
 LGPL-2.1-or-later) and `libcrypt-dev` (LGPL); 2,848 of its 3,218 rows came from
 them. Those rows were replaced so that the table carries no LGPL-derived data.
-No glibc or libxcrypt header is read any more, and `zword-protogen regen`
+No glibc or libxcrypt header is read any more, and `zda-protogen regen`
 refuses a POSIX unit whose line markers name a file outside the prepared inputs
 or a file that carries an LGPL or "GNU C Library" notice.
 
@@ -446,8 +447,8 @@ Build the tool, regenerate, rebuild and run the tests (PowerShell; the MinGW `bi
 directory must be on `PATH` for the gnu toolchain's linker):
 
 ```
-cargo +stable-x86_64-pc-windows-gnu build --release --bin zword-protogen
-target\release\zword-protogen.exe regen `
+cargo +stable-x86_64-pc-windows-gnu build --release --bin zda-protogen
+target\release\zda-protogen.exe regen `
     --mingw $env:MINGW_ROOT `
     --wsl-distro Ubuntu-24.04 `
     --forwarders C:\Windows\System32\kernel32.dll `
@@ -471,7 +472,7 @@ musl release tarball (downloads are data: nothing in them is built or run, and
 curl -LO https://musl.libc.org/releases/musl-1.2.6.tar.gz   # into a new, empty directory
 python -I scripts\prototypes\posix_sources.py prepare --musl <dl>\musl-1.2.6.tar.gz --work <dir>
 python -I scripts\prototypes\posix_sources.py freebsd --root <freebsd> --fetch --out scripts\prototypes\posix-bsd.h
-zword-protogen regen --keep-windows --posix-inputs <dir> --wsl-distro Ubuntu-24.04 --out src\decompile\protos
+zda-protogen regen --keep-windows --posix-inputs <dir> --wsl-distro Ubuntu-24.04 --out src\decompile\protos
 ```
 
 `prepare` checks the tarball's pinned SHA-256 and copies the zlib, Expat and
@@ -490,12 +491,12 @@ nothing is executed):
 git clone --filter=blob:none --sparse https://github.com/MicrosoftDocs/sdk-api <sdkapi>
 git clone --filter=blob:none --sparse https://github.com/MicrosoftDocs/win32 <win32>
 git -C <win32> sparse-checkout set --no-cone /desktop-src/direct3d9/d3d9/ /desktop-src/DevNotes/ /desktop-src/SecCrypto/ /desktop-src/TSF/
-zword-protogen msdocs-known --mingw $env:MINGW_ROOT > known.txt
+zda-protogen msdocs-known --mingw $env:MINGW_ROOT > known.txt
 python -I scripts\prototypes\msdocs_windows.py fetch --sources scripts\prototypes\msdocs-windows-sources.tsv --cache <cache> --sdkapi <sdkapi> --win32 <win32>
 python -I scripts\prototypes\msdocs_windows.py build --sources scripts\prototypes\msdocs-windows-sources.tsv --cache <cache> --sdkapi <sdkapi> --win32 <win32> --known known.txt --out scripts\prototypes\msdocs-windows.h
 ```
 
-`zword-protogen dump-resolved windows` prints every row with all typedefs
+`zda-protogen dump-resolved windows` prints every row with all typedefs
 expanded; `compare_rows.py OLD NEW scripts\prototypes\msdocs-windows-sources.tsv`
 compares two such dumps.
 
@@ -527,7 +528,7 @@ three fixed sweep IDs of `sweep.rs` tests (v67 `0d8167ac…` to `3a36573f…`, v
 same tests built from the commit before (`a4144008`, old database) and after
 (new database) dump every artifact's manifest, every stored blob byte, every
 pseudocode page and every semantic document as served
-(`ZWORD_ARTIFACT_DUMP`, and `ZWORD_SWEEP_DUMP` for
+(`ZDA_ARTIFACT_DUMP`, and `ZDA_SWEEP_DUMP` for
 `sweep::tests::dump_pinned_sweep_profiles`, which finishes a fixture sweep under
 v67, v68, v70, v71, v72 and the default profile and dumps its rows and 12
 artifacts). `scripts/prototypes/compare_artifacts.py OLD NEW` walks both dumps
@@ -538,8 +539,8 @@ leaves and 44,119 string bytes for the sweeps. A request under these profiles
 now computes the new IDs, so sweeps and artifacts stored by earlier builds under
 the old IDs are not reused by it.
 
-`benchmarks/replay/native-replay/shims/zword_types.h` was regenerated in the
-same commit (`ZWORD_WRITE_TYPE_SHIM=1 cargo test --lib type_shim`).
+`benchmarks/replay/native-replay/shims/zda_types.h` was regenerated in the
+same commit (`ZDA_WRITE_TYPE_SHIM=1 cargo test --lib type_shim`).
 
 ### Re-pinned identifiers after the 2026-12-07 `posix` change
 
@@ -554,7 +555,7 @@ fields, over the same 6,818 leaves / 404,844 string bytes (pins) and 2,147
 leaves / 44,119 string bytes (sweeps of v67, v68, v70, v71, v72 and the
 default profile). The type shim was regenerated in the same commit.
 
-Pseudocode, whole binaries: `zword sweep-export` from `922da25f` and from the
+Pseudocode, whole binaries: `zda sweep-export` from `922da25f` and from the
 new tree over the scorecard's `elf-x64-tar`, `elf-x64-python3.12` and
 `macho-arm64-BootabilityBrain` (27,190 functions) gives the same function set
 and status for every function. 84 functions' texts differ (24, 53 and 7), and
@@ -569,28 +570,28 @@ local declarations, which are sorted by type, change order as a result.
 Other subcommands:
 
 ```
-zword-protogen imports <binary> [--resolve <dir>]   # kind, library, symbol per named import
-zword-protogen exports <binary>                     # kind, symbol per named export
-zword-protogen coverage <list.tsv> [--uncovered]    # score a name list
-zword-protogen dump [windows|posix]                 # row ID, family, header, C declaration
-zword-protogen digest                               # stored and recomputed digests, table bytes
-zword-protogen bench                                # lookup latency
+zda-protogen imports <binary> [--resolve <dir>]   # kind, library, symbol per named import
+zda-protogen exports <binary>                     # kind, symbol per named export
+zda-protogen coverage <list.tsv> [--uncovered]    # score a name list
+zda-protogen dump [windows|posix]                 # row ID, family, header, C declaration
+zda-protogen digest                               # stored and recomputed digests, table bytes
+zda-protogen bench                                # lookup latency
 ```
 
 ## Benchmark import list and measured coverage
 
 The private development corpus contains a historical import-name manifest derived from installed system binaries. It is excluded from the proposed public source snapshot. Its old coverage percentages and lookup timings do not qualify the current release candidate or establish coverage for another operating-system build. [Corpus policy](../benchmarks/corpus-policy.md) · [Evidence status](../benchmarks/evidence-status.md)
 
-To make a local manifest from binaries you are authorized to inspect, run `zword-protogen imports <binary>` for each input and `zword-protogen exports <binary>` where export names are relevant. Use `--resolve <dir>` when the exporting libraries are available. The command records a kind, library and symbol for each named import or export. Ordinal-only imports have no name. Data imports are identified separately and are not function-prototype coverage.
+To make a local manifest from binaries you are authorized to inspect, run `zda-protogen imports <binary>` for each input and `zda-protogen exports <binary>` where export names are relevant. Use `--resolve <dir>` when the exporting libraries are available. The command records a kind, library and symbol for each named import or export. Ordinal-only imports have no name. Data imports are identified separately and are not function-prototype coverage.
 
-Run `zword-protogen coverage <list.tsv>` to count names with a prototype row, or add `--uncovered` to list the names that did not match. The uncovered output gives binary, family, kind, library and symbol. The result is specific to that exact manifest, operating-system build, prototype table, and alias policy; publish those identities and both covered and uncovered counts before making a coverage claim.
+Run `zda-protogen coverage <list.tsv>` to count names with a prototype row, or add `--uncovered` to list the names that did not match. The uncovered output gives binary, family, kind, library and symbol. The result is specific to that exact manifest, operating-system build, prototype table, and alias policy; publish those identities and both covered and uncovered counts before making a coverage claim.
 
 Some names match through inferred aliases, including `_o_name` imports from private CRT API sets and an `Nt`/`Zw` name swap. `NameMatch::ucrt_private` and `NameMatch::nt_zw_twin` flag these assumptions. Report alias matches separately from exact names; they do not verify an undocumented export signature.
 
-The ordinary test suite exercises embedded tables and calling-convention behavior without a captured import inventory. To check a locally verified optional manifest, set `ZWORD_PROTOTYPE_BENCHMARK_IMPORTS` to its path and run:
+The ordinary test suite exercises embedded tables and calling-convention behavior without a captured import inventory. To check a locally verified optional manifest, set `ZDA_PROTOTYPE_BENCHMARK_IMPORTS` to its path and run:
 
 ```sh
 cargo test --locked --test prototypes benchmark_import_coverage -- --ignored --exact
 ```
 
-`zword-protogen bench` measures lookup latency on the local host. Record its executable and table digests, build profile, workload, CPU and competing load before comparing results; no public lookup speed result is claimed here.
+`zda-protogen bench` measures lookup latency on the local host. Record its executable and table digests, build profile, workload, CPU and competing load before comparing results; no public lookup speed result is claimed here.

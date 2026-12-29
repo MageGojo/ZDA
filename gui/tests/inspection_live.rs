@@ -1,21 +1,22 @@
-//! Run with ZWORD_GUI_MCP, ZWORD_GUI_STORE, ZWORD_GUI_SAMPLE and ZWORD_GUI_SELECT.
-//! Set ZWORD_GUI_TEST_HIR=1 to require archived HIR on a compatible engine.
+// Modified by APIzero for ZDA. See NOTICE.
+//! Run with ZDA_GUI_MCP, ZDA_GUI_STORE, ZDA_GUI_SAMPLE and ZDA_GUI_SELECT.
+//! Set ZDA_GUI_TEST_HIR=1 to require archived HIR on a compatible engine.
 
 use std::path::PathBuf;
 use std::time::Duration;
 
-use zword_gui::mcp::inspection::{GRAPH_BLOCK_LIMIT, SemanticKind};
-use zword_gui::mcp::tools::Status;
-use zword_gui::worker::{Event, ServerSettings, Worker};
+use zda_gui::mcp::inspection::{GRAPH_BLOCK_LIMIT, SemanticKind};
+use zda_gui::mcp::tools::Status;
+use zda_gui::worker::{Event, ServerSettings, Worker};
 
 #[test]
 #[ignore = "requires live fixtures, run scripts/live.rs"]
 fn live_graph_and_archived_semantics() {
     let (Ok(mcp), Ok(store), Ok(sample), Ok(address)) = (
-        std::env::var("ZWORD_GUI_MCP"),
-        std::env::var("ZWORD_GUI_STORE"),
-        std::env::var("ZWORD_GUI_SAMPLE"),
-        std::env::var("ZWORD_GUI_SELECT"),
+        std::env::var("ZDA_GUI_MCP"),
+        std::env::var("ZDA_GUI_STORE"),
+        std::env::var("ZDA_GUI_SAMPLE"),
+        std::env::var("ZDA_GUI_SELECT"),
     ) else {
         panic!("live fixture required: configure the GUI live fixture and selected function");
     };
@@ -112,7 +113,7 @@ fn live_graph_and_archived_semantics() {
             }
         };
         if kind == SemanticKind::Hir
-            && std::env::var("ZWORD_GUI_TEST_HIR").as_deref() != Ok("1")
+            && std::env::var("ZDA_GUI_TEST_HIR").as_deref() != Ok("1")
             && document.status == Status::Unsupported
         {
             assert!(

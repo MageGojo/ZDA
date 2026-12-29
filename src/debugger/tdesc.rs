@@ -1,3 +1,4 @@
+// Modified by APIzero for ZDA. See NOTICE.
 //! Register layouts: read from the server's target description
 //! (`qXfer:features:read:target.xml`, with its `xi:include` files), or a
 //! built-in default for x86-64 and AArch64 when the server offers none. The
@@ -16,7 +17,7 @@ pub const MAX_REGISTERS: usize = 1024;
 pub const MAX_REGISTER_BITS: u32 = 2048;
 const MAX_REGNUM: u32 = 4096;
 
-/// The architectures zword maps stops for.
+/// The architectures zda maps stops for.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Arch {
     X86_64,
@@ -34,7 +35,7 @@ impl Arch {
         }
     }
 
-    /// From zword's image architecture name.
+    /// From zda's image architecture name.
     pub fn from_image(name: &str) -> Self {
         match name {
             "x86_64" | "x86-64" | "amd64" => Self::X86_64,

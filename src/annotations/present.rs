@@ -1,3 +1,4 @@
+// Modified by APIzero for ZDA. See NOTICE.
 //! Read-time application of annotations to one-call answers.
 //!
 //! Stored pseudocode, graphs and indexes are never rewritten. An answer is
@@ -60,12 +61,12 @@ const CARRIED: [&str; 4] = [
 ];
 
 const NOTE: &str = "Values marked annotation were stated by a user or an agent and saved with \
-                    the annotate tool; zword neither observed nor inferred them. Pass \
+                    the annotate tool; zda neither observed nor inferred them. Pass \
                     annotations false for the answer without them.";
 
 /// Added to `annotations` only when the set holds an import, so answers of
 /// a binary without imports keep their bytes.
-const IMPORT_NOTE: &str = "A name or comment whose name_source or comment_source is imported was read from another tool's export by interop_import (name_origin and comment_origin give the format and the file); nobody typed it into zword, and zword neither observed nor inferred it. Without those fields the annotation was set here with the annotate tool.";
+const IMPORT_NOTE: &str = "A name or comment whose name_source or comment_source is imported was read from another tool's export by interop_import (name_origin and comment_origin give the format and the file); nobody typed it into zda, and zda neither observed nor inferred it. Without those fields the annotation was set here with the annotate tool.";
 /// Imports listed in an answer.
 const MAX_LISTED_IMPORTS: usize = 4;
 
@@ -489,13 +490,13 @@ fn finish_inner(
 /// 3. `symbol` or `import_thunk`: a name the file's tables give (observed);
 /// 4. `debug_info`: the name of a signature read from a debug file that
 ///    matched the binary (PDB or DWARF; observed);
-/// 5. `inferred`: a name zword inferred (`name_inferred_from` on the row);
+/// 5. `inferred`: a name zda inferred (`name_inferred_from` on the row);
 /// 6. `library_signature`: an applied library signature match (inferred);
 /// 7. `none`: `sub_<address>`.
 ///
 /// With `annotations` false, saved names and signatures are not read.
 /// Returns why the saved annotations could not be read, when they could
-/// not; the rows then show only what the file and zword give.
+/// not; the rows then show only what the file and zda give.
 pub fn name_sources(
     root: &Path,
     binary_id: &str,
@@ -1482,7 +1483,7 @@ pub fn by_name(
                 "name_kind": crate::types::store::SIGNATURE,
                 "source": source,
                 "note": if source == crate::types::store::IMPORTED {
-                    "No name in the image's tables matched. The name is a saved function signature's with source imported: another tool's export stated it (interop_import); zword neither observed nor inferred it. Resolved to its address."
+                    "No name in the image's tables matched. The name is a saved function signature's with source imported: another tool's export stated it (interop_import); zda neither observed nor inferred it. Resolved to its address."
                 } else {
                     "No name in the image's tables matched. The name is a saved function signature's (source debug_info: a loaded debug file; declared: a user or an agent), resolved to its address."
                 },
@@ -1874,7 +1875,7 @@ mod tests {
         assert_eq!(answer["functions"][1]["signature_source"], "declared");
         assert_eq!(answer["functions"][6]["signature_source"], "unverified");
         assert!(answer["functions"][2].get("signature_source").is_none());
-        // Without annotations only the file's and zword's names remain.
+        // Without annotations only the file's and zda's names remain.
         let mut plain =
             json!({"functions": [{"address": "0x2000"}, {"address": "0x6000", "name": "s"}]});
         mark_name_sources(None, None, &mut plain);

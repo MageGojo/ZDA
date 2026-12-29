@@ -1,9 +1,10 @@
+// Modified by APIzero for ZDA. See NOTICE.
 //! ARM32 code modes of stripped ELF images through the CLI.
 //!
 //! The fixtures in `tests/fixtures/arm32_modes` are real clang/LLD and GCC
 //! links with every symbol stripped (see its README). Expected expressions
 //! come from the C sources and the reference disassembly next to them, never
-//! from zword's output.
+//! from zda's output.
 
 use std::{
     fs,
@@ -25,19 +26,18 @@ const CORTEX_A_BRANCHES: &[u8] = include_bytes!("fixtures/arm32_modes/cortex-a-b
 const CORTEX_A_UNIFORM: &[u8] = include_bytes!("fixtures/arm32_modes/cortex-a-uniform.elf");
 
 fn scratch(name: &str) -> PathBuf {
-    let path =
-        std::env::temp_dir().join(format!("zword-arm32-modes-{name}-{}", std::process::id()));
+    let path = std::env::temp_dir().join(format!("zda-arm32-modes-{name}-{}", std::process::id()));
     let _ = fs::remove_dir_all(&path);
     fs::create_dir_all(&path).unwrap();
     path
 }
 
-/// One `zword` call; its JSON reply, whatever the exit status.
-fn zword(args: &[&str]) -> Value {
-    let output = Command::new(env!("CARGO_BIN_EXE_zword"))
+/// One `zda` call; its JSON reply, whatever the exit status.
+fn zda(args: &[&str]) -> Value {
+    let output = Command::new(env!("CARGO_BIN_EXE_zda"))
         .args(args)
         .answer()
-        .expect("running zword");
+        .expect("running zda");
     let stdout = String::from_utf8_lossy(&output.stdout);
     serde_json::from_str(stdout.trim()).unwrap_or_else(|error| {
         panic!(
@@ -59,7 +59,7 @@ fn decompile(root: &PathBuf, input: &str, address: &str, assume_entry: bool) -> 
     if assume_entry {
         args.push("--assume-entry");
     }
-    zword(&args)
+    zda(&args)
 }
 
 fn pseudocode(reply: &Value) -> &str {
@@ -184,14 +184,14 @@ fn swept(root: &Path, input: &str, address: &str) -> String {
     use base64::{Engine, engine::general_purpose::STANDARD};
     let export = root.join("sweep.tsv");
     let store = root.join("sweep-store");
-    let output = Command::new(env!("CARGO_BIN_EXE_zword"))
+    let output = Command::new(env!("CARGO_BIN_EXE_zda"))
         .args(["sweep-export", input, "--output"])
         .arg(&export)
         .arg("--store")
         .arg(&store)
         .args(["--workers", "1"])
         .output()
-        .expect("running zword sweep-export");
+        .expect("running zda sweep-export");
     assert!(
         output.status.success(),
         "{}",

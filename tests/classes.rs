@@ -1,4 +1,5 @@
-//! C++ class recovery through the `zword` CLI on real compiler output:
+// Modified by APIzero for ZDA. See NOTICE.
+//! C++ class recovery through the `zda` CLI on real compiler output:
 //! `tests/fixtures/classes/hier.cpp` built by GCC (ELF), clang with the
 //! MSVC ABI (PE), clang for arm64 macOS (Mach-O) and MinGW GCC (PE with
 //! Itanium RTTI); see `build.sh` there.
@@ -7,7 +8,7 @@
 //! answer within it. A first decompile that says its budget ended before
 //! the second pass (`refinement` in JSON, a warning beside `--text`) FAILS
 //! its test, with the budget and the time taken: the machine was loaded,
-//! and the fix is to run the test again. `ZWORD_TEST_TOLERATE_LOAD=1` is
+//! and the fix is to run the test again. `ZDA_TEST_TOLERATE_LOAD=1` is
 //! for a machine known to be busy: the test then checks that the signal is
 //! truthful and repeats the call a bounded number of times. It must not be
 //! set in CI or in the release checks. Calls that set a 1 ms budget on
@@ -33,24 +34,24 @@ fn fixture(name: &str) -> PathBuf {
         .join(name)
 }
 
-/// The answer of `zword`, asked for until it is one.
-fn zword(store: &Path, args: &[&str]) -> Value {
+/// The answer of `zda`, asked for until it is one.
+fn zda(store: &Path, args: &[&str]) -> Value {
     reply(args, command(store, args).answer())
 }
 
-/// The reply of `zword` to one call, whatever it says of its budget.
-fn zword_once(store: &Path, args: &[&str]) -> Value {
+/// The reply of `zda` to one call, whatever it says of its budget.
+fn zda_once(store: &Path, args: &[&str]) -> Value {
     reply(args, command(store, args).output())
 }
 
 fn command(store: &Path, args: &[&str]) -> Command {
-    let mut command = Command::new(env!("CARGO_BIN_EXE_zword"));
+    let mut command = Command::new(env!("CARGO_BIN_EXE_zda"));
     command.args(args).arg("--store").arg(store);
     command
 }
 
 fn reply(args: &[&str], output: std::io::Result<Output>) -> Value {
-    let output = output.expect("running zword");
+    let output = output.expect("running zda");
     let stdout = String::from_utf8_lossy(&output.stdout);
     assert!(
         output.status.success(),
@@ -113,13 +114,13 @@ fn classes_of_a_pe_whose_base_plus_rva_overflows() {
     let store = scratch.0.join("store");
     let path = Path::new(env!("CARGO_MANIFEST_DIR"))
         .join("tests/fixtures/fuzz/mingw-pseudo-reloc-base-overflow.bin");
-    let output = Command::new(env!("CARGO_BIN_EXE_zword"))
+    let output = Command::new(env!("CARGO_BIN_EXE_zda"))
         .arg("classes")
         .arg(&path)
         .arg("--store")
         .arg(&store)
         .output()
-        .expect("running zword");
+        .expect("running zda");
     let stderr = String::from_utf8_lossy(&output.stderr);
     assert!(!stderr.contains("panicked"), "{stderr}");
     assert_ne!(output.status.code(), Some(101), "{stderr}");
@@ -137,7 +138,7 @@ fn classes_bases_and_vtables_are_recovered_for_every_abi() {
     ] {
         let path = fixture(file);
         let path = path.to_str().unwrap();
-        let list = zword(&store, &["classes", path, "--limit", "100"]);
+        let list = zda(&store, &["classes", path, "--limit", "100"]);
         assert_eq!(list["abi"], abi, "{file}: {list}");
         let found = names(&list);
         for class in CLASSES {
@@ -146,7 +147,7 @@ fn classes_bases_and_vtables_are_recovered_for_every_abi() {
                 "{file}: {class} in {found:?}"
             );
         }
-        let dog = zword(&store, &["class", path, "Dog"]);
+        let dog = zda(&store, &["class", path, "Dog"]);
         assert_eq!(
             bases(&dog),
             vec![("Animal".to_owned(), 0, false)],
@@ -159,7 +160,7 @@ fn classes_bases_and_vtables_are_recovered_for_every_abi() {
                 .is_empty(),
             "{file}: {dog}"
         );
-        let widget = zword(&store, &["class", path, "Widget"]);
+        let widget = zda(&store, &["class", path, "Widget"]);
         let widget_bases = bases(&widget);
         assert_eq!(widget_bases.len(), 2, "{file}: {widget}");
         assert_eq!(widget_bases[0], ("Named".to_owned(), 0, false), "{file}");
@@ -170,12 +171,12 @@ fn classes_bases_and_vtables_are_recovered_for_every_abi() {
             2,
             "{file}: {widget}"
         );
-        let left = zword(&store, &["class", path, "Left"]);
+        let left = zda(&store, &["class", path, "Left"]);
         let left_bases = bases(&left);
         assert_eq!(left_bases.len(), 1, "{file}: {left}");
         assert_eq!(left_bases[0].0, "Base");
         assert!(left_bases[0].2, "{file}: virtual base: {left}");
-        let diamond = zword(&store, &["class", path, "Diamond"]);
+        let diamond = zda(&store, &["class", path, "Diamond"]);
         let diamond_bases: Vec<String> = bases(&diamond).into_iter().map(|b| b.0).collect();
         assert!(
             diamond_bases.contains(&"Left".to_owned()),
@@ -185,7 +186,7 @@ fn classes_bases_and_vtables_are_recovered_for_every_abi() {
             diamond_bases.contains(&"Right".to_owned()),
             "{file}: {diamond}"
         );
-        let missing = zword(&store, &["class", path, "NoSuchClass"]);
+        let missing = zda(&store, &["class", path, "NoSuchClass"]);
         assert_eq!(missing["status"], "not_found");
     }
 }
@@ -196,7 +197,7 @@ fn virtual_calls_are_named_in_decompile_callees_and_callers() {
     let store = scratch.0.join("store");
     let path = fixture("hier-gcc-O2");
     let path = path.to_str().unwrap();
-    let answer = zword(&store, &["decompile", path, "use_animal"]);
+    let answer = zda(&store, &["decompile", path, "use_animal"]);
     assert_eq!(answer["address"], "0x3230", "{answer}");
     let text = answer["pseudocode"].as_str().unwrap();
     assert!(
@@ -231,7 +232,7 @@ fn virtual_calls_are_named_in_decompile_callees_and_callers() {
     let describe = calls.iter().find(|call| call["slot"] == 5).unwrap();
     assert_eq!(describe["class"], "Animal");
     assert_eq!(describe["overriders"][0]["class"], "Dog", "{describe}");
-    let plain = zword(&store, &["decompile", path, "use_animal", "--no-classes"]);
+    let plain = zda(&store, &["decompile", path, "use_animal", "--no-classes"]);
     assert!(plain.get("classes").is_none());
     assert!(!plain["pseudocode"].as_str().unwrap().contains("Animal::"));
     assert!(
@@ -241,7 +242,7 @@ fn virtual_calls_are_named_in_decompile_callees_and_callers() {
             .contains("uint64_t use_animal(uint64_t *rdi)"),
         "{plain}"
     );
-    let evidence = zword(&store, &["decompile", path, "use_animal", "--evidence"]);
+    let evidence = zda(&store, &["decompile", path, "use_animal", "--evidence"]);
     let header = evidence["lines"]
         .as_array()
         .unwrap()
@@ -257,7 +258,7 @@ fn virtual_calls_are_named_in_decompile_callees_and_callers() {
         header["class_text"],
         "uint32_t use_animal(Animal const* rdi) {"
     );
-    let callees = zword(&store, &["callees", path, "use_animal"]);
+    let callees = zda(&store, &["callees", path, "use_animal"]);
     assert_eq!(
         callees["virtual_callees"]["calls"]
             .as_array()
@@ -266,7 +267,7 @@ fn virtual_calls_are_named_in_decompile_callees_and_callers() {
         2,
         "{callees}"
     );
-    let callers = zword(&store, &["callers", path, "_ZNK6Animal8describeEi"]);
+    let callers = zda(&store, &["callers", path, "_ZNK6Animal8describeEi"]);
     let rows = callers["virtual_callers"]["callers"].as_array().unwrap();
     assert!(
         rows.iter()
@@ -274,10 +275,10 @@ fn virtual_calls_are_named_in_decompile_callees_and_callers() {
         "{callers}"
     );
 
-    let matches = zword(&store, &["find-function", path, "use_animal"]);
+    let matches = zda(&store, &["find-function", path, "use_animal"]);
     assert_eq!(matches["total"], 2, "{matches}");
     for subject in ["_Z10use_animalPK6Animal@plt", "0x3140"] {
-        let thunk = zword(&store, &["decompile", path, subject]);
+        let thunk = zda(&store, &["decompile", path, subject]);
         assert_eq!(thunk["address"], "0x3140", "{thunk}");
         // A tail jump hands on its argument registers, XMM0 among them, and
         // the stub's own code does not say whether the callee takes a
@@ -295,13 +296,13 @@ fn virtual_calls_are_named_in_decompile_callees_and_callers() {
             "{thunk}"
         );
     }
-    let destructor = zword(&store, &["decompile", path, "Dog::~Dog"]);
+    let destructor = zda(&store, &["decompile", path, "Dog::~Dog"]);
     assert_eq!(destructor["status"], "ambiguous", "{destructor}");
 }
 
 /// The declaration `decompile` shows for `name`, and `classes.signature`.
 fn declaration(store: &Path, path: &str, name: &str) -> (String, Value) {
-    let answer = zword(store, &["decompile", path, name]);
+    let answer = zda(store, &["decompile", path, name]);
     let text = answer["pseudocode"].as_str().unwrap();
     let header = text
         .lines()
@@ -355,7 +356,7 @@ fn nonconst_methods_need_a_slot_before_their_object_is_typed() {
         );
         assert_eq!(evidence["slot"], 5, "{signature}");
         assert_eq!(declaration(&store, path, &name), (header, signature));
-        let plain = zword(&store, &["decompile", path, &name, "--no-classes"]);
+        let plain = zda(&store, &["decompile", path, &name, "--no-classes"]);
         assert!(!plain["pseudocode"].as_str().unwrap().contains("Animal*"));
         for other in ["_ZN6Animal8from_intEi", "_ZN6Animal9not_a_vfnEv"] {
             let (text, signature) = declaration(&store, path, &format!("{prefix}{other}"));
@@ -438,7 +439,7 @@ fn declarations_take_parameter_types_from_the_own_symbol() {
                 assert_eq!(returned, "not_typed_by_symbol", "{signature}");
             }
             // The stored text is what it was.
-            let plain = zword(&store, &["decompile", path, &name, "--no-classes"]);
+            let plain = zda(&store, &["decompile", path, &name, "--no-classes"]);
             assert!(plain.get("classes").is_none(), "{plain}");
             assert!(
                 !plain["pseudocode"].as_str().unwrap().contains(&header),
@@ -653,14 +654,14 @@ fn static_rtti_pe_with_name_pointers(extra_name_pointers: usize) -> Vec<u8> {
 
 /// H4: a MinGW PE that links the C++ runtime statically carries Itanium
 /// typeinfo objects and vtable headers but no relocation, import or symbol
-/// that names them. `zword classes` reported `abi: none` and no classes.
+/// that names them. `zda classes` reported `abi: none` and no classes.
 #[test]
 fn mingw_static_rtti_classes_are_recovered() {
     let scratch = fixtures::Scratch::new("classes-mingw-static");
     let store = scratch.0.join("store");
     let path = fixtures::write(&scratch.0, &static_rtti_pe());
     let path = path.to_str().unwrap();
-    let list = zword(&store, &["classes", path, "--limit", "100"]);
+    let list = zda(&store, &["classes", path, "--limit", "100"]);
     assert_eq!(list["abi"], "itanium", "{list}");
     let found = names(&list);
     for class in ["Shape", "Circle"] {
@@ -669,7 +670,7 @@ fn mingw_static_rtti_classes_are_recovered() {
             "{class} in {found:?}"
         );
     }
-    let circle = zword(&store, &["class", path, "Circle"]);
+    let circle = zda(&store, &["class", path, "Circle"]);
     assert_eq!(
         bases(&circle),
         vec![("Shape".to_owned(), 0, false)],
@@ -681,7 +682,7 @@ fn mingw_static_rtti_classes_are_recovered() {
     let slots = tables[0]["slots"].as_array().unwrap();
     assert_eq!(slots.len(), 2, "{circle}");
     assert_eq!(slots[0]["target"], "0x140001000", "{circle}");
-    let shape = zword(&store, &["class", path, "Shape"]);
+    let shape = zda(&store, &["class", path, "Shape"]);
     assert_eq!(shape["class"]["kind"], "class", "{shape}");
     assert!(
         !shape["class"]["vtables"].as_array().unwrap().is_empty(),
@@ -689,7 +690,7 @@ fn mingw_static_rtti_classes_are_recovered() {
     );
     // A null or unreadable base word is not a class named after address
     // zero: the typeinfo classes state std::type_info, and it resolves.
-    let info = zword(&store, &["class", path, "__cxxabiv1::__class_type_info"]);
+    let info = zda(&store, &["class", path, "__cxxabiv1::__class_type_info"]);
     assert_eq!(
         bases(&info),
         vec![("std::type_info".to_owned(), 0, false)],
@@ -712,7 +713,7 @@ fn mingw_static_rtti_reports_a_name_scan_bound() {
     let store = scratch.0.join("store");
     let path = fixtures::write(&scratch.0, &static_rtti_pe_with_name_pointers(65));
     let path = path.to_str().unwrap();
-    let list = zword(&store, &["classes", path, "--limit", "100"]);
+    let list = zda(&store, &["classes", path, "--limit", "100"]);
     assert_eq!(list["abi"], "itanium", "{list}");
     assert_eq!(list["status"], "partial", "{list}");
     let reasons = list["partial_reasons"].as_array().unwrap();
@@ -755,7 +756,7 @@ fn msvc_virtual_calls_require_the_reaching_vptr_store() {
     ];
     write_msvc_driver(&path, &code);
 
-    let answer = zword(
+    let answer = zda(
         &store,
         &["decompile", path.to_str().unwrap(), "0x140001210"],
     );
@@ -794,7 +795,7 @@ fn msvc_checked_direct_call_does_not_count_as_virtual_dispatch() {
     ];
     write_msvc_driver(&path, &code);
 
-    let answer = zword(
+    let answer = zda(
         &store,
         &["decompile", path.to_str().unwrap(), "0x140001210"],
     );
@@ -814,7 +815,7 @@ fn msvc_constructor_receiver_survives_a_private_stack_spill() {
     let path = path.to_str().unwrap();
     // Class inspection indexes references and discovers constructor stores
     // on this stripped PE. A cold decompile need not build that index.
-    let dog = zword(&store, &["class", path, "Dog"]);
+    let dog = zda(&store, &["class", path, "Dog"]);
     assert!(
         dog["class"]["constructors"]
             .as_array()
@@ -829,7 +830,7 @@ fn msvc_constructor_receiver_survives_a_private_stack_spill() {
     // takes RCX at 0x1400011cc. The function saves and reloads that pointer
     // from its own frame before calling slot 5, and then loads it again
     // after the indirect call, which may have changed object memory.
-    let answer = zword(&store, &["decompile", path, "0x1400011a0"]);
+    let answer = zda(&store, &["decompile", path, "0x1400011a0"]);
     let classes = &answer["classes"];
     let calls = classes["virtual_calls"].as_array().unwrap();
     assert_eq!(calls.len(), 1, "{classes}");
@@ -855,7 +856,7 @@ fn msvc_virtual_calls_use_a_qualified_receiver_parameter_type() {
     let path = path.to_str().unwrap();
     let entry = "0x140001120";
     let apply = |signature| {
-        let answer = zword(
+        let answer = zda(
             &store,
             &[
                 "types-apply",
@@ -867,7 +868,7 @@ fn msvc_virtual_calls_use_a_qualified_receiver_parameter_type() {
             ],
         );
         assert_eq!(answer["status"], "applied", "{answer}");
-        zword(&store, &["decompile", path, entry])
+        zda(&store, &["decompile", path, entry])
     };
     let typed = apply("int use_animal(struct Animal const * const a)");
     let calls = typed["classes"]["virtual_calls"].as_array().unwrap();
@@ -917,7 +918,7 @@ fn stored_class_models_answer_as_built_ones() {
         calls
             .iter()
             .map(|args| {
-                let mut answer = zword(&store, args);
+                let mut answer = zda(&store, args);
                 // Reports how this call prepared, not what it found.
                 if let Some(object) = answer.as_object_mut() {
                     object.remove("input");
@@ -970,7 +971,7 @@ fn a_cold_decompile_stores_one_virtual_call_record() {
         let store = scratch.0.join(file);
         let path = fixture(file);
         let path = path.to_str().unwrap();
-        let found = zword(&store, &["find-function", path, "use_animal"]);
+        let found = zda(&store, &["find-function", path, "use_animal"]);
         let address = found["matches"][0]["address"].as_str().unwrap().to_owned();
         std::fs::remove_dir_all(&store).unwrap();
         let records = || {
@@ -983,11 +984,11 @@ fn a_cold_decompile_stores_one_virtual_call_record() {
                 .flat_map(|path| std::fs::read_dir(path).unwrap().flatten())
                 .count()
         };
-        let first = zword(&store, &["decompile", path, &address]);
+        let first = zda(&store, &["decompile", path, &address]);
         assert_eq!(first["classes"]["applied"], true, "{file}: {first}");
         assert_eq!(records(), 1, "{file}: the first call stores its record");
         for _ in 0..2 {
-            zword(&store, &["decompile", path, &address]);
+            zda(&store, &["decompile", path, &address]);
             assert_eq!(records(), 1, "{file}: a later call reads the record");
         }
     }
@@ -1023,16 +1024,16 @@ fn the_first_decompile_of_a_fresh_store_answers_as_later_ones() {
         let store = scratch.0.join(format!("{file}-{name}"));
         let path = fixture(file);
         let path = path.to_str().unwrap();
-        let found = zword(&store, &["find-function", path, name]);
+        let found = zda(&store, &["find-function", path, name]);
         let address = found["matches"][0]["address"].as_str().unwrap().to_owned();
         let run = |text: bool| {
-            let mut command = Command::new(env!("CARGO_BIN_EXE_zword"));
+            let mut command = Command::new(env!("CARGO_BIN_EXE_zda"));
             command.args(["decompile", path, &address, "--store"]);
             command.arg(&store);
             if text {
                 command.arg("--text");
             }
-            let output = command.output().expect("running zword");
+            let output = command.output().expect("running zda");
             assert!(output.status.success(), "{file} {name}: {output:?}");
             (
                 String::from_utf8(output.stdout).unwrap(),
@@ -1042,14 +1043,13 @@ fn the_first_decompile_of_a_fresh_store_answers_as_later_ones() {
         // Whether an answer says its budget ended before the second pass
         // (`refinement` in JSON, a warning beside the text). These calls
         // use the default budget, so that fails the test, with the budget
-        // and the time taken. With ZWORD_TEST_TOLERATE_LOAD=1 the signal
+        // and the time taken. With ZDA_TEST_TOLERATE_LOAD=1 the signal
         // must be truthful, and the repeat it asks for is held to the
         // assertions below. An answer that says nothing is held to them
         // as it is.
-        let tolerate =
-            std::env::var_os("ZWORD_TEST_TOLERATE_LOAD").is_some_and(|value| value == "1");
+        let tolerate = std::env::var_os("ZDA_TEST_TOLERATE_LOAD").is_some_and(|value| value == "1");
         const LOADED: &str = "the machine was likely loaded while this test ran. Run the test \
-                              again. ZWORD_TEST_TOLERATE_LOAD=1 repeats such a call instead of \
+                              again. ZDA_TEST_TOLERATE_LOAD=1 repeats such a call instead of \
                               failing.";
         let unrefined = |text: bool, (printed, warnings): &(String, String)| {
             if text {
@@ -1135,10 +1135,10 @@ fn a_spent_budget_keeps_the_first_decompile_answer() {
     let store = scratch.0.join("store");
     let path = fixture("hier-macho-O2.dylib");
     let path = path.to_str().unwrap();
-    let found = zword(&store, &["find-function", path, "use_shape"]);
+    let found = zda(&store, &["find-function", path, "use_shape"]);
     let address = found["matches"][0]["address"].as_str().unwrap().to_owned();
     std::fs::remove_dir_all(&store).unwrap();
-    let first = zword_once(&store, &["decompile", path, &address, "--budget-ms", "1"]);
+    let first = zda_once(&store, &["decompile", path, &address, "--budget-ms", "1"]);
     assert_eq!(first["status"], "complete", "{first}");
     assert!(first.get("function").is_none(), "{first}");
     assert!(first["classes"]["signature"].is_null(), "{first}");
@@ -1182,7 +1182,7 @@ fn a_spent_budget_keeps_the_first_decompile_answer() {
         message.contains("Repeat the same call") && message.contains("budget_ms"),
         "{first}"
     );
-    let later = zword_once(&store, &["decompile", path, &address]);
+    let later = zda_once(&store, &["decompile", path, &address]);
     assert!(later.get("refinement").is_none(), "{later}");
     assert_eq!(later["status"], "complete", "{later}");
     assert_eq!(later["function"]["named_by"], serde_json::json!(["symbol"]));
@@ -1226,13 +1226,13 @@ fn a_spent_budget_keeps_the_first_decompile_answer() {
     // The text form prints the pseudocode only, so the same sentence goes
     // to standard error; an answer with the detail has no such warning.
     let text_of = |store: &std::path::Path, budget: &[&str]| {
-        let output = Command::new(env!("CARGO_BIN_EXE_zword"))
+        let output = Command::new(env!("CARGO_BIN_EXE_zda"))
             .args(["decompile", path, &address, "--text"])
             .args(budget)
             .arg("--store")
             .arg(store)
             .output()
-            .expect("running zword");
+            .expect("running zda");
         assert!(output.status.success());
         (
             String::from_utf8_lossy(&output.stdout).into_owned(),
@@ -1300,12 +1300,12 @@ fn corrupted_rtti_never_panics() {
                 vec!["class", path.to_str().unwrap(), "Dog"],
                 vec!["class", path.to_str().unwrap(), "0x10"],
             ] {
-                let output = Command::new(env!("CARGO_BIN_EXE_zword"))
+                let output = Command::new(env!("CARGO_BIN_EXE_zda"))
                     .args(&args)
                     .arg("--store")
                     .arg(&store)
                     .output()
-                    .expect("running zword");
+                    .expect("running zda");
                 assert_ne!(
                     output.status.code(),
                     Some(101),

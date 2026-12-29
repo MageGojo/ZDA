@@ -1,3 +1,4 @@
+// Modified by APIzero for ZDA. See NOTICE.
 //! A register that cleared a buffer is no result
 //! (`tests/fixtures/cleared_buffer`, built from the source beside the files;
 //! see their README). What each function returns is what `cleared.c` says.
@@ -16,12 +17,12 @@ fn decompile(scratch: &fixtures::Scratch, file: &str, function: &str) -> (String
     let path = Path::new(env!("CARGO_MANIFEST_DIR"))
         .join("tests/fixtures/cleared_buffer")
         .join(file);
-    let output = Command::new(env!("CARGO_BIN_EXE_zword"))
+    let output = Command::new(env!("CARGO_BIN_EXE_zda"))
         .args(["decompile", path.to_str().unwrap(), function, "--store"])
         .arg(scratch.0.join("store"))
         .args(["--budget-ms", "600000"])
         .output()
-        .expect("running zword");
+        .expect("running zda");
     assert!(
         output.status.success(),
         "{file} {function}: {}",

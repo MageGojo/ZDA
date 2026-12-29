@@ -1,7 +1,8 @@
+// Modified by APIzero for ZDA. See NOTICE.
 //! Floating-point arguments of Go's calls on arm64. Every body is written
 //! here as IR; what each call passes is read from it and from the register
 //! assignment of Go's ABIInternal (floating-point arguments in F0 to F15,
-//! which are V0 to V15), never from zword's output.
+//! which are V0 to V15), never from zda's output.
 
 use super::*;
 use crate::analysis::{AnalysisProfile, Limits, analyze_function_with_profile};

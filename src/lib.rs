@@ -1,3 +1,4 @@
+// Modified by APIzero for ZDA. See NOTICE.
 //! In-process binary analysis for Rust applications and AI hosts.
 //!
 //! Start with [`Engine`]. Import a path, bytes or a stream, inspect a
@@ -14,7 +15,7 @@
 //!
 //! ```toml
 //! [dependencies]
-//! zword = { path = "../zword-main", default-features = false, features = ["wasm"] }
+//! zda = { path = "../ZDA", default-features = false, features = ["wasm"] }
 //! ```
 //!
 //! # Reading a function
@@ -24,11 +25,11 @@
 //! returned pin and retrieve subsequent pages with `Engine::read_code`.
 //!
 //! ```no_run
-//! # fn main() -> zword::Result<()> {
+//! # fn main() -> zda::Result<()> {
 //! # #[cfg(feature = "wasm")]
 //! # {
-//! use zword::{Engine, Function};
-//! let engine = Engine::new(".zword")?;
+//! use zda::{Engine, Function};
+//! let engine = Engine::new(".zda")?;
 //! let binary = engine.open("module.wasm")?;
 //! let code = binary.decompile(Function::Wasm { index: 0 })?;
 //! println!("{}\n{}", code.status(), code.text());
@@ -48,7 +49,7 @@
 #![cfg_attr(test, allow(clippy::duplicate_mod))]
 
 /// With the `mimalloc` feature, mimalloc is the global allocator of every
-/// zword executable. Allocation is a quarter to a third of a whole-binary
+/// zda executable. Allocation is a quarter to a third of a whole-binary
 /// sweep's cycles under the system allocator (benchmarks/results/
 /// speed-profile-1); mimalloc cuts sweep CPU by 10 to 17% and raises peak
 /// RSS by 24 to 46% (speed-batch7), so it is off by default. It is compiled
@@ -205,7 +206,7 @@ pub mod dmg;
 mod dyld_analysis;
 #[cfg(feature = "native")]
 pub mod dyld_cache;
-#[cfg(zword_commands)]
+#[cfg(zda_commands)]
 pub mod dyld_cli;
 #[cfg(feature = "native")]
 pub mod dyld_code;
@@ -238,7 +239,7 @@ pub mod elf_rel;
 pub mod engine;
 pub use anyhow::{Error, Result};
 pub use artifact::{ArtifactInfo, ArtifactKind};
-#[cfg(zword_analyzer)]
+#[cfg(zda_analyzer)]
 pub use engine::{
     Analyzer, CodeId, CodePage, Counts, EvidencePage, Function, IntegrityEntry, IntegrityPage,
     MissingFeature, Progress, ResultIntegrity, RowStatus, Sweep, SweepId, SweepPage, SweepRow,
@@ -247,7 +248,7 @@ pub use engine::{Binary, Engine, Page};
 #[cfg(feature = "native")]
 pub use engine::{NativeAnnotations, NativePage, RawLayout};
 pub use store::ImportRootAnchor;
-#[cfg(zword_analyzer)]
+#[cfg(zda_analyzer)]
 pub use sweep::SweepStatus;
 #[cfg(feature = "native")]
 mod elf_relr;
@@ -442,7 +443,7 @@ pub mod quick_refs;
 mod r5900;
 #[cfg(feature = "native")]
 pub mod raw_firmware;
-#[cfg(zword_commands)]
+#[cfg(zda_commands)]
 pub mod raw_firmware_cli;
 #[cfg(feature = "native")]
 #[cfg(test)]
@@ -485,10 +486,10 @@ pub mod ssa;
 pub mod store;
 #[cfg(feature = "native")]
 pub mod strings;
-#[cfg(zword_analyzer)]
+#[cfg(zda_analyzer)]
 #[cfg_attr(not(feature = "native"), path = "sweep/records.rs")]
 pub mod sweep;
-#[cfg(zword_analyzer)]
+#[cfg(zda_analyzer)]
 mod sweep_results;
 #[cfg(feature = "native")]
 pub mod swift;

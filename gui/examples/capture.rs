@@ -1,18 +1,19 @@
-//! Record raw zword-mcp replies for the unit-test fixtures and as a headless
+// Modified by APIzero for ZDA. See NOTICE.
+//! Record raw zda-mcp replies for the unit-test fixtures and as a headless
 //! end-to-end check of the client.
 //!
-//! cargo run --example capture -- <zword-mcp> <store> <binary> <out-dir>
+//! cargo run --example capture -- <zda-mcp> <store> <binary> <out-dir>
 
 use std::path::PathBuf;
 use std::time::Duration;
 
 use serde_json::{Value, json};
-use zword_gui::mcp::{McpClient, ServerConfig};
+use zda_gui::mcp::{McpClient, ServerConfig};
 
 fn main() {
     let args: Vec<String> = std::env::args().skip(1).collect();
     let [exe, store, binary, out] = &args[..] else {
-        eprintln!("usage: capture <zword-mcp> <store> <binary> <out-dir>");
+        eprintln!("usage: capture <zda-mcp> <store> <binary> <out-dir>");
         std::process::exit(2);
     };
     let binary = PathBuf::from(binary);
@@ -45,7 +46,7 @@ fn main() {
     );
     println!("list_functions first page in {:?}", started.elapsed());
     save("list_functions_raw.json", &first);
-    let page = zword_gui::mcp::client::parse_tool_result(&first).unwrap();
+    let page = zda_gui::mcp::client::parse_tool_result(&first).unwrap();
     let id = page["binary_id"].as_str().unwrap().to_string();
     let second = raw(
         "list_functions",
@@ -69,7 +70,7 @@ fn main() {
         json!({"binary_id": id, "address": address, "count": 8}),
     );
     save("instructions_at_raw.json", &ins);
-    let dec_v = zword_gui::mcp::client::parse_tool_result(&dec).unwrap();
+    let dec_v = zda_gui::mcp::client::parse_tool_result(&dec).unwrap();
     if let Some(graph) = dec_v["decompilation"]["graph_artifact_id"].as_str() {
         let g = raw(
             "read_pinned_function",

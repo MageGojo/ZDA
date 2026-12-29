@@ -1,3 +1,4 @@
+// Modified by APIzero for ZDA. See NOTICE.
 //! Pinned, target-sorted references derived from stored sweep graphs.
 
 use std::{
@@ -2317,7 +2318,7 @@ mod tests {
 
     #[test]
     fn target_query_crosses_chunks_and_rejects_modified_row_bytes() -> Result<()> {
-        let root = std::env::temp_dir().join(format!("zword-ref-tests-{}", std::process::id()));
+        let root = std::env::temp_dir().join(format!("zda-ref-tests-{}", std::process::id()));
         let staging = Materialization::new(&root)?;
         let root = staging.directory();
         let binary_id = "a".repeat(64);
@@ -2484,7 +2485,7 @@ mod tests {
     #[test]
     fn v3_import_rows_page_by_slot_alongside_ordinary_references() -> Result<()> {
         let root =
-            std::env::temp_dir().join(format!("zword-ref-import-tests-{}", std::process::id()));
+            std::env::temp_dir().join(format!("zda-ref-import-tests-{}", std::process::id()));
         let staging = Materialization::new(&root)?;
         let root = staging.directory();
         let binary_id = "a".repeat(64);
@@ -2759,7 +2760,7 @@ mod tests {
         #[cfg(not(windows))]
         let base = std::env::temp_dir();
         let root = base.join(format!(
-            "zword-ref-graph-limit-{}-{}",
+            "zda-ref-graph-limit-{}-{}",
             std::process::id(),
             std::time::SystemTime::now()
                 .duration_since(std::time::UNIX_EPOCH)?
@@ -3321,7 +3322,7 @@ mod tests {
     #[test]
     fn a_merge_of_many_runs_is_in_key_order() -> Result<()> {
         let directory = std::env::temp_dir().join(format!(
-            "zword-ref-merge-{}-{}",
+            "zda-ref-merge-{}-{}",
             std::process::id(),
             std::time::SystemTime::now()
                 .duration_since(std::time::UNIX_EPOCH)?
@@ -3376,7 +3377,7 @@ mod tests {
         #[cfg(not(windows))]
         let base = std::env::temp_dir();
         let root = base.join(format!(
-            "zword-ref-{name}-{}-{}",
+            "zda-ref-{name}-{}-{}",
             std::process::id(),
             std::time::SystemTime::now()
                 .duration_since(std::time::UNIX_EPOCH)?

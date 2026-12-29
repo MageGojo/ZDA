@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# Modified by APIzero for ZDA. See NOTICE.
 """Prepare the permissively licensed header inputs of the `posix` prototype table.
 
     python3 -I posix_sources.py prepare --musl TARBALL --freebsd DIR --work DIR
@@ -332,7 +333,7 @@ FREEBSD_FILES = {
 
 # Functions musl does not declare, taken from FreeBSD: name -> FreeBSD file.
 # Only functions whose FreeBSD declaration has glibc's parameter and result
-# layout are listed; zword-protogen's row comparison
+# layout are listed; zda-protogen's row comparison
 # (scripts/prototypes/posix-diff.tsv) checks each against the old row.
 BSD_FUNCTIONS: dict[str, str] = {
     "arc4random": "include/stdlib.h",

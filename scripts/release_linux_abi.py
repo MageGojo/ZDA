@@ -1,3 +1,4 @@
+# Modified by APIzero for ZDA. See NOTICE.
 """Verify the ELF ABI of the Linux GNU release executables."""
 
 import os
@@ -14,7 +15,7 @@ LINUX_ABIS = {
         "aarch64", "AArch64", "/lib/ld-linux-aarch64.so.1",
     ),
 }
-EXECUTABLES = ("zword", "zword-mcp")
+EXECUTABLES = ("zda", "zda-mcp")
 GLIBC_VERSION = r"[0-9]+(?:\.[0-9]+)+"
 RELR = re.compile(r"\b(?:GLIBC_ABI_DT_RELR|RELR(?:SZ|ENT)?)\b", re.IGNORECASE)
 

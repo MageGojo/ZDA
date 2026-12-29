@@ -1,3 +1,4 @@
+// Modified by APIzero for ZDA. See NOTICE.
 //! One invariant check per parser family. Each check takes the raw input
 //! bytes, drives every public entry point that accepts them, and returns
 //! whether the input was accepted or explicitly rejected. `Err` is an
@@ -8,7 +9,7 @@
 
 use std::{fs, io::Cursor, io::Write, path::Path};
 
-use zword::{
+use zda::{
     analysis::{self, Limits},
     apfs,
     artifact::{self, ArtifactKind},
@@ -142,7 +143,7 @@ fn i64_seeds() -> Vec<Seed> {
 }
 
 fn check_i64(_: &Scratch, bytes: &[u8]) -> Verdict {
-    Ok(if zword::i64::fuzz_sections(bytes) {
+    Ok(if zda::i64::fuzz_sections(bytes) {
         Outcome::Accepted
     } else {
         Outcome::Rejected
@@ -283,11 +284,11 @@ fn i64_file_seeds() -> Vec<Seed> {
 /// TIL parsers, and function, name and type decoding.
 fn check_i64_file(scratch: &Scratch, bytes: &[u8]) -> Verdict {
     let path = scratch.file("input.i64", bytes);
-    let mut shared = zword::i64::Inventory::default();
+    let mut shared = zda::i64::Inventory::default();
     let mut verdicts = Vec::new();
     for section in ["ranges", "flags", "records", "functions", "names", "types"] {
         for (offset, limit) in [(0, 256), (1, 1)] {
-            let alone = zword::i64::query(&path, section, offset, limit);
+            let alone = zda::i64::query(&path, section, offset, limit);
             let reused = shared.query(&path, section, offset, limit);
             match (&alone, &reused) {
                 (Ok(a), Ok(b)) if a != b => {

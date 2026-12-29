@@ -1,3 +1,4 @@
+// Modified by APIzero for ZDA. See NOTICE.
 //! Windows preview packaging. This example runs only when explicitly requested.
 //! See NOTICES.md for the command and scope. Never reads the engine's Cargo graph.
 
@@ -50,7 +51,7 @@ fn release(root: &str) -> Result<(PathBuf, BTreeSet<String>)> {
             "--locked",
             "--offline",
             "--bin",
-            "zword-gui",
+            "zda-gui",
             "--message-format=json-render-diagnostics",
         ],
     )?;
@@ -64,7 +65,7 @@ fn release(root: &str) -> Result<(PathBuf, BTreeSet<String>)> {
         let id = string(&event["package_id"])?;
         if id != root {
             packages.insert(id.to_owned());
-        } else if event["target"]["name"] == "zword-gui" && !event["executable"].is_null() {
+        } else if event["target"]["name"] == "zda-gui" && !event["executable"].is_null() {
             if event["features"]
                 .as_array()
                 .is_none_or(|items| items.iter().any(|item| item == "qa"))
@@ -75,7 +76,7 @@ fn release(root: &str) -> Result<(PathBuf, BTreeSet<String>)> {
         }
     }
     let exe = exe.ok_or("Cargo did not report the GUI executable.")?;
-    if exe.file_name().is_none_or(|name| name != "zword-gui.exe") || packages.is_empty() {
+    if exe.file_name().is_none_or(|name| name != "zda-gui.exe") || packages.is_empty() {
         return Err("Unexpected release target or empty graph.".into());
     }
     Ok((exe, packages))
@@ -277,9 +278,10 @@ fn package(dest: &Path) -> Result<()> {
     let bytes = fs::read(exe)?;
     verify_release::check(&bytes)?;
     let digest = format!("{:x}", Sha256::digest(&bytes));
-    fs::write(dest.join("zword-gui.exe"), &bytes)?;
+    fs::write(dest.join("zda-gui.exe"), &bytes)?;
     fs::copy(gui.join("NOTICES.md"), dest.join("NOTICES.md"))?;
     fs::copy(gui.join("../LICENSE"), dest.join("LICENSE"))?;
+    fs::copy(gui.join("../NOTICE"), dest.join("NOTICE"))?;
     let sysroot = run("rustc", &["--print", "sysroot"])?;
     let library = Path::new(sysroot.trim()).join("share/doc/rust/COPYRIGHT-library.html");
     if !text(&library)?.contains("Copyright notices for The Rust Standard Library") {
@@ -309,7 +311,7 @@ fn package(dest: &Path) -> Result<()> {
     let mut notices: BTreeMap<String, BTreeSet<String>> = BTreeMap::new();
     let mut list = String::from("crate\tversion\tcargo_license\ttext_source\trepository\n");
     let mut header = format!(
-        "Zword GUI • Windows GNU release\nTarget {TARGET}\nExecutable SHA-256 {digest}\n{rust}\n"
+        "ZDA GUI • Windows GNU release\nTarget {TARGET}\nExecutable SHA-256 {digest}\n{rust}\n"
     );
     writeln!(
         header,
@@ -426,7 +428,7 @@ fn main() -> Result<()> {
     }
     let parent = out.parent().ok_or("Missing parent folder.")?;
     let temp = tempfile::Builder::new()
-        .prefix(".zword-package-")
+        .prefix(".zda-package-")
         .tempdir_in(parent)?;
     package(temp.path())?;
     fs::rename(temp.path(), &out)?;

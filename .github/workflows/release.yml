@@ -1,3 +1,4 @@
+# Modified by APIzero for ZDA. See NOTICE.
 name: Release
 run-name: Release ${{ inputs.tag || github.ref_name }}
 
@@ -118,7 +119,7 @@ jobs:
               "aarch64-apple-darwin"
             ] as $targets |
             $targets | map(. as $target |
-              [$artifacts[] | select(.name == "zword-\($target)" and .expired == false)] as $matches |
+              [$artifacts[] | select(.name == "zda-\($target)" and .expired == false)] as $matches |
               if ($matches | length) == 1 then
                 {
                   key: $target,
@@ -274,7 +275,7 @@ jobs:
         shell: bash
         run: |
           free -m
-          swap=/mnt/zword-swap
+          swap=/mnt/zda-swap
           sudo mkdir -p /mnt
           sudo fallocate -l 16G "$swap" || sudo dd if=/dev/zero of="$swap" bs=1M count=16384 status=none
           sudo chmod 600 "$swap"
@@ -324,7 +325,7 @@ jobs:
         if: runner.os == 'Linux'
         shell: bash
         run: |
-          for name in zword zword-mcp; do
+          for name in zda zda-mcp; do
             file="target/$TARGET/dist/$name"
             version_info=$(readelf --version-info "$file")
             if [[ "$version_info" == *GLIBC_ABI_DT_RELR* ]]; then
@@ -352,7 +353,7 @@ jobs:
             ext=""
             if [[ "$RUNNER_OS" == Windows ]]; then ext=".exe"; fi
             python scripts/release-build-paths.py check \
-              "target/$TARGET/dist/zword$ext" "target/$TARGET/dist/zword-mcp$ext"
+              "target/$TARGET/dist/zda$ext" "target/$TARGET/dist/zda-mcp$ext"
           elif [[ "$BUILD_ONLY" == true && -n "$SOURCE_COMMIT" && "$SOURCE_COMMIT" != "$GITHUB_SHA" ]]; then
             echo "Historical build-only checkout predates release path checking."
           else
@@ -368,14 +369,14 @@ jobs:
           # PE: ASLR, high-entropy ASLR, DEP. ELF: PIE, full RELRO (BIND_NOW),
           # no executable stack, no text relocations. Mach-O: PIE, no
           # executable stack. All: the system allocator, not mimalloc, and
-          # no ZWORD_BENCH_* switch name (the bench-switches feature is off).
+          # no ZDA_BENCH_* switch name (the bench-switches feature is off).
           # Control Flow Guard and the macOS hardened runtime are reported,
           # not required (SECURITY.md, "Build and release hardening").
           ext=""
           if [[ "$RUNNER_OS" == Windows ]]; then ext=".exe"; fi
           if [[ -f scripts/release_hardening.py ]]; then
             python scripts/release_hardening.py check \
-              "target/$TARGET/dist/zword$ext" "target/$TARGET/dist/zword-mcp$ext" \
+              "target/$TARGET/dist/zda$ext" "target/$TARGET/dist/zda-mcp$ext" \
               | tee "hardening-$TARGET.json"
           elif [[ "$BUILD_ONLY" == true && -n "$SOURCE_COMMIT" && "$SOURCE_COMMIT" != "$GITHUB_SHA" ]]; then
             echo "Historical build-only checkout predates the mitigation check."
@@ -388,7 +389,7 @@ jobs:
         env:
           BUILD_ONLY: ${{ inputs.build_only }}
         run: |
-          name="zword-${TAG}-${{ matrix.target }}"
+          name="zda-${TAG}-${{ matrix.target }}"
           ext=""; [ "${{ runner.os }}" = "Windows" ] && ext=".exe"
           verifier_help=$(python scripts/verify-release-archive.py --help)
           if [[ "$verifier_help" == *"--require-guides"* ]]; then
@@ -401,7 +402,7 @@ jobs:
           fi
           printf 'PACKAGE_GUIDES=%s\n' "$package_guides" >> "$GITHUB_ENV"
           mkdir -p "dist/$name/docs"
-          cp "target/${{ matrix.target }}/dist/zword$ext" "target/${{ matrix.target }}/dist/zword-mcp$ext" "dist/$name/"
+          cp "target/${{ matrix.target }}/dist/zda$ext" "target/${{ matrix.target }}/dist/zda-mcp$ext" "dist/$name/"
           # What the profile-guided build was trained on, with SHA-256s.
           if [ -f "pgo-training-${{ matrix.target }}.txt" ]; then
             cp "pgo-training-${{ matrix.target }}.txt" "dist/$name/docs/pgo-training.txt"
@@ -457,7 +458,7 @@ jobs:
           BUILD_ONLY: ${{ inputs.build_only }}
           SOURCE_COMMIT: ${{ inputs.source_commit }}
         run: |
-          package="dist/zword-$TAG-$TARGET"
+          package="dist/zda-$TAG-$TARGET"
           archive="$package.${{ matrix.archive }}"
           verify_args=()
           case "${PACKAGE_GUIDES:-}" in
@@ -508,11 +509,11 @@ jobs:
             | tee "dist/verification-$TARGET.json"
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
-          name: zword-${{ matrix.target }}
+          name: zda-${{ matrix.target }}
           path: |
-            dist/zword-*.tar.gz
-            dist/zword-*.zip
-            dist/zword-*.sha256
+            dist/zda-*.tar.gz
+            dist/zda-*.zip
+            dist/zda-*.sha256
             dist/verification-${{ matrix.target }}.json
           if-no-files-found: error
 
@@ -564,7 +565,7 @@ jobs:
         run: echo "RUSTUP_TOOLCHAIN=$RELEASE_RUST_VERSION-$TARGET" >> "$GITHUB_ENV"
       - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
         with:
-          name: zword-${{ matrix.target }}
+          name: zda-${{ matrix.target }}
           path: incoming
       - name: Verify the pinned baseline ZIP before extracting
         if: ${{ needs.prepare.outputs.baseline_run_id != '' }}
@@ -602,7 +603,7 @@ jobs:
           extension = os.environ["EXTENSION"]
           digest = os.environ["BASELINE_ARTIFACT_DIGEST"]
           archive_name = re.compile(
-              rf"zword-[A-Za-z0-9._+-]+-{re.escape(target)}\.{re.escape(extension)}"
+              rf"zda-[A-Za-z0-9._+-]+-{re.escape(target)}\.{re.escape(extension)}"
           )
           receipt_name = f"verification-{target}.json"
           with open(sys.argv[1], "rb") as envelope:
@@ -635,7 +636,7 @@ jobs:
           SOURCE_COMMIT: ${{ inputs.source_commit }}
           SOURCE_REVISION: ${{ needs.prepare.outputs.source_revision }}
         run: |
-          archive="incoming/zword-$TAG-$TARGET.$EXTENSION"
+          archive="incoming/zda-$TAG-$TARGET.$EXTENSION"
           receipt="incoming/verification-$TARGET.json"
           mkdir -p qualification
           args=()
@@ -705,7 +706,7 @@ jobs:
           python-version: '3.13'
       - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
         with:
-          pattern: zword-*
+          pattern: zda-*
           path: builds
           merge-multiple: true
       - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
@@ -834,9 +835,9 @@ jobs:
             --output "$scratch/$archive"
           (cd "$scratch" && printf '%s  %s\n' "$checksum" "$archive" | sha256sum --check --strict -)
           tar -xzf "$scratch/$archive" -C "$scratch" gh_2.106.0_linux_amd64/bin/gh
-          mkdir -p "$RUNNER_TEMP/zword-gh"
-          install -m 0755 "$scratch/gh_2.106.0_linux_amd64/bin/gh" "$RUNNER_TEMP/zword-gh/gh"
-          printf '%s\n' "$RUNNER_TEMP/zword-gh" >> "$GITHUB_PATH"
+          mkdir -p "$RUNNER_TEMP/zda-gh"
+          install -m 0755 "$scratch/gh_2.106.0_linux_amd64/bin/gh" "$RUNNER_TEMP/zda-gh/gh"
+          printf '%s\n' "$RUNNER_TEMP/zda-gh" >> "$GITHUB_PATH"
       - uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4.2.2
         id: sign
         with:
@@ -896,11 +897,11 @@ jobs:
             exit 1
           fi
           if ! gh release view "$TAG" >/dev/null 2>&1; then
-            gh release create "$TAG" --draft --verify-tag --title "zword $TAG" \
+            gh release create "$TAG" --draft --verify-tag --title "zda $TAG" \
               --notes "See CHANGELOG.md. Verify downloads against SHA256SUMS."
           fi
           if [[ "$(gh release view "$TAG" --json isDraft --jq '.isDraft')" != true ]]; then
-            echo "Only draft releases accept staged Zword assets." >&2
+            echo "Only draft releases accept staged ZDA assets." >&2
             exit 1
           fi
           files=(staged/SHA256SUMS)

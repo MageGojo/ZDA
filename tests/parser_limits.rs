@@ -1,3 +1,4 @@
+// Modified by APIzero for ZDA. See NOTICE.
 //! Crafted inputs for the parser security review of 2026-12-02 (findings
 //! H2, H3 and others reachable through public functions). Each input is a
 //! scaled-down form of the review's trigger: small enough that the unfixed
@@ -33,7 +34,7 @@ fn coff_uninitialized_code_section_is_not_materialised() {
     let mut object = coff_header(1);
     object.extend(coff_section(".text", 48 << 20, 0, 0, 0x0000_00A0));
     assert_eq!(object.len(), 60);
-    let layout = zword::coff_obj::layout(&object, "t").expect("lays out as zero-fill");
+    let layout = zda::coff_obj::layout(&object, "t").expect("lays out as zero-fill");
     assert!(
         layout.bytes.len() < 1 << 20,
         "a 60-byte object laid out to {} bytes",
@@ -59,7 +60,7 @@ fn coff_sections_sharing_bytes_are_refused_over_the_layout_budget() {
         object.extend(coff_section(".rdata", 0, raw_size, raw_at, 0x4010_0040));
     }
     object.resize(raw_at as usize + raw_size as usize, 0x41);
-    let error = zword::coff_obj::layout(&object, "t")
+    let error = zda::coff_obj::layout(&object, "t")
         .map(|layout| layout.bytes.len())
         .expect_err("over the layout budget");
     assert!(error.to_string().contains("layout limit"), "{error:#}");
@@ -71,7 +72,7 @@ fn coff_sections_sharing_bytes_are_refused_over_the_layout_budget() {
         object.extend(coff_section(".rdata", 0, raw_size, raw_at, 0x4010_0040));
     }
     object.resize(raw_at as usize + raw_size as usize, 0x41);
-    zword::coff_obj::layout(&object, "t").expect("inside the layout budget");
+    zda::coff_obj::layout(&object, "t").expect("inside the layout budget");
 }
 
 /// An ELF64 x86-64 relocatable object: the header, `sections` (after the
@@ -122,7 +123,7 @@ fn elf_alignment_padding_is_refused_over_the_layout_budget() {
     let sections = vec![(2u64, 64u64, 1u64, 0x10000u64); 2000];
     let object = elf_object(&sections, &[0x90]);
     assert!(object.len() < 200_000);
-    let error = zword::elf_rel::layout(&object, "t")
+    let error = zda::elf_rel::layout(&object, "t")
         .map(|layout| layout.bytes.len())
         .expect_err("over the layout budget");
     assert!(error.to_string().contains("layout limit"), "{error:#}");
@@ -130,7 +131,7 @@ fn elf_alignment_padding_is_refused_over_the_layout_budget() {
     // 500 such sections (33 MiB of padding) are inside the budget and lay
     // out with every section at its aligned address.
     let object = elf_object(&sections[..500], &[0x90]);
-    let layout = zword::elf_rel::layout(&object, "t").expect("inside the layout budget");
+    let layout = zda::elf_rel::layout(&object, "t").expect("inside the layout budget");
     assert_eq!(layout.report.sections.len(), 500);
     assert_eq!(
         layout.report.sections[499].address - layout.report.sections[0].address,
@@ -145,7 +146,7 @@ fn elf_sections_sharing_bytes_are_refused_over_the_layout_budget() {
     let payload = vec![0x41u8; 4 << 20];
     let sections = vec![(2u64, 64u64, 4u64 << 20, 1u64); 48];
     let object = elf_object(&sections, &payload);
-    let error = zword::elf_rel::layout(&object, "t")
+    let error = zda::elf_rel::layout(&object, "t")
         .map(|layout| layout.bytes.len())
         .expect_err("over the layout budget");
     assert!(error.to_string().contains("layout limit"), "{error:#}");
@@ -169,7 +170,7 @@ fn elf_symbol_rows_sharing_a_long_name_are_refused_over_the_name_budget() {
         ],
         &payload,
     );
-    let error = zword::elf_rel::layout(&object, "t")
+    let error = zda::elf_rel::layout(&object, "t")
         .map(|layout| layout.bytes.len())
         .expect_err("over the name budget");
     assert!(
@@ -189,7 +190,7 @@ fn elf_symbol_rows_sharing_a_long_name_are_refused_over_the_name_budget() {
         ],
         &payload,
     );
-    zword::elf_rel::layout(&object, "t").expect("inside the name budget");
+    zda::elf_rel::layout(&object, "t").expect("inside the name budget");
 }
 
 /// Second review 2-M12: relocation section headers may all name one table.
@@ -220,7 +221,7 @@ fn elf_relocation_tables_sharing_bytes_are_refused() {
         }
         object
     };
-    let error = zword::elf_rel::layout(&build(400), "t")
+    let error = zda::elf_rel::layout(&build(400), "t")
         .map(|layout| layout.report.relocations_unapplied)
         .expect_err("aliased relocation tables");
     assert!(
@@ -228,7 +229,7 @@ fn elf_relocation_tables_sharing_bytes_are_refused() {
         "{error:#}"
     );
     // One header over the table is an ordinary object.
-    zword::elf_rel::layout(&build(1), "t").expect("one relocation table");
+    zda::elf_rel::layout(&build(1), "t").expect("one relocation table");
 }
 
 /// Second review 2-H5: the same for 18-byte COFF symbol rows.
@@ -254,22 +255,22 @@ fn coff_symbol_rows_sharing_a_long_name_are_refused_over_the_name_budget() {
         object.extend(vec![b'A'; 4096]);
         object
     };
-    let error = zword::coff_obj::layout(&build(20_000), "t")
+    let error = zda::coff_obj::layout(&build(20_000), "t")
         .map(|layout| layout.bytes.len())
         .expect_err("over the name budget");
     assert!(error.to_string().contains("names add up"), "{error:#}");
-    zword::coff_obj::layout(&build(2_000), "t").expect("inside the name budget");
+    zda::coff_obj::layout(&build(2_000), "t").expect("inside the name budget");
 }
 
 /// Real-artifact check for the layout and name budgets: set
-/// `ZWORD_REAL_OBJECTS_DIR` to a directory of compiler-produced ELF and
+/// `ZDA_REAL_OBJECTS_DIR` to a directory of compiler-produced ELF and
 /// COFF relocatable objects (for example the members of `libc.a` and
 /// `libstdc++.a`). Every object that lays out without the budgets must
 /// still lay out; none may be refused by one of them. Without the variable
 /// the test does nothing.
 #[test]
 fn real_objects_lay_out_inside_the_budgets() {
-    let Some(directory) = std::env::var_os("ZWORD_REAL_OBJECTS_DIR") else {
+    let Some(directory) = std::env::var_os("ZDA_REAL_OBJECTS_DIR") else {
         return;
     };
     let mut stack = vec![std::path::PathBuf::from(directory)];
@@ -285,10 +286,10 @@ fn real_objects_lay_out_inside_the_budgets() {
         let bytes = std::fs::read(&path).unwrap();
         let result = if bytes.starts_with(b"\x7fELF") {
             elf += 1;
-            zword::elf_rel::layout(&bytes, "real").map(|_| ())
+            zda::elf_rel::layout(&bytes, "real").map(|_| ())
         } else if bytes.len() >= 20 && matches!(&bytes[..2], [0x64, 0x86] | [0x4c, 0x01]) {
             coff += 1;
-            zword::coff_obj::layout(&bytes, "real").map(|_| ())
+            zda::coff_obj::layout(&bytes, "real").map(|_| ())
         } else {
             continue;
         };
@@ -310,6 +311,6 @@ fn real_objects_lay_out_inside_the_budgets() {
         }
     }
     eprintln!("real objects: {elf} ELF, {coff} COFF, {other_errors} refused for other reasons");
-    assert!(elf + coff > 0, "no object under ZWORD_REAL_OBJECTS_DIR");
+    assert!(elf + coff > 0, "no object under ZDA_REAL_OBJECTS_DIR");
     assert!(refused.is_empty(), "{refused:#?}");
 }

@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# Modified by APIzero for ZDA. See NOTICE.
 """Verify the versioned-store contract between two native release archives.
 
 The package version is part of every identity a store keeps: each sweep
@@ -56,8 +57,8 @@ def open_package(args, label, work, env):
             [path for path in folder.iterdir() if path.is_file()],
             ".exe" if sys.platform == "win32" else "",
         )
-        cli_line, (version, _) = archive_check.version(cli, "zword", args.target, env)
-        _, (mcp_version, _) = archive_check.version(mcp, "zword-mcp", args.target, env)
+        cli_line, (version, _) = archive_check.version(cli, "zda", args.target, env)
+        _, (mcp_version, _) = archive_check.version(mcp, "zda-mcp", args.target, env)
         archive_check.require(version == mcp_version, f"{label} executables differ in version")
         return cli, mcp, version
     path = getattr(args, f"{label}_archive")
@@ -71,8 +72,8 @@ def open_package(args, label, work, env):
         archive_check.digest(path) == checksum, f"archive changed during unpacking: {path.name}"
     )
     cli, mcp = archive_check.executables(files, ".exe" if sys.platform == "win32" else "")
-    _, cli_build = archive_check.version(cli, "zword", args.target, env)
-    _, mcp_build = archive_check.version(mcp, "zword-mcp", args.target, env)
+    _, cli_build = archive_check.version(cli, "zda", args.target, env)
+    _, mcp_build = archive_check.version(mcp, "zda-mcp", args.target, env)
     archive_check.require(
         cli_build == mcp_build and cli_build[1] in (revision, revision[:12]),
         f"unexpected source revision: {path.name}",
@@ -259,7 +260,7 @@ def main():
         parser.add_argument(f"--{label}-revision")
         parser.add_argument(
             f"--{label}-executables", type=Path,
-            help="Local runs only: a directory holding zword and zword-mcp, used instead of an "
+            help="Local runs only: a directory holding zda and zda-mcp, used instead of an "
                  "archive; its digest and source revision are not checked",
         )
     args = parser.parse_args()

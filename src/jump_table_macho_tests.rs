@@ -1,3 +1,4 @@
+// Modified by APIzero for ZDA. See NOTICE.
 //! Jump tables of Mach-O x86-64 code. Compilers put them into `__text`,
 //! behind the function that uses them.
 
@@ -142,7 +143,7 @@ fn rebase(segment: u8, offset: u16) -> builder::Fixups {
 
 fn open(bytes: &[u8]) -> Image {
     let path = std::env::temp_dir().join(format!(
-        "zword-intel-macho-tables-{:?}-{}",
+        "zda-intel-macho-tables-{:?}-{}",
         std::thread::current().id(),
         std::process::id()
     ));

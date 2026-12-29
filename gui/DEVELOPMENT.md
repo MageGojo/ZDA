@@ -1,3 +1,4 @@
+<!-- Modified by APIzero for ZDA. See NOTICE. -->
 # Desktop development
 
 ## Build and run
@@ -7,18 +8,18 @@ Start at the repository root. On Windows, put the MinGW-w64 bin directory on PAT
 ```powershell
 $env:PATH = "C:\path\to\mingw64\bin;" + $env:PATH
 cd gui
-cargo +stable-x86_64-pc-windows-gnu build --locked --release --bin zword-mcp --manifest-path ../Cargo.toml --target-dir target
+cargo +stable-x86_64-pc-windows-gnu build --locked --release --bin zda-mcp --manifest-path ../Cargo.toml --target-dir target
 cargo +stable-x86_64-pc-windows-gnu build --locked --release --target-dir target
-target\release\zword-gui.exe C:\Windows\System32\notepad.exe
+target\release\zda-gui.exe C:\Windows\System32\notepad.exe
 ```
 
 macOS (Apple silicon or Intel) and Linux:
 
 ```sh
 cd gui
-cargo build --locked --release --bin zword-mcp --manifest-path ../Cargo.toml --target-dir target
+cargo build --locked --release --bin zda-mcp --manifest-path ../Cargo.toml --target-dir target
 cargo build --locked --release --target-dir target
-target/release/zword-gui /path/to/a/copy/of/a/binary
+target/release/zda-gui /path/to/a/copy/of/a/binary
 ```
 
 On Linux the build needs only a C linker (`build-essential` on Ubuntu,
@@ -33,15 +34,15 @@ sudo apt install build-essential libxkbcommon-x11-0 libx11-xcb1 libxcursor1 libx
 sudo dnf install gcc libxkbcommon-x11 libXcursor libXrandr libXi mesa-libEGL mesa-libGL libwayland-egl xdg-desktop-portal-gtk fontconfig
 ```
 
-Run `zword-gui [FILE... | --attach SESSION] [--select ADDRESS] [--line N] [--filter TEXT] [--panel PANEL] [--string-query TEXT] [--server PATH] [--store DIR] [--profile DIR] [--screenshot OUT.png]`.
+Run `zda-gui [FILE... | --attach SESSION] [--select ADDRESS] [--line N] [--filter TEXT] [--panel PANEL] [--string-query TEXT] [--server PATH] [--store DIR] [--profile DIR] [--screenshot OUT.png]`.
 Use `--panel callers|callees|strings|hex|annotations` to capture a specific
 panel. `--screenshot` waits for the initial selection and requested panel,
 saves a PNG, and exits. `--server` and `--store` apply only to that launch. `--profile DIR` (or
-`ZWORD_GUI_PROFILE_DIR`) keeps the saved settings, workspace and import
+`ZDA_GUI_PROFILE_DIR`) keeps the saved settings, workspace and import
 staging in one absolute directory instead of the user's profile, for tests
 and QA runs.
 
-Scripted desktop QA (`ZWORD_GUI_QA_SCRIPT=FILE`: keys, clicks, menu
+Scripted desktop QA (`ZDA_GUI_QA_SCRIPT=FILE`: keys, clicks, menu
 commands and window screenshots fed through egui's input path) is only in
 builds with the `qa` feature: `cargo build --release --features qa`, and
 `cargo test --features qa` for its tests. A default build ignores the
@@ -50,39 +51,39 @@ variable and says so in the log.
 The engine answers with `refinement` only while a binary has no function
 index, and the desktop lists functions before it decompiles one, so a
 scripted session cannot get that state from a real server. In a `qa` build
-`ZWORD_GUI_QA_FIRST_PASS=FILE` shows the first `decompile` of one function
+`ZDA_GUI_QA_FIRST_PASS=FILE` shows the first `decompile` of one function
 as the recorded first-pass reply in FILE (same binary ID and address; see
 `tests/fixtures/states/refine-pending.json`) and repeats its `retry`
-against the real server. With `ZWORD_GUI_QA_FIRST_PASS_KEEP=1` the repeats
+against the real server. With `ZDA_GUI_QA_FIRST_PASS_KEEP=1` the repeats
 are shown as the recorded reply too, so the session ends in the "not
 refined" state.
 
-### Where zword-mcp comes from
+### Where zda-mcp comes from
 
 Settings (File > Settings) holds an explicit path. When it is empty the GUI
-looks, in order, next to `zword-gui` itself, then in absolute `PATH` entries. Only
+looks, in order, next to `zda-gui` itself, then in absolute `PATH` entries. Only
 debug builds also search the build checkout (`../target/{release,debug}`,
 `gui/target/{release,debug}`).
 
 ### Per-user folders
 
-| | Settings and workspace | Import staging | Engine sessions (`ZWORD_STATE_DIR`) |
+| | Settings and workspace | Import staging | Engine sessions (`ZDA_STATE_DIR`) |
 | --- | --- | --- | --- |
-| Windows | `%APPDATA%\zword-gui\data` | `%LOCALAPPDATA%\zword-gui\imports` | `%LOCALAPPDATA%\zword\sessions` |
-| macOS | `~/Library/Application Support/zword-gui` | `.../zword-gui/imports` | `~/Library/Application Support/zword/sessions` |
-| Linux | `$XDG_DATA_HOME/zword-gui` | `$XDG_STATE_HOME/zword-gui/imports` | `$XDG_STATE_HOME/zword/sessions` |
+| Windows | `%APPDATA%\zda-gui\data` | `%LOCALAPPDATA%\zda-gui\imports` | `%LOCALAPPDATA%\zda\sessions` |
+| macOS | `~/Library/Application Support/zda-gui` | `.../zda-gui/imports` | `~/Library/Application Support/zda/sessions` |
+| Linux | `$XDG_DATA_HOME/zda-gui` | `$XDG_STATE_HOME/zda-gui/imports` | `$XDG_STATE_HOME/zda/sessions` |
 
 Staging folders are created owner-only (0700 on Unix) and removed on close. A later launch can reclaim a copy left by a crash when the ownership record, file identity and lock all agree. Legacy copies without this record are left untouched. On macOS and Linux a session socket path is limited to 103 and
-107 bytes; with a deeper `ZWORD_STATE_DIR` the engine runs without a local
+107 bytes; with a deeper `ZDA_STATE_DIR` the engine runs without a local
 session and the start screen says why.
 
 ### Store and import root
 
-- Store: default `%LOCALAPPDATA%\zword\store` on Windows (the location the
-  zword docs recommend; it passes the store's access-list checks) and
-  `~/zword/store` elsewhere (the store `zword-mcp setup` creates). Changeable
+- Store: default `%LOCALAPPDATA%\zda\store` on Windows (the location the
+  zda docs recommend; it passes the store's access-list checks) and
+  `~/zda/store` elsewhere (the store `zda-mcp setup` creates). Changeable
   in Settings.
-- Import root: `zword-mcp` only reads files under its `--import-root`. Each
+- Import root: `zda-mcp` only reads files under its `--import-root`. Each
   open copies only the chosen file into a fresh private staging folder and
   starts the server with that folder as its import root, so the server never
   sees the file's neighbours.
@@ -153,9 +154,9 @@ src/
   screenshot.rs    PNG writer for --screenshot
   mcp/
     framing.rs     JSON-RPC 2.0 messages, newline framing, decoding (no I/O)
-    client.rs      McpClient: spawn zword-mcp, handshake, concurrent calls by id, cancel, stderr log
+    client.rs      McpClient: spawn zda-mcp, handshake, concurrent calls by id, cancel, stderr log
     tools.rs       typed requests and tolerant reply parsing for the tools used
-    locate.rs      finding zword-mcp, default store
+    locate.rs      finding zda-mcp, default store
   views/
     function_list.rs  virtualized table + filter
     pseudocode.rs     trust header, highlighted clickable lines
@@ -214,7 +215,7 @@ Rules the code follows:
 | `search_bytes`, `search_constants`, `search_instructions` | Search pane, paged with `next_cursor` |
 | `annotations`, `annotate` (`note`, `address_comment`) | Bookmarks pane: `bookmark.0x<address>` notes and address comments |
 
-An attached session advertises its own tools. Use `session_info` to check the current connection and `show_in_gui` to navigate. The focus resource is `zword://session/focus`.
+An attached session advertises its own tools. Use `session_info` to check the current connection and `show_in_gui` to navigate. The focus resource is `zda://session/focus`.
 
 ### MCP coverage limits
 

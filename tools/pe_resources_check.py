@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
-"""Independent PE resource reader used to cross-check `zword resources`.
+# Modified by APIzero for ZDA. See NOTICE.
+"""Independent PE resource reader used to cross-check `zda resources`.
 
-Standard library only; shares no code with zword. It walks the resource
+Standard library only; shares no code with zda. It walks the resource
 directory of a PE file and prints JSON:
 
     python -I tools/pe_resources_check.py counts <file>

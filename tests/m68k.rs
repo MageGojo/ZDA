@@ -1,9 +1,10 @@
+// Modified by APIzero for ZDA. See NOTICE.
 //! End-to-end checks of raw 68000-family images through the CLI.
 //!
 //! The fixtures are `tests/fixtures/m68k/rom.bin` (assembled from `rom.s`)
 //! and `prog.bin` (compiled from `prog.c`). Expected addresses come from
 //! the sources and the assembler's symbol table (see the fixture README),
-//! never from zword's output.
+//! never from zda's output.
 
 use std::{fs, path::PathBuf, process::Command};
 
@@ -14,7 +15,7 @@ mod ask_again;
 use ask_again::Answer as _;
 
 fn scratch(name: &str) -> PathBuf {
-    let path = std::env::temp_dir().join(format!("zword-m68k-{name}-{}", std::process::id()));
+    let path = std::env::temp_dir().join(format!("zda-m68k-{name}-{}", std::process::id()));
     let _ = fs::remove_dir_all(&path);
     fs::create_dir_all(&path).unwrap();
     path
@@ -30,10 +31,10 @@ fn fixture(name: &str) -> String {
 }
 
 fn run(args: &[&str]) -> (bool, String, String) {
-    let output = Command::new(env!("CARGO_BIN_EXE_zword"))
+    let output = Command::new(env!("CARGO_BIN_EXE_zda"))
         .args(args)
         .answer()
-        .expect("running zword");
+        .expect("running zda");
     (
         output.status.success(),
         String::from_utf8_lossy(&output.stdout).into_owned(),
@@ -41,15 +42,15 @@ fn run(args: &[&str]) -> (bool, String, String) {
     )
 }
 
-fn zword(args: &[&str]) -> Value {
+fn zda(args: &[&str]) -> Value {
     let (ok, stdout, stderr) = run(args);
-    assert!(ok, "zword {args:?} failed: {stdout}{stderr}");
+    assert!(ok, "zda {args:?} failed: {stdout}{stderr}");
     serde_json::from_str(stdout.trim()).unwrap_or_else(|error| panic!("{error}: {stdout}"))
 }
 
-fn zword_fails(args: &[&str]) -> String {
+fn zda_fails(args: &[&str]) -> String {
     let (ok, stdout, stderr) = run(args);
-    assert!(!ok, "zword {args:?} succeeded: {stdout}");
+    assert!(!ok, "zda {args:?} succeeded: {stdout}");
     stdout + &stderr
 }
 
@@ -64,16 +65,16 @@ fn texts(graph: &Value) -> Vec<String> {
 }
 
 fn decompile(id: &str, address: &str, store: &str) -> Value {
-    zword(&["decompile", id, address, "--assume-entry", "--store", store])
+    zda(&["decompile", id, address, "--assume-entry", "--store", store])
 }
 
 /// Addresses of the candidates of a finished sweep.
 fn sweep(id: &str, store: &str) -> (Value, Vec<u64>) {
-    let prepared = zword(&["sweep-prepare", id, "--store", store]);
+    let prepared = zda(&["sweep-prepare", id, "--store", store]);
     let sweep_id = prepared["sweep_id"].as_str().unwrap();
-    let finished = zword(&["sweep-run", id, sweep_id, "--all", "--store", store]);
+    let finished = zda(&["sweep-run", id, sweep_id, "--all", "--store", store]);
     assert_eq!(finished["stop_reason"], "finished", "{finished}");
-    let page = zword(&["sweep-page", id, sweep_id, "--store", store]);
+    let page = zda(&["sweep-page", id, sweep_id, "--store", store]);
     let addresses = page["entries"]
         .as_array()
         .unwrap()
@@ -91,7 +92,7 @@ fn mega_drive_rom_is_recognized_and_its_vectors_are_entries() {
     let rom = fixture("rom.bin");
 
     // No --arch and no --base: the ROM header says what the file is.
-    let inspect = zword(&["firmware", "inspect", &rom, "--store", store]);
+    let inspect = zda(&["firmware", "inspect", &rom, "--store", store]);
     assert_eq!(inspect["payload_kind"], "sega_mega_drive");
     let details = &inspect["m68k"];
     assert_eq!(details["architecture"], "m68k");
@@ -104,7 +105,7 @@ fn mega_drive_rom_is_recognized_and_its_vectors_are_entries() {
     assert_eq!(details["rom_header"]["ram_start"], 0x00ff_0000);
     assert_eq!(details["rom_header"]["rom_end"], 0x2c7);
 
-    let selected = zword(&["firmware", "select", &rom, "--store", store]);
+    let selected = zda(&["firmware", "select", &rom, "--store", store]);
     let view = &selected["view"];
     assert_eq!(view["architecture"], "m68k");
     assert_eq!(view["entry"], 0x200);
@@ -140,8 +141,8 @@ fn mega_drive_rom_is_recognized_and_its_vectors_are_entries() {
     let id = selected["binary_id"].as_str().unwrap();
 
     // Disassembly of the reset routine, in Motorola syntax.
-    zword(&["analyze-id", id, "--address", "0x200", "--store", store]);
-    let graph = zword(&["read", id, "0x200", "--store", store]);
+    zda(&["analyze-id", id, "--address", "0x200", "--store", store]);
+    let graph = zda(&["read", id, "0x200", "--store", store]);
     assert_eq!(graph["architecture"], "m68k");
     assert_eq!(graph["status"], "complete");
     assert_eq!(
@@ -240,7 +241,7 @@ fn mega_drive_rom_is_recognized_and_its_vectors_are_entries() {
         "{finished}"
     );
     // An odd address is never code.
-    let error = zword_fails(&["analyze-id", id, "--address", "0x201", "--store", store]);
+    let error = zda_fails(&["analyze-id", id, "--address", "0x201", "--store", store]);
     assert!(!error.is_empty());
     fs::remove_dir_all(root).unwrap();
 }
@@ -262,7 +263,7 @@ fn raw_image_at_a_user_given_base() {
     ];
 
     // The base is the user's to give, and entries must be code addresses.
-    let error = zword_fails(&["firmware", "inspect", &program, "--arch", "m68k"]);
+    let error = zda_fails(&["firmware", "inspect", &program, "--arch", "m68k"]);
     assert!(error.contains("--arch m68k needs --base"), "{error}");
     let odd = [
         &["firmware", "inspect"][..],
@@ -270,19 +271,19 @@ fn raw_image_at_a_user_given_base() {
         &["--entry", "0x400081"],
     ]
     .concat();
-    assert!(zword_fails(&odd).contains("odd or outside the image's code"));
+    assert!(zda_fails(&odd).contains("odd or outside the image's code"));
     let outside = [
         &["firmware", "inspect"][..],
         &common,
         &["--entry", "0x500000"],
     ]
     .concat();
-    assert!(zword_fails(&outside).contains("odd or outside the image's code"));
+    assert!(zda_fails(&outside).contains("odd or outside the image's code"));
     // 219 bytes cannot hold a vector table.
     let vectors = [&["firmware", "inspect"][..], &common, &["--vectors"]].concat();
-    assert!(zword_fails(&vectors).contains("exception vector table"));
+    assert!(zda_fails(&vectors).contains("exception vector table"));
     // Not a Mega Drive ROM: without --arch the file is not taken for 68000.
-    let plain = zword(&["firmware", "inspect", &program, "--store", store]);
+    let plain = zda(&["firmware", "inspect", &program, "--store", store]);
     assert!(plain.get("m68k").is_none(), "{plain}");
 
     let select = [
@@ -291,7 +292,7 @@ fn raw_image_at_a_user_given_base() {
         &["--entry", "0x400080"],
     ]
     .concat();
-    let selected = zword(&select);
+    let selected = zda(&select);
     assert_eq!(selected["payload_kind"], "m68k_raw");
     let view = &selected["view"];
     assert_eq!(view["base"], 0x40_0000);
@@ -347,7 +348,7 @@ fn raw_image_at_a_user_given_base() {
     assert_eq!(finished["progress"]["failed"], 0, "{finished}");
 
     // The same bytes as a 68020 image select a different view.
-    let other = zword(&[
+    let other = zda(&[
         "firmware", "select", &program, "--arch", "m68020", "--base", "0x400000", "--store", store,
     ]);
     assert_eq!(other["view"]["architecture"], "m68020");
@@ -373,7 +374,7 @@ fn values_left_outside_d0_are_named_and_partial() {
     let root = scratch("results");
     let store = root.join("store");
     let store = store.to_str().unwrap();
-    let selected = zword(&[
+    let selected = zda(&[
         "firmware",
         "select",
         &fixture("results.bin"),
@@ -468,7 +469,7 @@ fn values_left_outside_d0_are_named_and_partial() {
     ] {
         let reply = decompile(id, address, store);
         let artifact = reply["decompilation"]["artifact_id"].as_str().unwrap();
-        let diagnostics = zword(&[
+        let diagnostics = zda(&[
             "read-decompilation-diagnostics",
             id,
             address,
@@ -496,7 +497,7 @@ fn the_gcc_convention_recovers_arguments_and_results() {
     let program = fixture("prog.bin");
     let common = ["--arch", "m68k", "--base", "0x400000", "--store", store];
 
-    let error = zword_fails(
+    let error = zda_fails(
         &[
             &["firmware", "select", &program, "--abi", "pascal"],
             &common[..],
@@ -508,14 +509,12 @@ fn the_gcc_convention_recovers_arguments_and_results() {
         "{error}"
     );
 
-    let plain = zword(&[&["firmware", "select", &program], &common[..]].concat());
-    let selected = zword(
-        &[
-            &["firmware", "select", &program, "--abi", "gcc"],
-            &common[..],
-        ]
-        .concat(),
-    );
+    let plain = zda(&[&["firmware", "select", &program], &common[..]].concat());
+    let selected = zda(&[
+        &["firmware", "select", &program, "--abi", "gcc"],
+        &common[..],
+    ]
+    .concat());
     // The convention is part of the view, so its graphs and plans are its
     // own.
     assert_eq!(selected["view"]["abi"], "gcc");
@@ -581,7 +580,7 @@ fn the_gcc_convention_recovers_arguments_and_results() {
 
     // A frame pointer, a pointer result read from A0 and three saved
     // registers restored through the frame.
-    let selected = zword(&[
+    let selected = zda(&[
         "firmware",
         "select",
         &fixture("abi.bin"),
@@ -637,7 +636,7 @@ fn the_gcc_convention_recovers_arguments_and_results() {
     assert_eq!(progress["complete"], 4, "{finished}");
 
     // --abi is refused where it means nothing.
-    let error = zword_fails(&[
+    let error = zda_fails(&[
         "firmware", "inspect", &program, "--arch", "arm", "--abi", "gcc",
     ]);
     assert!(

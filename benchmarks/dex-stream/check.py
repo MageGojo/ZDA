@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# Modified by APIzero for ZDA. See NOTICE.
 """End-to-end check using exclusively self-generated DEX files and a ZIP."""
 import argparse
 import json
@@ -452,5 +453,5 @@ if __name__ == "__main__":
     if args.rows <= 65536 or args.mib < 64 or args.mib*MIB + 2*args.rows + 4096 >= 2**32:
         parser.error("use >65536 rows and >=64 MiB padding within a single 32-bit DEX extent")
     assert not args.all_pages or args.server
-    with tempfile.TemporaryDirectory(prefix="zword-synthetic-dex-") as temp:
+    with tempfile.TemporaryDirectory(prefix="zda-synthetic-dex-") as temp:
         print(json.dumps(run(args, Path(temp)), indent=2, sort_keys=True))

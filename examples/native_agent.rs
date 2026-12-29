@@ -1,3 +1,4 @@
+// Modified by APIzero for ZDA. See NOTICE.
 //! Run with --no-default-features --features native --example native_agent.
 //! Optional arguments are a private store directory, a file to read and
 //! a hexadecimal virtual address. With an address, emit annotations on
@@ -7,7 +8,7 @@ use std::{
     io::{Read, Write},
     path::PathBuf,
 };
-use zword::{
+use zda::{
     CodeId, Engine, Page, Result,
     decompile::provenance::{DispatchFacts, ExceptionFacts},
 };
@@ -35,7 +36,7 @@ fn main() -> Result<()> {
     let store = args
         .next()
         .map(PathBuf::from)
-        .unwrap_or_else(|| ".zword-example".into());
+        .unwrap_or_else(|| ".zda-example".into());
     let engine = Engine::new(store)?;
     let binary = match args.next() {
         Some(path) => engine.open(path)?,

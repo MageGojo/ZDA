@@ -1,20 +1,21 @@
+// Modified by APIzero for ZDA. See NOTICE.
 use std::ffi::OsString;
 use std::path::{Path, PathBuf};
 
 use anyhow::Result;
-#[cfg(zword_linux)]
+#[cfg(zda_linux)]
 use clap::builder::{PathBufValueParser, TypedValueParser};
 use clap::{ArgMatches, Args, CommandFactory, FromArgMatches, Parser, Subcommand};
-#[cfg(zword_linux)]
-use zword::capsule::bootstrap;
-use zword::{
+#[cfg(zda_linux)]
+use zda::capsule::bootstrap;
+use zda::{
     analysis, apfs, artifact, cil_pseudocode_store, cil_store, cil_sweep, decomp_store, decompile,
     dex, dex_pseudocode_store, dex_store, dex_sweep, discovery, dyld_cache, dyld_view,
     fileset_view, img4, ipsw, jvm_store, jvm_sweep, macho_fileset, macho_slice_view,
     native_preview, native_view, pe_metadata, references, source_index, source_symbols, store,
     sweep, wasm, wasm_store, wasm_sweep,
 };
-use zword::{capsule, catalog, function_index, lookup, onecall, strings, symbols};
+use zda::{capsule, catalog, function_index, lookup, onecall, strings, symbols};
 
 mod c_export;
 
@@ -22,18 +23,18 @@ mod c_export;
 const VERSION: &str = concat!(
     env!("CARGO_PKG_VERSION"),
     " (commit ",
-    env!("ZWORD_BUILD_COMMIT"),
+    env!("ZDA_BUILD_COMMIT"),
     ", ",
-    env!("ZWORD_BUILD_TARGET"),
+    env!("ZDA_BUILD_TARGET"),
     ")"
 );
 
 #[derive(Parser)]
 #[command(
-    name = "zword",
+    name = "zda",
     version = VERSION,
     about = "Fast, low-resource reverse engineering for agents: inspect, find, decompile and cross-reference binaries",
-    after_help = "Start here (a path is imported on first use; no sweep needed):\n  zword inspect <file>\n  zword find-function <file> <name> [--contains]\n  zword decompile <file> <name-or-0xaddress> --text\n  zword callers <file> <name-or-0xaddress>\n  zword find-string <file> <text>\n\nResults are JSON on stdout. Inferred fields are labelled; partial, unsupported and failed states are explicit.\nThe store defaults to ./.zword. For agents, run zword-mcp (see docs/quickstart-agents.md).\nWindows: --strict-path-trust (or ZWORD_STRICT_PATH_TRUST=1), given with any command, refuses a store or\noutput folder whose parent folders another account can change (docs/install.md)."
+    after_help = "Start here (a path is imported on first use; no sweep needed):\n  zda inspect <file>\n  zda find-function <file> <name> [--contains]\n  zda decompile <file> <name-or-0xaddress> --text\n  zda callers <file> <name-or-0xaddress>\n  zda find-string <file> <text>\n\nResults are JSON on stdout. Inferred fields are labelled; partial, unsupported and failed states are explicit.\nThe store defaults to ./.zda. For agents, run zda-mcp (see docs/quickstart-agents.md).\nWindows: --strict-path-trust (or ZDA_STRICT_PATH_TRUST=1), given with any command, refuses a store or\noutput folder whose parent folders another account can change (docs/install.md)."
 )]
 struct Cli {
     #[command(subcommand)]
@@ -57,7 +58,7 @@ struct InspectArgs {
 struct SweepRunArgs {
     binary_id: String,
     sweep_id: String,
-    #[arg(long, default_value = ".zword")]
+    #[arg(long, default_value = ".zda")]
     store: PathBuf,
     #[arg(long, default_value_t = 8)]
     max_candidates: usize,
@@ -86,7 +87,7 @@ struct SweepExportArgs {
     /// New TSV file. An existing destination is preserved.
     #[arg(long)]
     output: PathBuf,
-    #[arg(long, default_value = ".zword")]
+    #[arg(long, default_value = ".zda")]
     store: PathBuf,
     /// Worker threads, from 1 to 64.
     #[arg(long)]
@@ -109,7 +110,7 @@ struct DyldInput {
     /// SHA-256 of an imported companion. Repeat for each supplied file.
     #[arg(long = "subcache", value_name = "BINARY_ID")]
     subcache_ids: Vec<String>,
-    #[arg(long, default_value = ".zword")]
+    #[arg(long, default_value = ".zda")]
     store: PathBuf,
 }
 
@@ -142,7 +143,7 @@ struct PackageInput {
     /// Use an existing snapshot by SHA-256.
     #[arg(long)]
     binary_id: Option<String>,
-    #[arg(long, default_value = ".zword")]
+    #[arg(long, default_value = ".zda")]
     store: PathBuf,
 }
 
@@ -181,7 +182,7 @@ struct CilMethodInput {
     /// MethodDef token in hexadecimal.
     #[arg(value_parser = parse_address)]
     token: u64,
-    #[arg(long, default_value = ".zword")]
+    #[arg(long, default_value = ".zda")]
     store: PathBuf,
 }
 
@@ -201,7 +202,7 @@ struct DexMethodInput {
     binary_id: String,
     class_index: usize,
     method_index: u32,
-    #[arg(long, default_value = ".zword")]
+    #[arg(long, default_value = ".zda")]
     store: PathBuf,
 }
 
@@ -223,7 +224,7 @@ struct DexDecompilationPageInput {
 struct JvmPseudocodeInput {
     binary_id: String,
     method_index: usize,
-    #[arg(long, default_value = ".zword")]
+    #[arg(long, default_value = ".zda")]
     store: PathBuf,
 }
 
@@ -245,7 +246,7 @@ struct JvmPseudocodePageInput {
 struct WasmPseudocodeInput {
     binary_id: String,
     index: u32,
-    #[arg(long, default_value = ".zword")]
+    #[arg(long, default_value = ".zda")]
     store: PathBuf,
 }
 
@@ -263,7 +264,7 @@ struct WasmPseudocodePageInput {
 #[derive(Args)]
 struct BytecodeSweepPrepareInput {
     binary_id: String,
-    #[arg(long, default_value = ".zword")]
+    #[arg(long, default_value = ".zda")]
     store: PathBuf,
 }
 
@@ -326,7 +327,7 @@ struct BytecodeSweepPageInput {
 #[derive(Args)]
 struct SourceBuildSymbolsInput {
     snapshot_id: String,
-    #[arg(long, default_value = ".zword")]
+    #[arg(long, default_value = ".zda")]
     store: PathBuf,
     /// Rust edition, one of 2015, 2018, 2021, or 2024.
     #[arg(long, default_value = "2024")]
@@ -341,7 +342,7 @@ struct SourceSymbolsInput {
     /// Limit results to definition or reference.
     #[arg(long)]
     role: Option<source_symbols::Role>,
-    #[arg(long, default_value = ".zword")]
+    #[arg(long, default_value = ".zda")]
     store: PathBuf,
     #[arg(long, default_value_t = 0)]
     offset: usize,
@@ -377,7 +378,7 @@ struct StringFilterInput {
     address: Option<u64>,
     #[arg(long, default_value_t = 0)]
     offset: usize,
-    #[arg(long, default_value = ".zword")]
+    #[arg(long, default_value = ".zda")]
     store: PathBuf,
 }
 
@@ -422,7 +423,7 @@ struct OneCallTarget {
     /// returns status preparing. Defaults to 2000.
     #[arg(long)]
     budget_ms: Option<u64>,
-    #[arg(long, default_value = ".zword")]
+    #[arg(long, default_value = ".zda")]
     store: PathBuf,
     #[arg(long, default_value_t = store::default_max_input_bytes())]
     max_input_bytes: u64,
@@ -437,11 +438,11 @@ struct OneCallTarget {
     #[arg(long)]
     image: Option<String>,
     /// Print the answer without the binary's saved annotations (names and
-    /// comments set with `zword annotate`).
+    /// comments set with `zda annotate`).
     #[arg(long)]
     no_annotations: bool,
-    /// Print a decompilation without the saved types (`zword types-apply`,
-    /// `zword types-load`); annotated names are still shown.
+    /// Print a decompilation without the saved types (`zda types-apply`,
+    /// `zda types-load`); annotated names are still shown.
     #[arg(long)]
     no_types: bool,
     /// Print decompile, callers and callees without the C++ class facts
@@ -451,7 +452,7 @@ struct OneCallTarget {
     /// Local directories searched for a PE's PDB before decompile, separated
     /// by semicolons: plain directories or symbol stores
     /// (ROOT\NAME\GUIDAGE\NAME). srv* entries add their local cache only;
-    /// nothing is downloaded. Defaults to ZWORD_SYMBOL_PATH.
+    /// nothing is downloaded. Defaults to ZDA_SYMBOL_PATH.
     #[arg(long)]
     symbol_path: Option<String>,
     /// Decompile without searching for or loading a PE's PDB (by default
@@ -461,7 +462,7 @@ struct OneCallTarget {
     no_pdb: bool,
     /// Decompile without loading debug info automatically: neither the
     /// DWARF an ELF carries in its own sections nor a PE's matching PDB.
-    /// Debug info imported before (`zword types-load`) still applies;
+    /// Debug info imported before (`zda types-load`) still applies;
     /// `--no-types` hides it.
     #[arg(long)]
     no_debug_info: bool,
@@ -478,9 +479,9 @@ impl OneCallTarget {
         session: &onecall::Session<'_>,
         input: Option<&str>,
     ) -> Option<serde_json::Value> {
-        use zword::types::symbols;
+        use zda::types::symbols;
         if self.no_debug_info {
-            return Some(zword::types::embedded::disabled(
+            return Some(zda::types::embedded::disabled(
                 "--no-debug-info: no PDB was searched for or loaded",
             ));
         }
@@ -503,11 +504,11 @@ impl OneCallTarget {
     /// in its own sections, once. `None` for a binary without any.
     fn auto_debug_info(&self, session: &onecall::Session<'_>) -> Option<serde_json::Value> {
         if self.no_debug_info {
-            return Some(zword::types::embedded::disabled(
+            return Some(zda::types::embedded::disabled(
                 "--no-debug-info: the binary's own DWARF was not loaded",
             ));
         }
-        zword::types::embedded::auto_load(session)
+        zda::types::embedded::auto_load(session)
     }
 
     /// Resolve the target, run one task, and print its JSON result with the
@@ -558,7 +559,7 @@ impl OneCallTarget {
         let universal = self.kext.is_none() && self.universal_input();
         let target = match (&self.kext, &self.image) {
             (Some(kext), _) => {
-                let (binary_id, view) = zword::kernel_query::kext_binary_id(
+                let (binary_id, view) = zda::kernel_query::kext_binary_id(
                     &self.store,
                     std::path::Path::new(&self.target),
                     kext,
@@ -572,7 +573,7 @@ impl OneCallTarget {
             }
             (None, Some(selector)) => {
                 // In place: the cache files are hashed, not copied.
-                let opened = zword::dyld_inplace::open_cache_image(
+                let opened = zda::dyld_inplace::open_cache_image(
                     &self.store,
                     Path::new(&self.target),
                     selector,
@@ -647,14 +648,14 @@ impl OneCallTarget {
                 let by_path = target.path.is_some();
                 let classes = !self.no_classes;
                 let shape = |answer| {
-                    zword::classes::present::finish(session, tool, classes, answer, |answer| {
+                    zda::classes::present::finish(session, tool, classes, answer, |answer| {
                         onecall::shaped(tool, detail, answer, by_path)
                     })
                 };
                 result = if self.no_annotations {
                     shape(result)
                 } else {
-                    zword::annotations::present::finish_in(
+                    zda::annotations::present::finish_in(
                         session,
                         result,
                         self.annotated_bytes,
@@ -664,10 +665,10 @@ impl OneCallTarget {
                 };
                 let brief = detail == onecall::Detail::Brief;
                 if let Some(pdb) = &pdb {
-                    result["pdb"] = zword::types::symbols::shown(pdb.clone(), brief);
+                    result["pdb"] = zda::types::symbols::shown(pdb.clone(), brief);
                 }
                 if let Some(block) = &debug_info {
-                    zword::types::embedded::show_in(&mut result, block.clone(), brief);
+                    zda::types::embedded::show_in(&mut result, block.clone(), brief);
                 }
             }
             onecall::note_load_address(session, &mut result);
@@ -831,7 +832,7 @@ fn print_c(
 type AnswerTask<'t> = dyn Fn(&onecall::Session<'_>) -> Result<serde_json::Value> + 't;
 
 /// A held handle of the directory of an input path, through which a PDB
-/// beside it is opened (zword::types::symbols).
+/// beside it is opened (zda::types::symbols).
 fn input_directory(input: Option<&str>) -> Option<store::ImportRootAnchor> {
     let directory = Path::new(input?).parent()?.canonicalize().ok()?;
     store::ImportRootAnchor::new(&directory).ok()
@@ -857,11 +858,11 @@ impl FunctionDefinitionList {
     /// Bytes a --from list may hold.
     const MAX_LIST_BYTES: u64 = 4 << 20;
 
-    fn requests(&self, name: Option<&str>) -> Result<Vec<zword::function_definitions::Requested>> {
+    fn requests(&self, name: Option<&str>) -> Result<Vec<zda::function_definitions::Requested>> {
         use anyhow::Context as _;
         use std::io::Read;
         if let Some(address) = &self.address {
-            return Ok(vec![zword::function_definitions::Requested {
+            return Ok(vec![zda::function_definitions::Requested {
                 address: address.clone(),
                 name: name.map(str::to_owned),
             }]);
@@ -882,12 +883,12 @@ impl FunctionDefinitionList {
             "the --from list exceeds {} bytes",
             Self::MAX_LIST_BYTES
         );
-        let requests = zword::function_definitions::parse_list(&text)?;
+        let requests = zda::function_definitions::parse_list(&text)?;
         anyhow::ensure!(
-            (1..=zword::function_definitions::MAX_BATCH).contains(&requests.len()),
+            (1..=zda::function_definitions::MAX_BATCH).contains(&requests.len()),
             "the list holds {} entries; give 1 to {}",
             requests.len(),
-            zword::function_definitions::MAX_BATCH
+            zda::function_definitions::MAX_BATCH
         );
         Ok(requests)
     }
@@ -905,7 +906,7 @@ struct DefineFunctionArgs {
     #[arg(long, conflicts_with = "name")]
     remove: bool,
     #[command(flatten)]
-    writer: zword::annotations::cli::WriterArgs,
+    writer: zda::annotations::cli::WriterArgs,
 }
 
 /// A function named by address or by name.
@@ -950,7 +951,7 @@ struct SearchPaging {
     #[arg(long)]
     cursor: Option<String>,
     /// Hits per page, from 1 to 256.
-    #[arg(long, default_value_t = zword::search::DEFAULT_LIMIT)]
+    #[arg(long, default_value_t = zda::search::DEFAULT_LIMIT)]
     limit: usize,
     /// Build the function index in this call when the store has none, so
     /// hits name their function.
@@ -966,8 +967,8 @@ struct SearchPaging {
 }
 
 impl SearchPaging {
-    fn paging(&self, detail: &DetailArgument) -> Result<zword::search::Paging> {
-        Ok(zword::search::Paging {
+    fn paging(&self, detail: &DetailArgument) -> Result<zda::search::Paging> {
+        Ok(zda::search::Paging {
             cursor: self.cursor.clone(),
             limit: self.limit,
             detail: detail.detail()?,
@@ -1008,10 +1009,10 @@ enum Command {
         /// The main cache file; subcaches and `.symbols` are found beside it.
         cache: PathBuf,
         #[arg(value_enum)]
-        action: zword::dyld_cli::DyldAction,
+        action: zda::dyld_cli::DyldAction,
         #[command(flatten)]
-        query: zword::dyld_cli::DyldQuery,
-        #[arg(long, default_value = ".zword")]
+        query: zda::dyld_cli::DyldQuery,
+        #[arg(long, default_value = ".zda")]
         store: PathBuf,
         #[arg(long, default_value_t = store::default_max_input_bytes())]
         max_input_bytes: u64,
@@ -1020,7 +1021,7 @@ enum Command {
     MachoSliceSelect {
         binary_id: String,
         index: usize,
-        #[arg(long, default_value = ".zword")]
+        #[arg(long, default_value = ".zda")]
         store: PathBuf,
     },
     /// Read a page of original bytes through a universal Mach-O slice view.
@@ -1030,21 +1031,21 @@ enum Command {
         offset: u64,
         #[arg(long, default_value_t = 4096)]
         limit: usize,
-        #[arg(long, default_value = ".zword")]
+        #[arg(long, default_value = ".zda")]
         store: PathBuf,
     },
     /// Inspect an embedded Mach-O image in an imported fileset.
     FilesetImage {
         binary_id: String,
         ordinal: usize,
-        #[arg(long, default_value = ".zword")]
+        #[arg(long, default_value = ".zda")]
         store: PathBuf,
     },
     /// Pin an embedded Mach-O image for analysis without copying its parent.
     FilesetSelect {
         binary_id: String,
         ordinal: usize,
-        #[arg(long, default_value = ".zword")]
+        #[arg(long, default_value = ".zda")]
         store: PathBuf,
     },
     /// Read original file-backed bytes from one embedded fileset segment.
@@ -1056,7 +1057,7 @@ enum Command {
         offset: u64,
         #[arg(long, default_value_t = 4096)]
         limit: usize,
-        #[arg(long, default_value = ".zword")]
+        #[arg(long, default_value = ".zda")]
         store: PathBuf,
     },
     /// Page the ordinary import records of an imported PE.
@@ -1066,7 +1067,7 @@ enum Command {
         offset: usize,
         #[arg(long, default_value_t = 32)]
         limit: usize,
-        #[arg(long, default_value = ".zword")]
+        #[arg(long, default_value = ".zda")]
         store: PathBuf,
     },
     /// Page the delay-load import records of an imported PE.
@@ -1076,7 +1077,7 @@ enum Command {
         offset: usize,
         #[arg(long, default_value_t = 32)]
         limit: usize,
-        #[arg(long, default_value = ".zword")]
+        #[arg(long, default_value = ".zda")]
         store: PathBuf,
     },
     /// Page named, ordinal-only, and forwarded PE export records.
@@ -1086,7 +1087,7 @@ enum Command {
         offset: usize,
         #[arg(long, default_value_t = 32)]
         limit: usize,
-        #[arg(long, default_value = ".zword")]
+        #[arg(long, default_value = ".zda")]
         store: PathBuf,
     },
     /// Page the resources of a PE file (.exe, .dll, .sys, .mui, ...): the
@@ -1137,7 +1138,7 @@ enum Command {
         binary_id: String,
         #[arg(value_parser = parse_address)]
         token: u64,
-        #[arg(long, default_value = ".zword")]
+        #[arg(long, default_value = ".zda")]
         store: PathBuf,
         #[arg(long, default_value_t = 0)]
         offset: usize,
@@ -1149,7 +1150,7 @@ enum Command {
         binary_id: String,
         #[arg(value_parser = parse_address)]
         token: u64,
-        #[arg(long, default_value = ".zword")]
+        #[arg(long, default_value = ".zda")]
         store: PathBuf,
         #[arg(long, default_value_t = 0)]
         offset: usize,
@@ -1161,7 +1162,7 @@ enum Command {
         binary_id: String,
         #[arg(value_parser = parse_address)]
         token: u64,
-        #[arg(long, default_value = ".zword")]
+        #[arg(long, default_value = ".zda")]
         store: PathBuf,
     },
     /// Read saved CIL control-flow rows by pinned artifact ID.
@@ -1170,7 +1171,7 @@ enum Command {
         #[arg(value_parser = parse_address)]
         token: u64,
         artifact_id: String,
-        #[arg(long, default_value = ".zword")]
+        #[arg(long, default_value = ".zda")]
         store: PathBuf,
         #[arg(long, default_value_t = 0)]
         offset: usize,
@@ -1205,7 +1206,7 @@ enum Command {
         /// Restrict to one declaring class, such as Lpackage/Class;.
         #[arg(long)]
         class_descriptor: Option<String>,
-        #[arg(long, default_value = ".zword")]
+        #[arg(long, default_value = ".zda")]
         store: PathBuf,
         /// Start of a match page within the current member window.
         #[arg(long, default_value_t = 0)]
@@ -1220,7 +1221,7 @@ enum Command {
     DexClassMethods {
         binary_id: String,
         class_index: usize,
-        #[arg(long, default_value = ".zword")]
+        #[arg(long, default_value = ".zda")]
         store: PathBuf,
         #[arg(long, default_value_t = 0)]
         offset: usize,
@@ -1232,7 +1233,7 @@ enum Command {
         binary_id: String,
         class_index: usize,
         method_index: u32,
-        #[arg(long, default_value = ".zword")]
+        #[arg(long, default_value = ".zda")]
         store: PathBuf,
         #[arg(long, default_value_t = 0)]
         offset: usize,
@@ -1244,7 +1245,7 @@ enum Command {
         binary_id: String,
         class_index: usize,
         method_index: u32,
-        #[arg(long, default_value = ".zword")]
+        #[arg(long, default_value = ".zda")]
         store: PathBuf,
         #[arg(long, default_value_t = 0)]
         offset: usize,
@@ -1256,7 +1257,7 @@ enum Command {
         binary_id: String,
         class_index: usize,
         method_index: u32,
-        #[arg(long, default_value = ".zword")]
+        #[arg(long, default_value = ".zda")]
         store: PathBuf,
     },
     /// Read a pinned Dalvik instruction page. The offset is a row ordinal.
@@ -1265,7 +1266,7 @@ enum Command {
         class_index: usize,
         method_index: u32,
         artifact_id: String,
-        #[arg(long, default_value = ".zword")]
+        #[arg(long, default_value = ".zda")]
         store: PathBuf,
         #[arg(long, default_value_t = 0)]
         offset: usize,
@@ -1388,13 +1389,13 @@ enum Command {
         class_index: usize,
         /// Local method ID for the selected DEX class.
         method_index: u32,
-        #[arg(long, default_value = ".zword")]
+        #[arg(long, default_value = ".zda")]
         store: PathBuf,
     },
     /// Read a saved Android JNI declaration and native export match.
     ReadAndroidJniBinding {
         binding_id: String,
-        #[arg(long, default_value = ".zword")]
+        #[arg(long, default_value = ".zda")]
         store: PathBuf,
     },
     /// Render saved native pseudocode using a verified Android JNI signature.
@@ -1402,7 +1403,7 @@ enum Command {
         binding_id: String,
         /// Decompilation artifact ID for the binding's selected ELF export.
         native_artifact_id: String,
-        #[arg(long, default_value = ".zword")]
+        #[arg(long, default_value = ".zda")]
         store: PathBuf,
     },
     /// Prepare a shared sweep of all methods defined in a DEX.
@@ -1417,7 +1418,7 @@ enum Command {
     JvmMethod {
         binary_id: String,
         method_index: usize,
-        #[arg(long, default_value = ".zword")]
+        #[arg(long, default_value = ".zda")]
         store: PathBuf,
         #[arg(long, default_value_t = 0)]
         offset: usize,
@@ -1445,7 +1446,7 @@ enum Command {
     WasmFunction {
         binary_id: String,
         index: u32,
-        #[arg(long, default_value = ".zword")]
+        #[arg(long, default_value = ".zda")]
         store: PathBuf,
         #[arg(long, default_value_t = 0)]
         offset: usize,
@@ -1456,7 +1457,7 @@ enum Command {
     WasmPersist {
         binary_id: String,
         index: u32,
-        #[arg(long, default_value = ".zword")]
+        #[arg(long, default_value = ".zda")]
         store: PathBuf,
     },
     /// Read operators from an immutable WebAssembly function artifact.
@@ -1464,7 +1465,7 @@ enum Command {
         binary_id: String,
         index: u32,
         artifact_id: String,
-        #[arg(long, default_value = ".zword")]
+        #[arg(long, default_value = ".zda")]
         store: PathBuf,
         #[arg(long, default_value_t = 0)]
         offset: usize,
@@ -1486,13 +1487,13 @@ enum Command {
     /// Capture an immutable snapshot of the regular files in a directory.
     SourceImport {
         path: PathBuf,
-        #[arg(long, default_value = ".zword")]
+        #[arg(long, default_value = ".zda")]
         store: PathBuf,
     },
     /// List files and content digests in a captured source snapshot.
     SourceInventory {
         snapshot_id: String,
-        #[arg(long, default_value = ".zword")]
+        #[arg(long, default_value = ".zda")]
         store: PathBuf,
         #[arg(long, default_value_t = 0)]
         offset: usize,
@@ -1503,7 +1504,7 @@ enum Command {
     SourceSearch {
         snapshot_id: String,
         query: String,
-        #[arg(long, default_value = ".zword")]
+        #[arg(long, default_value = ".zda")]
         store: PathBuf,
         #[arg(long, default_value_t = 0)]
         offset: usize,
@@ -1514,7 +1515,7 @@ enum Command {
     SourceRead {
         snapshot_id: String,
         path: String,
-        #[arg(long, default_value = ".zword")]
+        #[arg(long, default_value = ".zda")]
         store: PathBuf,
         #[arg(long, default_value_t = 0)]
         offset: usize,
@@ -1535,7 +1536,7 @@ enum Command {
     },
     /// Apple boot-chain, SEP and platform firmware: inspect, components,
     /// sep-apps, iboot-symbols, devicetree, trustcache, im4m, decrypt, select.
-    Firmware(zword::raw_firmware_cli::FirmwareCommand),
+    Firmware(zda::raw_firmware_cli::FirmwareCommand),
     /// Inspect bounded IMG4/IM4P wrapper metadata without reading its payload.
     Img4Inspect {
         path: PathBuf,
@@ -1548,7 +1549,7 @@ enum Command {
     Materialize {
         archive: PathBuf,
         index: usize,
-        #[arg(long, default_value = ".zword/objects")]
+        #[arg(long, default_value = ".zda/objects")]
         output_dir: PathBuf,
         #[arg(long, default_value_t = 1_073_741_824)]
         max_bytes: u64,
@@ -1557,7 +1558,7 @@ enum Command {
     MaterializeSlice {
         path: PathBuf,
         index: usize,
-        #[arg(long, default_value = ".zword/objects")]
+        #[arg(long, default_value = ".zda/objects")]
         output_dir: PathBuf,
         #[arg(long, default_value_t = 1_073_741_824)]
         max_bytes: u64,
@@ -1565,7 +1566,7 @@ enum Command {
     /// Materialize the exact payload bytes of an IMG4 or IM4P wrapper.
     MaterializeImg4Payload {
         path: PathBuf,
-        #[arg(long, default_value = ".zword/objects")]
+        #[arg(long, default_value = ".zda/objects")]
         output_dir: PathBuf,
         #[arg(long, default_value_t = 1_073_741_824)]
         max_bytes: u64,
@@ -1573,7 +1574,7 @@ enum Command {
     /// Expand a supported compressed plaintext IM4P payload.
     DecodeImg4Payload {
         path: PathBuf,
-        #[arg(long, default_value = ".zword/objects")]
+        #[arg(long, default_value = ".zda/objects")]
         output_dir: PathBuf,
         #[arg(long, default_value_t = 1_073_741_824)]
         max_bytes: u64,
@@ -1597,7 +1598,7 @@ enum Command {
         offset: u64,
         #[arg(long)]
         palette_index: Option<usize>,
-        #[arg(long, default_value = ".zword/objects")]
+        #[arg(long, default_value = ".zda/objects")]
         output_dir: PathBuf,
         #[arg(long, default_value_t = artifact::DEFAULT_TIM_PNG_BYTES)]
         max_bytes: u64,
@@ -1617,7 +1618,7 @@ enum Command {
         path: PathBuf,
         #[arg(long, default_value_t = 0)]
         offset: u64,
-        #[arg(long, default_value = ".zword/objects")]
+        #[arg(long, default_value = ".zda/objects")]
         output_dir: PathBuf,
         #[arg(long, default_value_t = artifact::DEFAULT_VAG_WAV_BYTES)]
         max_bytes: u64,
@@ -1629,7 +1630,7 @@ enum Command {
         file_number: u8,
         #[arg(long)]
         channel: u8,
-        #[arg(long, default_value = ".zword/objects")]
+        #[arg(long, default_value = ".zda/objects")]
         output_dir: PathBuf,
         #[arg(long, default_value_t = 1_073_741_824)]
         max_bytes: u64,
@@ -1637,14 +1638,14 @@ enum Command {
     /// Reopen a child source record by its origin ID.
     ChildOrigin {
         origin_id: String,
-        #[arg(long, default_value = ".zword")]
+        #[arg(long, default_value = ".zda")]
         store: PathBuf,
     },
     /// Materialize one UDIF disk image block map by index.
     MaterializeDmgVolume {
         path: PathBuf,
         index: usize,
-        #[arg(long, default_value = ".zword/objects")]
+        #[arg(long, default_value = ".zda/objects")]
         output_dir: PathBuf,
         #[arg(long, default_value_t = 1_073_741_824)]
         max_bytes: u64,
@@ -1654,7 +1655,7 @@ enum Command {
         path: PathBuf,
         /// JSON cursor returned in the previous page's next_cursor.
         #[arg(long, value_parser = parse_hfs_cursor)]
-        cursor: Option<zword::hfs::HfsCursor>,
+        cursor: Option<zda::hfs::HfsCursor>,
         #[arg(long, default_value_t = 32)]
         limit: usize,
     },
@@ -1684,7 +1685,7 @@ enum Command {
         path: PathBuf,
         volume_oid: u64,
         inode: u64,
-        #[arg(long, default_value = ".zword/objects")]
+        #[arg(long, default_value = ".zda/objects")]
         output_dir: PathBuf,
         #[arg(long, default_value_t = apfs::APFS_MAX_FILE_BYTES)]
         max_bytes: u64,
@@ -1721,7 +1722,7 @@ enum Command {
         limit: Option<usize>,
         #[arg(long)]
         no_firmlinks: bool,
-        #[arg(long, default_value = ".zword/objects")]
+        #[arg(long, default_value = ".zda/objects")]
         output_dir: PathBuf,
         #[arg(long, default_value_t = 1_073_741_824)]
         max_bytes: u64,
@@ -1734,8 +1735,8 @@ enum Command {
         path: PathBuf,
         /// JSON locator returned for the desired catalog entry.
         #[arg(value_parser = parse_hfs_cursor)]
-        locator: zword::hfs::HfsCursor,
-        #[arg(long, default_value = ".zword/objects")]
+        locator: zda::hfs::HfsCursor,
+        #[arg(long, default_value = ".zda/objects")]
         output_dir: PathBuf,
         #[arg(long, default_value_t = 1_073_741_824)]
         max_bytes: u64,
@@ -1743,7 +1744,7 @@ enum Command {
     /// Capture an immutable input once and return its content ID.
     Import {
         path: PathBuf,
-        #[arg(long, default_value = ".zword")]
+        #[arg(long, default_value = ".zda")]
         store: PathBuf,
         #[arg(long, default_value_t = store::default_max_input_bytes())]
         max_input_bytes: u64,
@@ -1753,7 +1754,7 @@ enum Command {
         path: PathBuf,
         #[arg(long, value_parser = parse_address)]
         address: u64,
-        #[arg(long, default_value = ".zword")]
+        #[arg(long, default_value = ".zda")]
         store: PathBuf,
         #[arg(long, default_value_t = 100_000)]
         max_instructions: usize,
@@ -1767,7 +1768,7 @@ enum Command {
         binary_id: String,
         #[arg(long, value_parser = parse_address)]
         address: u64,
-        #[arg(long, default_value = ".zword")]
+        #[arg(long, default_value = ".zda")]
         store: PathBuf,
         #[arg(long, default_value_t = 100_000)]
         max_instructions: usize,
@@ -1781,7 +1782,7 @@ enum Command {
         address: u64,
         #[arg(long)]
         graph_artifact_id: Option<String>,
-        #[arg(long, default_value = ".zword")]
+        #[arg(long, default_value = ".zda")]
         store: PathBuf,
     },
     /// Read a bounded pseudocode page from one immutable decompilation.
@@ -1790,7 +1791,7 @@ enum Command {
         #[arg(value_parser = parse_address)]
         address: u64,
         artifact_id: String,
-        #[arg(long, default_value = ".zword")]
+        #[arg(long, default_value = ".zda")]
         store: PathBuf,
         #[arg(long, default_value_t = 0)]
         offset: usize,
@@ -1803,7 +1804,7 @@ enum Command {
         #[arg(value_parser = parse_address)]
         address: u64,
         artifact_id: String,
-        #[arg(long, default_value = ".zword")]
+        #[arg(long, default_value = ".zda")]
         store: PathBuf,
         #[arg(long, default_value_t = 0)]
         offset: usize,
@@ -1818,7 +1819,7 @@ enum Command {
         artifact_id: String,
         /// Semantic document: ir, ssa, hir, go_recovery, or macho_cleanup.
         document: decomp_store::SemanticDocument,
-        #[arg(long, default_value = ".zword")]
+        #[arg(long, default_value = ".zda")]
         store: PathBuf,
         #[arg(long, default_value_t = 0)]
         offset: u64,
@@ -1827,7 +1828,7 @@ enum Command {
     },
     /// Read a stored function graph, paging blocks and call targets independently.
     Read {
-        #[arg(long, default_value = ".zword")]
+        #[arg(long, default_value = ".zda")]
         store: PathBuf,
         binary_id: String,
         #[arg(value_parser = parse_address)]
@@ -1846,13 +1847,13 @@ enum Command {
     SweepPrepare {
         /// A binary ID, or a file path, which is imported on first use.
         binary_id: String,
-        #[arg(long, default_value = ".zword")]
+        #[arg(long, default_value = ".zda")]
         store: PathBuf,
-        #[arg(long, default_value_t = zword::discovery::DiscoveryLimits::default().max_candidates)]
+        #[arg(long, default_value_t = zda::discovery::DiscoveryLimits::default().max_candidates)]
         max_candidates: usize,
-        #[arg(long, default_value_t = zword::discovery::DiscoveryLimits::default().max_instructions)]
+        #[arg(long, default_value_t = zda::discovery::DiscoveryLimits::default().max_instructions)]
         max_instructions: usize,
-        #[arg(long, default_value_t = zword::discovery::DiscoveryLimits::default().max_scan_bytes)]
+        #[arg(long, default_value_t = zda::discovery::DiscoveryLimits::default().max_scan_bytes)]
         max_scan_bytes: usize,
     },
     /// Analyze and decompile discovered candidates: a bounded slice, or with
@@ -1864,14 +1865,14 @@ enum Command {
     SweepProgress {
         binary_id: String,
         sweep_id: String,
-        #[arg(long, default_value = ".zword")]
+        #[arg(long, default_value = ".zda")]
         store: PathBuf,
     },
     /// Page through discovered candidates and their stored results.
     SweepPage {
         binary_id: String,
         sweep_id: String,
-        #[arg(long, default_value = ".zword")]
+        #[arg(long, default_value = ".zda")]
         store: PathBuf,
         #[arg(long, default_value_t = 0)]
         offset: usize,
@@ -1884,7 +1885,7 @@ enum Command {
         sweep_id: String,
         #[arg(long, default_value = "native")]
         kind: sweep::SweepKind,
-        #[arg(long, default_value = ".zword")]
+        #[arg(long, default_value = ".zda")]
         store: PathBuf,
         #[arg(long, default_value_t = 0)]
         offset: usize,
@@ -1895,7 +1896,7 @@ enum Command {
     SweepRanges {
         binary_id: String,
         sweep_id: String,
-        #[arg(long, default_value = ".zword")]
+        #[arg(long, default_value = ".zda")]
         store: PathBuf,
         #[arg(long, default_value_t = 0)]
         offset: usize,
@@ -1906,7 +1907,7 @@ enum Command {
     SweepInlineData {
         binary_id: String,
         sweep_id: String,
-        #[arg(long, default_value = ".zword")]
+        #[arg(long, default_value = ".zda")]
         store: PathBuf,
         #[arg(long, default_value_t = 0)]
         offset: usize,
@@ -1929,7 +1930,7 @@ enum Command {
         /// Reference rows the index may hold, from 1 to 33554432. Defaults to 4194304.
         #[arg(long, value_name = "N")]
         max_references: Option<usize>,
-        #[arg(long, default_value = ".zword")]
+        #[arg(long, default_value = ".zda")]
         store: PathBuf,
     },
     /// Read direct and inferred references to a target in a pinned index.
@@ -1938,7 +1939,7 @@ enum Command {
         index_id: String,
         #[arg(value_parser = parse_address)]
         target: u64,
-        #[arg(long, default_value = ".zword")]
+        #[arg(long, default_value = ".zda")]
         store: PathBuf,
         #[arg(long, default_value_t = 0)]
         offset: usize,
@@ -1951,7 +1952,7 @@ enum Command {
         #[arg(value_parser = parse_address)]
         address: u64,
         graph_artifact_id: String,
-        #[arg(long, default_value = ".zword")]
+        #[arg(long, default_value = ".zda")]
         store: PathBuf,
         #[arg(long, default_value_t = 0)]
         offset: usize,
@@ -1963,7 +1964,7 @@ enum Command {
         binary_id: String,
         #[arg(value_parser = parse_address)]
         address: u64,
-        #[arg(long, default_value = ".zword")]
+        #[arg(long, default_value = ".zda")]
         store: PathBuf,
         #[arg(long, default_value_t = 64)]
         length: usize,
@@ -1977,7 +1978,7 @@ enum Command {
         binary_id: String,
         #[arg(value_parser = parse_address)]
         address: u64,
-        #[arg(long, default_value = ".zword")]
+        #[arg(long, default_value = ".zda")]
         store: PathBuf,
         /// Decode 1 to 64 instructions starting at an instruction boundary.
         #[arg(long, default_value_t = 16)]
@@ -1986,7 +1987,7 @@ enum Command {
     /// Scan a stored ELF, PE, or Mach-O image and persist its string index.
     StringsBuild {
         binary_id: String,
-        #[arg(long, default_value = ".zword")]
+        #[arg(long, default_value = ".zda")]
         store: PathBuf,
     },
     /// Page or search ASCII, UTF-8, and UTF-16LE strings of a native image.
@@ -2040,7 +2041,7 @@ enum Command {
         /// Saved graphs a --containing search may load, from 1 to 128.
         #[arg(long, default_value_t = lookup::DEFAULT_BODY_PROBES)]
         probe_limit: usize,
-        #[arg(long, default_value = ".zword")]
+        #[arg(long, default_value = ".zda")]
         store: PathBuf,
     },
     /// Page ELF or Mach-O symbol tables, imports, or exports with file offsets.
@@ -2058,7 +2059,7 @@ enum Command {
         offset: usize,
         #[arg(long, default_value_t = 32)]
         limit: usize,
-        #[arg(long, default_value = ".zword")]
+        #[arg(long, default_value = ".zda")]
         store: PathBuf,
     },
     /// List the binaries, views, sweeps, and indexes present in a store.
@@ -2070,7 +2071,7 @@ enum Command {
         offset: usize,
         #[arg(long, default_value_t = 16)]
         limit: usize,
-        #[arg(long, default_value = ".zword")]
+        #[arg(long, default_value = ".zda")]
         store: PathBuf,
     },
     /// Analyze, decompile, and print the first pseudocode page of one function.
@@ -2082,7 +2083,7 @@ enum Command {
         /// Pseudocode lines to return, from 1 to 128.
         #[arg(long, default_value_t = 64)]
         limit: usize,
-        #[arg(long, default_value = ".zword")]
+        #[arg(long, default_value = ".zda")]
         store: PathBuf,
     },
     /// Preview known function starts from one private copy of a native image.
@@ -2109,7 +2110,7 @@ enum Command {
         #[arg(long, default_value_t = native_preview::MAX_INPUT_BYTES)]
         max_input_bytes: u64,
         /// Store used only to stage the private input copy.
-        #[arg(long, default_value = ".zword")]
+        #[arg(long, default_value = ".zda")]
         store: PathBuf,
     },
     /// Find a function, import, or named address by name. One call from a path.
@@ -2140,7 +2141,7 @@ enum Command {
         from: Option<u64>,
         #[arg(long)]
         named_only: bool,
-        #[arg(long, default_value = ".zword")]
+        #[arg(long, default_value = ".zda")]
         store: PathBuf,
         #[arg(long, default_value_t = native_preview::MAX_INPUT_BYTES)]
         max_input_bytes: u64,
@@ -2215,7 +2216,7 @@ enum Command {
             value_name = "none|cdecl|pascal|watcom",
             conflicts_with = "emit_c"
         )]
-        dos_abi: Option<zword::dos::Abi>,
+        dos_abi: Option<zda::dos::Abi>,
         /// Treat an address as a function start without building the index.
         #[arg(long)]
         assume_entry: bool,
@@ -2312,7 +2313,7 @@ enum Command {
         /// summary, kexts, syscalls, mach-traps, mig, classes, names, find,
         /// pointer, or callers.
         #[arg(long, default_value = "summary")]
-        view: zword::kernel_query::View,
+        view: zda::kernel_query::View,
         /// Restrict to one image by bundle identifier.
         #[arg(long)]
         kext: Option<String>,
@@ -2323,9 +2324,9 @@ enum Command {
         address: Option<u64>,
         #[arg(long, default_value_t = 0)]
         offset: usize,
-        #[arg(long, default_value_t = zword::kernel_query::DEFAULT_PAGE)]
+        #[arg(long, default_value_t = zda::kernel_query::DEFAULT_PAGE)]
         limit: usize,
-        #[arg(long, default_value = ".zword")]
+        #[arg(long, default_value = ".zda")]
         store: PathBuf,
     },
     /// Sweep every kext of a kernelcache (or the --kext ones) as durable,
@@ -2341,7 +2342,7 @@ enum Command {
         time_budget: Option<f64>,
         #[arg(long)]
         candidate_deadline_ms: Option<u64>,
-        #[arg(long, default_value = ".zword")]
+        #[arg(long, default_value = ".zda")]
         store: PathBuf,
         #[arg(long, default_value_t = store::default_max_input_bytes())]
         max_input_bytes: u64,
@@ -2480,7 +2481,7 @@ enum Command {
         #[command(flatten)]
         target: OneCallTarget,
         #[command(flatten)]
-        args: zword::annotations::cli::AnnotateArgs,
+        args: zda::annotations::cli::AnnotateArgs,
     },
     /// Define function starts you know (from a trusted symbol list, say) so
     /// the function index, function-at, decompile and new sweeps treat them
@@ -2503,27 +2504,27 @@ enum Command {
         #[command(flatten)]
         target: OneCallTarget,
         #[command(flatten)]
-        args: zword::annotations::cli::ListArgs,
+        args: zda::annotations::cli::ListArgs,
     },
     /// Export a binary's saved annotations as one JSON document.
     AnnotationsExport {
         #[command(flatten)]
         target: OneCallTarget,
         #[command(flatten)]
-        args: zword::annotations::cli::ExportArgs,
+        args: zda::annotations::cli::ExportArgs,
     },
     /// Import a document written by annotations-export, as one revision.
     AnnotationsImport {
         #[command(flatten)]
         target: OneCallTarget,
         #[command(flatten)]
-        args: zword::annotations::cli::ImportArgs,
+        args: zda::annotations::cli::ImportArgs,
     },
     /// Compare two builds of one binary: matched, changed, added and removed
     /// functions, and what differs inside a matched pair. One call from two
     /// paths or binary IDs; repeat the same call while it answers preparing.
     Diff(DiffArgs),
-    /// Run a function in zword's emulator (its lifted IR, never the host
+    /// Run a function in zda's emulator (its lifted IR, never the host
     /// processor) with arguments; report why it stopped, the return value,
     /// the calls made and the memory written. One call from a path.
     Emulate {
@@ -2536,7 +2537,7 @@ enum Command {
         #[command(flatten)]
         emulation: onecall::emulate::EmulateArgs,
     },
-    /// Run a function in zword's emulator until an address is reached (the
+    /// Run a function in zda's emulator until an address is reached (the
     /// Nth time) and show the registers and memory there. One call from a
     /// path.
     EmulateUntil {
@@ -2566,7 +2567,7 @@ enum Command {
         #[command(flatten)]
         target: OneCallTarget,
         #[command(flatten)]
-        args: zword::interop::cli::ImportArgs,
+        args: zda::interop::cli::ImportArgs,
     },
     /// Export the binary's annotations as an IDAPython or Ghidra script, a
     /// MAP file, an nm-style symbol list or CSV.
@@ -2574,7 +2575,7 @@ enum Command {
         #[command(flatten)]
         target: OneCallTarget,
         #[command(flatten)]
-        args: zword::interop::cli::ExportArgs,
+        args: zda::interop::cli::ExportArgs,
     },
     /// Define C types (struct, union, enum, typedef) for a binary; reports
     /// each field's offset under the binary's ABI.
@@ -2582,7 +2583,7 @@ enum Command {
         #[command(flatten)]
         target: OneCallTarget,
         #[command(flatten)]
-        args: zword::types::cli::DefineArgs,
+        args: zda::types::cli::DefineArgs,
     },
     /// List, search and read a binary's types, signatures and applied types,
     /// or the built-in library.
@@ -2590,14 +2591,14 @@ enum Command {
         #[command(flatten)]
         target: OneCallTarget,
         #[command(flatten)]
-        args: zword::types::cli::ListArgs,
+        args: zda::types::cli::ListArgs,
     },
     /// Apply a function signature, a variable type or a global type.
     TypesApply {
         #[command(flatten)]
         target: OneCallTarget,
         #[command(flatten)]
-        args: zword::types::cli::ApplyArgs,
+        args: zda::types::cli::ApplyArgs,
     },
     /// Load DWARF (from the ELF or a separate debug file) or a PDB by path,
     /// check that it matches the binary, and import it.
@@ -2605,20 +2606,20 @@ enum Command {
         #[command(flatten)]
         target: OneCallTarget,
         #[command(flatten)]
-        args: zword::types::cli::LoadArgs,
+        args: zda::types::cli::LoadArgs,
     },
     /// Remove types, signatures, applied types or a debug import.
     TypesRemove {
         #[command(flatten)]
         target: OneCallTarget,
         #[command(flatten)]
-        args: zword::types::cli::RemoveArgs,
+        args: zda::types::cli::RemoveArgs,
     },
     /// Connect to a live debug server you started (gdbserver, lldb-server
     /// gdbserver, QEMU's gdbstub) over a Unix socket path or the standard
     /// input and output of a command after `--`, run the --do actions in
     /// order (breakpoints, continue, step, registers, memory), and report
-    /// each stop with zword's function and pseudocode line at the pc. zword
+    /// each stop with zda's function and pseudocode line at the pc. zda
     /// makes no network connection and does not start the program itself.
     Debug {
         #[command(flatten)]
@@ -2635,7 +2636,7 @@ enum Command {
         #[command(flatten)]
         target: OneCallTarget,
         #[command(flatten)]
-        args: zword::patch::cli::AssembleArgs,
+        args: zda::patch::cli::AssembleArgs,
     },
     /// Change a named patch set of a binary: replace bytes, assemble
     /// instructions or fill at an address, remove an operation, or drop the
@@ -2644,21 +2645,21 @@ enum Command {
         #[command(flatten)]
         target: OneCallTarget,
         #[command(flatten)]
-        args: zword::patch::cli::PatchArgs,
+        args: zda::patch::cli::PatchArgs,
     },
     /// List a binary's patch sets, or one set's operations.
     Patches {
         #[command(flatten)]
         target: OneCallTarget,
         #[command(flatten)]
-        args: zword::patch::cli::PatchesArgs,
+        args: zda::patch::cli::PatchesArgs,
     },
     /// Disassembly and pseudocode diff of every function a patch set touches.
     PatchPreview {
         #[command(flatten)]
         target: OneCallTarget,
         #[command(flatten)]
-        args: zword::patch::cli::PreviewArgs,
+        args: zda::patch::cli::PreviewArgs,
     },
     /// Write a patched copy of the binary to a new path and report every
     /// changed file offset.
@@ -2666,7 +2667,7 @@ enum Command {
         #[command(flatten)]
         target: OneCallTarget,
         #[command(flatten)]
-        args: zword::patch::cli::WriteArgs,
+        args: zda::patch::cli::WriteArgs,
     },
     /// List the C++ classes the image's RTTI names (MSVC or Itanium), with
     /// bases and vtable counts, and tables found only from constructors'
@@ -2683,7 +2684,7 @@ enum Command {
         #[arg(long, default_value_t = 0)]
         offset: usize,
         /// Rows per page (1 to 500).
-        #[arg(long, default_value_t = zword::classes::tools::DEFAULT_LIMIT)]
+        #[arg(long, default_value_t = zda::classes::tools::DEFAULT_LIMIT)]
         limit: usize,
     },
     /// Read one C++ class: bases, derived classes, vtables with the function
@@ -2701,26 +2702,26 @@ enum Command {
         #[arg(long, default_value_t = 0)]
         slot_offset: usize,
         /// Slots per vtable (1 to 1024).
-        #[arg(long, default_value_t = zword::classes::tools::DEFAULT_SLOT_LIMIT)]
+        #[arg(long, default_value_t = zda::classes::tools::DEFAULT_SLOT_LIMIT)]
         slot_limit: usize,
     },
     /// Build library signature sets from static libraries or object files
     /// (or --system: the libraries installed here) into the store.
-    LibsigBuild(zword::libsig::cli::BuildArgs),
+    LibsigBuild(zda::libsig::cli::BuildArgs),
     /// Match the store's library signature sets against a binary and show
     /// the names found in later answers.
     LibsigApply {
         #[command(flatten)]
         target: OneCallTarget,
         #[command(flatten)]
-        args: zword::libsig::cli::ApplyArgs,
+        args: zda::libsig::cli::ApplyArgs,
     },
     /// List the library signature matches of a binary.
     LibsigMatches {
         #[command(flatten)]
         target: OneCallTarget,
         #[command(flatten)]
-        args: zword::libsig::cli::MatchesArgs,
+        args: zda::libsig::cli::MatchesArgs,
     },
 }
 
@@ -2729,12 +2730,12 @@ fn parse_address(s: &str) -> Result<u64, String> {
     u64::from_str_radix(trimmed, 16).map_err(|e| e.to_string())
 }
 
-fn parse_hfs_cursor(value: &str) -> Result<zword::hfs::HfsCursor, String> {
+fn parse_hfs_cursor(value: &str) -> Result<zda::hfs::HfsCursor, String> {
     serde_json::from_str(value).map_err(|error| error.to_string())
 }
 
 fn parse_command(args: &[OsString]) -> (Command, Option<PathBuf>) {
-    // `zword --version` alone prints what clap would print for it, without
+    // `zda --version` alone prints what clap would print for it, without
     // building the command tree: that tree is most of the code and heap a
     // version check touches (benchmarks/results/speed-batch11-floor).
     if let [_, flag] = args
@@ -2832,7 +2833,7 @@ fn parse_full_command(
     let owned = args.to_vec();
     let worker_command = command.clone();
     match std::thread::Builder::new()
-        .name("zword-args".to_owned())
+        .name("zda-args".to_owned())
         .stack_size(8 << 20)
         .spawn(move || parse(&owned, &worker_command))
     {
@@ -2843,7 +2844,7 @@ fn parse_full_command(
     }
 }
 
-#[cfg(zword_linux)]
+#[cfg(zda_linux)]
 fn parse_native_store_command(args: &[OsString], root: &Path) -> (Command, Option<PathBuf>) {
     let root = root.to_owned();
     parse_full_command(args, move || native_store_command(Cli::command(), &root))
@@ -2853,7 +2854,7 @@ fn parse_native_store_command(args: &[OsString], root: &Path) -> (Command, Optio
 fn print_version_and_exit() -> ! {
     use std::io::Write;
     let mut out = std::io::stdout().lock();
-    let _ = writeln!(out, "zword {VERSION}");
+    let _ = writeln!(out, "zda {VERSION}");
     let _ = out.flush();
     std::process::exit(0);
 }
@@ -2872,7 +2873,7 @@ fn selected_store(matches: &ArgMatches) -> Option<&PathBuf> {
         .or_else(|| matches.try_get_one::<PathBuf>("store").ok().flatten())
 }
 
-#[cfg(zword_linux)]
+#[cfg(zda_linux)]
 fn native_store_command(cli: clap::Command, root: &Path) -> clap::Command {
     cli.mut_args(|arg| {
         if arg.get_id().as_str() == "store" {
@@ -2886,7 +2887,7 @@ fn native_store_command(cli: clap::Command, root: &Path) -> clap::Command {
 }
 
 fn parse_focused_args<T: Args>(args: impl Iterator<Item = std::ffi::OsString>) -> Option<T> {
-    let mut matches = T::augment_args(clap::Command::new("zword"))
+    let mut matches = T::augment_args(clap::Command::new("zda"))
         .try_get_matches_from(args)
         .ok()?;
     T::from_arg_matches_mut(&mut matches).ok()
@@ -2896,7 +2897,7 @@ fn parse_focused_args<T: Args>(args: impl Iterator<Item = std::ffi::OsString>) -
 /// before a `--`, and say whether it was there. It is a start-up switch of
 /// the Windows folder check, not an option of one command.
 fn take_strict_path_trust(args: &mut Vec<OsString>) -> bool {
-    let flag = zword::windows_path_trust::principal::STRICT_FLAG;
+    let flag = zda::windows_path_trust::principal::STRICT_FLAG;
     let end = args
         .iter()
         .position(|arg| arg == "--")
@@ -2915,7 +2916,7 @@ fn c_export_error(error: anyhow::Error) -> ! {
     let message = format!("{error:#}");
     let _ = writeln!(
         std::io::stderr().lock(),
-        "zword decompile --emit-c: {}",
+        "zda decompile --emit-c: {}",
         message.escape_debug()
     );
     std::process::exit(1);
@@ -2970,19 +2971,19 @@ fn main() {
     }
     // Windows: a store whose parents other accounts can change is held
     // open while this process runs.
-    zword::store::trust::hold_store_roots();
+    zda::store::trust::hold_store_roots();
     // Strict path trust (Windows): fixed here from the command line and
     // the environment, before anything opens the store.
     let strict = take_strict_path_trust(&mut args);
-    if let Err(error) = zword::windows_path_trust::install_strict_path_trust(strict) {
+    if let Err(error) = zda::windows_path_trust::install_strict_path_trust(strict) {
         startup_error(&args, error);
     }
     // The operator override of the Windows access-control check comes from
     // the environment only; say so when it is in effect.
-    match zword::windows_path_trust::operator_trusted_sids() {
+    match zda::windows_path_trust::operator_trusted_sids() {
         Ok(sids) => {
-            if let Some(note) = zword::windows_path_trust::principal::override_note(sids) {
-                eprintln!("zword: {note}");
+            if let Some(note) = zda::windows_path_trust::principal::override_note(sids) {
+                eprintln!("zda: {note}");
             }
         }
         Err(error) => startup_error(&args, error),
@@ -2991,12 +2992,12 @@ fn main() {
     let emit_c = matches!(&command, Command::Decompile { emit_c: true, .. });
     let result = run_with_store(command, store.as_deref(), &args);
     // An access list entry of an orphaned SID was ignored: say which.
-    for note in zword::windows_path_trust::take_ignored_notes() {
-        eprintln!("zword: {note}");
+    for note in zda::windows_path_trust::take_ignored_notes() {
+        eprintln!("zda: {note}");
     }
     // A cache entry that named a missing or damaged pack was dropped and
     // the answer rendered again: say so beside the answer.
-    for repair in zword::decomp_store::take_cache_repairs() {
+    for repair in zda::decomp_store::take_cache_repairs() {
         eprintln!(
             "{}",
             serde_json::json!({ "event": "cache_repaired", "repair": repair })
@@ -3010,7 +3011,7 @@ fn main() {
         if error.is::<ReportedFailure>() {
             std::process::exit(1);
         }
-        // A sweep another Zword version made: unsupported by this version,
+        // A sweep another ZDA version made: unsupported by this version,
         // which says what to do instead and leaves the sweep as it is.
         if let Some(sweep) = sweep::other_version_sweep(&error) {
             println!(
@@ -3039,14 +3040,14 @@ fn main() {
         let status = if error.is::<ReadOnlyCapsuleStore>() {
             "read_only"
         } else if error
-            .downcast_ref::<zword::decomp_store::StaleArtifact>()
+            .downcast_ref::<zda::decomp_store::StaleArtifact>()
             .is_some()
         {
             "stale"
         } else if error
-            .downcast_ref::<zword::dmg::UnsupportedDmgVolume>()
+            .downcast_ref::<zda::dmg::UnsupportedDmgVolume>()
             .is_some()
-            || zword::image::unsupported_native_layout(&error)
+            || zda::image::unsupported_native_layout(&error)
             || error
                 .downcast_ref::<std::io::Error>()
                 .is_some_and(|error| error.kind() == std::io::ErrorKind::Unsupported)
@@ -3093,8 +3094,8 @@ fn run_with_store(
     };
     // Windows: the folder at the store path must be the one recorded for
     // it when other accounts can change its parents.
-    zword::store::trust::admit_store_location(requested)?;
-    #[cfg(zword_linux)]
+    zda::store::trust::admit_store_location(requested)?;
+    #[cfg(zda_linux)]
     if let Some(bootstrap) = bootstrap::probe(requested)? {
         return run_bootstrap_store(command, bootstrap, _args);
     }
@@ -3113,7 +3114,7 @@ fn run_with_store(
     run(command)
 }
 
-#[cfg(zword_linux)]
+#[cfg(zda_linux)]
 fn run_bootstrap_store(
     command: Command,
     bootstrap: bootstrap::Bootstrap,
@@ -3140,26 +3141,26 @@ fn run_bootstrap_store(
 /// The environment variable that lets a command write into a received
 /// bootstrap wrapper (Bootstrap::hydrate_received). The user's explicit
 /// choice: what the wrapper holds never makes it writable.
-#[cfg(zword_linux)]
-const HYDRATE_RECEIVED_ENV: &str = "ZWORD_HYDRATE_RECEIVED";
+#[cfg(zda_linux)]
+const HYDRATE_RECEIVED_ENV: &str = "ZDA_HYDRATE_RECEIVED";
 
 /// A writable native store for a command that changes the store: a wrapper
 /// this installation made is hydrated; a received one only when the user
 /// set [HYDRATE_RECEIVED_ENV] to 1, otherwise the command is refused (its
 /// readers still work read-only).
-#[cfg(zword_linux)]
+#[cfg(zda_linux)]
 fn hydrate_for_writing(bootstrap: bootstrap::Bootstrap) -> Result<bootstrap::NativeLease> {
     if bootstrap.session_mode()? == bootstrap::SessionMode::Mutable {
         return bootstrap.hydrate();
     }
     anyhow::ensure!(
         std::env::var(HYDRATE_RECEIVED_ENV).is_ok_and(|value| value == "1"),
-        "this bootstrap wrapper holds a capsule this installation did not produce: it is served read-only (read commands and zword-mcp work). To change it anyway, set {HYDRATE_RECEIVED_ENV}=1 (or start zword-mcp with --hydrate-received); its records stay labelled received"
+        "this bootstrap wrapper holds a capsule this installation did not produce: it is served read-only (read commands and zda-mcp work). To change it anyway, set {HYDRATE_RECEIVED_ENV}=1 (or start zda-mcp with --hydrate-received); its records stay labelled received"
     );
     bootstrap.hydrate_received()
 }
 
-#[cfg(zword_linux)]
+#[cfg(zda_linux)]
 fn export_bootstrap_store(
     mut args: SweepExportArgs,
     mut bootstrap: bootstrap::Bootstrap,
@@ -3272,7 +3273,7 @@ fn print_bytecode_sweep<P: serde::Serialize>(
 
 fn run(command: Command) -> Result<()> {
     match command {
-        Command::Firmware(command) => zword::raw_firmware_cli::run(command)?,
+        Command::Firmware(command) => zda::raw_firmware_cli::run(command)?,
         Command::I64Inspect {
             path,
             store,
@@ -3284,9 +3285,9 @@ fn run(command: Command) -> Result<()> {
                 let id = path
                     .to_str()
                     .ok_or_else(|| anyhow::anyhow!("binary ID is not UTF-8"))?;
-                zword::i64::query_store(&store, id, &section, offset, limit as usize)?
+                zda::i64::query_store(&store, id, &section, offset, limit as usize)?
             } else {
-                zword::i64::query(&path, &section, offset, limit as usize)?
+                zda::i64::query(&path, &section, offset, limit as usize)?
             };
             println!("{}", serde_json::to_string(&page)?);
         }
@@ -3299,10 +3300,10 @@ fn run(command: Command) -> Result<()> {
             let mut info = artifact::inspect_page(&path, offset, limit)?;
             let byte_offsets = info.kind == artifact::ArtifactKind::Dex || info.android.is_some();
             let pe_header = info.pe_header.take();
-            // A PE's PDB on the symbol path (ZWORD_SYMBOL_PATH) or beside
+            // A PE's PDB on the symbol path (ZDA_SYMBOL_PATH) or beside
             // the input: located and matched, not loaded.
             let pdb = {
-                use zword::types::symbols;
+                use zda::types::symbols;
                 let symbol_path = symbols::SymbolPath::from_option_or_env(None);
                 let input_dir = input_directory(path.to_str());
                 let search = symbols::Search {
@@ -3322,16 +3323,16 @@ fn run(command: Command) -> Result<()> {
             let mut result = serde_json::to_value(info)?;
             // Observed PE header identity; addresses are already hexadecimal.
             if let Some(report) = &pe_header {
-                result["pe_header"] = zword::pe_header::shape(report, pe_detail);
+                result["pe_header"] = zda::pe_header::shape(report, pe_detail);
             }
             // The same shape as MCP inspect_artifact: image segments paged
             // with offset and limit, addresses as hexadecimal strings.
-            let segments = zword::mcp_json::page_segments(&mut result, offset, limit);
+            let segments = zda::mcp_json::page_segments(&mut result, offset, limit);
             if !byte_offsets {
                 let clr = result
                     .as_object_mut()
                     .and_then(|object| object.remove("clr"));
-                zword::mcp_json::encode_addresses(&mut result);
+                zda::mcp_json::encode_addresses(&mut result);
                 if let Some(clr) = clr {
                     result["clr"] = clr;
                 }
@@ -3362,7 +3363,7 @@ fn run(command: Command) -> Result<()> {
             store,
             max_input_bytes,
         } => {
-            let result = zword::dyld_cli::run(&store, &cache, action, &query, max_input_bytes)?;
+            let result = zda::dyld_cli::run(&store, &cache, action, &query, max_input_bytes)?;
             println!("{result}");
         }
         Command::DyldSelect(input) => {
@@ -3503,7 +3504,7 @@ fn run(command: Command) -> Result<()> {
             items,
             hex,
         } => {
-            use zword::pe_resources::{ResKey, report};
+            use zda::pe_resources::{ResKey, report};
             let number = |text: &str, what: &str| -> Result<u32> {
                 match ResKey::parse(text, false) {
                     ResKey::Id(value) => Ok(value),
@@ -3957,8 +3958,8 @@ fn run(command: Command) -> Result<()> {
         Command::AndroidXml(input) => {
             let id = input
                 .source
-                .id(zword::android_resources::xml::MAX_INPUT_BYTES as u64)?;
-            let result = zword::android_resource_store::xml_page(
+                .id(zda::android_resources::xml::MAX_INPUT_BYTES as u64)?;
+            let result = zda::android_resource_store::xml_page(
                 &input.source.store,
                 &id,
                 input.origin_id.as_deref(),
@@ -3973,10 +3974,10 @@ fn run(command: Command) -> Result<()> {
             summary_only,
             numeric_id,
         } => {
-            use zword::android_resource_store as resources;
+            use zda::android_resource_store as resources;
             let id = input
                 .source
-                .id(zword::android_resources::MAX_INPUT_BYTES as u64)?;
+                .id(zda::android_resources::MAX_INPUT_BYTES as u64)?;
             let store = &input.source.store;
             let pin = resource_id.as_deref();
             let origin = input.origin_id.as_deref();
@@ -4032,7 +4033,7 @@ fn run(command: Command) -> Result<()> {
             store,
         } => {
             let rendering =
-                zword::android_jni_render::render(&store, &binding_id, &native_artifact_id)?;
+                zda::android_jni_render::render(&store, &binding_id, &native_artifact_id)?;
             println!("{}", serde_json::to_string(&rendering)?);
         }
         Command::DexSweepPrepare(BytecodeSweepPrepareInput { binary_id, store }) => {
@@ -4559,7 +4560,7 @@ fn run(command: Command) -> Result<()> {
             max_bytes,
             max_scan_bytes,
         } => {
-            let request = zword::cryptex_agent::AppleRequest {
+            let request = zda::cryptex_agent::AppleRequest {
                 operation,
                 volume_oid,
                 snapshot_xid,
@@ -4576,9 +4577,8 @@ fn run(command: Command) -> Result<()> {
                 aea_key,
                 aea_private_key,
             };
-            let (mut result, child) =
-                zword::cryptex_agent::run(&path, &request, Some(&output_dir))?;
-            result["child"] = zword::cryptex_agent::child_json(&child);
+            let (mut result, child) = zda::cryptex_agent::run(&path, &request, Some(&output_dir))?;
+            result["child"] = zda::cryptex_agent::child_json(&child);
             println!("{}", serde_json::to_string(&result)?);
         }
         Command::MaterializeHfsFile {
@@ -4836,9 +4836,8 @@ fn run(command: Command) -> Result<()> {
                 max_instructions,
                 max_scan_bytes,
             };
-            #[cfg(zword_linux)]
-            if !zword::bench_switch!("ZWORD_BENCH_AUTO_CAPSULE_STORE")
-                .is_some_and(|value| value == "1")
+            #[cfg(zda_linux)]
+            if !zda::bench_switch!("ZDA_BENCH_AUTO_CAPSULE_STORE").is_some_and(|value| value == "1")
                 && let Some(receipt) =
                     try_automatic_bootstrap(&binary_id, &store, &output, limits, &options)?
             {
@@ -4975,7 +4974,7 @@ fn run(command: Command) -> Result<()> {
             let page =
                 sweep::read_sweep_inline_data(&store_path, &binary_id, &sweep_id, offset, limit)?;
             let mut value = serde_json::to_value(page)?;
-            zword::mcp_json::encode_addresses(&mut value);
+            zda::mcp_json::encode_addresses(&mut value);
             println!("{}", value);
         }
         Command::XrefBuild {
@@ -5047,7 +5046,7 @@ fn run(command: Command) -> Result<()> {
                 false,
             )?;
             let image = source.open()?;
-            let mut reply = serde_json::to_value(zword::instruction_window::instructions_at(
+            let mut reply = serde_json::to_value(zda::instruction_window::instructions_at(
                 &image, address, count,
             )?)?;
             reply["binary_id"] = serde_json::json!(binary_id);
@@ -5267,7 +5266,7 @@ fn run(command: Command) -> Result<()> {
                     ignore_case,
                 };
                 let mut answer = onecall::find_function(session, &query, page.offset, page.limit)?;
-                zword::annotations::present::find_function(
+                zda::annotations::present::find_function(
                     session,
                     &query,
                     page.limit,
@@ -5285,7 +5284,7 @@ fn run(command: Command) -> Result<()> {
             page,
             methods,
         } => target.run(|session| {
-            let request = zword::macho_meta_query::Request {
+            let request = zda::macho_meta_query::Request {
                 kind,
                 name,
                 filter,
@@ -5336,9 +5335,9 @@ fn run(command: Command) -> Result<()> {
             );
             anyhow::ensure!(
                 special || function.is_some(),
-                "name the function to decompile: `zword decompile FILE FUNCTION --text`, where \
-                 FUNCTION is a name or an address such as 0x401000. `zword decompile FILE --entry \
-                 --text` decompiles the program's entry point, and `zword sweep-export FILE \
+                "name the function to decompile: `zda decompile FILE FUNCTION --text`, where \
+                 FUNCTION is a name or an address such as 0x401000. `zda decompile FILE --entry \
+                 --text` decompiles the program's entry point, and `zda sweep-export FILE \
                  --output functions.tsv` decompiles every function"
             );
             let subject = function
@@ -5368,7 +5367,7 @@ fn run(command: Command) -> Result<()> {
                     return onecall::decompile_pe_export(session, export, options);
                 }
                 let subject = subject.as_ref().expect("a function argument");
-                zword::annotations::present::by_name(session, subject, annotated, |subject| {
+                zda::annotations::present::by_name(session, subject, annotated, |subject| {
                     onecall::decompile(session, subject, options)
                 })
             };
@@ -5390,7 +5389,7 @@ fn run(command: Command) -> Result<()> {
             let subject = onecall::parse_subject(&function.function)?;
             let annotated = !target.no_annotations;
             target.run_shaped(onecall::Tool::Xrefs, &detail, |session| {
-                zword::annotations::present::by_name(session, &subject, annotated, |subject| {
+                zda::annotations::present::by_name(session, &subject, annotated, |subject| {
                     onecall::xrefs(session, subject, page.offset, page.limit)
                 })
             })?
@@ -5404,7 +5403,7 @@ fn run(command: Command) -> Result<()> {
             let subject = onecall::parse_subject(&function.function)?;
             let annotated = !target.no_annotations;
             target.run_shaped(onecall::Tool::Callers, &detail, |session| {
-                zword::annotations::present::by_name(session, &subject, annotated, |subject| {
+                zda::annotations::present::by_name(session, &subject, annotated, |subject| {
                     onecall::call_graph(session, subject, false, page.offset, page.limit)
                 })
             })?
@@ -5418,7 +5417,7 @@ fn run(command: Command) -> Result<()> {
             let subject = onecall::parse_subject(&function.function)?;
             let annotated = !target.no_annotations;
             target.run_shaped(onecall::Tool::Callees, &detail, |session| {
-                zword::annotations::present::by_name(session, &subject, annotated, |subject| {
+                zda::annotations::present::by_name(session, &subject, annotated, |subject| {
                     onecall::call_graph(session, subject, true, page.offset, page.limit)
                 })
             })?
@@ -5460,14 +5459,14 @@ fn run(command: Command) -> Result<()> {
             limit,
             store,
         } => {
-            let options = zword::kernel_query::QueryOptions {
+            let options = zda::kernel_query::QueryOptions {
                 kext,
                 query,
                 address,
                 offset,
                 limit: Some(limit),
             };
-            let result = zword::kernel_query::query(&store, &path, view, &options)?;
+            let result = zda::kernel_query::query(&store, &path, view, &options)?;
             println!("{result}");
         }
         Command::KernelSweep {
@@ -5485,14 +5484,14 @@ fn run(command: Command) -> Result<()> {
                     "time-budget must be between 0 and 31536000 seconds"
                 );
             }
-            let options = zword::kernel_query::SweepOptions {
+            let options = zda::kernel_query::SweepOptions {
                 kexts: kext,
                 workers,
                 time_budget: time_budget.map(std::time::Duration::from_secs_f64),
                 candidate_deadline: candidate_deadline_ms.map(std::time::Duration::from_millis),
                 max_input_bytes,
             };
-            let result = zword::kernel_query::sweep_all(&store, &path, &options, &mut |row| {
+            let result = zda::kernel_query::sweep_all(&store, &path, &options, &mut |row| {
                 eprintln!(
                     "{}",
                     serde_json::json!({"event": "kext_sweep", "kext": row})
@@ -5547,16 +5546,16 @@ fn run(command: Command) -> Result<()> {
             range,
             paging,
         } => {
-            let search = zword::search::ByteSearch {
+            let search = zda::search::ByteSearch {
                 pattern,
-                scope: zword::search::Scope::parse(
+                scope: zda::search::Scope::parse(
                     scope.as_deref(),
                     section.as_deref(),
                     range.as_deref(),
                 )?,
                 paging: paging.paging(&detail)?,
             };
-            target.run(|session| zword::search::search_bytes(session, &search))?
+            target.run(|session| zda::search::search_bytes(session, &search))?
         }
         Command::SearchInstructions {
             target,
@@ -5566,13 +5565,13 @@ fn run(command: Command) -> Result<()> {
             section,
             paging,
         } => {
-            let search = zword::search::InsnSearch {
+            let search = zda::search::InsnSearch {
                 pattern,
                 source: source.parse()?,
                 section,
                 paging: paging.paging(&detail)?,
             };
-            target.run(|session| zword::search::search_instructions(session, &search))?
+            target.run(|session| zda::search::search_instructions(session, &search))?
         }
         Command::SearchConstants {
             target,
@@ -5588,7 +5587,7 @@ fn run(command: Command) -> Result<()> {
             source,
             paging,
         } => {
-            let search = zword::search::ConstSearch {
+            let search = zda::search::ConstSearch {
                 value,
                 name,
                 list,
@@ -5600,51 +5599,51 @@ fn run(command: Command) -> Result<()> {
                 source: source.parse()?,
                 paging: paging.paging(&detail)?,
             };
-            target.run(|session| zword::search::search_constants(session, &search))?
+            target.run(|session| zda::search::search_constants(session, &search))?
         }
         Command::Annotate { target, args } => {
-            target.run(|session| zword::annotations::cli::annotate(session, &args))?
+            target.run(|session| zda::annotations::cli::annotate(session, &args))?
         }
         Command::DefineFunction { target, args } => {
             let requests = args.list.requests(args.name.as_deref())?;
             let writer = args.writer.writer()?;
             target.run(|session| {
-                zword::function_definitions::define(session, &requests, args.remove, &writer)
+                zda::function_definitions::define(session, &requests, args.remove, &writer)
             })?
         }
         Command::RemoveFunctionDefinition { target, args } => {
             let requests = args.requests(None)?;
-            let writer = zword::annotations::tools::Writer {
-                by: zword::annotations::Source::User,
+            let writer = zda::annotations::tools::Writer {
+                by: zda::annotations::Source::User,
                 ..Default::default()
             };
             target.run(|session| {
-                zword::function_definitions::define(session, &requests, true, &writer)
+                zda::function_definitions::define(session, &requests, true, &writer)
             })?
         }
         Command::Annotations { target, args } => {
-            target.run(|session| zword::annotations::cli::list(session, &args))?
+            target.run(|session| zda::annotations::cli::list(session, &args))?
         }
         Command::AnnotationsExport { target, args } => {
-            target.run(|session| zword::annotations::cli::export(session, &args))?
+            target.run(|session| zda::annotations::cli::export(session, &args))?
         }
         Command::AnnotationsImport { target, args } => {
-            target.run(|session| zword::annotations::cli::import(session, &args))?
+            target.run(|session| zda::annotations::cli::import(session, &args))?
         }
         Command::TypesDefine { target, args } => {
-            target.run(|session| zword::types::cli::define(session, &args))?
+            target.run(|session| zda::types::cli::define(session, &args))?
         }
         Command::Types { target, args } => {
-            target.run(|session| zword::types::cli::list(session, &args))?
+            target.run(|session| zda::types::cli::list(session, &args))?
         }
         Command::TypesApply { target, args } => {
-            target.run(|session| zword::types::cli::apply(session, &args))?
+            target.run(|session| zda::types::cli::apply(session, &args))?
         }
         Command::TypesLoad { target, args } => {
-            target.run(|session| zword::types::cli::load(session, &args))?
+            target.run(|session| zda::types::cli::load(session, &args))?
         }
         Command::TypesRemove { target, args } => {
-            target.run(|session| zword::types::cli::remove(session, &args))?
+            target.run(|session| zda::types::cli::remove(session, &args))?
         }
         Command::Diff(args) => args.run()?,
         Command::Emulate {
@@ -5675,17 +5674,17 @@ fn run(command: Command) -> Result<()> {
             request.until = Some((until, hit));
             request.views = show
                 .iter()
-                .map(|text| zword::emulate::View::parse(text))
+                .map(|text| zda::emulate::View::parse(text))
                 .collect::<Result<_>>()?;
             target.run(|session| {
                 onecall::emulate::emulate(session, &subject, request.clone(), render, detail)
             })?
         }
         Command::InteropImport { target, args } => {
-            target.run(|session| zword::interop::cli::import(session, &args))?
+            target.run(|session| zda::interop::cli::import(session, &args))?
         }
         Command::InteropExport { target, args } => {
-            target.run(|session| zword::interop::cli::export_command(session, &args))?
+            target.run(|session| zda::interop::cli::export_command(session, &args))?
         }
         Command::Debug {
             target,
@@ -5700,23 +5699,23 @@ fn run(command: Command) -> Result<()> {
                 target.target.as_str(),
                 "x86_64" | "aarch64" | "arm64" | "amd64"
             ) {
-                let value = zword::patch::cli::assemble_arch(&target.target, &args)?;
+                let value = zda::patch::cli::assemble_arch(&target.target, &args)?;
                 println!("{}", serde_json::to_string(&value)?);
             } else {
-                target.run(|session| zword::patch::cli::assemble(session, &args))?
+                target.run(|session| zda::patch::cli::assemble(session, &args))?
             }
         }
         Command::Patch { target, args } => {
-            target.run(|session| zword::patch::cli::patch(session, &args))?
+            target.run(|session| zda::patch::cli::patch(session, &args))?
         }
         Command::Patches { target, args } => {
-            target.run(|session| zword::patch::cli::patches(session, &args))?
+            target.run(|session| zda::patch::cli::patches(session, &args))?
         }
         Command::PatchPreview { target, args } => {
-            target.run(|session| zword::patch::cli::preview(session, &args))?
+            target.run(|session| zda::patch::cli::preview(session, &args))?
         }
         Command::PatchWrite { target, args } => {
-            target.run(|session| zword::patch::cli::write(session, &args))?
+            target.run(|session| zda::patch::cli::write(session, &args))?
         }
         Command::Classes {
             target,
@@ -5727,13 +5726,7 @@ fn run(command: Command) -> Result<()> {
         } => {
             let detail = detail.detail()?;
             target.run(|session| {
-                zword::classes::tools::list_classes(
-                    session,
-                    query.as_deref(),
-                    offset,
-                    limit,
-                    detail,
-                )
+                zda::classes::tools::list_classes(session, query.as_deref(), offset, limit, detail)
             })?
         }
         Command::Class {
@@ -5745,26 +5738,26 @@ fn run(command: Command) -> Result<()> {
         } => {
             let detail = detail.detail()?;
             target.run(|session| {
-                zword::classes::tools::read_class(session, &class, slot_offset, slot_limit, detail)
+                zda::classes::tools::read_class(session, &class, slot_offset, slot_limit, detail)
             })?
         }
         Command::LibsigBuild(args) => {
             println!(
                 "{}",
-                serde_json::to_string(&zword::libsig::cli::build(&args)?)?
+                serde_json::to_string(&zda::libsig::cli::build(&args)?)?
             );
         }
         Command::LibsigApply { target, args } => {
-            target.run(|session| zword::libsig::cli::apply(session, &args))?
+            target.run(|session| zda::libsig::cli::apply(session, &args))?
         }
         Command::LibsigMatches { target, args } => {
-            target.run(|session| zword::libsig::cli::matches(session, &args))?
+            target.run(|session| zda::libsig::cli::matches(session, &args))?
         }
     }
     Ok(())
 }
 
-/// Arguments of `zword diff`.
+/// Arguments of `zda diff`.
 #[derive(Args)]
 struct DiffArgs {
     /// The old build: a 64-digit binary ID or a path.
@@ -5807,7 +5800,7 @@ struct DiffArgs {
     /// status preparing. Defaults to 2000.
     #[arg(long)]
     budget_ms: Option<u64>,
-    #[arg(long, default_value = ".zword")]
+    #[arg(long, default_value = ".zda")]
     store: PathBuf,
     #[arg(long, default_value_t = store::default_max_input_bytes())]
     max_input_bytes: u64,
@@ -5823,7 +5816,7 @@ impl DiffArgs {
                 })
                 .transpose()
         };
-        let request = zword::bindiff::Request {
+        let request = zda::bindiff::Request {
             view: self.view.parse()?,
             function: self
                 .function
@@ -5868,7 +5861,7 @@ impl DiffArgs {
         let mut new_session = onecall::Session::new(&self.store, &new.binary_id, &open_new);
         new_session.budget = budget;
         new_session.retry = retry;
-        let mut result = zword::bindiff::diff(&old_session, &new_session, &request)?;
+        let mut result = zda::bindiff::diff(&old_session, &new_session, &request)?;
         if old.path.is_some() || new.path.is_some() {
             result["input"] = serde_json::json!({ "old": old, "new": new });
         }
@@ -5893,7 +5886,7 @@ fn validate_sweep_export_output(output: &Path) -> Result<()> {
     Ok(())
 }
 
-#[cfg(zword_linux)]
+#[cfg(zda_linux)]
 fn try_automatic_bootstrap(
     source: &str,
     root: &Path,
@@ -5950,9 +5943,9 @@ fn benchmark_cold_capsule(
 ) -> Result<Option<capsule::ColdReceipt>> {
     let workers = options.workers.unwrap_or_else(sweep::default_sweep_workers);
     let two_worker = workers == 2
-        && zword::bench_switch!("ZWORD_BENCH_TWO_WORKER_CAPSULE").is_some_and(|value| value == "1");
-    if !cfg!(zword_linux)
-        || zword::bench_switch!("ZWORD_BENCH_AUTO_CAPSULE_STORE").as_deref()
+        && zda::bench_switch!("ZDA_BENCH_TWO_WORKER_CAPSULE").is_some_and(|value| value == "1");
+    if !cfg!(zda_linux)
+        || zda::bench_switch!("ZDA_BENCH_AUTO_CAPSULE_STORE").as_deref()
             != Some(std::ffi::OsStr::new("1"))
         || onecall::is_binary_id(source)
         || limits != discovery::DiscoveryLimits::default()
@@ -6220,7 +6213,7 @@ fn report_sweep_update(update: &sweep::SweepRunUpdate) {
         "candidate_count": update.progress.candidate_count,
         "elapsed_ms": update.elapsed_ms,
     });
-    if zword::bench_switch!("ZWORD_BENCH_LEGACY_PROGRESS").is_some_and(|value| value == "1") {
+    if zda::bench_switch!("ZDA_BENCH_LEGACY_PROGRESS").is_some_and(|value| value == "1") {
         eprintln!("{progress}");
         return;
     }
@@ -6248,7 +6241,7 @@ fn sweep_target(
     anyhow::ensure!(
         onecall::is_binary_id(text) || Path::new(text).is_file(),
         "{text:?} is neither a 64-digit binary ID nor an existing file; pass the binary_id \
-         printed by `zword import`, or a file path to import"
+         printed by `zda import`, or a file path to import"
     );
     let target = onecall::resolve_cli_target(store_path, text, store::default_max_input_bytes())?;
     universal_slice(store_path, target, None)
@@ -6405,7 +6398,7 @@ fn analyze_saved(
     )?))
 }
 
-#[cfg(all(test, zword_linux))]
+#[cfg(all(test, zda_linux))]
 mod bootstrap_dispatch_tests {
     use super::*;
 
@@ -6417,15 +6410,9 @@ mod bootstrap_dispatch_tests {
     fn bootstrap_rebinds_the_selected_path_after_clap_validates_defaults() {
         let native = Path::new("native-generation");
         for words in [
-            vec!["zword", "strings", "sample"],
-            vec![
-                "zword",
-                "strings",
-                "sample",
-                "--store",
-                "wrapper with spaces",
-            ],
-            vec!["zword", "strings", "sample", "--store=wrapper"],
+            vec!["zda", "strings", "sample"],
+            vec!["zda", "strings", "sample", "--store", "wrapper with spaces"],
+            vec!["zda", "strings", "sample", "--store=wrapper"],
         ] {
             let args = argv(&words);
             let (command, original_store) = parse_command(&args);
@@ -6444,7 +6431,7 @@ mod bootstrap_dispatch_tests {
     #[test]
     fn focused_export_and_non_store_inspect_keep_their_own_parser() {
         let (fresh, store) = parse_command(&argv(&[
-            "zword",
+            "zda",
             "sweep-export",
             "binary",
             "--output",
@@ -6457,7 +6444,7 @@ mod bootstrap_dispatch_tests {
             Command::SweepExport(options) => assert_eq!(options.store, Path::new("wrapper")),
             _ => panic!("expected focused sweep-export"),
         }
-        let (inspect, store) = parse_command(&argv(&["zword", "inspect", "binary"]));
+        let (inspect, store) = parse_command(&argv(&["zda", "inspect", "binary"]));
         assert!(store.is_none() && matches!(inspect, Command::Inspect(_)));
     }
 }
@@ -6478,7 +6465,7 @@ mod decompile_parser_tests {
                 onecall::DEFAULT_DECOMPILE_BYTES,
             ),
         ] {
-            let args: Vec<_> = ["zword", "decompile", "binary", "main"]
+            let args: Vec<_> = ["zda", "decompile", "binary", "main"]
                 .into_iter()
                 .chain(flags.split_whitespace())
                 .map(OsString::from)
@@ -6512,7 +6499,7 @@ mod sweep_parser_tests {
                 "a path with spaces",
             ],
         ] {
-            let args: Vec<_> = ["zword", "sweep-run", "binary", "sweep"]
+            let args: Vec<_> = ["zda", "sweep-run", "binary", "sweep"]
                 .into_iter()
                 .chain(extra)
                 .map(OsString::from)
@@ -6527,7 +6514,7 @@ mod sweep_parser_tests {
             assert_eq!(focused, full);
             assert_eq!(store.as_ref(), Some(&focused.store));
             assert_eq!(store, declared);
-            #[cfg(zword_linux)]
+            #[cfg(zda_linux)]
             {
                 let root = Path::new("native-generation");
                 let (Command::SweepRun(rebound), rebound_store) =
@@ -6554,7 +6541,7 @@ mod sweep_parser_tests {
             vec!["--workers", "2"],
             vec!["--all", "--time-budget", "bad"],
         ] {
-            let args = ["zword", "binary", "sweep"]
+            let args = ["zda", "binary", "sweep"]
                 .into_iter()
                 .chain(tail)
                 .map(OsString::from);
@@ -6577,7 +6564,7 @@ mod version_tests {
             .expect("spawn")
             .join()
             .expect("render");
-        assert_eq!(rendered, format!("zword {VERSION}\n"));
+        assert_eq!(rendered, format!("zda {VERSION}\n"));
     }
 }
 
@@ -6589,7 +6576,7 @@ mod one_arena_tests {
     #[test]
     fn a_sweep_on_one_worker_is_found_in_the_raw_arguments() {
         let args = |line: &str| -> Vec<OsString> {
-            std::iter::once("zword")
+            std::iter::once("zda")
                 .chain(line.split_whitespace())
                 .map(OsString::from)
                 .collect()
@@ -6627,7 +6614,7 @@ mod dash_name_cli_tests {
             .stack_size(8 << 20)
             .spawn(|| {
                 let parse = |line: &[&str]| {
-                    Cli::try_parse_from(["zword"].iter().chain(line))
+                    Cli::try_parse_from(["zda"].iter().chain(line))
                         .unwrap_or_else(|error| panic!("{line:?}: {error}"))
                         .command
                 };
@@ -6678,7 +6665,7 @@ mod dex_sweep_cli_tests {
             .spawn(|| {
                 let parse = |options: &[&str]| {
                     Cli::try_parse_from(
-                        ["zword", "apk-analyze", "--path", "input.apk"]
+                        ["zda", "apk-analyze", "--path", "input.apk"]
                             .into_iter()
                             .chain(options.iter().copied()),
                     )
@@ -6738,7 +6725,7 @@ mod dex_sweep_cli_tests {
                 ] {
                     let parse = |args: &[&str]| {
                         Cli::try_parse_from(
-                            ["zword", name, "binary", "sweep"]
+                            ["zda", name, "binary", "sweep"]
                                 .into_iter()
                                 .chain(args.iter().copied()),
                         )
@@ -6773,7 +6760,7 @@ mod dex_sweep_cli_tests {
             .spawn(|| {
                 let parse = |options: &[&str]| {
                     Cli::try_parse_from(
-                        ["zword", "jvm-sweep-run", "binary", "sweep"]
+                        ["zda", "jvm-sweep-run", "binary", "sweep"]
                             .into_iter()
                             .chain(options.iter().copied()),
                     )
@@ -6808,7 +6795,7 @@ mod dex_sweep_cli_tests {
             .spawn(|| {
                 let parse = |options: &[&str]| {
                     Cli::try_parse_from(
-                        ["zword", "dex-sweep-run", "binary", "sweep"]
+                        ["zda", "dex-sweep-run", "binary", "sweep"]
                             .into_iter()
                             .chain(options.iter().copied()),
                     )

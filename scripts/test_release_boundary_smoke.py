@@ -1,3 +1,4 @@
+# Modified by APIzero for ZDA. See NOTICE.
 import ast
 import base64
 import hashlib
@@ -129,7 +130,7 @@ class BoundarySmokeTests(unittest.TestCase):
 
         with tempfile.TemporaryDirectory(dir=os.environ["LOCALAPPDATA"]) as directory:
             control = Path(directory) / "cross-account-control"
-            control.write_bytes(b"zword cross-account control")
+            control.write_bytes(b"zda cross-account control")
             target = Path(directory) / "target"
             target.write_bytes(b"private bytes")
             self.assertEqual(run(target, control, "S-1-5-21-1-2-3-1001"), 50)
@@ -142,7 +143,7 @@ class BoundarySmokeTests(unittest.TestCase):
             self.assertEqual(run(target, Path(directory) / "missing-control", sid), 10)
             control.write_bytes(b"other bytes")
             self.assertEqual(run(target, control, sid), 11)
-            control.write_bytes(b"zword cross-account control")
+            control.write_bytes(b"zda cross-account control")
             icacls = root / "icacls.exe"
             for denied, expected in (("(RD)", 30), ("(RD,WD)", 0)):
                 with self.subTest(denied=denied):
@@ -174,12 +175,12 @@ class BoundarySmokeTests(unittest.TestCase):
                       / "v1.0" / "powershell.exe")
         parser = ("$tokens=$null; $errors=$null; "
                   "[System.Management.Automation.Language.Parser]::ParseInput("
-                  "$env:ZWORD_PARSE_SOURCE,[ref]$tokens,[ref]$errors) | Out-Null; "
+                  "$env:ZDA_PARSE_SOURCE,[ref]$tokens,[ref]$errors) | Out-Null; "
                   "if($errors.Count){ exit 1 }")
         for script in scripts:
             with self.subTest(script=script[:32]):
                 env = os.environ.copy()
-                env["ZWORD_PARSE_SOURCE"] = script
+                env["ZDA_PARSE_SOURCE"] = script
                 result = subprocess.run([powershell, "-NoProfile", "-NonInteractive",
                                          "-Command", parser], capture_output=True,
                                         text=True, encoding="utf-8", env=env, timeout=30)
@@ -373,7 +374,7 @@ class BoundarySmokeTests(unittest.TestCase):
                 if "/usr/bin/id" in command:
                     return SimpleNamespace(returncode=0, stdout=b"_www\n", stderr=b"")
                 if "/bin/cat" in command and Path(command[-1]).name == "cross-account-control":
-                    return SimpleNamespace(returncode=0, stdout=b"zword cross-account control",
+                    return SimpleNamespace(returncode=0, stdout=b"zda cross-account control",
                                            stderr=b"")
                 return SimpleNamespace(returncode=1, stdout=b"", stderr=b"Permission denied")
 
@@ -670,7 +671,7 @@ class BoundarySmokeTests(unittest.TestCase):
         revision = "a" * 40
         tag = "v0.1.0-test"
         for target, extension in stage.TARGETS.items():
-            archive_name = f"zword-{tag}-{target}.{extension}"
+            archive_name = f"zda-{tag}-{target}.{extension}"
             archive_path = builds / archive_name
             archive_path.write_bytes(target.encode("utf-8"))
             checksum = stage.digest(archive_path)

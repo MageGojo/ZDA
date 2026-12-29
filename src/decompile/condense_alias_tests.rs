@@ -1,3 +1,4 @@
+// Modified by APIzero for ZDA. See NOTICE.
 //! Tests of loads folded past stores of other bytes. Each fixture runs
 //! through the native pipeline; the tree is run against the IR's trace and
 //! the printed text by the mechanised check, which evaluates a moved load

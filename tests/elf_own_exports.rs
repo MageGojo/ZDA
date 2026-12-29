@@ -1,3 +1,4 @@
+// Modified by APIzero for ZDA. See NOTICE.
 //! Calls of a library's own exports through their import stubs, in ELF images
 //! for i386, RISC-V and PowerPC, through the CLI. `common/later_elf.rs` and
 //! `common/i386_elf.rs` write the images; their bytes and the CLI's C output
@@ -117,12 +118,12 @@ impl Cli {
     }
 
     fn output(&self, arguments: &[&str]) -> Vec<u8> {
-        let output = Command::new(env!("CARGO_BIN_EXE_zword"))
+        let output = Command::new(env!("CARGO_BIN_EXE_zda"))
             .args(arguments)
             .arg("--store")
             .arg(self.scratch.0.join("store"))
             .answer()
-            .expect("running zword");
+            .expect("running zda");
         assert!(output.status.success(), "{arguments:?}: {output:?}");
         output.stdout
     }

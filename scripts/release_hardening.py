@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""Check the exploit mitigations of built zword executables.
+# Modified by APIzero for ZDA. See NOTICE.
+"""Check the exploit mitigations of built zda executables.
 
     python scripts/release_hardening.py check [--require-cfg] [--allow-mimalloc]
         [--allow-bench-switches] FILE...
@@ -16,7 +17,7 @@ exits 1 unless every file has the mitigations its format requires:
 
 Release executables must also use the system allocator: a file that contains mimalloc's
 message prefix fails unless --allow-mimalloc is given. They must also be built without the
-`bench-switches` Cargo feature: a file that contains the name of a ZWORD_BENCH_* environment
+`bench-switches` Cargo feature: a file that contains the name of a ZDA_BENCH_* environment
 switch fails unless --allow-bench-switches is given.
 
 The check reads bytes only; it never runs the files.
@@ -31,7 +32,7 @@ import sys
 
 MIMALLOC_MARKERS = (b"mimalloc: ", b"mimalloc_", b"MIMALLOC_")
 # Every switch name starts with this, and a build without the feature holds none of them.
-BENCH_SWITCH_MARKER = b"ZWORD_BENCH_"
+BENCH_SWITCH_MARKER = b"ZDA_BENCH_"
 
 PE_RELOCS_STRIPPED = 0x0001
 PE_HIGH_ENTROPY_VA = 0x0020

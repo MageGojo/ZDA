@@ -1,33 +1,34 @@
 // theme-lint: 0
+// Modified by APIzero for ZDA. See NOTICE.
 //! Per-user directories of the desktop application on each platform.
 //!
 //! The GUI keeps two kinds of private state of its own: eframe's saved
 //! settings and workspace, and the staging folders that hold the one copied
 //! file each open imports. By default they follow the platform convention:
 //!
-//! - Windows: eframe's roaming `%APPDATA%\zword-gui\data`, staging in
-//!   `%LOCALAPPDATA%\zword-gui\imports`.
-//! - macOS: `~/Library/Application Support/zword-gui`, with staging in its
+//! - Windows: eframe's roaming `%APPDATA%\zda-gui\data`, staging in
+//!   `%LOCALAPPDATA%\zda-gui\imports`.
+//! - macOS: `~/Library/Application Support/zda-gui`, with staging in its
 //!   `imports` folder.
-//! - Other Unix: eframe's `$XDG_DATA_HOME/zword-gui`; staging in
-//!   `$XDG_STATE_HOME/zword-gui/imports` (`~/.local/state` when unset).
+//! - Other Unix: eframe's `$XDG_DATA_HOME/zda-gui`; staging in
+//!   `$XDG_STATE_HOME/zda-gui/imports` (`~/.local/state` when unset).
 //!
-//! `--profile DIR` or `ZWORD_GUI_PROFILE_DIR` moves both into one absolute
+//! `--profile DIR` or `ZDA_GUI_PROFILE_DIR` moves both into one absolute
 //! directory, so tests and QA runs never read or change the user's profile.
-//! The engine's own state (`ZWORD_STATE_DIR`) and store stay separate.
+//! The engine's own state (`ZDA_STATE_DIR`) and store stay separate.
 
 use std::io;
 use std::path::{Path, PathBuf};
 use std::sync::OnceLock;
 
 /// The eframe application ID, which names the default profile folder.
-pub const APP_ID: &str = "zword-gui";
+pub const APP_ID: &str = "zda-gui";
 /// Keep the user-facing title independent of the persistent application ID.
-pub const TITLE: &str = concat!("Zword ", env!("CARGO_PKG_VERSION"), " preview");
+pub const TITLE: &str = concat!("ZDA · 零析 ", env!("CARGO_PKG_VERSION"), " preview");
 /// eframe's settings file inside a profile, as in its default folder.
 pub const SETTINGS_FILE: &str = "app.ron";
 /// Environment override for the profile directory.
-pub const PROFILE_ENV: &str = "ZWORD_GUI_PROFILE_DIR";
+pub const PROFILE_ENV: &str = "ZDA_GUI_PROFILE_DIR";
 
 static PROFILE: OnceLock<Option<PathBuf>> = OnceLock::new();
 
@@ -57,7 +58,7 @@ pub fn init_profile(flag: Option<PathBuf>) -> Result<Option<PathBuf>, String> {
     // A forced exit skips Rust destructors. Only visit this profile's own
     // imports, and never block the desktop while checking a previous run.
     let _ = std::thread::Builder::new()
-        .name("zword-import-cleanup".into())
+        .name("zda-import-cleanup".into())
         .spawn(|| {
             if let Ok(folder) = staging_location()
                 && std::fs::symlink_metadata(folder).is_ok()
@@ -249,7 +250,7 @@ mod tests {
         let parent = platform_staging_parent(Path::new("/Users/u/Library/Application Support"));
         assert_eq!(
             parent,
-            Path::new("/Users/u/Library/Application Support/zword-gui/imports")
+            Path::new("/Users/u/Library/Application Support/zda-gui/imports")
         );
     }
 }

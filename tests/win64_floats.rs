@@ -1,3 +1,4 @@
+// Modified by APIzero for ZDA. See NOTICE.
 //! Floating-point arguments and results of Microsoft x64 calls on compiled
 //! code (`tests/fixtures/win64_floats`, built from the source beside them;
 //! see their README).
@@ -25,11 +26,11 @@ fn decompile(scratch: &fixtures::Scratch, file: &str, function: &str) -> (String
     let path = Path::new(env!("CARGO_MANIFEST_DIR"))
         .join("tests/fixtures/win64_floats")
         .join(file);
-    let output = Command::new(env!("CARGO_BIN_EXE_zword"))
+    let output = Command::new(env!("CARGO_BIN_EXE_zda"))
         .args(["decompile", path.to_str().unwrap(), function, "--store"])
         .arg(scratch.0.join("store"))
         .answer()
-        .expect("running zword");
+        .expect("running zda");
     assert!(
         output.status.success(),
         "{file} {function}: {}",

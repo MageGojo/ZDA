@@ -1,4 +1,5 @@
 // theme-lint: 0
+// Modified by APIzero for ZDA. See NOTICE.
 //! The toolbar, the function heading, analysis controls and the centre
 //! shown before a function is open: the file summary, the loading line and
 //! the failure panel for a file the engine cannot analyze.
@@ -119,7 +120,7 @@ impl Tab {
             });
         }
         if self.failed() {
-            return Some("Zword cannot analyze this file");
+            return Some("ZDA cannot analyze this file");
         }
         if self.binary_id().is_some() {
             return None;
@@ -818,7 +819,7 @@ mod tests {
         );
         assert_eq!(
             failed_tab().no_instructions_line(),
-            "No instructions: Zword cannot analyze this file."
+            "No instructions: ZDA cannot analyze this file."
         );
     }
 
@@ -848,7 +849,7 @@ mod tests {
         assert!(!tab.can_analyze());
         assert_eq!(
             tab.analyze_unavailable(),
-            Some("Zword cannot analyze this file")
+            Some("ZDA cannot analyze this file")
         );
         let mut opened = opened_tab();
         assert!(opened.can_analyze());
@@ -915,7 +916,7 @@ mod tests {
 
     #[test]
     fn view_bytes_needs_a_file_with_bytes() {
-        let dir = std::env::temp_dir().join(format!("zword-gui-heading-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("zda-gui-heading-{}", std::process::id()));
         std::fs::create_dir_all(&dir).unwrap();
         let path = dir.join("notes.txt");
         std::fs::write(&path, b"plain text, not a binary\n").unwrap();
@@ -932,7 +933,7 @@ mod tests {
 
     #[test]
     fn clicking_view_bytes_shows_the_dump() {
-        let dir = std::env::temp_dir().join(format!("zword-gui-click-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("zda-gui-click-{}", std::process::id()));
         std::fs::create_dir_all(&dir).unwrap();
         let path = dir.join("notes.txt");
         std::fs::write(&path, b"plain text, not a binary\n").unwrap();

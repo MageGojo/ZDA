@@ -1,18 +1,19 @@
 // theme-lint: 0
-//! Finding the `zword-mcp` executable and choosing default directories.
+// Modified by APIzero for ZDA. See NOTICE.
+//! Finding the `zda-mcp` executable and choosing default directories.
 
 use std::path::{Path, PathBuf};
 
 /// The server's file name on this platform.
 pub fn executable_name() -> &'static str {
     if cfg!(windows) {
-        "zword-mcp.exe"
+        "zda-mcp.exe"
     } else {
-        "zword-mcp"
+        "zda-mcp"
     }
 }
 
-/// Where `zword-mcp` was found, for display in settings.
+/// Where `zda-mcp` was found, for display in settings.
 #[derive(Debug, Clone, PartialEq)]
 pub enum Found {
     /// Configured explicitly in settings.
@@ -21,7 +22,7 @@ pub enum Found {
     BesideGui(PathBuf),
     /// On `PATH`.
     OnPath(PathBuf),
-    /// In a cargo target directory of the zword checkout this GUI was built in.
+    /// In a cargo target directory of the zda checkout this GUI was built in.
     #[cfg(debug_assertions)]
     RepoTarget(PathBuf),
 }
@@ -38,7 +39,7 @@ impl Found {
     pub fn describe(&self) -> &'static str {
         match self {
             Found::Configured(_) => "configured",
-            Found::BesideGui(_) => "next to zword-gui",
+            Found::BesideGui(_) => "next to zda-gui",
             Found::OnPath(_) => "on PATH",
             #[cfg(debug_assertions)]
             Found::RepoTarget(_) => "repository target directory",
@@ -123,7 +124,7 @@ fn search_checkout(repo: &Path, name: &str) -> Option<Found> {
         .map(Found::RepoTarget)
 }
 
-/// The zword checkout this GUI was built from (the parent of `gui/`).
+/// The zda checkout this GUI was built from (the parent of `gui/`).
 #[cfg(debug_assertions)]
 fn repo_root() -> Option<PathBuf> {
     let manifest = Path::new(env!("CARGO_MANIFEST_DIR"));
@@ -133,10 +134,10 @@ fn repo_root() -> Option<PathBuf> {
         .then(|| root.to_path_buf())
 }
 
-/// Default store directory. On Windows `%LOCALAPPDATA%\zword\store`, the
-/// owner-controlled location the zword docs recommend there (it passes the
-/// store's access-list checks); elsewhere `~/zword/store`, the one
-/// `zword-mcp setup` creates, so results are shared with agent sessions.
+/// Default store directory. On Windows `%LOCALAPPDATA%\zda\store`, the
+/// owner-controlled location the zda docs recommend there (it passes the
+/// store's access-list checks); elsewhere `~/zda/store`, the one
+/// `zda-mcp setup` creates, so results are shared with agent sessions.
 pub fn default_store() -> PathBuf {
     let local = cfg!(windows)
         .then(|| std::env::var_os("LOCALAPPDATA"))
@@ -150,7 +151,7 @@ fn store_under(local: Option<PathBuf>, home: Option<PathBuf>) -> PathBuf {
         .into_iter()
         .flatten()
         .find(|path| path.is_absolute())
-        .map(|path| path.join("zword").join("store"))
+        .map(|path| path.join("zda").join("store"))
         .unwrap_or_default()
 }
 
@@ -160,7 +161,7 @@ mod tests {
 
     fn scratch(name: &str) -> PathBuf {
         let dir =
-            std::env::temp_dir().join(format!("zword-gui-locate-{name}-{}", std::process::id()));
+            std::env::temp_dir().join(format!("zda-gui-locate-{name}-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
         std::fs::create_dir_all(&dir).unwrap();
         dir
@@ -176,7 +177,7 @@ mod tests {
         for d in [&gui, &on_path, &release] {
             std::fs::create_dir_all(d).unwrap();
         }
-        let name = "zword-mcp-test.exe";
+        let name = "zda-mcp-test.exe";
         std::fs::write(release.join(name), b"").unwrap();
         let paths = vec![on_path.clone()];
         #[cfg(not(debug_assertions))]
@@ -236,7 +237,7 @@ mod tests {
         let root = std::env::temp_dir();
         assert_eq!(
             store_under(Some(".".into()), Some(root.clone())),
-            root.join("zword/store")
+            root.join("zda/store")
         );
     }
 

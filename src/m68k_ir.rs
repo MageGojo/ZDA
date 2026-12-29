@@ -1,4 +1,5 @@
-//! Motorola 68000-family semantics for zword IR, from the "M68000 Family
+// Modified by APIzero for ZDA. See NOTICE.
+//! Motorola 68000-family semantics for zda IR, from the "M68000 Family
 //! Programmer's Reference Manual" (M68000PRM/AD, section 4 and table 3-18,
 //! "Condition Code Computations").
 //!
@@ -14,7 +15,7 @@
 //! one write of the register carries every adjustment of the instruction.
 //! A byte pushed or popped through A7 moves it by 2.
 //!
-//! Memory is big-endian: a word or long access is a byte swap of zword's
+//! Memory is big-endian: a word or long access is a byte swap of zda's
 //! little-endian memory access (exact for every consumer).
 //!
 //! Exact: `move`, `movea`, `moveq`, `movem`, `lea`, `pea`, `clr`, `ext`,

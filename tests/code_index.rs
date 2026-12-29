@@ -1,3 +1,4 @@
+// Modified by APIzero for ZDA. See NOTICE.
 //! The decode-only reference index against hand-assembled fixtures.
 //!
 //! Every expected reference below is derived from the instruction encodings
@@ -12,7 +13,7 @@ use std::fs;
 use anyhow::Context;
 use anyhow::Result;
 use common::{Scratch, corpus};
-use zword::{
+use zda::{
     analysis::BoundaryConfidence,
     references::code_index::{
         self, CodeIndexStatus, CodeReference, CodeReferenceKind as Kind, MAX_CODE_INDEX_PAGE,
@@ -69,7 +70,7 @@ fn index_with(
             .as_nanos();
         std::path::PathBuf::from(std::env::var_os("LOCALAPPDATA").context("LOCALAPPDATA")?).join(
             format!(
-                "zword-code-index-test-{}-{stamp}-{serial}",
+                "zda-code-index-test-{}-{stamp}-{serial}",
                 std::process::id()
             ),
         )
@@ -459,7 +460,7 @@ fn a_stored_index_is_reopened_and_damage_is_never_returned() -> Result<()> {
 /// row, and one into the interior of the covered function.
 #[test]
 fn pe_data_pointers_seed_leaf_functions_outside_unwind_ranges() -> Result<()> {
-    use zword::discovery::{self, CandidateEvidence, DiscoveryLimits};
+    use zda::discovery::{self, CandidateEvidence, DiscoveryLimits};
 
     const BASE: u64 = 0x1_4000_0000;
     let mut code = vec![0xcc_u8; 0x200];
@@ -480,10 +481,7 @@ fn pe_data_pointers_seed_leaf_functions_outside_unwind_ranges() -> Result<()> {
     corpus::le64(&mut layout.bytes, slots + 8, BASE + 0x1004);
     let scratch = Scratch::new("pe-pointers");
     let path = scratch.file("pointers.dll", &layout.bytes);
-    let found = discovery::discover(
-        &zword::image::Image::open(&path)?,
-        DiscoveryLimits::default(),
-    );
+    let found = discovery::discover(&zda::image::Image::open(&path)?, DiscoveryLimits::default());
 
     let leaf = found
         .candidates
@@ -521,10 +519,7 @@ fn pe_data_pointers_seed_leaf_functions_outside_unwind_ranges() -> Result<()> {
     // a speculative candidate.
     corpus::le64(&mut layout.bytes, slots, 0);
     let path = scratch.file("no-pointers.dll", &layout.bytes);
-    let found = discovery::discover(
-        &zword::image::Image::open(&path)?,
-        DiscoveryLimits::default(),
-    );
+    let found = discovery::discover(&zda::image::Image::open(&path)?, DiscoveryLimits::default());
     for candidate in &found.candidates {
         if candidate.address == BASE + 0x1040 {
             assert_eq!(candidate.evidence, [CandidateEvidence::PaddingAlignedStart]);
@@ -646,7 +641,7 @@ fn unreached_gaps_that_decode_as_code_are_decoded_speculatively() -> Result<()> 
 fn public_local_code_index_pointer_or_leaf_is_never_reused() -> Result<()> {
     // The installation registry is process-wide. Give this test its own
     // private state even when the user's registry cannot be admitted.
-    const CHILD: &str = "ZWORD_CODE_INDEX_TEST_CHILD";
+    const CHILD: &str = "ZDA_CODE_INDEX_TEST_CHILD";
     if std::env::var_os(CHILD).is_none() {
         let scratch = Scratch::new("code-index-state");
         let output = std::process::Command::new(std::env::current_exe()?)
@@ -655,7 +650,7 @@ fn public_local_code_index_pointer_or_leaf_is_never_reused() -> Result<()> {
                 "public_local_code_index_pointer_or_leaf_is_never_reused",
             ])
             .env(CHILD, "1")
-            .env("ZWORD_STATE_DIR", scratch.0.join("state"))
+            .env("ZDA_STATE_DIR", scratch.0.join("state"))
             .output()?;
         let stdout = String::from_utf8_lossy(&output.stdout);
         anyhow::ensure!(

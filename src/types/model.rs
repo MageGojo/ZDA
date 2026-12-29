@@ -1,3 +1,4 @@
+// Modified by APIzero for ZDA. See NOTICE.
 //! The neutral type model shared by the C declaration parser, the DWARF and
 //! PDB readers and the store.
 //!
@@ -377,7 +378,7 @@ pub struct PublicFunction {
     pub linkage_name: Option<String>,
     /// Entry address as a virtual address of the image.
     pub address: u64,
-    /// The prototype the decorated name states, when it is one zword reads
+    /// The prototype the decorated name states, when it is one zda reads
     /// in full ([`crate::demangle_msvc::function_signature`]); `None` for a
     /// C name, which states none.
     pub signature: Option<Signature>,

@@ -1,3 +1,4 @@
+# Modified by APIzero for ZDA. See NOTICE.
 """Check all available CIL rows and pins against .NET's local metadata reader."""
 import argparse
 from collections import Counter
@@ -19,7 +20,7 @@ from check import invoke
 def compile_reader(rlib, serde_json, work):
     reader = work / ("read-sweep" + SUFFIX)
     subprocess.run(["rustc", "--edition=2024", "-O", "-L", "dependency=" + str(rlib.parent),
-                    "--extern", "zword=" + str(rlib), "--extern", "serde_json=" + str(serde_json),
+                    "--extern", "zda=" + str(rlib), "--extern", "serde_json=" + str(serde_json),
                     HERE / "read_sweep.rs", "-o", reader], check=True, timeout=300)
     return reader
 
@@ -102,7 +103,7 @@ def main():
     ap.add_argument("--version", type=int, required=True)
     ap.add_argument("--workers", type=int, choices=(1, 2, 3, 4), default=4)
     ap.add_argument("--reader", type=Path)
-    ap.add_argument("--rlib", type=Path, help="libzword Rust build output")
+    ap.add_argument("--rlib", type=Path, help="libzda Rust build output")
     ap.add_argument("--serde-json", type=Path, help="corresponding libserde_json Rust build output")
     args = ap.parse_args()
     if args.report.exists():

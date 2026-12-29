@@ -1,3 +1,4 @@
+// Modified by APIzero for ZDA. See NOTICE.
 use std::fs::{File, OpenOptions};
 use std::io::{ErrorKind, Read, Write};
 use std::path::{Path, PathBuf};
@@ -816,7 +817,7 @@ mod tests {
         let nonce = SystemTime::now().duration_since(UNIX_EPOCH)?.as_nanos();
         let root = std::env::temp_dir()
             .canonicalize()?
-            .join(format!("zword-native-view-{}-{nonce}", std::process::id()));
+            .join(format!("zda-native-view-{}-{nonce}", std::process::id()));
         let mut builder = fs::DirBuilder::new();
         builder.mode(0o700).create(&root)?;
         let bytes = b"derived native view bytes";

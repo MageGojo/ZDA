@@ -1,10 +1,11 @@
+// Modified by APIzero for ZDA. See NOTICE.
 //! ARM32 decompilation of clang-built Cortex-M3 code (semantic row 85, IR
 //! schema 61), through the CLI.
 //!
 //! The fixtures are the flash images in `tests/fixtures/arm32_semantics/`
 //! (see its README for the source, compiler and flags). The expected text
 //! comes from the source and the clang listing of each function, never from
-//! zword's output.
+//! zda's output.
 
 use std::{fs, path::PathBuf, process::Command};
 
@@ -21,21 +22,21 @@ const FIXTURES: &str = concat!(
 const CONTROL_GAP: &str = "ARM32 control or predication effect is unsupported";
 
 fn scratch(name: &str) -> PathBuf {
-    let path = std::env::temp_dir().join(format!("zword-arm32-{name}-{}", std::process::id()));
+    let path = std::env::temp_dir().join(format!("zda-arm32-{name}-{}", std::process::id()));
     let _ = fs::remove_dir_all(&path);
     fs::create_dir_all(&path).unwrap();
     path
 }
 
-fn zword(args: &[&str]) -> Value {
-    let output = Command::new(env!("CARGO_BIN_EXE_zword"))
+fn zda(args: &[&str]) -> Value {
+    let output = Command::new(env!("CARGO_BIN_EXE_zda"))
         .args(args)
         .answer()
-        .expect("running zword");
+        .expect("running zda");
     let stdout = String::from_utf8_lossy(&output.stdout);
     assert!(
         output.status.success(),
-        "zword {args:?} failed: {}{}",
+        "zda {args:?} failed: {}{}",
         stdout,
         String::from_utf8_lossy(&output.stderr)
     );
@@ -56,7 +57,7 @@ impl Flash {
         let root = scratch(&format!("{test}-{opt}"));
         let store = root.join("store").to_str().unwrap().to_owned();
         let path = format!("{FIXTURES}/cortexm-{opt}.bin");
-        let selected = zword(&[
+        let selected = zda(&[
             "firmware",
             "select",
             &path,
@@ -84,8 +85,8 @@ impl Flash {
             "--store",
             &self.store,
         ];
-        let first = zword(&args);
-        let again = zword(&args);
+        let first = zda(&args);
+        let again = zda(&args);
         assert_eq!(first["pseudocode"], again["pseudocode"], "{address}");
         assert_eq!(
             first["decompilation"]["artifact_id"], again["decompilation"]["artifact_id"],
@@ -263,7 +264,7 @@ fn an_elf_supervisor_call_returns_to_the_next_instruction() {
     let root = scratch("svc-elf");
     let store = root.join("store").to_str().unwrap().to_owned();
     let elf = format!("{FIXTURES}/cortexm-system-O2.elf");
-    let reply = zword(&[
+    let reply = zda(&[
         "decompile",
         &elf,
         "0x08000054",

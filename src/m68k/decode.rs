@@ -1,3 +1,4 @@
+// Modified by APIzero for ZDA. See NOTICE.
 //! Motorola 68000-family instruction decoding, from the "M68000 Family
 //! Programmer's Reference Manual" (M68000PRM/AD, sections 2, 4, 6 and 8).
 //!

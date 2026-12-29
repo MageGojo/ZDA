@@ -1,3 +1,4 @@
+// Modified by APIzero for ZDA. See NOTICE.
 use super::*;
 
 #[test]
@@ -543,7 +544,7 @@ fn indirect_symbol_library_join_rejects_conflicting_or_missing_ordinals() {
 #[test]
 fn a_binary_that_cannot_be_opened_is_not_remembered() {
     let root = std::env::temp_dir().join(format!(
-        "zword-callees-missing-{}-{:?}",
+        "zda-callees-missing-{}-{:?}",
         std::process::id(),
         std::thread::current().id()
     ));
@@ -1187,7 +1188,7 @@ fn a_captured_string_section_answers_as_the_held_bytes_do() {
 
     static NEXT: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(0);
     let path = std::env::temp_dir().join(format!(
-        "zword-string-sections-{}-{}",
+        "zda-string-sections-{}-{}",
         std::process::id(),
         NEXT.fetch_add(1, std::sync::atomic::Ordering::Relaxed)
     ));
@@ -1259,7 +1260,7 @@ fn a_captured_string_section_that_cannot_be_read_marks_its_capture() {
     let file = b"\0first\0\0second\0".to_vec();
     static NEXT: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(0);
     let path = std::env::temp_dir().join(format!(
-        "zword-string-sections-changed-{}-{}",
+        "zda-string-sections-changed-{}-{}",
         std::process::id(),
         NEXT.fetch_add(1, std::sync::atomic::Ordering::Relaxed)
     ));
@@ -1347,14 +1348,14 @@ fn a_dyld_cross_image_target_prints_under_its_symbol() {
 
 /// Lists what `crate::libid` identifies in stored binaries, for the
 /// precision checks in `benchmarks/results/names-batch7`: run with
-/// `ZWORD_LIBID_STORE=<store> ZWORD_LIBID_BINARIES=<id>[,<id>...]` and
+/// `ZDA_LIBID_STORE=<store> ZDA_LIBID_BINARIES=<id>[,<id>...]` and
 /// `--ignored --nocapture`. Each line is `<binary> <address> <name> <rule>`.
 #[test]
 #[ignore = "reads stored binaries named by environment variables"]
 fn list_identified_routines() {
     let (Ok(store), Ok(binaries)) = (
-        std::env::var("ZWORD_LIBID_STORE"),
-        std::env::var("ZWORD_LIBID_BINARIES"),
+        std::env::var("ZDA_LIBID_STORE"),
+        std::env::var("ZDA_LIBID_BINARIES"),
     ) else {
         return;
     };

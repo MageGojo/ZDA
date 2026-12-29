@@ -1,3 +1,4 @@
+// Modified by APIzero for ZDA. See NOTICE.
 //! Bounded, content-verified range packs for a future sparse dyld view.
 //!
 //! This module does not change V1/V2 descriptors or readers. A manifest pins
@@ -553,7 +554,7 @@ mod tests {
             .unwrap()
             .as_nanos();
         let root = std::env::temp_dir().join(format!(
-            "zword-dyld-sparse-{}-{stamp}-{}",
+            "zda-dyld-sparse-{}-{stamp}-{}",
             std::process::id(),
             NEXT.fetch_add(1, Ordering::Relaxed)
         ));

@@ -1,18 +1,20 @@
+# Modified by APIzero for ZDA. See NOTICE.
 [package]
-name = "zword-gui"
+name = "zda-gui"
 version = "0.2.6"
 edition = "2024"
 publish = false
-description = "Desktop client for zword-mcp over stdio and same-user sessions."
+description = "ZDA (零析) desktop client for zda-mcp over stdio and same-user sessions."
 license = "Apache-2.0"
+repository = "https://github.com/MageGojo/ZDA"
 
 # A standalone project: its own workspace root and Cargo.lock, not a member of
-# the root zword package, so the engine's builds, tests and releases are
+# the root zda package, so the engine's builds, tests and releases are
 # unaffected by anything here.
 [workspace]
 
 [[bin]]
-name = "zword-gui"
+name = "zda-gui"
 path = "src/main.rs"
 
 [[example]]
@@ -20,7 +22,7 @@ name = "notices"
 path = "scripts/notices.rs"
 
 [features]
-# The scripted-input hook for native QA runs (`ZWORD_GUI_QA_SCRIPT`). Off by
+# The scripted-input hook for native QA runs (`ZDA_GUI_QA_SCRIPT`). Off by
 # default, so release builds cannot be driven by a script file; QA builds
 # and their tests use `--features qa`.
 qa = ["dep:objc2", "dep:objc2-app-kit", "dep:objc2-foundation"]

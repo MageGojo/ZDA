@@ -1,3 +1,4 @@
+# Modified by APIzero for ZDA. See NOTICE.
 """Regression tests for the native replay harness (Python 3 standard library).
 
     python3 -m unittest benchmarks/replay/native-replay/test_native_replay.py
@@ -778,7 +779,7 @@ class DialectFairness(unittest.TestCase):
     def test_arm_effect_operands_by_role_are_fields_of_the_state(self):
         # Semantic bit 84: the operands of an ARM effect in instruction order
         # (`fdiv d0, d2, d1`), each a whole register that may be a vector, and
-        # the value and address of an exclusive store. zword.h has the fields.
+        # the value and address of an exclusive store. zda.h has the fields.
         lines = ["uint64_t sub_1000(uint128_t v1, uint128_t v2) {",
                  "    return (uint64_t)__aarch64_float_bits64_divide__v0(src1=v2, src2=v1, fpcr=fpcr);",
                  "}"]
@@ -792,7 +793,7 @@ class DialectFairness(unittest.TestCase):
         unit = T.zword_unit(lines, L.ABI_A64, lambda n: "unresolved:" + n, set())
         self.assertIn('zw_effect("aarch64_store_exclusive_bits64", (zw_state){.value = (zr_u64)(x0), '
                       '.address = (zr_u64)(x1), .set = ZW_HAS(value) | ZW_HAS(address)})', unit.source)
-        header = (Path(__file__).resolve().parents[3] / "include" / "zword.h").read_text()
+        header = (Path(__file__).resolve().parents[3] / "include" / "zda.h").read_text()
         for field in ("src1", "src2", "src3", "src4", "value", "address"):
             self.assertRegex(header, r"\bZW_%s\b" % field)
         self.assertIn("zw_u128 src1, src2, src3, src4;", header)
@@ -800,7 +801,7 @@ class DialectFairness(unittest.TestCase):
 
     def test_arm_division_helpers_are_the_header_s(self):
         # Semantic bits 79 and 84: a quotient whose divisor may be zero is a call of a
-        # function zword.h defines. It is compiled as it stands, never recorded as a callee.
+        # function zda.h defines. It is compiled as it stands, never recorded as a callee.
         lines = ["uint64_t sub_1000(uint64_t x0, uint64_t x1) {",
                  "    return zw_arm_udiv64(x0, zw_arm_sdiv32(x1, 0)) + x0 / 0xa;",
                  "}"]
@@ -808,7 +809,7 @@ class DialectFairness(unittest.TestCase):
         self.assertIn("    return zw_arm_udiv64(x0, zw_arm_sdiv32(x1, 0)) + x0 / 0xa;", unit.source)
         self.assertEqual(unit.callees, {})
         self.assertNotIn("#define zw_arm", unit.source)
-        header = (Path(__file__).resolve().parents[3] / "include" / "zword.h").read_text()
+        header = (Path(__file__).resolve().parents[3] / "include" / "zda.h").read_text()
         for name in ("udiv32", "sdiv32", "udiv64", "sdiv64"):
             self.assertRegex(header, rf"static inline uint{name[-2:]}_t zw_arm_{name}\(")
 
@@ -1145,7 +1146,7 @@ void _start(void) {}
 
 @unittest.skipUnless(TOOLS, "needs clang on Linux x86-64")
 class ZwordHeaderEffects(unittest.TestCase):
-    """include/zword.h's effect helpers run as a small hosted program; the
+    """include/zda.h's effect helpers run as a small hosted program; the
     expected values are worked by hand from the Arm ARM (RBIT). The x86 bit
     counts must stop: a 32-bit BSR of 0xffffffff00000001 is 0 and a 64-bit
     one 63, and `popcnt eax, [rcx]` prints only rcx, so the text does not
@@ -1153,7 +1154,7 @@ class ZwordHeaderEffects(unittest.TestCase):
 
     PROGRAM = r"""
 #include "zr_runtime.h"
-#include "zword.h"
+#include "zda.h"
 int printf(const char *, ...);
 int strcmp(const char *, const char *);
 void exit(int);
@@ -1198,13 +1199,13 @@ int main(int argc, char **argv) {
 
 @unittest.skipUnless(TOOLS, "needs clang on Linux x86-64")
 class ZwordHeaderDivision(unittest.TestCase):
-    """The ARM quotients of include/zword.h, compiled with the undefined-behaviour
+    """The ARM quotients of include/zda.h, compiled with the undefined-behaviour
     checks: the expected values are worked by hand from the Arm ARM (UDIV, SDIV;
     a zero divisor gives 0, SDIV truncates toward zero and keeps the low bits)."""
 
     PROGRAM = r"""
 #include "zr_runtime.h"
-#include "zword.h"
+#include "zda.h"
 int printf(const char *, ...);
 void exit(int);
 struct zr_regs zr_entry;
@@ -1259,7 +1260,7 @@ class ZwordHeaderFloat(unittest.TestCase):
 
     PROGRAM = r"""
 #include "zr_runtime.h"
-#include "zword.h"
+#include "zda.h"
 int printf(const char *, ...);
 void exit(int);
 struct zr_regs zr_entry;
@@ -1326,7 +1327,7 @@ int main(int argc, char **argv) {
         """Bit 118 keeps the low IEEE 754 bits under the supplied MXCSR."""
         program = r"""
 #include "zr_runtime.h"
-#include "zword.h"
+#include "zda.h"
 int printf(const char *, ...);
 void exit(int);
 struct zr_regs zr_entry;
@@ -1385,7 +1386,7 @@ class ZwordHeaderBitCounts(unittest.TestCase):
 
     PROGRAM = r"""
 #include "zr_runtime.h"
-#include "zword.h"
+#include "zda.h"
 int printf(const char *, ...);
 void exit(int);
 struct zr_regs zr_entry;
@@ -1466,7 +1467,7 @@ class ZwordHeaderWideOperands(unittest.TestCase):
 
     PROGRAM = r"""
 #include "zr_runtime.h"
-#include "zword.h"
+#include "zda.h"
 int printf(const char *, ...);
 void exit(int);
 struct zr_regs zr_entry;
@@ -1555,7 +1556,7 @@ class ZwordHeaderWideFlags(unittest.TestCase):
 
     PROGRAM = r"""
 #include "zr_runtime.h"
-#include "zword.h"
+#include "zda.h"
 int printf(const char *, ...);
 void exit(int);
 struct zr_regs zr_entry;
@@ -1691,7 +1692,7 @@ class ZwordIntrinsicWidths(unittest.TestCase):
         defines = "\n".join(line for line in source.splitlines() if line.startswith("#define __"))
         program = """
 #include "zr_runtime.h"
-#include "zword.h"
+#include "zda.h"
 int printf(const char *, ...);
 void exit(int);
 struct zr_regs zr_entry;
@@ -1750,7 +1751,7 @@ class ZwordAarch64SystemTranslation(unittest.TestCase):
         for pc in ("0x0", "0xfffffe000700c000"):
             self.assertIn(f".pc_modifier = (zr_u64)({pc}), .set = ZW_HAS(sp) | ZW_HAS(x30) | ZW_HAS(pc_modifier)",
                           unit.source)
-        header = (HERE.parents[2] / "include" / "zword.h").read_text()
+        header = (HERE.parents[2] / "include" / "zda.h").read_text()
         self.assertIn("if (s.set & ZW_HAS(pc_modifier)) zr_stop(", header)
 
     def test_x86_fences_use_the_effect_state(self):
@@ -1862,7 +1863,7 @@ class ZwordHeaderVectorSave(unittest.TestCase):
 
     PROGRAM = r"""
 #include "zr_runtime.h"
-#include "zword.h"
+#include "zda.h"
 int printf(const char *, ...);
 void exit(int);
 struct zr_regs zr_entry;
@@ -2651,7 +2652,7 @@ void _start(void) {}
 
 
 class ZwordTypeShim(unittest.TestCase):
-    """shims/zword_types.h (generated by src/decompile/library_types/
+    """shims/zda_types.h (generated by src/decompile/library_types/
     type_shim.rs) defines the library type names zword prints at the widths
     of the image's data model, under the harness's x86-64 Linux target. The
     expected sizes and signedness below are written by hand from the Windows
@@ -2686,17 +2687,17 @@ class ZwordTypeShim(unittest.TestCase):
             shutil.rmtree(tmp, ignore_errors=True)
 
     def test_header_compiles_with_its_own_checks_in_both_models(self):
-        source = '#include "zr_runtime.h"\n#include "zword.h"\n#include "zword_types.h"\n'
+        source = '#include "zr_runtime.h"\n#include "zda.h"\n#include "zda_types.h"\n'
         for model in (["-DZW_LLP64"], []):
             r = self.compile(source, "-DZW_TYPES_CHECK", *model)
             self.assertEqual(r.returncode, 0, f"{model}: {r.stderr[:2000]}")
 
     def test_key_names_have_the_documented_widths(self):
         for llp64, table in ((True, self.LLP64), (False, self.LP64)):
-            lines = ['#include "zr_runtime.h"', '#include "zword.h"']
+            lines = ['#include "zr_runtime.h"', '#include "zda.h"']
             if llp64:
                 lines.append("#define ZW_LLP64 1")
-            lines.append('#include "zword_types.h"')
+            lines.append('#include "zda_types.h"')
             for i, (name, (size, signed)) in enumerate(table.items()):
                 lines.append(f'_Static_assert(sizeof({name}) == {size}, "{name} size");')
                 if signed is not None:
@@ -2725,7 +2726,7 @@ class ZwordTypeShim(unittest.TestCase):
                "}"]
         for abi, lines in ((L.ABI_MS, pe), (L.ABI_SYSV, elf)):
             unit = T.zword_unit(lines, abi, lambda n: "unresolved:" + n, set())
-            self.assertIn('#include "zword_types.h"', unit.source)
+            self.assertIn('#include "zda_types.h"', unit.source)
             self.assertEqual("#define ZW_LLP64 1" in unit.source, abi == L.ABI_MS)
             if abi == L.ABI_MS:
                 # LLP64: `long` is 32 bits; `long long` is left alone.
@@ -2802,10 +2803,10 @@ class ZwordTypeShim(unittest.TestCase):
                          "__builtin_offsetof(struct _OBJECT_ATTRIBUTES, ObjectName) == 0x10",
                          "__builtin_offsetof(struct _RTL_CRITICAL_SECTION, SpinCount) == 0x20"]))
         for llp64, checks in cases:
-            lines = ['#include "zr_runtime.h"', '#include "zword.h"']
+            lines = ['#include "zr_runtime.h"', '#include "zda.h"']
             if llp64:
                 lines.append("#define ZW_LLP64 1")
-            lines.append('#include "zword_types.h"')
+            lines.append('#include "zda_types.h"')
             lines += [f'_Static_assert({check}, "{i}");' for i, check in enumerate(checks)]
             r = self.compile("\n".join(lines) + "\n")
             self.assertEqual(r.returncode, 0, f"llp64={llp64}: {r.stderr[:2000]}")

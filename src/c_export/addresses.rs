@@ -1,3 +1,4 @@
+// Modified by APIzero for ZDA. See NOTICE.
 //! The names layer can print one data address as a single token:
 //! `&g_3000` or `(uint64_t)&g_3000`. An address alone gives no object
 //! size, contents or type. Never bind the name where C would need one.
@@ -5,7 +6,7 @@
 use std::collections::{BTreeMap, HashSet, VecDeque};
 use std::fmt::Write;
 
-use zword::decompile::{
+use zda::decompile::{
     SourceLine,
     origin::{Basis, EMPTY_ORIGIN},
     tokens::{EntityRef, TokenKind},

@@ -1,6 +1,7 @@
+// Modified by APIzero for ZDA. See NOTICE.
 //! Results of one or two bytes on x86 (`narrow_results`). Every body is
 //! written here as instruction bytes; what it returns is read from them and
-//! from the calling conventions, never from zword's output.
+//! from the calling conventions, never from zda's output.
 
 use crate::analysis::{AnalysisProfile, Limits, analyze_function_with_profile};
 use crate::decompile::DecompilationStatus;

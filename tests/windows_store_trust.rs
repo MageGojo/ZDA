@@ -1,3 +1,4 @@
+// Modified by APIzero for ZDA. See NOTICE.
 //! The Windows access-control check of the store, end to end through the
 //! executables.
 //!
@@ -6,7 +7,7 @@
 //! note; a store folder swapped for another is refused; a store whose own
 //! access list lets another account write is refused.
 //!
-//! Strict mode (`--strict-path-trust`, `ZWORD_STRICT_PATH_TRUST=1`), which
+//! Strict mode (`--strict-path-trust`, `ZDA_STRICT_PATH_TRUST=1`), which
 //! was the only mode before: an orphaned account SID on a parent folder is
 //! ignored with a note, a principal a token could hold is refused with the
 //! folder, the SID and the commands, and the operator override admits
@@ -28,7 +29,7 @@ const ORPHAN: &str = "S-1-5-21-1111111111-2222222222-3333333333-1001";
 /// A made-up capability SID: no account has it either, but a process could.
 const CAPABILITY: &str = "S-1-15-3-1024-11-22-33-44-55-66-77-88";
 
-const GRANT: &str = "$folder = New-Object System.IO.DirectoryInfo($env:ZWORD_TEST_FOLDER); $acl = $folder.GetAccessControl('Access'); $sid = New-Object System.Security.Principal.SecurityIdentifier($env:ZWORD_TEST_SID); $rule = New-Object System.Security.AccessControl.FileSystemAccessRule($sid, 'FullControl', 'ContainerInherit,ObjectInherit', 'None', 'Allow'); $acl.AddAccessRule($rule); $folder.SetAccessControl($acl)";
+const GRANT: &str = "$folder = New-Object System.IO.DirectoryInfo($env:ZDA_TEST_FOLDER); $acl = $folder.GetAccessControl('Access'); $sid = New-Object System.Security.Principal.SecurityIdentifier($env:ZDA_TEST_SID); $rule = New-Object System.Security.AccessControl.FileSystemAccessRule($sid, 'FullControl', 'ContainerInherit,ObjectInherit', 'None', 'Allow'); $acl.AddAccessRule($rule); $folder.SetAccessControl($acl)";
 
 fn icacls(path: &Path, arguments: &[&str]) {
     let output = Command::new("icacls")
@@ -67,7 +68,7 @@ struct OwnerOnly(PathBuf);
 impl OwnerOnly {
     fn new(name: &str) -> Self {
         let leaf = format!(
-            "zword-trust-e2e-{name}-{}-{}",
+            "zda-trust-e2e-{name}-{}-{}",
             std::process::id(),
             std::time::SystemTime::now()
                 .duration_since(std::time::UNIX_EPOCH)
@@ -98,7 +99,7 @@ impl OwnerOnly {
                 ],
             );
             fs::write(made.0.join("sample.elf"), &sample).unwrap();
-            let probe = made.zword(&made.0.join("probe-store"), &[]);
+            let probe = made.zda(&made.0.join("probe-store"), &[]);
             if probe.status.success() {
                 return made;
             }
@@ -115,8 +116,8 @@ impl OwnerOnly {
         fs::create_dir(&folder).unwrap();
         let output = Command::new("powershell")
             .args(["-NoProfile", "-NonInteractive", "-Command", GRANT])
-            .env("ZWORD_TEST_FOLDER", &folder)
-            .env("ZWORD_TEST_SID", sid)
+            .env("ZDA_TEST_FOLDER", &folder)
+            .env("ZDA_TEST_SID", sid)
             // A PowerShell 7 parent leaves its module path to Windows
             // PowerShell, which then cannot load its own modules.
             .env_remove("PSModulePath")
@@ -130,12 +131,12 @@ impl OwnerOnly {
         folder
     }
 
-    /// [`Self::zword`] in strict mode: a parent that lets another
+    /// [`Self::zda`] in strict mode: a parent that lets another
     /// principal in is the reason to refuse.
     fn strict(&self, store: &Path, environment: &[(&str, &str)]) -> Output {
         let mut environment = environment.to_vec();
-        environment.push(("ZWORD_STRICT_PATH_TRUST", "1"));
-        self.zword(store, &environment)
+        environment.push(("ZDA_STRICT_PATH_TRUST", "1"));
+        self.zda(store, &environment)
     }
 
     /// A folder below which Authenticated Users hold modify rights, as
@@ -150,37 +151,37 @@ impl OwnerOnly {
         (drive, work)
     }
 
-    /// `zword functions sample.elf` run in `directory` with the default
-    /// store (`.zword` there) and the given extra arguments.
-    fn zword_in(&self, directory: &Path, arguments: &[&str]) -> Output {
-        Command::new(env!("CARGO_BIN_EXE_zword"))
+    /// `zda functions sample.elf` run in `directory` with the default
+    /// store (`.zda` there) and the given extra arguments.
+    fn zda_in(&self, directory: &Path, arguments: &[&str]) -> Output {
+        Command::new(env!("CARGO_BIN_EXE_zda"))
             .arg("functions")
             .arg(self.0.join("sample.elf"))
             .args(arguments)
             .current_dir(directory)
-            .env("ZWORD_STATE_DIR", self.0.join("state"))
-            .env_remove("ZWORD_TRUST_WINDOWS_SIDS")
-            .env_remove("ZWORD_STRICT_PATH_TRUST")
+            .env("ZDA_STATE_DIR", self.0.join("state"))
+            .env_remove("ZDA_TRUST_WINDOWS_SIDS")
+            .env_remove("ZDA_STRICT_PATH_TRUST")
             .output()
-            .expect("running zword")
+            .expect("running zda")
     }
 
-    /// Import the sample into a store, with Zword's own state inside this
+    /// Import the sample into a store, with ZDA's own state inside this
     /// folder and no override unless given.
-    fn zword(&self, store: &Path, environment: &[(&str, &str)]) -> Output {
-        let mut command = Command::new(env!("CARGO_BIN_EXE_zword"));
+    fn zda(&self, store: &Path, environment: &[(&str, &str)]) -> Output {
+        let mut command = Command::new(env!("CARGO_BIN_EXE_zda"));
         command
             .arg("functions")
             .arg(self.0.join("sample.elf"))
             .arg("--store")
             .arg(store)
-            .env("ZWORD_STATE_DIR", self.0.join("state"))
-            .env_remove("ZWORD_TRUST_WINDOWS_SIDS")
-            .env_remove("ZWORD_STRICT_PATH_TRUST");
+            .env("ZDA_STATE_DIR", self.0.join("state"))
+            .env_remove("ZDA_TRUST_WINDOWS_SIDS")
+            .env_remove("ZDA_STRICT_PATH_TRUST");
         for (name, value) in environment {
             command.env(name, value);
         }
-        command.output().expect("running zword")
+        command.output().expect("running zda")
     }
 }
 
@@ -201,7 +202,7 @@ fn text(output: &Output) -> (String, String) {
 fn store_is_created_below_a_folder_with_an_orphaned_account_entry() {
     let root = OwnerOnly::new("orphan");
     let profile = root.profile("profile", ORPHAN);
-    let store = profile.join("zword").join("store");
+    let store = profile.join("zda").join("store");
     let output = root.strict(&store, &[]);
     let (stdout, stderr) = text(&output);
     if !output.status.success() {
@@ -244,7 +245,7 @@ fn store_is_created_below_a_folder_with_an_orphaned_account_entry() {
 fn a_principal_a_token_could_hold_is_refused_until_the_operator_names_it() {
     let root = OwnerOnly::new("override");
     let profile = root.profile("profile", CAPABILITY);
-    let store = profile.join("zword").join("store");
+    let store = profile.join("zda").join("store");
 
     let refused = root.strict(&store, &[]);
     let (stdout, stderr) = text(&refused);
@@ -261,9 +262,9 @@ fn a_principal_a_token_could_hold_is_refused_until_the_operator_names_it() {
         format!("Get-Item -LiteralPath '{shown}'"),
         format!("PurgeAccessRules([System.Security.Principal.SecurityIdentifier]'{CAPABILITY}')"),
         format!("\"*{}:(OI)(CI)F\"", user_sid()),
-        "ZWORD_STATE_DIR".to_owned(),
+        "ZDA_STATE_DIR".to_owned(),
         format!("--trust-windows-sid {CAPABILITY}"),
-        format!("ZWORD_TRUST_WINDOWS_SIDS={CAPABILITY}"),
+        format!("ZDA_TRUST_WINDOWS_SIDS={CAPABILITY}"),
     ] {
         assert!(
             message.contains(&needle),
@@ -273,17 +274,17 @@ fn a_principal_a_token_could_hold_is_refused_until_the_operator_names_it() {
     assert!(!store.exists(), "a refused store was created");
 
     // Another SID, or a broad group, does not open it.
-    let other = root.strict(&store, &[("ZWORD_TRUST_WINDOWS_SIDS", ORPHAN)]);
+    let other = root.strict(&store, &[("ZDA_TRUST_WINDOWS_SIDS", ORPHAN)]);
     assert!(!other.status.success(), "{:?}", text(&other));
-    let broad = root.strict(&store, &[("ZWORD_TRUST_WINDOWS_SIDS", "S-1-1-0")]);
+    let broad = root.strict(&store, &[("ZDA_TRUST_WINDOWS_SIDS", "S-1-1-0")]);
     let (stdout, _) = text(&broad);
     assert!(!broad.status.success(), "{stdout}");
     assert!(stdout.contains("broad built-in group"), "{stdout}");
-    let junk = root.strict(&store, &[("ZWORD_TRUST_WINDOWS_SIDS", "off")]);
+    let junk = root.strict(&store, &[("ZDA_TRUST_WINDOWS_SIDS", "off")]);
     assert!(!junk.status.success(), "{:?}", text(&junk));
     assert!(!store.exists(), "a refused store was created");
 
-    let accepted = root.strict(&store, &[("ZWORD_TRUST_WINDOWS_SIDS", CAPABILITY)]);
+    let accepted = root.strict(&store, &[("ZDA_TRUST_WINDOWS_SIDS", CAPABILITY)]);
     let (stdout, stderr) = text(&accepted);
     assert!(accepted.status.success(), "{stdout}\n{stderr}");
     assert!(stderr.contains("operator override ON"), "{stderr}");
@@ -295,11 +296,11 @@ fn a_principal_a_token_could_hold_is_refused_until_the_operator_names_it() {
 fn setup_names_the_folder_and_the_commands_before_configuring_a_client() {
     let root = OwnerOnly::new("setup");
     let profile = root.profile("profile", CAPABILITY);
-    let store = profile.join("zword").join("store");
+    let store = profile.join("zda").join("store");
     let home = root.0.join("home");
     fs::create_dir_all(home.join(".cursor")).unwrap();
     let setup = |extra: &[&str]| {
-        Command::new(env!("CARGO_BIN_EXE_zword-mcp"))
+        Command::new(env!("CARGO_BIN_EXE_zda-mcp"))
             .arg("setup")
             .args(["--client", "cursor", "--store"])
             .arg(&store)
@@ -310,12 +311,12 @@ fn setup_names_the_folder_and_the_commands_before_configuring_a_client() {
             .args(extra)
             .env_remove("HOME")
             .env("USERPROFILE", &home)
-            .env("ZWORD_STATE_DIR", root.0.join("state"))
-            .env_remove("ZWORD_TRUST_WINDOWS_SIDS")
+            .env("ZDA_STATE_DIR", root.0.join("state"))
+            .env_remove("ZDA_TRUST_WINDOWS_SIDS")
             // Strict mode: the parent's entry is the reason to refuse.
-            .env("ZWORD_STRICT_PATH_TRUST", "1")
+            .env("ZDA_STRICT_PATH_TRUST", "1")
             .output()
-            .expect("running zword-mcp setup")
+            .expect("running zda-mcp setup")
     };
     let remove =
         format!("PurgeAccessRules([System.Security.Principal.SecurityIdentifier]'{CAPABILITY}')");
@@ -353,9 +354,9 @@ fn sddl(path: &Path) -> String {
             "-NoProfile",
             "-NonInteractive",
             "-Command",
-            "(Get-Acl -LiteralPath $env:ZWORD_TEST_FOLDER).Sddl",
+            "(Get-Acl -LiteralPath $env:ZDA_TEST_FOLDER).Sddl",
         ])
-        .env("ZWORD_TEST_FOLDER", path)
+        .env("ZDA_TEST_FOLDER", path)
         .env_remove("PSModulePath")
         .output()
         .expect("running powershell");
@@ -384,10 +385,10 @@ fn default_store_below_a_broadly_writable_parent_is_created_owner_only_and_used(
     // The work folder really inherits the grant (AU: Authenticated Users).
     assert!(sddl(&work).contains(";;;AU)"), "{}", sddl(&work));
 
-    let first = root.zword_in(&work, &[]);
+    let first = root.zda_in(&work, &[]);
     let (stdout, stderr) = text(&first);
     assert!(first.status.success(), "{stdout}\n{stderr}");
-    let store = work.join(".zword");
+    let store = work.join(".zda");
     assert!(fs::read_dir(&store).unwrap().next().is_some());
     // Owner-only, nothing inherited: a protected access list without the
     // group, although the parent hands the grant down.
@@ -412,7 +413,7 @@ fn default_store_below_a_broadly_writable_parent_is_created_owner_only_and_used(
         assert!(!stderr.contains(word), "{word} in {stderr}");
     }
     // The stored answer is read back by a later run.
-    let again = root.zword_in(&work, &[]);
+    let again = root.zda_in(&work, &[]);
     assert!(again.status.success(), "{:?}", text(&again));
     assert_eq!(again.stdout, first.stdout);
 
@@ -421,8 +422,8 @@ fn default_store_below_a_broadly_writable_parent_is_created_owner_only_and_used(
     let other = work.join("strict-store");
     let other_text = other.display().to_string();
     for refused in [
-        root.zword_in(&work, &["--strict-path-trust", "--store", &other_text]),
-        root.zword_in(&work, &["--store", &other_text, "--strict-path-trust"]),
+        root.zda_in(&work, &["--strict-path-trust", "--store", &other_text]),
+        root.zda_in(&work, &["--store", &other_text, "--strict-path-trust"]),
         root.strict(&other, &[]),
     ] {
         let (stdout, stderr) = text(&refused);
@@ -446,14 +447,14 @@ fn default_store_below_a_broadly_writable_parent_is_created_owner_only_and_used(
 fn a_store_folder_swapped_for_another_is_refused() {
     let root = OwnerOnly::new("swap");
     let (_, work) = root.stock_drive();
-    let first = root.zword_in(&work, &[]);
+    let first = root.zda_in(&work, &[]);
     assert!(first.status.success(), "{:?}", text(&first));
-    let store = work.join(".zword");
+    let store = work.join(".zda");
     let away = work.join("away");
     // Same path, another folder: even one that is private and the user's.
     fs::rename(&store, &away).unwrap();
     private_folder(&store);
-    let swapped = root.zword_in(&work, &[]);
+    let swapped = root.zda_in(&work, &[]);
     let (stdout, stderr) = text(&swapped);
     assert!(!swapped.status.success(), "{stdout}\n{stderr}");
     let reply: serde_json::Value = serde_json::from_str(stdout.trim()).expect("JSON reply");
@@ -466,10 +467,7 @@ fn a_store_folder_swapped_for_another_is_refused() {
         message.contains(&format!("\"{}\"", store.display())),
         "{message}"
     );
-    assert!(
-        message.contains("not the folder Zword recorded"),
-        "{message}"
-    );
+    assert!(message.contains("not the folder ZDA recorded"), "{message}");
     assert!(
         fs::read_dir(&store).unwrap().next().is_none(),
         "the swapped folder was written"
@@ -477,7 +475,7 @@ fn a_store_folder_swapped_for_another_is_refused() {
     // The recorded folder back under its name is used again.
     fs::remove_dir(&store).unwrap();
     fs::rename(&away, &store).unwrap();
-    let back = root.zword_in(&work, &[]);
+    let back = root.zda_in(&work, &[]);
     assert!(back.status.success(), "{:?}", text(&back));
     assert_eq!(back.stdout, first.stdout);
 }
@@ -487,11 +485,11 @@ fn a_store_whose_own_access_list_lets_another_account_write_is_refused() {
     let root = OwnerOnly::new("own-acl");
     let (_, work) = root.stock_drive();
     // Made the ordinary way, the folder inherits the group's modify
-    // rights; it already holds a file, so Zword cannot make it private.
+    // rights; it already holds a file, so ZDA cannot make it private.
     let store = work.join("shared-store");
     fs::create_dir(&store).unwrap();
     fs::write(store.join("planted"), b"not ours").unwrap();
-    let refused = root.zword(&store, &[]);
+    let refused = root.zda(&store, &[]);
     let (stdout, stderr) = text(&refused);
     assert!(!refused.status.success(), "{stdout}\n{stderr}");
     let reply: serde_json::Value = serde_json::from_str(stdout.trim()).expect("JSON reply");
@@ -512,11 +510,11 @@ fn a_store_whose_own_access_list_lets_another_account_write_is_refused() {
 fn setup_accepts_a_store_below_a_broadly_writable_parent_unless_strict() {
     let root = OwnerOnly::new("setup-default");
     let (drive, work) = root.stock_drive();
-    let store = work.join("zword-store");
+    let store = work.join("zda-store");
     let home = root.0.join("home");
     fs::create_dir_all(home.join(".cursor")).unwrap();
     let setup = |extra: &[&str]| {
-        Command::new(env!("CARGO_BIN_EXE_zword-mcp"))
+        Command::new(env!("CARGO_BIN_EXE_zda-mcp"))
             .arg("setup")
             .args(["--print", "--client", "cursor", "--store"])
             .arg(&store)
@@ -527,11 +525,11 @@ fn setup_accepts_a_store_below_a_broadly_writable_parent_unless_strict() {
             .args(extra)
             .env_remove("HOME")
             .env("USERPROFILE", &home)
-            .env("ZWORD_STATE_DIR", root.0.join("state"))
-            .env_remove("ZWORD_TRUST_WINDOWS_SIDS")
-            .env_remove("ZWORD_STRICT_PATH_TRUST")
+            .env("ZDA_STATE_DIR", root.0.join("state"))
+            .env_remove("ZDA_TRUST_WINDOWS_SIDS")
+            .env_remove("ZDA_STRICT_PATH_TRUST")
             .output()
-            .expect("running zword-mcp setup")
+            .expect("running zda-mcp setup")
     };
     let default = setup(&[]);
     let (stdout, stderr) = text(&default);
@@ -560,23 +558,23 @@ fn a_running_server_keeps_its_store_folder_and_the_folders_above_in_place() {
 
     let root = OwnerOnly::new("held");
     let (_, work) = root.stock_drive();
-    assert!(root.zword_in(&work, &[]).status.success());
-    let store = work.join(".zword");
+    assert!(root.zda_in(&work, &[]).status.success());
+    let store = work.join(".zda");
     let samples = root.0.join("samples");
     fs::create_dir(&samples).unwrap();
-    let mut server = Command::new(env!("CARGO_BIN_EXE_zword-mcp"))
+    let mut server = Command::new(env!("CARGO_BIN_EXE_zda-mcp"))
         .arg("--store")
         .arg(&store)
         .arg("--import-root")
         .arg(&samples)
-        .env("ZWORD_STATE_DIR", root.0.join("state"))
-        .env_remove("ZWORD_TRUST_WINDOWS_SIDS")
-        .env_remove("ZWORD_STRICT_PATH_TRUST")
+        .env("ZDA_STATE_DIR", root.0.join("state"))
+        .env_remove("ZDA_TRUST_WINDOWS_SIDS")
+        .env_remove("ZDA_STRICT_PATH_TRUST")
         .stdin(Stdio::piped())
         .stdout(Stdio::piped())
         .stderr(Stdio::null())
         .spawn()
-        .expect("starting zword-mcp");
+        .expect("starting zda-mcp");
     // The server answers once it has admitted its store.
     let request = serde_json::json!({
         "jsonrpc": "2.0",

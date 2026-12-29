@@ -1,3 +1,4 @@
+// Modified by APIzero for ZDA. See NOTICE.
 //! The worker side: read calls from stdin, run them through the server's
 //! own tool dispatch, write replies to stdout.
 //!
@@ -33,7 +34,7 @@ pub type Dispatch = Arc<dyn Fn(String, Option<Map<String, Value>>) -> Running + 
 
 /// Name of the containment test tool (debug builds with
 /// `--worker-test-hooks` only).
-pub const TEST_HOOK_TOOL: &str = "zword_worker_test_hook";
+pub const TEST_HOOK_TOOL: &str = "zda_worker_test_hook";
 
 /// Wait for the parent's start message. Called before the worker opens the
 /// store or reads anything else, so the parent has placed it under its

@@ -1,4 +1,5 @@
 // theme-lint: 0
+// Modified by APIzero for ZDA. See NOTICE.
 //! Background execution of MCP calls.
 //!
 //! The UI thread never calls the server. It sends requests through
@@ -426,7 +427,7 @@ impl Worker {
 
     pub fn discover_sessions(&self) {
         let failed = |w: &Worker, message| w.emit(Event::SessionList(Err(message)));
-        self.spawn("zword-gui-sessions", failed, |worker| {
+        self.spawn("zda-gui-sessions", failed, |worker| {
             worker.emit(Event::SessionList(
                 crate::mcp::session::discover_sessions().map_err(|error| error.to_string()),
             ));
@@ -450,7 +451,7 @@ impl Worker {
     pub fn attach(&self, session_id: String) -> u64 {
         let (generation, previous) = self.begin_open();
         let failed = move |w: &Worker, message| w.open_failed(generation, message);
-        self.spawn("zword-gui-attach", failed, move |worker| {
+        self.spawn("zda-gui-attach", failed, move |worker| {
             let started = Instant::now();
             worker.retire_server(previous);
             let result = worker.connect_session(&session_id, generation);
@@ -539,7 +540,7 @@ impl Worker {
                 message,
             })
         };
-        self.spawn("zword-gui-browse", failed, move |worker| {
+        self.spawn("zda-gui-browse", failed, move |worker| {
             worker.list_on_client(
                 &client,
                 BinaryRef::BinaryId(binary_id.clone()),
@@ -564,7 +565,7 @@ impl Worker {
         if let Some(client) = previous
             && let Err(error) = client.shutdown_in_background()
         {
-            self.emit(Event::Log(format!("could not stop zword-mcp ({error})")));
+            self.emit(Event::Log(format!("could not stop zda-mcp ({error})")));
         }
     }
 
@@ -580,7 +581,7 @@ impl Worker {
         if let Some(client) = previous
             && let Err(error) = client.shutdown()
         {
-            self.emit(Event::Log(format!("could not stop zword-mcp ({error})")));
+            self.emit(Event::Log(format!("could not stop zda-mcp ({error})")));
         }
     }
 
@@ -645,7 +646,7 @@ impl Worker {
             });
         }
         for line in client.stderr_tail(20) {
-            self.emit(Event::Log(format!("zword-mcp: {line}")));
+            self.emit(Event::Log(format!("zda-mcp: {line}")));
         }
         Ok(Some(client))
     }
@@ -673,7 +674,7 @@ impl Worker {
     ) -> u64 {
         let (generation, previous) = self.begin_open();
         let failed = move |w: &Worker, message| w.open_failed(generation, message);
-        self.spawn("zword-gui-open", failed, move |w| {
+        self.spawn("zda-gui-open", failed, move |w| {
             let started = Instant::now();
             w.retire_server(previous);
             let current = || w.open_is_current(generation);
@@ -823,12 +824,12 @@ impl Worker {
                 message,
             });
         };
-        self.spawn("zword-gui-native-pe", fail, move |worker| {
+        self.spawn("zda-gui-native-pe", fail, move |worker| {
             if !worker.open_is_current(generation) {
                 return;
             }
             let Some(client) = worker.client() else {
-                return fail(&worker, "zword-mcp is not running".into());
+                return fail(&worker, "zda-mcp is not running".into());
             };
             worker.list_on_client(
                 &client,
@@ -930,9 +931,9 @@ impl Worker {
             });
             w.emit(Event::DisassemblyFailed { selection, message });
         };
-        self.spawn("zword-gui-select", failed, move |w| {
+        self.spawn("zda-gui-select", failed, move |w| {
             let Some(client) = w.client() else {
-                return failed(&w, "zword-mcp is not running".into());
+                return failed(&w, "zda-mcp is not running".into());
             };
             let current = || w.selection_is_current(selection);
             let started = Instant::now();
@@ -1062,7 +1063,7 @@ impl Worker {
                 result: Err(message),
             })
         };
-        self.spawn("zword-gui-refresh", failed, move |w| {
+        self.spawn("zda-gui-refresh", failed, move |w| {
             let current = || w.selection_is_current(selection);
             let result = w.read_pseudocode_again(binary_id, address, &current);
             if current() {
@@ -1189,7 +1190,7 @@ impl Worker {
             request,
             reply: ExactInstructionReply::Failed(message),
         };
-        self.spawn_document("zword-gui-instruction", failed, move |worker| {
+        self.spawn_document("zda-gui-instruction", failed, move |worker| {
             let current = || {
                 worker.open_is_current(request.generation)
                     && worker.selection_is_current(request.selection)
@@ -1219,7 +1220,7 @@ impl Worker {
             selection,
             result: Err(message),
         };
-        self.spawn_document("zword-gui-graph", failed, move |worker| {
+        self.spawn_document("zda-gui-graph", failed, move |worker| {
             let current = || worker.selection_is_current(selection);
             let mut graph = GraphDocument::new(address);
             let mut offset = 0;
@@ -1264,7 +1265,7 @@ impl Worker {
             kind,
             result: Err(message),
         };
-        self.spawn_document("zword-gui-semantic", failed, move |worker| {
+        self.spawn_document("zda-gui-semantic", failed, move |worker| {
             let current = || worker.selection_is_current(selection);
             let mut reader = SemanticReader::new(kind, binary_id, address, artifact_id);
             let result = loop {
@@ -1304,7 +1305,7 @@ impl Worker {
                 result: Err(message),
             })
         };
-        self.spawn("zword-gui-references", failed, move |w| {
+        self.spawn("zda-gui-references", failed, move |w| {
             let current = || w.selection_is_current(selection);
             let result = w
                 .query_panel(
@@ -1345,7 +1346,7 @@ impl Worker {
                 result: Err(message),
             })
         };
-        self.spawn("zword-gui-strings", failed, move |w| {
+        self.spawn("zda-gui-strings", failed, move |w| {
             let current = || {
                 w.open_is_current(generation) && w.string_request.load(Ordering::SeqCst) == request
             };
@@ -1388,7 +1389,7 @@ impl Worker {
                 result: Err(message),
             })
         };
-        self.spawn("zword-gui-hex", failed, move |w| {
+        self.spawn("zda-gui-hex", failed, move |w| {
             let current = || {
                 w.open_is_current(generation)
                     && (selection == 0 || w.selection_is_current(selection))
@@ -1419,7 +1420,7 @@ impl Worker {
                 result: Err(message),
             })
         };
-        self.spawn("zword-gui-annotations", failed, move |w| {
+        self.spawn("zda-gui-annotations", failed, move |w| {
             let current = || w.selection_is_current(selection);
             let load = |kind| {
                 w.query_panel(
@@ -1457,7 +1458,7 @@ impl Worker {
                 result: Err(message),
             })
         };
-        self.spawn("zword-gui-annotate", failed, move |w| {
+        self.spawn("zda-gui-annotate", failed, move |w| {
             let args = tools::annotation_edits(
                 &binary_id,
                 address,
@@ -1469,7 +1470,7 @@ impl Worker {
                 (Some(args), Some(client)) => w
                     .call_with_retry(&client, "annotate", args, None, || true)
                     .and_then(|reply| tools::annotation_saved(&reply)),
-                (Some(_), None) => Err("zword-mcp is not running".into()),
+                (Some(_), None) => Err("zda-mcp is not running".into()),
                 (None, _) => Ok(()),
             };
             // This is a submitted write. Even after navigation the tab
@@ -1495,7 +1496,7 @@ impl Worker {
         arguments: Value,
         current: impl Fn() -> bool,
     ) -> Result<Value, String> {
-        let client = self.client().ok_or("zword-mcp is not running")?;
+        let client = self.client().ok_or("zda-mcp is not running")?;
         self.call_with_retry(&client, tool, arguments, None, current)
     }
 

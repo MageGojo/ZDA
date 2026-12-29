@@ -1,3 +1,4 @@
+// Modified by APIzero for ZDA. See NOTICE.
 //! Calls of functions that return nothing. What the register of a result holds
 //! behind such a call is no value: not of the callee, not of a caller that
 //! returns it, and no argument of the next call.
@@ -21,7 +22,7 @@ struct Answer {
     reasons: Vec<String>,
 }
 
-/// What Zword answers for functions of a file, asked alone and in a sweep.
+/// What ZDA answers for functions of a file, asked alone and in a sweep.
 fn answers<const N: usize>(file: &str, names: [&str; N]) -> [Answer; N] {
     let kind = if file == "mips" { "elf" } else { "so" };
     let found = both_answers::answers(&format!("void_callees/{file}.{kind}"), &names);

@@ -1,3 +1,4 @@
+// Modified by APIzero for ZDA. See NOTICE.
 //! Structures recovered from use (semantic profiles with
 //! `PassSet::STRUCT_TYPES`, the twin at id offset 0x40000000 applied last;
 //! docs/pseudocode-semantics.md "Struct types").
@@ -212,9 +213,9 @@ impl Evidence {
 }
 
 /// Why a group is no structure pointer, on standard error when
-/// `ZWORD_STRUCT_DEBUG` is set (a development aid; the text is unchanged).
+/// `ZDA_STRUCT_DEBUG` is set (a development aid; the text is unchanged).
 fn debug(entry: u64, names: &[String], reason: &str) {
-    if std::env::var_os("ZWORD_STRUCT_DEBUG").is_some() {
+    if std::env::var_os("ZDA_STRUCT_DEBUG").is_some() {
         eprintln!("struct-types {entry:#x} [{}]: {reason}", names.join(", "));
     }
 }

@@ -1,3 +1,4 @@
+// Modified by APIzero for ZDA. See NOTICE.
 //! Objective-C runtime metadata on synthetic Mach-O images laid out by hand
 //! from objc4's `objc-runtime-new.h` (class_t, class_ro_t, method_list_t
 //! with absolute and relative entries, ivar_list_t, property_list_t,
@@ -9,11 +10,11 @@ mod common;
 mod objc_builder;
 
 use objc_builder::*;
-use zword::discovery::{self, CandidateConfidence, CandidateEvidence, DiscoveryLimits};
-use zword::image::Image;
-use zword::macho_meta::{MachoMeta, MetaStatus, PlainPointers, pointer_source};
-use zword::objc::{self, ClassTarget};
-use zword::{store, sweep};
+use zda::discovery::{self, CandidateConfidence, CandidateEvidence, DiscoveryLimits};
+use zda::image::Image;
+use zda::macho_meta::{MachoMeta, MetaStatus, PlainPointers, pointer_source};
+use zda::objc::{self, ClassTarget};
+use zda::{store, sweep};
 
 const CODE: u32 = S_ATTR_PURE_INSTRUCTIONS | S_ATTR_SOME_INSTRUCTIONS;
 
@@ -508,7 +509,7 @@ fn universal_x64_sweep_keeps_the_runtime_method_starts() {
     let root = scratch.path().join("store");
     let parent = store::snapshot_input(&source, &root, 1 << 20).unwrap();
     let (view, _) =
-        zword::macho_slice_view::select(&root, &parent.path, &parent.binary_id, 0).unwrap();
+        zda::macho_slice_view::select(&root, &parent.path, &parent.binary_id, 0).unwrap();
     let limits = DiscoveryLimits {
         max_scan_bytes: 0,
         ..Default::default()
@@ -637,7 +638,7 @@ fn undecodable_loader_fixups_make_pointer_metadata_unsupported() {
     let meta = MachoMeta::from_file_bytes(&file).unwrap();
     assert!(meta.chained_fixups.is_some());
     // Without a decoded table, and with a table that failed to decode.
-    let failed = zword::macho_fixups::decode_bytes(&file);
+    let failed = zda::macho_fixups::decode_bytes(&file);
     assert!(!failed.is_exhaustive());
     for table in [None, Some(&failed)] {
         let pointers = pointer_source(&meta, table);
@@ -646,7 +647,7 @@ fn undecodable_loader_fixups_make_pointer_metadata_unsupported() {
         assert_eq!(objc.declared["__objc_classlist"], 4);
         assert_eq!(objc.stubs.len(), 1);
         let decoded_partly =
-            table.is_some_and(|table| table.status == zword::macho_fixups::FixupStatus::Partial);
+            table.is_some_and(|table| table.status == zda::macho_fixups::FixupStatus::Partial);
         if decoded_partly {
             // A partial table lists no slot here: every stored pointer is
             // unreadable, and nothing is reported as complete.
@@ -660,7 +661,7 @@ fn undecodable_loader_fixups_make_pointer_metadata_unsupported() {
 
 #[test]
 fn type_encodings_decode_only_when_unambiguous() {
-    use zword::objc_types::{decode, method_signature, selector_arguments};
+    use zda::objc_types::{decode, method_signature, selector_arguments};
     assert_eq!(decode("@\"NSString\"").as_deref(), Some("NSString *"));
     assert_eq!(decode("@\"<NSCopying>\"").as_deref(), Some("id<NSCopying>"));
     assert_eq!(decode("^{CGPoint=dd}").as_deref(), Some("struct CGPoint *"));
@@ -724,11 +725,11 @@ fn query(
     kind: &str,
     name: Option<&str>,
 ) -> serde_json::Value {
-    use zword::macho_meta_query::{ImageMetadata, Request, answer};
+    use zda::macho_meta_query::{ImageMetadata, Request, answer};
     let md = ImageMetadata {
         meta,
         objc,
-        swift: zword::swift::SwiftMetadata::default(),
+        swift: zda::swift::SwiftMetadata::default(),
     };
     answer(
         "id",
@@ -747,7 +748,7 @@ fn query(
 
 #[test]
 fn distinct_objc_descriptors_do_not_collapse_to_the_first_name_match() {
-    use zword::macho_meta_query::{ImageMetadata, Request, answer};
+    use zda::macho_meta_query::{ImageMetadata, Request, answer};
 
     let mut input = fixture(CPU_TYPE_ARM64);
     // Two independent class_ro_t pairs now refer to the same string.
@@ -816,7 +817,7 @@ fn distinct_objc_descriptors_do_not_collapse_to_the_first_name_match() {
 #[test]
 fn class_method_samples_continue_into_category_methods() {
     use serde_json::json;
-    use zword::macho_meta_query::{ImageMetadata, Request, answer};
+    use zda::macho_meta_query::{ImageMetadata, Request, answer};
 
     let (meta, objc) = parsed(&fixture(CPU_TYPE_ARM64));
     let md = ImageMetadata {
@@ -871,7 +872,7 @@ fn class_method_samples_continue_into_category_methods() {
 
 #[test]
 fn large_class_method_sample_has_bounded_pages_and_utf8_selectors() {
-    use zword::macho_meta_query::{ImageMetadata, Request, answer};
+    use zda::macho_meta_query::{ImageMetadata, Request, answer};
 
     let (meta, mut objc) = parsed(&fixture(CPU_TYPE_ARM64));
     let mut class = objc
@@ -964,10 +965,10 @@ fn senders_list_category_implementations() {
 /// function names, in code sections only, after Objective-C names.
 #[test]
 fn swift_metadata_names_accessors_and_the_entry_point() {
-    use zword::macho_meta_query::{ImageMetadata, NamedBy};
+    use zda::macho_meta_query::{ImageMetadata, NamedBy};
     let (meta, objc) = parsed(&fixture(CPU_TYPE_ARM64));
-    let mut swift = zword::swift::SwiftMetadata::default();
-    let ty = |address: u64, access: u64, name: &str| zword::swift::SwiftType {
+    let mut swift = zda::swift::SwiftMetadata::default();
+    let ty = |address: u64, access: u64, name: &str| zda::swift::SwiftType {
         address,
         kind: "struct",
         name: Some(name.into()),
@@ -1016,9 +1017,7 @@ fn protected_objc_slots_are_not_used_as_class_evidence() {
     let source = scratch.file("objc.macho", &m.finish());
     let image = Image::open(&source).unwrap();
     assert!(image.is_encrypted_address(a(0x4001)));
-    let md = zword::macho_meta_query::read_image(&image)
-        .unwrap()
-        .unwrap();
+    let md = zda::macho_meta_query::read_image(&image).unwrap().unwrap();
     assert!(md.meta.section("__objc_classlist").unwrap().data.is_none());
     assert_eq!(md.objc.status, Some(MetaStatus::Partial));
     assert!(md.objc.classes.is_empty());
@@ -1055,7 +1054,7 @@ fn malformed_objc_image_info_is_not_an_absent_runtime() {
 
 #[test]
 fn metadata_absence_and_unsupported_status_are_scoped_to_the_requested_runtime() {
-    use zword::macho_meta_query::{ImageMetadata, Request, answer};
+    use zda::macho_meta_query::{ImageMetadata, Request, answer};
     let (meta, mut objc) = parsed(&fixture(CPU_TYPE_ARM64));
     objc.status = Some(MetaStatus::Partial);
     let mut md = ImageMetadata {
@@ -1104,7 +1103,7 @@ fn metadata_absence_and_unsupported_status_are_scoped_to_the_requested_runtime()
 
 #[test]
 fn metadata_method_matches_and_sender_sources_are_pageable() {
-    use zword::macho_meta_query::{ImageMetadata, Request, answer};
+    use zda::macho_meta_query::{ImageMetadata, Request, answer};
     let (meta, mut objc) = parsed(&fixture(CPU_TYPE_ARM64));
     let foo = objc
         .classes
@@ -1172,8 +1171,8 @@ fn metadata_method_matches_and_sender_sources_are_pageable() {
 
 #[test]
 fn a_short_swift_name_is_not_a_unique_descriptor_or_a_missing_conformance_key() {
-    use zword::macho_meta_query::{ImageMetadata, Request, answer};
-    use zword::swift::{SwiftConformance, SwiftType};
+    use zda::macho_meta_query::{ImageMetadata, Request, answer};
+    use zda::swift::{SwiftConformance, SwiftType};
     let (meta, objc) = parsed(&fixture(CPU_TYPE_ARM64));
     let mut md = ImageMetadata {
         meta,
@@ -1277,7 +1276,7 @@ fn class_reference_limits_name_the_omitted_lists() {
 
 #[test]
 fn repeated_selector_targets_cannot_expand_a_small_section_without_limit() {
-    use zword::macho_meta::MetaSection;
+    use zda::macho_meta::MetaSection;
     let sections = [
         (
             "__objc_methname",
@@ -1319,7 +1318,7 @@ fn repeated_selector_targets_cannot_expand_a_small_section_without_limit() {
 
 #[test]
 fn protected_metadata_has_fresh_graph_pins_and_keeps_historical_reads() -> anyhow::Result<()> {
-    use zword::analysis::{Limits, analyze_function};
+    use zda::analysis::{Limits, analyze_function};
     let scratch = common::Scratch::new("objc-store-profile");
     let root = scratch.path().join("store");
     let mut m = fixture(CPU_TYPE_ARM64);
@@ -1355,8 +1354,8 @@ fn protected_metadata_has_fresh_graph_pins_and_keeps_historical_reads() -> anyho
 
 #[test]
 fn sender_targets_page_their_references_independently() -> anyhow::Result<()> {
-    use zword::macho_meta_query::Request;
-    use zword::onecall::{self, Session, Subject};
+    use zda::macho_meta_query::Request;
+    use zda::onecall::{self, Session, Subject};
     let mut m = MachO::new(CPU_TYPE_X86_64);
     const SLOTS: usize = 20;
     const LOADS: usize = 22;
@@ -1391,7 +1390,7 @@ fn sender_targets_page_their_references_independently() -> anyhow::Result<()> {
     let open = || {
         Ok((
             input.path.clone(),
-            zword::lookup::OpenedImage::Image(Box::new(Image::open(&input.path)?)),
+            zda::lookup::OpenedImage::Image(Box::new(Image::open(&input.path)?)),
         ))
     };
     let session = Session::new(&root, &input.binary_id, &open);

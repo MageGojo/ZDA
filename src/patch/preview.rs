@@ -1,3 +1,4 @@
+// Modified by APIzero for ZDA. See NOTICE.
 //! Preview a patch set: the disassembly and pseudocode of every function it
 //! touches, before and after, as line diffs.
 //!
@@ -530,7 +531,7 @@ fn preview_worker_memory_limit() -> Result<Option<u64>> {
     preview_worker_memory_limit_from_args(&args)
 }
 
-#[cfg(any(zword_linux, zword_android))]
+#[cfg(any(zda_linux, zda_android))]
 fn preview_cgroup_v1_memory_path(own: &str) -> Option<&str> {
     own.lines().find_map(|line| {
         let (_, rest) = line.split_once(':')?;
@@ -542,7 +543,7 @@ fn preview_cgroup_v1_memory_path(own: &str) -> Option<&str> {
     })
 }
 
-#[cfg(any(zword_linux, zword_android))]
+#[cfg(any(zda_linux, zda_android))]
 fn preview_cgroup_limit_in(
     root: &Path,
     relative: &str,
@@ -559,7 +560,7 @@ fn preview_cgroup_limit_in(
             && skip_worker_leaf
             && directory
                 .file_name()
-                .is_some_and(|name| name.to_string_lossy().starts_with("zword-worker-"));
+                .is_some_and(|name| name.to_string_lossy().starts_with("zda-worker-"));
         if !delegated_worker_leaf {
             match fs::read_to_string(directory.join(file_name)) {
                 Ok(raw) if raw.trim() == "max" => {
@@ -598,7 +599,7 @@ fn preview_cgroup_limit_in(
     Ok(limit)
 }
 
-#[cfg(any(zword_linux, zword_android))]
+#[cfg(any(zda_linux, zda_android))]
 fn preview_cgroup_memory_limit(worker: bool) -> Result<Option<u64>> {
     let own = fs::read_to_string("/proc/self/cgroup")?;
     if let Some(relative) = own.lines().find_map(|line| line.strip_prefix("0::")) {
@@ -622,7 +623,7 @@ fn preview_cgroup_memory_limit(worker: bool) -> Result<Option<u64>> {
     Ok(None)
 }
 
-#[cfg(not(any(zword_linux, zword_android)))]
+#[cfg(not(any(zda_linux, zda_android)))]
 fn preview_cgroup_memory_limit(_: bool) -> Result<Option<u64>> {
     Ok(None)
 }
@@ -882,7 +883,7 @@ pub fn preview(session: &Session<'_>, name: &str, options: &PreviewOptions) -> R
             "groups": [],
             "offset": options.offset,
             "next_offset": null,
-            "observed_vs_inferred": "original and patched bytes are exact; the instruction listings are decoded from them; control flow, function extents and pseudocode of both sides are inferred by zword's analysis, freshly and without saving",
+            "observed_vs_inferred": "original and patched bytes are exact; the instruction listings are decoded from them; control flow, function extents and pseudocode of both sides are inferred by zda's analysis, freshly and without saving",
         }));
     }
     write_temporary(&mut temporary, &input.bytes, &changes)?;
@@ -952,7 +953,7 @@ pub fn preview(session: &Session<'_>, name: &str, options: &PreviewOptions) -> R
         "groups": rows,
         "offset": options.offset,
         "next_offset": (next < total).then_some(next),
-        "observed_vs_inferred": "original and patched bytes are exact; the instruction listings are decoded from them; control flow, function extents and pseudocode of both sides are inferred by zword's analysis, freshly and without saving",
+        "observed_vs_inferred": "original and patched bytes are exact; the instruction listings are decoded from them; control flow, function extents and pseudocode of both sides are inferred by zda's analysis, freshly and without saving",
     }))
 }
 
@@ -969,7 +970,7 @@ mod tests {
     impl Scratch {
         fn new() -> Self {
             let path = std::env::temp_dir().join(format!(
-                "zword-patch-preview-{}-{}",
+                "zda-patch-preview-{}-{}",
                 std::process::id(),
                 NEXT.fetch_add(1, Ordering::Relaxed)
             ));
@@ -1101,7 +1102,7 @@ mod tests {
             preview_memory_budget_from_limits(Some(16 * GIB), Some(8 * GIB), Some(4 * GIB));
         assert!(resource_charge(GIB)?.0 <= capable);
         assert!(resource_charge(GIB)?.1 <= MAX_ACTIVE_TEMP_BYTES);
-        #[cfg(any(zword_linux, zword_android))]
+        #[cfg(any(zda_linux, zda_android))]
         {
             assert_eq!(
                 preview_cgroup_v1_memory_path("11:cpu:/a\n10:memory,cpuacct:/research\n"),
@@ -1141,14 +1142,13 @@ mod tests {
                 .map(std::ffi::OsString::from)
                 .collect::<Vec<_>>()
         };
-        assert!(preview_worker_memory_limit_from_args(&args(&["zword-mcp"]))?.is_none());
+        assert!(preview_worker_memory_limit_from_args(&args(&["zda-mcp"]))?.is_none());
         assert!(
-            preview_worker_memory_limit_from_args(&args(&["zword-mcp", "--worker-process"]))
-                .is_err()
+            preview_worker_memory_limit_from_args(&args(&["zda-mcp", "--worker-process"])).is_err()
         );
         assert!(
             preview_worker_memory_limit_from_args(&args(&[
-                "zword-mcp",
+                "zda-mcp",
                 "--worker-process",
                 "--worker-memory-mb",
                 "invalid",
@@ -1157,7 +1157,7 @@ mod tests {
         );
         assert_eq!(
             preview_worker_memory_limit_from_args(&args(&[
-                "zword-mcp",
+                "zda-mcp",
                 "--worker-process",
                 "--worker-memory-mb",
                 "1024",
@@ -1169,10 +1169,10 @@ mod tests {
 
     #[test]
     fn preview_lease_holder() -> Result<()> {
-        let Ok(root) = std::env::var("ZWORD_TEST_PREVIEW_LEASE_ROOT") else {
+        let Ok(root) = std::env::var("ZDA_TEST_PREVIEW_LEASE_ROOT") else {
             return Ok(());
         };
-        let ready = std::env::var("ZWORD_TEST_PREVIEW_LEASE_READY")?;
+        let ready = std::env::var("ZDA_TEST_PREVIEW_LEASE_READY")?;
         let preview = reserve_temporary_with_limits(Path::new(&root), 64, 64 * GIB, 64 * GIB)?
             .expect("child preview reservation");
         fs::write(ready, preview.0.as_os_str().as_encoded_bytes())?;
@@ -1191,8 +1191,8 @@ mod tests {
             .arg("--exact")
             .arg("patch::preview::tests::preview_lease_holder")
             .arg("--nocapture")
-            .env("ZWORD_TEST_PREVIEW_LEASE_ROOT", &root)
-            .env("ZWORD_TEST_PREVIEW_LEASE_READY", &ready)
+            .env("ZDA_TEST_PREVIEW_LEASE_ROOT", &root)
+            .env("ZDA_TEST_PREVIEW_LEASE_READY", &ready)
             .stdout(std::process::Stdio::null())
             .stderr(std::process::Stdio::null())
             .spawn()?;

@@ -1,3 +1,4 @@
+// Modified by APIzero for ZDA. See NOTICE.
 //! What the pseudocode shows of the results of twenty small functions on every
 //! CPU (`tests/fixtures/result_table`), as one letter per function and file:
 //!
@@ -232,7 +233,7 @@ fn rows(file: &str) -> BTreeMap<String, Row> {
     let input = Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures/result_table");
     let scratch = fixtures::Scratch::new(&format!("result-table-{file}"));
     let export = scratch.0.join("sweep.tsv");
-    let output = Command::new(env!("CARGO_BIN_EXE_zword"))
+    let output = Command::new(env!("CARGO_BIN_EXE_zda"))
         .arg("sweep-export")
         .arg(input.join(file))
         .arg("--output")
@@ -241,7 +242,7 @@ fn rows(file: &str) -> BTreeMap<String, Row> {
         .arg(scratch.0.join("store"))
         .args(["--workers", "2"])
         .output()
-        .expect("running zword sweep-export");
+        .expect("running zda sweep-export");
     let errors = String::from_utf8_lossy(&output.stderr);
     assert!(output.status.success(), "{file}: {errors}");
     let mut rows = BTreeMap::new();

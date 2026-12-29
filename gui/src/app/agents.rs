@@ -1,4 +1,5 @@
 // theme-lint: 0
+// Modified by APIzero for ZDA. See NOTICE.
 //! Agent sessions: discovery, the Agents sidebar, per-tab agent counts,
 //! and agent navigation to files that open in tabs following a session.
 
@@ -17,7 +18,7 @@ struct AgentList {
     sessions: Arc<Vec<AgentSession>>,
     /// When it was built: ages in it are as of then.
     built_at: Option<Instant>,
-    /// [`ZwordApp::tabs_key`] when it was built.
+    /// [`ZdaApp::tabs_key`] when it was built.
     tabs_key: u64,
     /// Set where the agent counts go stale (sessions or a tab's binary
     /// IDs changed).
@@ -27,10 +28,10 @@ struct AgentList {
 }
 
 fn agent_list_id() -> egui::Id {
-    egui::Id::unique("zword.agents_sidebar.list")
+    egui::Id::unique("zda.agents_sidebar.list")
 }
 
-impl ZwordApp {
+impl ZdaApp {
     /// Sessions with at least one agent that have `binary` open.
     pub(super) fn agents_on(&self, tab: &Tab) -> usize {
         self.sessions
@@ -504,7 +505,7 @@ pub(crate) fn session_label(entry: &SessionEntry) -> String {
         .iter()
         .find(|client| !client.name.is_empty())
         .map(|client| client.name.as_str())
-        .unwrap_or("Zword");
+        .unwrap_or("ZDA");
     format!("{} · {}", name, &entry.session_id[..8])
 }
 
@@ -513,22 +514,22 @@ mod tests {
     use super::*;
     use crate::mcp::session::SessionClient;
 
-    fn app() -> ZwordApp {
+    fn app() -> ZdaApp {
         let ctx = egui::Context::default();
         crate::theme::install(&ctx);
-        ZwordApp::with_context(
+        ZdaApp::with_context(
             &ctx,
             Settings::default(),
             LaunchOptions {
                 // No server: opening a file fails before anything starts.
-                server: Some(PathBuf::from("/nonexistent/zword-mcp")),
+                server: Some(PathBuf::from("/nonexistent/zda-mcp")),
                 ..Default::default()
             },
         )
     }
 
     /// A tab that looks loaded, without a server.
-    fn loaded(app: &ZwordApp, path: &str, id: char) -> Tab {
+    fn loaded(app: &ZdaApp, path: &str, id: char) -> Tab {
         let mut tab = Tab::new(&app.ctx, LaunchOptions::default());
         tab.state.begin_open(PathBuf::from(path), 1);
         let binary = tab.state.binary.as_mut().unwrap();
@@ -548,7 +549,7 @@ mod tests {
 
     /// Three file tabs, each with its own idle engine, and one agent
     /// session with two connections from the same agent.
-    fn busy_window() -> (ZwordApp, Vec<SessionEntry>) {
+    fn busy_window() -> (ZdaApp, Vec<SessionEntry>) {
         let mut app = app();
         app.layout.agents = true;
         let mut entries = Vec::new();
@@ -562,7 +563,7 @@ mod tests {
             app.tabs.push(tab);
             entries.push(SessionEntry::for_test(
                 &session,
-                vec![client("zword-gui", 9, SessionRole::Gui)],
+                vec![client("zda-gui", 9, SessionRole::Gui)],
                 vec![id.to_string().repeat(64)],
             ));
         }
@@ -571,7 +572,7 @@ mod tests {
             vec![
                 client("alpine-edit", 1, SessionRole::Agent),
                 client("alpine-edit", 2, SessionRole::Agent),
-                client("zword-gui", 3, SessionRole::Gui),
+                client("zda-gui", 3, SessionRole::Gui),
             ],
             vec!["b".repeat(64)],
         ));
@@ -579,7 +580,7 @@ mod tests {
         (app, entries)
     }
 
-    fn frames(app: &mut ZwordApp, count: usize) {
+    fn frames(app: &mut ZdaApp, count: usize) {
         let ctx = app.ctx.clone();
         for _ in 0..count {
             let mut out = ctx.run_ui(Default::default(), |ui| {

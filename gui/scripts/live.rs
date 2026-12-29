@@ -1,9 +1,10 @@
+// Modified by APIzero for ZDA. See NOTICE.
 //! Run the ignored desktop integrations on two source builds of both
 //! PE and ELF. Only the test binaries and MCP run. Fixtures are data.
 //!
 //! From gui/ with the active Rust toolchain and llvm-tools-preview:
 //!   rustc --edition=2024 scripts/live.rs -o target/live
-//!   target/live /absolute/path/to/zword-mcp [--release] [--features qa]
+//!   target/live /absolute/path/to/zda-mcp [--release] [--features qa]
 
 use std::fs;
 use std::path::{Path, PathBuf};
@@ -99,7 +100,7 @@ fn build(root: &Path, tools: &Path, pe: bool, revised: bool) -> PathBuf {
 fn main() {
     let mut args = std::env::args_os().skip(1);
     let engine =
-        std::path::absolute(args.next().expect("supply the zword-mcp executable")).unwrap();
+        std::path::absolute(args.next().expect("supply the zda-mcp executable")).unwrap();
     assert!(
         engine.is_file(),
         "no MCP executable at {}",
@@ -112,7 +113,7 @@ fn main() {
         } else if option == "--features" && args.next().as_deref() == Some("qa".as_ref()) {
             options.extend(["--features", "qa"]);
         } else {
-            panic!("usage: live <zword-mcp> [--release] [--features qa]");
+            panic!("usage: live <zda-mcp> [--release] [--features qa]");
         }
     }
     let tools = tools();
@@ -155,20 +156,20 @@ fn main() {
         test.args(["test", "-j", "4", "--locked", "--tests", "--no-fail-fast"])
             .args(&options)
             .args(["--", "--ignored", "--nocapture", "--test-threads=1"])
-            .env("ZWORD_GUI_FIXTURE", format)
-            .env("ZWORD_GUI_MCP", &engine)
-            .env("ZWORD_GUI_STORE", store)
-            .env("ZWORD_GUI_SAMPLE", &sample)
-            .env("ZWORD_GUI_CLASS_SAMPLE", classes)
-            .env("ZWORD_GUI_SELECT", "0x100001000")
-            .env("ZWORD_GUI_TEST_ANNOTATION_WRITES", "1")
-            .env("ZWORD_GUI_DIFF_OLD", &sample)
-            .env("ZWORD_GUI_DIFF_NEW", new)
-            .env("ZWORD_STATE_DIR", state)
-            .env("ZWORD_GUI_TEST_SESSION_MCP", &engine)
-            .env("ZWORD_GUI_TEST_SESSION_STORE", session)
-            .env("ZWORD_GUI_TEST_SESSION_ROOT", samples)
-            .env("ZWORD_GUI_TEST_SESSION_SAMPLE", filename);
+            .env("ZDA_GUI_FIXTURE", format)
+            .env("ZDA_GUI_MCP", &engine)
+            .env("ZDA_GUI_STORE", store)
+            .env("ZDA_GUI_SAMPLE", &sample)
+            .env("ZDA_GUI_CLASS_SAMPLE", classes)
+            .env("ZDA_GUI_SELECT", "0x100001000")
+            .env("ZDA_GUI_TEST_ANNOTATION_WRITES", "1")
+            .env("ZDA_GUI_DIFF_OLD", &sample)
+            .env("ZDA_GUI_DIFF_NEW", new)
+            .env("ZDA_STATE_DIR", state)
+            .env("ZDA_GUI_TEST_SESSION_MCP", &engine)
+            .env("ZDA_GUI_TEST_SESSION_STORE", session)
+            .env("ZDA_GUI_TEST_SESSION_ROOT", samples)
+            .env("ZDA_GUI_TEST_SESSION_SAMPLE", filename);
         let result = test.status();
         assert_eq!(root.canonicalize().unwrap(), root);
         fs::remove_dir_all(&root).unwrap();

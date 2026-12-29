@@ -1,3 +1,4 @@
+// Modified by APIzero for ZDA. See NOTICE.
 //! Position-independent features of every indexed function of one binary.
 //!
 //! One linear decode of each function's extent gives two 32-bit tokens per
@@ -1571,7 +1572,7 @@ mod tests {
         assert_eq!(decoded.instructions.len(), 2);
     }
 
-    /// A unique scratch root `%TEMP%/zword-test-<name>-<pid>-<n>` made with
+    /// A unique scratch root `%TEMP%/zda-test-<name>-<pid>-<n>` made with
     /// `create_dir` (never an existing directory), the work under
     /// `<root>/work`; dropping it removes that root alone.
     struct Scratch {
@@ -1587,7 +1588,7 @@ mod tests {
             #[cfg(not(windows))]
             let base = std::env::temp_dir();
             let root = base.join(format!(
-                "zword-test-{name}-{}-{}",
+                "zda-test-{name}-{}-{}",
                 std::process::id(),
                 NEXT.fetch_add(1, std::sync::atomic::Ordering::Relaxed)
             ));

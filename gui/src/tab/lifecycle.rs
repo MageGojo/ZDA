@@ -1,4 +1,5 @@
 // theme-lint: 0
+// Modified by APIzero for ZDA. See NOTICE.
 //! Opening, attaching, restoring and releasing a tab's documents, the
 //! analysis job, the changed-file prompt and the scripted `--screenshot` run.
 
@@ -124,7 +125,7 @@ fn hash_later(ctx: &egui::Context, path: PathBuf, slot: Arc<OnceLock<[u8; 32]>>)
     let queue = QUEUE.get_or_init(|| {
         let (send, receive) = std::sync::mpsc::channel::<Job>();
         std::thread::Builder::new()
-            .name("zword-gui-hash".into())
+            .name("zda-gui-hash".into())
             .spawn(move || {
                 for (path, slot, ctx) in receive {
                     if let Some(digest) = file_digest(&path) {
@@ -250,7 +251,7 @@ impl Tab {
 
     pub fn attach_session(&mut self, id: String) {
         if !valid_session_id(&id) {
-            self.state.activity.error("Invalid Zword session ID.");
+            self.state.activity.error("Invalid ZDA session ID.");
             return;
         }
         self.dormant = None;

@@ -1,3 +1,4 @@
+// Modified by APIzero for ZDA. See NOTICE.
 //! Reference evaluator against results worked out by hand from the IR's
 //! documented semantics and the instruction-set manuals.
 

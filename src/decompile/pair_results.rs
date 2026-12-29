@@ -1,3 +1,4 @@
+// Modified by APIzero for ZDA. See NOTICE.
 //! The second integer return register (the pair-results layer,
 //! `PassSet::PAIR_RESULTS`, docs/pseudocode-semantics.md "Pair results").
 //!

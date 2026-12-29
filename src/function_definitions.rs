@@ -1,8 +1,9 @@
-//! Function starts a user defined for one binary: `zword define-function`
+// Modified by APIzero for ZDA. See NOTICE.
+//! Function starts a user defined for one binary: `zda define-function`
 //! and the MCP `define_function` tool (issue #22).
 //!
 //! A definition says "a function starts at this address". It is neither
-//! observed in the image nor inferred by zword: it is the user's statement,
+//! observed in the image nor inferred by zda: it is the user's statement,
 //! and every answer labels it so (confidence `user`, evidence
 //! `user_definition`). Definitions are saved with the binary's annotations
 //! (kind [`FUNCTION_DEFINITION`], key the address), so they are durable,
@@ -512,7 +513,7 @@ pub fn define(
             "status": "unsupported",
             "binary_id": session.binary_id,
             "message": format!(
-                "zword decodes no {} {} code, so it cannot traverse a function defined in it",
+                "zda decodes no {} {} code, so it cannot traverse a function defined in it",
                 image.info.architecture, image.info.format
             ),
         }));
@@ -629,7 +630,7 @@ pub fn define(
         "refused_count": refused.len(),
         "functions": rows,
         "refused": refused.iter().take(MAX_LISTED_ROWS).collect::<Vec<_>>(),
-        "provenance": "user: each start is your statement, neither observed in the image nor inferred by zword",
+        "provenance": "user: each start is your statement, neither observed in the image nor inferred by zda",
         "next": "The function index is rebuilt with these starts on its next use, so functions, function_at, find_function, decompile and list_functions report them with confidence user. Run sweep-prepare (start_sweep) to plan a sweep that includes them. List them with annotations --kind function_definition; remove one with remove-function-definition.",
     }))
 }

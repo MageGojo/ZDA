@@ -1,8 +1,8 @@
 {
   "mcpServers": {
-    "zword": {
-      "command": "/abs/path/to/zword-mcp",
-      "args": ["--store", "/abs/path/to/zword-store", "--import-root", "/abs/path/to/samples"]
+    "zda": {
+      "command": "/abs/path/to/zda-mcp",
+      "args": ["--store", "/abs/path/to/zda-store", "--import-root", "/abs/path/to/samples"]
     }
   }
 }

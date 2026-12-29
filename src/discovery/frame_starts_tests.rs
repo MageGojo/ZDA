@@ -1,3 +1,4 @@
+// Modified by APIzero for ZDA. See NOTICE.
 //! Functions of MIPS and SPARC programs without symbols and unwind tables,
 //! found by the instructions that open them.
 
@@ -158,7 +159,7 @@ pub(crate) fn sparc64(words: &[u32]) -> Vec<u8> {
 fn discovered(file: &[u8], frame_starts: bool, limits: DiscoveryLimits) -> Discovery {
     static NEXT: AtomicUsize = AtomicUsize::new(0);
     let path = std::env::temp_dir().join(format!(
-        "zword-frame-starts-{}-{}",
+        "zda-frame-starts-{}-{}",
         std::process::id(),
         NEXT.fetch_add(1, Ordering::Relaxed)
     ));

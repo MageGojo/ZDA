@@ -1,3 +1,4 @@
+# Modified by APIzero for ZDA. See NOTICE.
 """Compare old CLI slices, current JSONL sweeps, MCP and the V8 return oracle."""
 import argparse
 from collections import Counter
@@ -55,7 +56,7 @@ def execute(lines, x):
 
 class Compare:
     def __init__(self, root, args, mcp):
-        self.cli = args.bin_dir / ("zword" + SUFFIX)
+        self.cli = args.bin_dir / ("zda" + SUFFIX)
         self.before = args.before
         self.store = root / "cli"
         self.server = mcp
@@ -292,7 +293,7 @@ def main():
     ap.add_argument("--samples", type=Path, help="reuse modules and V8 results from modules.mjs")
     args = ap.parse_args()
     assert __debug__ and not args.report.exists()
-    server = args.bin_dir / ("zword-mcp" + SUFFIX)
+    server = args.bin_dir / ("zda-mcp" + SUFFIX)
     with TemporaryDirectory(prefix="wasm-sweep-") as temp:
         root = Path(temp)
         sample = args.samples or root / "samples"

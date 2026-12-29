@@ -1,3 +1,4 @@
+// Modified by APIzero for ZDA. See NOTICE.
 //! Read-time application of types to `decompile` answers.
 //!
 //! Stored pseudocode is never rewritten. When the binary's annotation set
@@ -152,7 +153,7 @@ const MAX_GLOBALS: usize = 1_000_000;
 
 const NOTE: &str = "Types were applied at read time: field names, parameter and local names \
                     and prototypes come from types and signatures a user or an agent declared \
-                    or from a debug file the caller loaded (each listed with its source); zword \
+                    or from a debug file the caller loaded (each listed with its source); zda \
                     did not infer them. Only exact matches are rewritten. Pass types false for \
                     the text without types.";
 
@@ -167,7 +168,7 @@ const VALUES_UNKNOWN: &str = "the text does not state the stored type of a place
 
 /// Added to the reply only when something shown has source `imported`, so
 /// answers without imported types keep their bytes.
-const IMPORTED_NOTE: &str = "Entries with source imported were stated by another tool's export (a Ghidra or IDA interchange file; origin names the format and the file's SHA-256) and read by interop_import. The export does not say whether a person typed a prototype or the other tool's analysis produced it. zword neither observed nor inferred these entries and did not check them against the code.";
+const IMPORTED_NOTE: &str = "Entries with source imported were stated by another tool's export (a Ghidra or IDA interchange file; origin names the format and the file's SHA-256) and read by interop_import. The export does not say whether a person typed a prototype or the other tool's analysis produced it. zda neither observed nor inferred these entries and did not check them against the code.";
 
 /// Does the set hold anything this layer applies?
 pub fn has_types(set: &AnnotationSet) -> bool {
@@ -20143,7 +20144,7 @@ mod tests {
             words_row("add", "cdecl", &three()),
             words_row("add", "stdcall", &three()),
             words_row("add", "cdecl", &stated),
-            // Zword does not know this convention.
+            // ZDA does not know this convention.
             words_row("add", "vectorcall", &three()),
         ] {
             let set = pdb_set("pe", "i386", row);

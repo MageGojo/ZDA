@@ -1,3 +1,4 @@
+// Modified by APIzero for ZDA. See NOTICE.
 //! Fuzz targets: each takes untrusted bytes and drives the library entry
 //! points the CLI and the MCP server call on them. A target returns
 //! `Err(text)` only for a violated invariant; an error the parser reports
@@ -15,7 +16,7 @@ use std::{
 };
 
 use serde_json::Value;
-use zword::{
+use zda::{
     analysis::{self, Limits},
     annotations, artifact, classes, demangle_msvc, demangle_swift,
     discovery::{self, DiscoveryLimits},
@@ -146,7 +147,7 @@ pub fn targets() -> Vec<Target> {
         Target {
             name: "arm_decode".into(),
             run: arm_decode,
-            about: "AArch64, ARM and Thumb decoding and formatting (yaxpeax-arm and the zword decoders) at every 2/4-byte offset of the input, as code of a minimal ELF",
+            about: "AArch64, ARM and Thumb decoding and formatting (yaxpeax-arm and the zda decoders) at every 2/4-byte offset of the input, as code of a minimal ELF",
         },
         Target {
             name: "xml_plist".into(),
@@ -330,24 +331,24 @@ fn native(ctx: &Ctx, bytes: &[u8]) -> Result<(), String> {
     }
     let _ = macho_fixups::decode_bytes(bytes);
     let digest = "0".repeat(64);
-    let _ = zword::elf_rel::unsupported_reason(bytes);
-    let _ = zword::elf_rel::layout(bytes, &digest);
-    if let Some(kind) = zword::coff_obj::probe(bytes, bytes.len() as u64) {
-        let _ = zword::coff_obj::unsupported_reason(kind);
-        let _ = zword::coff_obj::layout(bytes, &digest);
+    let _ = zda::elf_rel::unsupported_reason(bytes);
+    let _ = zda::elf_rel::layout(bytes, &digest);
+    if let Some(kind) = zda::coff_obj::probe(bytes, bytes.len() as u64) {
+        let _ = zda::coff_obj::unsupported_reason(kind);
+        let _ = zda::coff_obj::layout(bytes, &digest);
     }
-    let _ = zword::image::relocatable_object(&path);
-    if zword::ar_archive::has_magic(bytes)
+    let _ = zda::image::relocatable_object(&path);
+    if zda::ar_archive::has_magic(bytes)
         && let Ok(mut file) = fs::File::open(&path)
     {
-        let _ = zword::ar_archive::page(&mut file, 0, 16);
+        let _ = zda::ar_archive::page(&mut file, 0, 16);
         for index in 0..3 {
-            let _ = zword::ar_archive::member(&mut file, index);
+            let _ = zda::ar_archive::member(&mut file, index);
         }
     }
-    let _ = zword::ar_archive::import_declaration(bytes);
-    let _ = zword::sweep::input_notes(&path);
-    let _ = zword::sweep::unsupported_input(&path);
+    let _ = zda::ar_archive::import_declaration(bytes);
+    let _ = zda::sweep::input_notes(&path);
+    let _ = zda::sweep::unsupported_input(&path);
     Ok(())
 }
 
@@ -792,7 +793,7 @@ fn demangle(_: &Ctx, bytes: &[u8]) -> Result<(), String> {
         let _ = objc_types::selector_arguments(line);
         let _ = macho_meta_query::parse_method_name(line);
         let _ = onecall::parse_subject(line);
-        let _ = zword::objc::class_symbol_name(line);
+        let _ = zda::objc::class_symbol_name(line);
     }
     let _ = demangle_swift::demangle_type(bytes, 0x1000, None);
     let _ = demangle_swift::mangled_name_length(bytes);
@@ -1008,7 +1009,7 @@ fn store_files(ctx: &Ctx, bytes: &[u8]) -> Result<(), String> {
         let _ = fs::remove_file(&path);
         fs::write(&path, &contents)
             .map_err(|error| format!("writing {}: {error}", path.display()))?;
-        zword::batch_pack::clear_caches();
+        zda::batch_pack::clear_caches();
         read_store(&root, built)
     })
 }
@@ -1105,7 +1106,7 @@ fn leb(_: &Ctx, bytes: &[u8]) -> Result<(), String> {
     let mut at = 0;
     let mut values = 0;
     while at < bytes.len() && values < 4096 {
-        match zword::dyld_macho::read_uleb(&bytes[at..]) {
+        match zda::dyld_macho::read_uleb(&bytes[at..]) {
             Some((_, used)) if used > 0 => {
                 if used > bytes.len() - at {
                     return Err(format!(
@@ -1123,11 +1124,11 @@ fn leb(_: &Ctx, bytes: &[u8]) -> Result<(), String> {
         "/usr/lib/libSystem.B.dylib".to_owned(),
         "libfoo.dylib".to_owned(),
     ];
-    let walk = zword::dyld_symbols::walk_export_trie(bytes, 0x1_0000_0000, &dylibs, 4096);
+    let walk = zda::dyld_symbols::walk_export_trie(bytes, 0x1_0000_0000, &dylibs, 4096);
     let _ = walk;
     let _ = macho_fixups::decode_bytes(bytes);
-    let _ = zword::decompile::callees::x86_stub_entries(0x1000, bytes);
-    let _ = zword::decompile::callees::aarch64_stub_entries(0x1000, bytes);
+    let _ = zda::decompile::callees::x86_stub_entries(0x1000, bytes);
+    let _ = zda::decompile::callees::aarch64_stub_entries(0x1000, bytes);
     Ok(())
 }
 
@@ -1177,12 +1178,12 @@ fn lzfse(_: &Ctx, bytes: &[u8]) -> Result<(), String> {
         attribute.extend(compression_type.to_le_bytes());
         attribute.extend(size.to_le_bytes());
         attribute.extend_from_slice(payload);
-        if let Ok(header) = zword::decmpfs::parse_header(&attribute) {
-            let _ = zword::decmpfs::decode(&header, &attribute, None, LIMIT, &mut Sink(0));
+        if let Ok(header) = zda::decmpfs::parse_header(&attribute) {
+            let _ = zda::decmpfs::decode(&header, &attribute, None, LIMIT, &mut Sink(0));
         }
     }
-    let _ = zword::img4_decode::decode_plaintext(payload, None, None, LIMIT, &mut Sink(0));
-    let _ = zword::img4_decode::decode_plaintext(payload, Some(1), Some(size), LIMIT, &mut Sink(0));
+    let _ = zda::img4_decode::decode_plaintext(payload, None, None, LIMIT, &mut Sink(0));
+    let _ = zda::img4_decode::decode_plaintext(payload, Some(1), Some(size), LIMIT, &mut Sink(0));
     Ok(())
 }
 
@@ -1221,9 +1222,9 @@ fn arm_decode(ctx: &Ctx, bytes: &[u8]) -> Result<(), String> {
 }
 
 fn xml_plist(_: &Ctx, bytes: &[u8]) -> Result<(), String> {
-    let _ = zword::build_manifest_plist::is_binary_plist(bytes);
-    let _ = zword::build_manifest_plist::parse(bytes);
-    let _ = zword::xnu_plist::parse(bytes);
+    let _ = zda::build_manifest_plist::is_binary_plist(bytes);
+    let _ = zda::build_manifest_plist::parse(bytes);
+    let _ = zda::xnu_plist::parse(bytes);
     Ok(())
 }
 
@@ -1239,20 +1240,20 @@ fn source_rust(ctx: &Ctx, bytes: &[u8]) -> Result<(), String> {
     let root = ctx.store();
     let Ok(snapshot) = seen(
         "import_directory",
-        zword::source_index::import_directory(&root, &tree),
+        zda::source_index::import_directory(&root, &tree),
     ) else {
         return Ok(());
     };
     for edition in [
-        zword::source_symbols::RustEdition::E2015,
-        zword::source_symbols::RustEdition::E2021,
+        zda::source_symbols::RustEdition::E2015,
+        zda::source_symbols::RustEdition::E2021,
     ] {
         if let Ok(index) = seen(
             "source_symbols::build",
-            zword::source_symbols::build(&root, &snapshot.snapshot_id, edition),
+            zda::source_symbols::build(&root, &snapshot.snapshot_id, edition),
         ) {
             for name in ["main", "new", "a"] {
-                let _ = zword::source_symbols::page(
+                let _ = zda::source_symbols::page(
                     &root,
                     &snapshot.snapshot_id,
                     &index.index_id,
@@ -1292,7 +1293,7 @@ impl std::io::Write for Sink {
 }
 
 fn firmware(ctx: &Ctx, bytes: &[u8]) -> Result<(), String> {
-    use zword::*;
+    use zda::*;
     let len = bytes.len() as u64;
     const LIMIT: usize = 4 << 20;
     let _ = devicetree::looks_like_devicetree(bytes);
@@ -1399,7 +1400,7 @@ fn firmware(ctx: &Ctx, bytes: &[u8]) -> Result<(), String> {
     }
     let _ = cryptex::identify_head(&bytes[..bytes.len().min(4096)]);
     // File-path entry points of the same formats, and the kernelcache
-    // readers behind `zword kernel`.
+    // readers behind `zda kernel`.
     let path = ctx.file("input.bin", bytes);
     let _ = artifact::kind(&path);
     let _ = artifact::inspect_page(&path, 0, 16);

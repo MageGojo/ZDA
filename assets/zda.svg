@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256" role="img" aria-label="ZDA">
+  <defs>
+    <linearGradient id="tile" x1="0" y1="0" x2="1" y2="1">
+      <stop stop-color="#193450"/>
+      <stop offset="1" stop-color="#07121e"/>
+    </linearGradient>
+    <linearGradient id="z" x1="0" y1="0" x2=".8" y2="1">
+      <stop stop-color="#a6fff1"/>
+      <stop offset="1" stop-color="#21d6c0"/>
+    </linearGradient>
+  </defs>
+  <rect x="8" y="8" width="240" height="240" rx="51" fill="url(#tile)" stroke="#335271" stroke-width="5"/>
+  <path fill="url(#z)" d="M54 52h148v30L99 171h48v33H54v-30l103-89H54z"/>
+  <path fill="#e5f7ff" d="M53 105h52l-38 33H53zM203 151h-52l38-33h14z"/>
+  <rect x="168" y="171" width="35" height="33" rx="5" fill="#ffad58"/>
+</svg>

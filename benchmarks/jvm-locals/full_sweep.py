@@ -1,3 +1,4 @@
+# Modified by APIzero for ZDA. See NOTICE.
 """Check full sweeps and pinned pseudocode against a local OpenJDK 17 JMOD."""
 
 import argparse
@@ -41,7 +42,7 @@ def build_driver(rlib, directory, name="read_sweep", *, handlers=False):
     reader = directory / (name + SUFFIX)
     subprocess.run(["rustc", "--edition=2024", "-O", "-L", "dependency=" + str(rlib.parent),
                     *(["--cfg", "handler_pages"] if handlers else []),
-                    "--extern", "zword=" + str(rlib), HERE / (name + ".rs"), "-o", reader],
+                    "--extern", "zda=" + str(rlib), HERE / (name + ".rs"), "-o", reader],
                    timeout=180, check=True)
     return reader
 

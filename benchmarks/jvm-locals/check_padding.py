@@ -1,3 +1,4 @@
+# Modified by APIzero for ZDA. See NOTICE.
 """Replay identical switch bodies on both sides of the Java 7 version boundary."""
 import argparse
 from collections import Counter
@@ -100,7 +101,7 @@ def main():
         root = Path(tmp)
         samples = root / "samples"
         samples.mkdir()
-        server = args.bin_dir / ("zword-mcp" + SUFFIX)
+        server = args.bin_dir / ("zda-mcp" + SUFFIX)
         source = HERE / "SwitchPadding.java"
         mcp = Mcp(server, root / "ipc", samples, tools="core,bytecode",
                   extra=("--no-local-session",), client="jvm-check-padding")

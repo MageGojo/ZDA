@@ -1,3 +1,4 @@
+// Modified by APIzero for ZDA. See NOTICE.
 //! Load debug info for a binary from a file the caller names: DWARF from
 //! the ELF itself or from a separate debug file, PDB for a PE. Nothing is
 //! fetched. The file's identity (build ID, PDB GUID and age) must match the
@@ -1977,7 +1978,7 @@ mod section_budget_tests {
     /// is noticed.
     #[test]
     fn a_replaced_file_is_not_read_and_a_changed_one_is_noticed() {
-        let folder = std::env::temp_dir().join(format!("zword-onehandle-{}", std::process::id()));
+        let folder = std::env::temp_dir().join(format!("zda-onehandle-{}", std::process::id()));
         fs::create_dir_all(&folder).unwrap();
         let (path, aside) = (folder.join("object.o"), folder.join("aside.o"));
         let (first, second) = (
@@ -2028,7 +2029,7 @@ mod section_budget_tests {
             .unwrap();
         // The compressed bytes follow the header: type, reserved, size, align.
         let size = range.offset as usize - 16;
-        let folder = std::env::temp_dir().join(format!("zword-objdwarf-{}", std::process::id()));
+        let folder = std::env::temp_dir().join(format!("zda-objdwarf-{}", std::process::id()));
         fs::create_dir_all(&folder).unwrap();
         for claimed in [MAX_SECTION_BYTES + 1, MAX_SECTION_BYTES] {
             let mut damaged = whole.clone();

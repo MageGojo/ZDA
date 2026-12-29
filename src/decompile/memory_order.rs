@@ -1,3 +1,4 @@
+// Modified by APIzero for ZDA. See NOTICE.
 //! Instructions that order the memory accesses around them.
 //!
 //! The text of a function may read memory later than the instruction did: a

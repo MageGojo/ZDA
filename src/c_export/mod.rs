@@ -1,3 +1,4 @@
+// Modified by APIzero for ZDA. See NOTICE.
 //! Opt-in C presentation of one finished native decompilation. The text
 //! has already gone through the usual names, types and classes layers.
 
@@ -5,8 +6,8 @@ use std::collections::HashSet;
 
 use anyhow::{Context, Result, ensure};
 use serde_json::Value;
-use zword::decompile::{SourceLine, tokens::TokenKind};
-use zword::onecall::MAX_DECOMPILE_BYTES;
+use zda::decompile::{SourceLine, tokens::TokenKind};
+use zda::onecall::MAX_DECOMPILE_BYTES;
 
 mod addresses;
 mod scan;
@@ -96,7 +97,7 @@ pub(super) fn render(result: &Value, architecture: &str, lines: &[SourceLine]) -
 "
     };
     let mut out = format!(
-        "/* Zword C export of inferred pseudocode for inspection.
+        "/* ZDA C export of inferred pseudocode for inspection.
  * architecture: {architecture}   status: {status}   analysis_status: {analysis}
  * Provide definitions for external state, calls, types and intrinsics.
  * Standalone compilation, execution and equivalence are not guaranteed.

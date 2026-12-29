@@ -1,4 +1,5 @@
-//! End-to-end checks of the navigation commands through the `zword` binary.
+// Modified by APIzero for ZDA. See NOTICE.
+//! End-to-end checks of the navigation commands through the `zda` binary.
 //! Expected offsets and addresses are the literals documented in
 //! `common/native_fixtures.rs`.
 
@@ -10,13 +11,13 @@ use serde_json::Value;
 mod fixtures;
 
 /// Run one command against `store` and parse its single JSON line.
-fn zword(store: &Path, args: &[&str]) -> (bool, Value) {
-    let output = Command::new(env!("CARGO_BIN_EXE_zword"))
+fn zda(store: &Path, args: &[&str]) -> (bool, Value) {
+    let output = Command::new(env!("CARGO_BIN_EXE_zda"))
         .args(args)
         .arg("--store")
         .arg(store)
         .output()
-        .expect("running zword");
+        .expect("running zda");
     let stdout = String::from_utf8_lossy(&output.stdout);
     if stdout.trim().is_empty() {
         // Argument errors are reported by the parser on stderr.
@@ -32,7 +33,7 @@ fn zword(store: &Path, args: &[&str]) -> (bool, Value) {
 }
 
 fn ok(store: &Path, args: &[&str]) -> Value {
-    let (success, value) = zword(store, args);
+    let (success, value) = zda(store, args);
     assert!(success, "{args:?} failed: {value}");
     value
 }
@@ -110,7 +111,7 @@ fn strings_functions_symbols_catalog_and_decompile_work_from_the_cli() {
     assert_eq!(unknown["section_coverage"]["status"], "not_found");
     let long = ok(store, &["strings", &id, "--min-length", "16"]);
     assert!(long["total"].as_u64().unwrap() < listed["total"].as_u64().unwrap());
-    let (success, error) = zword(store, &["strings", &id, "--limit", "0"]);
+    let (success, error) = zda(store, &["strings", &id, "--limit", "0"]);
     assert!(!success);
     assert_eq!(error["status"], "error");
 
@@ -176,7 +177,7 @@ fn strings_functions_symbols_catalog_and_decompile_work_from_the_cli() {
         ],
     );
     assert_eq!(at["total"], 1);
-    let (success, _) = zword(store, &["functions", &id, "--status", "finished"]);
+    let (success, _) = zda(store, &["functions", &id, "--status", "finished"]);
     assert!(!success);
 
     let imports = ok(store, &["symbols", &id, "--view", "imports"]);
@@ -408,12 +409,12 @@ fn pe_x64_vex_register_extraction_lifts_in_fresh_sweep_and_selected_paths() {
     let result = &sweep_page["entries"][0]["result"];
     assert_eq!(result["address"], 0x1_4000_1000_u64);
     let pin = result["decompilation_artifact_id"].as_str().unwrap();
-    let page = zword::decomp_store::read_semantic_document_page(
+    let page = zda::decomp_store::read_semantic_document_page(
         store,
         &id,
         0x1_4000_1000,
         pin,
-        zword::decomp_store::SemanticDocument::Ir,
+        zda::decomp_store::SemanticDocument::Ir,
         0,
         4096,
     )
@@ -456,19 +457,19 @@ fn pe_x64_packed_conversion_lifts_in_fresh_sweep_and_selected_paths() {
     assert_eq!(result["address"], 0x1_4000_1000_u64);
     assert_eq!(result["status"], "complete", "{result}");
     let pin = result["decompilation_artifact_id"].as_str().unwrap();
-    let page = zword::decomp_store::read_semantic_document_page(
+    let page = zda::decomp_store::read_semantic_document_page(
         store,
         &id,
         0x1_4000_1000,
         pin,
-        zword::decomp_store::SemanticDocument::Ir,
+        zda::decomp_store::SemanticDocument::Ir,
         0,
         4096,
     )
     .unwrap();
     assert_eq!(page.schema_version, 48);
     // The pseudocode names the conversion; nothing is left unknown.
-    let text = zword::decomp_store::read_decompilation_page(store, &id, 0x1_4000_1000, pin, 0, 64)
+    let text = zda::decomp_store::read_decompilation_page(store, &id, 0x1_4000_1000, pin, 0, 64)
         .unwrap()
         .lines
         .iter()
@@ -515,7 +516,7 @@ fn entry_diagnostics(store: &Path, code: &[u8]) -> (Value, Vec<(Option<u64>, Str
         &["read-decompilation", &id, entry, &artifact, "--limit", "64"],
     );
     standalone["lines"] = pinned["lines"].clone();
-    let diagnostics = zword::decomp_store::read_decompilation_diagnostics(
+    let diagnostics = zda::decomp_store::read_decompilation_diagnostics(
         store,
         &id,
         0x1_4000_1000,
@@ -672,7 +673,7 @@ fn unsupported_and_partial_states_are_explicit_from_the_cli() {
     );
 
     // The row bound of a string reference page names what to lower.
-    let (success, error) = zword(
+    let (success, error) = zda(
         store,
         &[
             "strings-xrefs",
@@ -728,7 +729,7 @@ fn xref_build_names_the_bound_it_stopped_at_and_completes_when_raised() {
     let build = |options: &[&str]| {
         let mut args = vec!["xref-build", &id, &sweep_id, "--include-data"];
         args.extend(options);
-        zword(store, &args)
+        zda(store, &args)
     };
 
     // Without an option the build holds every graph and names no bound.

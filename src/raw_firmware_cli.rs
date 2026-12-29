@@ -1,4 +1,5 @@
-//! One-call firmware operations shared by the CLI (`zword firmware ...`)
+// Modified by APIzero for ZDA. See NOTICE.
+//! One-call firmware operations shared by the CLI (`zda firmware ...`)
 //! and the MCP `apple_firmware` tool.
 
 use std::path::{Path, PathBuf};
@@ -195,7 +196,7 @@ pub struct FirmwareCommand {
     /// For im4m: an IPSW or firmware directory to match digests against.
     #[arg(long)]
     against: Option<PathBuf>,
-    #[arg(long, default_value = ".zword")]
+    #[arg(long, default_value = ".zda")]
     store: PathBuf,
     #[command(flatten)]
     args: FirmwareArgs,

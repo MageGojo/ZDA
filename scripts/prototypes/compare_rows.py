@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""Compare prototype rows of two `zword-protogen dump-resolved` outputs.
+# Modified by APIzero for ZDA. See NOTICE.
+"""Compare prototype rows of two `zda-protogen dump-resolved` outputs.
 
     python -I compare_rows.py OLD.tsv NEW.tsv SOURCES.tsv > diff.tsv
     python -I compare_rows.py --posix OLD.tsv NEW.tsv --all > diff.tsv

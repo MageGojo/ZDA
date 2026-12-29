@@ -1,4 +1,5 @@
 // theme-lint: 0
+// Modified by APIzero for ZDA. See NOTICE.
 //! One open document: a binary (or an attached session's artifact) with its
 //! worker, function list, selection, history, inspector panes, analysis job
 //! and session link. The app keeps one [`Tab`] per open file.

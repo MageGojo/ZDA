@@ -1,10 +1,11 @@
+// Modified by APIzero for ZDA. See NOTICE.
 //! Swift demangler productions. Every expected text is derived by hand
 //! from `docs/ABI/Mangling.rst` (grammar) and the reference demangler's
 //! printing conventions (`module.Type`, `name(labels: types) -> result`,
 //! `X.getter : T`, "protocol witness for ... in conformance ..."), not
 //! from this implementation's output.
 
-use zword::demangle_swift::{Demangled, demangle, demangle_type, is_swift_symbol};
+use zda::demangle_swift::{Demangled, demangle, demangle_type, is_swift_symbol};
 
 fn full(symbol: &str) -> String {
     match demangle(symbol) {

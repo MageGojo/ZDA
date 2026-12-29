@@ -1,3 +1,4 @@
+// Modified by APIzero for ZDA. See NOTICE.
 //! Tests of the library typing pass on synthetic functions of each image
 //! kind. The prototypes are the embedded database's rows (looked up by
 //! name as the name source does) and the built-in rows of `known`.
@@ -793,36 +794,36 @@ fn the_profile_without_library_types_keeps_its_bytes() {
 
 /// Measurement on a stored sweep: every function decompiled under the
 /// dispatcher before library types and under `current()`, from the same
-/// stored graph and names. Set `ZWORD_TYPES_STORE`, `ZWORD_TYPES_BINARY`,
-/// `ZWORD_TYPES_ADDRESSES` (a file whose lines start with a hexadecimal
-/// address, as `sweep-export` rows do), `ZWORD_TYPES_OUT` (a directory)
-/// and optionally `ZWORD_TYPES_TARGETS` (comma-separated addresses whose
+/// stored graph and names. Set `ZDA_TYPES_STORE`, `ZDA_TYPES_BINARY`,
+/// `ZDA_TYPES_ADDRESSES` (a file whose lines start with a hexadecimal
+/// address, as `sweep-export` rows do), `ZDA_TYPES_OUT` (a directory)
+/// and optionally `ZDA_TYPES_TARGETS` (comma-separated addresses whose
 /// texts are written out).
 #[test]
 #[ignore = "measures a real store; see the doc comment"]
 fn measure_stored_sweep() {
     use std::time::Instant;
     let env = |name: &str| std::env::var(name).unwrap_or_else(|_| panic!("{name} is not set"));
-    let root = std::path::PathBuf::from(env("ZWORD_TYPES_STORE"));
-    let binary = env("ZWORD_TYPES_BINARY");
-    let out = std::path::PathBuf::from(env("ZWORD_TYPES_OUT"));
+    let root = std::path::PathBuf::from(env("ZDA_TYPES_STORE"));
+    let binary = env("ZDA_TYPES_BINARY");
+    let out = std::path::PathBuf::from(env("ZDA_TYPES_OUT"));
     std::fs::create_dir_all(&out).unwrap();
     let parse = |text: &str| u64::from_str_radix(text.trim().trim_start_matches("0x"), 16).ok();
-    let addresses: Vec<u64> = std::fs::read_to_string(env("ZWORD_TYPES_ADDRESSES"))
+    let addresses: Vec<u64> = std::fs::read_to_string(env("ZDA_TYPES_ADDRESSES"))
         .unwrap()
         .lines()
         .filter_map(|line| parse(line.split('\t').next().unwrap_or_default()))
         .collect();
-    let targets: Vec<u64> = std::env::var("ZWORD_TYPES_TARGETS")
+    let targets: Vec<u64> = std::env::var("ZDA_TYPES_TARGETS")
         .unwrap_or_default()
         .split(',')
         .filter_map(parse)
         .collect();
     let callees = crate::decompile::callees::for_binary(&root, &binary, None);
-    // `ZWORD_TYPES_BEFORE=readable_text` measures the readable-text layer
+    // `ZDA_TYPES_BEFORE=readable_text` measures the readable-text layer
     // (`readable_text`) against the profile before it.
     let before = pipeline::Context::for_profile(
-        if std::env::var("ZWORD_TYPES_BEFORE").as_deref() == Ok("readable_text") {
+        if std::env::var("ZDA_TYPES_BEFORE").as_deref() == Ok("readable_text") {
             profile::before_readable_text()
         } else {
             profile::before_library_types()

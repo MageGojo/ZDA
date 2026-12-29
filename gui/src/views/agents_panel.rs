@@ -1,6 +1,7 @@
 // theme-lint: 0
+// Modified by APIzero for ZDA. See NOTICE.
 //! The Agents sidebar (Window > Agents), docked on the right like the Files
-//! sidebar on the left: every local Zword session, who is connected to it,
+//! sidebar on the left: every local ZDA session, who is connected to it,
 //! which files it has open, and when it last changed.
 //!
 //! Sessions an agent uses, or that a tab follows, come first, most recent
@@ -166,7 +167,7 @@ pub fn client_line(session: &AgentSession) -> String {
 }
 
 /// The other clients of a session an agent uses (this window's tabs
-/// following it, other windows), de-duplicated: "zword-gui ×2".
+/// following it, other windows), de-duplicated: "zda-gui ×2".
 pub fn viewer_line(session: &AgentSession) -> String {
     if session.agents == 0 {
         return String::new();
@@ -276,7 +277,7 @@ pub fn show(
     if sessions.is_empty() {
         widgets::empty_state(
             ui,
-            "No local sessions. An agent's zword-mcp appears here while it runs.",
+            "No local sessions. An agent's zda-mcp appears here while it runs.",
             None,
         );
         return actions;
@@ -714,10 +715,10 @@ mod tests {
     /// sessions; this window's idle engines last, by tab name.
     #[test]
     fn sessions_are_partitioned_and_ordered() {
-        let mut own_zip = session('1', &[("zword-gui", "GUI")]);
+        let mut own_zip = session('1', &[("zda-gui", "GUI")]);
         own_zip.own = Some("zip".into());
         own_zip.started_secs_ago = Some(1);
-        let mut own_cat = session('2', &[("zword-gui", "GUI")]);
+        let mut own_cat = session('2', &[("zda-gui", "GUI")]);
         own_cat.own = Some("cat".into());
         own_cat.started_secs_ago = Some(2);
         let mut old_agent = session('3', &[("birch", "Agent")]);
@@ -725,13 +726,13 @@ mod tests {
         let mut busy_agent = session('4', &[("alpine", "Agent")]);
         busy_agent.started_secs_ago = Some(3000);
         busy_agent.idle_secs = Some(5);
-        let mut other = session('5', &[("zword-gui", "GUI")]);
+        let mut other = session('5', &[("zda-gui", "GUI")]);
         other.started_secs_ago = Some(0);
         let mut attached = session('6', &[]);
         attached.attached_tab = Some(3);
         attached.started_secs_ago = Some(60);
         // This window's engine with an agent connected is an agent session.
-        let mut own_with_agent = session('7', &[("zword-gui", "GUI"), ("alpine", "Agent")]);
+        let mut own_with_agent = session('7', &[("zda-gui", "GUI"), ("alpine", "Agent")]);
         own_with_agent.own = Some("ls".into());
         own_with_agent.started_secs_ago = Some(400);
         let mut sessions = vec![
@@ -769,24 +770,24 @@ mod tests {
         let listed = session(
             'a',
             &[
-                ("zword-gui", "GUI"),
+                ("zda-gui", "GUI"),
                 ("alpine-edit", "Agent"),
                 ("alpine-edit", "Agent"),
                 ("birch", "Agent"),
             ],
         );
         assert_eq!(client_line(&listed), "alpine-edit ×2, birch");
-        assert_eq!(viewer_line(&listed), "zword-gui");
+        assert_eq!(viewer_line(&listed), "zda-gui");
         assert_eq!(
             distinct_clients(&listed.clients),
             [
                 ("alpine-edit", "Agent", 2),
                 ("birch", "Agent", 1),
-                ("zword-gui", "GUI", 1)
+                ("zda-gui", "GUI", 1)
             ]
         );
-        let gui = session('b', &[("zword-gui", "GUI"), ("zword-gui", "GUI")]);
-        assert_eq!(client_line(&gui), "zword-gui ×2");
+        let gui = session('b', &[("zda-gui", "GUI"), ("zda-gui", "GUI")]);
+        assert_eq!(client_line(&gui), "zda-gui ×2");
         assert_eq!(viewer_line(&gui), "");
         assert_eq!(
             client_line(&session('c', &[("", "Agent")])),
@@ -835,7 +836,7 @@ mod tests {
     fn many_sessions() -> Vec<AgentSession> {
         let mut sessions: Vec<AgentSession> = (0..12)
             .map(|index| {
-                let mut own = session('e', &[("zword-gui", "GUI")]);
+                let mut own = session('e', &[("zda-gui", "GUI")]);
                 own.id = format!("{index:024x}");
                 own.own = Some(format!("file-{index}"));
                 own.own_tab = Some(index);
@@ -966,7 +967,7 @@ mod tests {
             AgentSession {
                 id: "0123456789abcdef01234567".into(),
                 pid: 42,
-                clients: vec![("Alpine Edit".into(), "Agent"), ("Zword".into(), "GUI")],
+                clients: vec![("Alpine Edit".into(), "Agent"), ("ZDA".into(), "GUI")],
                 agents: 1,
                 binaries: vec![
                     SessionFile {
@@ -993,13 +994,13 @@ mod tests {
         ];
         let error = DiscoveryError {
             title: "Session folder path is too long".into(),
-            detail: "Set ZWORD_STATE_DIR to a shorter folder.".into(),
-            path: Some("/private/tmp/zword/sessions".into()),
+            detail: "Set ZDA_STATE_DIR to a shorter folder.".into(),
+            path: Some("/private/tmp/zda/sessions".into()),
         }
         .to_string();
         let texts = draw(&ctx, &sessions, Some(&error));
         assert!(
-            texts.contains(&"/private/tmp/zword/sessions".to_owned()),
+            texts.contains(&"/private/tmp/zda/sessions".to_owned()),
             "{texts:?}"
         );
         assert!(

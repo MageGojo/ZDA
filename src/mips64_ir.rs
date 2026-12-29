@@ -1,8 +1,9 @@
-//! MIPS32/MIPS64 semantics for zword IR (O32, N32 and N64, either byte
+// Modified by APIzero for ZDA. See NOTICE.
+//! MIPS32/MIPS64 semantics for zda IR (O32, N32 and N64, either byte
 //! order), from the MIPS64 Architecture for Programmers Volume II.
 //!
 //! Register roots are `mips32_*` (O32: 32-bit GPRs, HI/LO and FPRs) and
-//! `mips64_*` (N32/N64: 64-bit). zword's memory is little-endian, so a
+//! `mips64_*` (N32/N64: 64-bit). zda's memory is little-endian, so a
 //! big-endian access is a whole-value `ByteSwap` of it (exact for every
 //! consumer; the pseudocode prints it as a plain dereference).
 //!

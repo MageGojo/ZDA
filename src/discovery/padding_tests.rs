@@ -1,3 +1,4 @@
+// Modified by APIzero for ZDA. See NOTICE.
 //! PE x86-64 alignment padding never starts a function (sweep v125 on).
 
 use std::io::Write;
@@ -47,7 +48,7 @@ fn pe_with_code(code: &[(u64, &[u8])]) -> Vec<u8> {
 fn padding_starts(bytes: &[u8], strict: bool) -> Vec<u64> {
     static NEXT: AtomicUsize = AtomicUsize::new(0);
     let path = std::env::temp_dir().join(format!(
-        "zword-pe-padding-{}-{}",
+        "zda-pe-padding-{}-{}",
         std::process::id(),
         NEXT.fetch_add(1, Ordering::Relaxed)
     ));

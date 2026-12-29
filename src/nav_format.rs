@@ -1,3 +1,4 @@
+// Modified by APIzero for ZDA. See NOTICE.
 //! Bounded header and table readers shared by the string and symbol
 //! navigation indexes. Every value returned here is read from the input at a
 //! recorded file offset. No function boundary, type, or reference is inferred.
@@ -126,13 +127,13 @@ pub(crate) enum ViewOrigin {
     Binary,
     /// File offsets are relative to the universal parent of a slice view.
     MachoSliceParent { index: usize },
-    /// File offsets are relative to the image zword laid out from the
+    /// File offsets are relative to the image zda laid out from the
     /// binary: the offset base of `wiiu_rpx` or `vita::layout`.
     LaidOut(&'static str),
 }
 
 /// The offset base of `image`, which starts with `header`, when it is one
-/// zword laid out from a Wii U RPX/RPL or a PlayStation Vita module. Other
+/// zda laid out from a Wii U RPX/RPL or a PlayStation Vita module. Other
 /// files are told by their header alone.
 fn layout_base(
     header: &[u8],
@@ -179,7 +180,7 @@ pub(crate) fn resolve_observed(root: &Path, snapshot: &Path) -> Result<ImageSour
     Ok(source)
 }
 
-/// As [`open`], but a relocatable object is read through the image zword
+/// As [`open`], but a relocatable object is read through the image zda
 /// laid out for it, as the analyses read it (names of call targets,
 /// executable sections).
 pub(crate) fn open_analysis(root: &Path, snapshot: &Path) -> Result<Opened> {
@@ -564,18 +565,18 @@ fn parse_elf(source: &mut Source) -> Result<Layout> {
     let laid_out = source.layout_base(&header);
     if laid_out == Some(crate::vita::layout::OFFSET_BASE) {
         warnings.push(
-            "this is the image zword laid out from a PlayStation Vita module: segments are \
+            "this is the image zda laid out from a PlayStation Vita module: segments are \
              inflated and relocated, file offsets are those of the laid-out image, and names of \
-             the form Library_0xNID are zword's"
+             the form Library_0xNID are zda's"
                 .to_owned(),
         );
     }
     let wiiu_layout = laid_out == Some(crate::wiiu_rpx::OFFSET_BASE);
     if wiiu_layout {
         warnings.push(
-            "this is the image zword laid out from a Wii U RPX/RPL: contents are decompressed \
+            "this is the image zda laid out from a Wii U RPX/RPL: contents are decompressed \
              and relocated, file offsets are those of the laid-out image, and names of imported \
-             functions are at stubs zword synthesized"
+             functions are at stubs zda synthesized"
                 .to_owned(),
         );
     }

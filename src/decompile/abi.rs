@@ -1,3 +1,4 @@
+// Modified by APIzero for ZDA. See NOTICE.
 //! Calling-convention tables and a pure parameter-location assigner.
 //!
 //! Everything here is plain data: no IR, SSA or HIR types. A consumer hands
@@ -994,7 +995,7 @@ pub static SPARC32: AbiModel = AbiModel {
     variadic: VariadicRule::SameAsNamed,
 };
 
-/// SPARC V9: integer arguments in %o0-%o5, then the stack. zword's
+/// SPARC V9: integer arguments in %o0-%o5, then the stack. zda's
 /// `sparc_sp` holds the unbiased stack pointer (%sp + 2047), so the
 /// 128-byte register save area and the six home doublewords put the first
 /// stack-only argument at offset 176.

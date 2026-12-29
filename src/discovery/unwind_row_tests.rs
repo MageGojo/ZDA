@@ -1,3 +1,4 @@
+// Modified by APIzero for ZDA. See NOTICE.
 //! A prologue pattern inside an x86-64 ELF unwind row that starts elsewhere
 //! is not a function start under `DiscoveryPolicy::elf_unwind_row_interiors`,
 //! a policy no sweep plan sets yet.
@@ -283,7 +284,7 @@ fn discover_fixture(bytes: &[u8], interiors: bool) -> Discovery {
     use std::sync::atomic::{AtomicUsize, Ordering};
     static NEXT: AtomicUsize = AtomicUsize::new(0);
     let path = std::env::temp_dir().join(format!(
-        "zword-unwind-rows-{}-{}",
+        "zda-unwind-rows-{}-{}",
         std::process::id(),
         NEXT.fetch_add(1, Ordering::Relaxed)
     ));

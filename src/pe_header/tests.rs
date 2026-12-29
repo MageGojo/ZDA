@@ -1,3 +1,4 @@
+// Modified by APIzero for ZDA. See NOTICE.
 use std::collections::BTreeMap;
 
 use super::entry_names::{Imports, name_entries};
@@ -642,7 +643,7 @@ fn truncated_and_corrupted_images_never_panic() {
 
 fn temp_file(name: &str, bytes: &[u8]) -> std::path::PathBuf {
     let directory =
-        std::env::temp_dir().join(format!("zword-pe-header-{}-{name}", std::process::id()));
+        std::env::temp_dir().join(format!("zda-pe-header-{}-{name}", std::process::id()));
     std::fs::create_dir_all(&directory).unwrap();
     let path = directory.join(name);
     std::fs::write(&path, bytes).unwrap();
@@ -673,7 +674,7 @@ fn ne_is_recognised_and_decoded_while_le_and_lx_are_unsupported() {
     ne[0xe0] = 6;
     ne[0xe1..0xe7].copy_from_slice(b"SOUNDS");
     // A segment table of three empty (sector 0) segments at ne+0x40, so the
-    // image opens with a layout zword can analyse.
+    // image opens with a layout zda can analyse.
     for index in 0..3 {
         let at = 0x80 + 0x40 + index * 8;
         put16(&mut ne, at, 0);

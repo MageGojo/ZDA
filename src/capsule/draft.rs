@@ -1,3 +1,4 @@
+// Modified by APIzero for ZDA. See NOTICE.
 //! Exclusive process-local staging for the direct capsule producer.
 
 use std::ffi::{OsStr, OsString};
@@ -73,16 +74,16 @@ impl Policy {
     pub(super) fn benchmark() -> Self {
         let enabled = |value: Option<OsString>| value.as_deref() == Some(OsStr::new("1"));
         Self {
-            placement: if enabled(bench_switch!("ZWORD_BENCH_MEMORY_DRAFT")) {
+            placement: if enabled(bench_switch!("ZDA_BENCH_MEMORY_DRAFT")) {
                 Placement::BenchmarkTmp
             } else {
                 Placement::Destination
             },
-            direct_input: enabled(bench_switch!("ZWORD_BENCH_DRAFT_DIRECT_INPUT")),
-            reuse_plan: enabled(bench_switch!("ZWORD_BENCH_DRAFT_REUSE_PLAN")),
-            skip_candidate_cache: enabled(bench_switch!("ZWORD_BENCH_PRIVATE_NO_CACHE")),
-            inline_barriers: enabled(bench_switch!("ZWORD_BENCH_DRAFT_INLINE_BARRIERS")),
-            fast_deflate: enabled(bench_switch!("ZWORD_BENCH_DRAFT_FAST_DEFLATE")),
+            direct_input: enabled(bench_switch!("ZDA_BENCH_DRAFT_DIRECT_INPUT")),
+            reuse_plan: enabled(bench_switch!("ZDA_BENCH_DRAFT_REUSE_PLAN")),
+            skip_candidate_cache: enabled(bench_switch!("ZDA_BENCH_PRIVATE_NO_CACHE")),
+            inline_barriers: enabled(bench_switch!("ZDA_BENCH_DRAFT_INLINE_BARRIERS")),
+            fast_deflate: enabled(bench_switch!("ZDA_BENCH_DRAFT_FAST_DEFLATE")),
             raw_pack_segments: false,
             retain_archive: false,
             single_group_bulk: false,
@@ -110,23 +111,20 @@ impl Policy {
             skip_candidate_cache: true,
             inline_barriers: true,
             fast_deflate: false,
-            raw_pack_segments: enabled(bench_switch!("ZWORD_BENCH_BOOTSTRAP_RAW_PACKS"), false),
-            retain_archive: enabled(bench_switch!("ZWORD_BENCH_RETAINED_COMPACT_EXPORT"), true),
-            single_group_bulk: enabled(bench_switch!("ZWORD_BENCH_PRIVATE_BULK_WRITER"), true),
+            raw_pack_segments: enabled(bench_switch!("ZDA_BENCH_BOOTSTRAP_RAW_PACKS"), false),
+            retain_archive: enabled(bench_switch!("ZDA_BENCH_RETAINED_COMPACT_EXPORT"), true),
+            single_group_bulk: enabled(bench_switch!("ZDA_BENCH_PRIVATE_BULK_WRITER"), true),
             multi_group_bulk: multi_group_writer(
                 workers,
-                bench_switch!("ZWORD_BENCH_MULTI_GROUP_COMPACT_WRITER").as_deref(),
-                bench_switch!("ZWORD_BENCH_EARLY_COMPACT_PREFIX").as_deref(),
+                bench_switch!("ZDA_BENCH_MULTI_GROUP_COMPACT_WRITER").as_deref(),
+                bench_switch!("ZDA_BENCH_EARLY_COMPACT_PREFIX").as_deref(),
             ),
             owned_callee_input: enabled(
-                bench_switch!("ZWORD_BENCH_OWNED_COMPACT_CALLEE_INPUT"),
+                bench_switch!("ZDA_BENCH_OWNED_COMPACT_CALLEE_INPUT"),
                 true,
             ),
-            light_batches: enabled(bench_switch!("ZWORD_BENCH_COMPACT_LIGHT_BATCHES"), true),
-            reuse_compact_capture: enabled(
-                bench_switch!("ZWORD_BENCH_REUSE_COMPACT_CAPTURE"),
-                false,
-            ),
+            light_batches: enabled(bench_switch!("ZDA_BENCH_COMPACT_LIGHT_BATCHES"), true),
+            reuse_compact_capture: enabled(bench_switch!("ZDA_BENCH_REUSE_COMPACT_CAPTURE"), false),
         }
     }
 }
@@ -158,7 +156,7 @@ impl Draft {
                 Self::create_at(destination, &parent, policy)
             }
             Placement::VerifiedMemory => {
-                #[cfg(zword_linux)]
+                #[cfg(zda_linux)]
                 if let Some(draft) = memory::create(destination, policy)? {
                     return Ok(draft);
                 }
@@ -173,7 +171,7 @@ impl Draft {
         let stamp = SystemTime::now().duration_since(UNIX_EPOCH)?.as_nanos();
         let serial = SERIAL.fetch_add(1, Ordering::Relaxed);
         let path = parent.join(format!(
-            ".zword-capsule-draft-{}-{stamp:x}-{serial:x}",
+            ".zda-capsule-draft-{}-{stamp:x}-{serial:x}",
             std::process::id(),
         ));
         ensure!(
@@ -409,7 +407,7 @@ pub(super) fn is_storage_exhausted(error: &anyhow::Error) -> bool {
     })
 }
 
-#[cfg(zword_linux)]
+#[cfg(zda_linux)]
 mod memory;
 
 #[cfg(test)]
@@ -464,7 +462,7 @@ mod tests {
         assert!(!is_storage_exhausted(&anyhow::anyhow!(
             "No space left on device"
         )));
-        #[cfg(zword_linux)]
+        #[cfg(zda_linux)]
         assert!(!is_storage_exhausted(
             &io::Error::from_raw_os_error(5).into()
         ));

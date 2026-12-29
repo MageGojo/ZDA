@@ -1,4 +1,5 @@
 // theme-lint: 0
+// Modified by APIzero for ZDA. See NOTICE.
 //! The Changes view: the binary's annotations by their newest change, an
 //! audit trail of what agents and users named, commented and noted.
 //!
@@ -12,7 +13,7 @@
 //!   every entry still holds the value shown: when one changed since,
 //!   nothing is written and the reason names who changed it (as Undo does).
 //! - Annotations are statements by a user or an agent, not observed or
-//!   inferred by Zword. The engine keeps no binary-wide log, so an entry
+//!   inferred by ZDA. The engine keeps no binary-wide log, so an entry
 //!   removed since is not listed.
 //!
 //! The tab builds the revert's edits ([`Payload`]) and acts on what a
@@ -521,7 +522,7 @@ impl ChangesFeed {
         .0
         .on_hover_text(
             "Each annotation by its newest change. Annotations are stated by a user or an \
-             agent, not observed or inferred by Zword. An entry removed since is not listed.",
+             agent, not observed or inferred by ZDA. An entry removed since is not listed.",
         );
         if refresh {
             self.request_read(&ctx, worker, binary_id);
@@ -1075,7 +1076,7 @@ fn revert_blocked<'a>(
     if revertible_kind(&entry.kind).is_none() {
         return Some(match entry.kind.as_str() {
             FUNCTION_DEFINITION => "Function starts are changed with Define Function",
-            _ => "Zword cannot revert this kind of entry",
+            _ => "ZDA cannot revert this kind of entry",
         });
     }
     match earlier {
@@ -1461,7 +1462,7 @@ mod tests {
             written: vec![(renamed, None), (restored, Some(json!("user_b")))],
             skipped: vec![(
                 comment,
-                "Its earlier value is older than the history Zword reads.".into(),
+                "Its earlier value is older than the history ZDA reads.".into(),
             )],
         };
         let FeedEvent::Reverted {
@@ -1525,7 +1526,7 @@ mod tests {
         );
         assert!(matches!(none, FeedEvent::Refused { notice, .. }
             if notice == "Cannot revert: Its history does not show this change."));
-        let failed = failed_event(Some(&ask), "annotate: zword-mcp is not running");
+        let failed = failed_event(Some(&ask), "annotate: zda-mcp is not running");
         assert!(matches!(failed, FeedEvent::Refused { log, .. } if log.contains("failed")));
     }
 

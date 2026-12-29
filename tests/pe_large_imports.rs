@@ -1,3 +1,4 @@
+// Modified by APIzero for ZDA. See NOTICE.
 //! A PE image with more import slots than releases up to 0.2.4 read (8,192)
 //! keeps the names of its imports (PR #65): a call through a slot is named,
 //! a function ends at an import that does not return, and a sweep and a
@@ -24,24 +25,23 @@ struct Store(PathBuf);
 
 impl Store {
     fn new(name: &str) -> Self {
-        let root =
-            std::env::temp_dir().join(format!("zword-pe-large-{name}-{}", std::process::id()));
+        let root = std::env::temp_dir().join(format!("zda-pe-large-{name}-{}", std::process::id()));
         let _ = fs::remove_dir_all(&root);
         fs::create_dir_all(root.join("state")).unwrap();
         Self(root)
     }
 
     fn run(&self, args: &[&str]) -> Value {
-        let output = Command::new(env!("CARGO_BIN_EXE_zword"))
+        let output = Command::new(env!("CARGO_BIN_EXE_zda"))
             .args(args)
             .args(["--store", self.0.join("store").to_str().unwrap()])
-            .env("ZWORD_STATE_DIR", self.0.join("state"))
+            .env("ZDA_STATE_DIR", self.0.join("state"))
             .answer()
-            .expect("running zword");
+            .expect("running zda");
         let stdout = String::from_utf8_lossy(&output.stdout);
         serde_json::from_str(stdout.trim()).unwrap_or_else(|error| {
             panic!(
-                "zword {args:?}: {error}: {stdout}{}",
+                "zda {args:?}: {error}: {stdout}{}",
                 String::from_utf8_lossy(&output.stderr)
             )
         })

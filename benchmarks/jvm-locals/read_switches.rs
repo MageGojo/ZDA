@@ -1,8 +1,9 @@
+// Modified by APIzero for ZDA. See NOTICE.
 //! Check every JDK switch against both public Rust views of the same class.
 use std::collections::BTreeSet;
 use std::fs::File;
 use std::io::{BufRead, BufReader, Read};
-use zword::jvm::{self, JvmOperand};
+use zda::jvm::{self, JvmOperand};
 
 fn number(reader: &mut impl Read) -> i32 {
     let mut word = [0; 4];

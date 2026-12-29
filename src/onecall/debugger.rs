@@ -1,7 +1,8 @@
+// Modified by APIzero for ZDA. See NOTICE.
 //! The live-debugger tools: `debug_open`, `debug_read`, `debug_breakpoint`,
-//! `debug_run`, `debug_close` over MCP, and `zword debug` on the command
+//! `debug_run`, `debug_close` over MCP, and `zda debug` on the command
 //! line. The protocol and the connections are `crate::debugger`; this module
-//! maps what the process shows onto zword's static view of the binary: the
+//! maps what the process shows onto zda's static view of the binary: the
 //! slide from the load address the debug server reports, the function that
 //! holds an address, and the pseudocode line of that address.
 //!
@@ -42,9 +43,9 @@ const MAX_LINE_PAGES: usize = 8;
 pub enum Location {
     /// A run-time address in the process.
     Runtime(u64),
-    /// An address in zword's view of the stored binary, moved by the slide.
+    /// An address in zda's view of the stored binary, moved by the slide.
     Static(u64),
-    /// A function name in zword's index, moved by the slide.
+    /// A function name in zda's index, moved by the slide.
     Function(String),
 }
 
@@ -131,7 +132,7 @@ pub enum Action {
     Wait,
     Interrupt,
     Close {
-        /// `None`: kill a program zword's command started, detach from a
+        /// `None`: kill a program zda's command started, detach from a
         /// socket's server ([`Connection::kill_by_default`]).
         kill: Option<bool>,
     },
@@ -669,7 +670,7 @@ fn breakpoints_reply(session: &Session<'_>, connection: &mut Connection, action:
             "module": connection.module,
         })).collect::<Vec<_>>(),
         "note": "Breakpoints and watchpoints this connection set. address is the run-time \
-                 address; static_address is zword's address of it, inferred from the slide. \
+                 address; static_address is zda's address of it, inferred from the slide. \
                  pending: breakpoints in a library not mapped yet, placed when the loader \
                  maps it.",
     })
@@ -804,7 +805,7 @@ fn ensure_stopped(connection: &Connection) -> Result<()> {
     }
 }
 
-/// zword's address of a static location (a function name or a static
+/// zda's address of a static location (a function name or a static
 /// address), without any slide.
 fn static_location(session: &Session<'_>, at: &Location) -> Result<(u64, Option<String>)> {
     match at {
@@ -958,7 +959,7 @@ fn memory(
     if let Some(static_address) = static_address {
         reply["mapping"] = json!({
             "static_address": hex(static_address),
-            "note": "zword's address of the first byte, inferred from the slide.",
+            "note": "zda's address of the first byte, inferred from the slide.",
         });
         reply["inferred"] = json!(["mapping"]);
     }
@@ -1217,7 +1218,7 @@ fn passed_json(passed: &Passed) -> Option<Value> {
         json!({
             "count": passed.count,
             "signals": passed.signals,
-            "note": "Signals the program received and zword delivered without stopping, as GDB \
+            "note": "Signals the program received and zda delivered without stopping, as GDB \
                      does by default (SIGALRM, SIGURG, SIGCHLD, SIGIO, SIGVTALRM, SIGPROF, \
                      SIGWINCH), numbered as stop.signal_numbering says: gdb (16 is SIGURG) or \
                      target (Linux: 23 is SIGURG).",
@@ -1244,7 +1245,7 @@ fn finish_stop(
         reply["observed"]["stale_breakpoint_hits"] = json!({
             "count": std::mem::take(&mut connection.stale_hits),
             "note": "Hits of breakpoints you had removed, which other threads reached \
-                     before the removal and the server reported afterwards; zword resumed \
+                     before the removal and the server reported afterwards; zda resumed \
                      past them, as GDB does.",
         });
     }
@@ -1489,7 +1490,7 @@ fn advance_to_libraries(
         "libraries": connection.load.libraries.len(),
         "loader_hook": hook,
         "note": "The first stop was in the dynamic loader, before it mapped the program's \
-                 libraries; zword ran the program to its entry point so the svr4 list names \
+                 libraries; zda ran the program to its entry point so the svr4 list names \
                  them. The stop reported here is that one.",
     })))
 }
@@ -1714,7 +1715,7 @@ fn signed_hex(value: i128) -> String {
     }
 }
 
-/// The decoded text of the instruction bytes (zword's decoder).
+/// The decoded text of the instruction bytes (zda's decoder).
 fn decode(arch: Arch, address: u64, bytes: &[u8]) -> Option<(String, usize)> {
     match arch {
         Arch::X86_64 => {
@@ -1794,7 +1795,7 @@ fn stop_reply(
     }
     if let Some(mut watch) = watch_hit(&record.stop) {
         // lldb-server names the address but not the kind: it is the kind of
-        // the watchpoint zword set there.
+        // the watchpoint zda set there.
         if watch["kind"] == "unknown"
             && let Some(known) = watch["address"]
                 .as_str()
@@ -1888,7 +1889,7 @@ fn stop_reply(
     if detail == Detail::Full {
         reply["note"] = json!(
             "observed: read from the process at that moment through the debug server. decoded: \
-             zword's decoding of the observed bytes. mapping: zword's static view (function, \
+             zda's decoding of the observed bytes. mapping: zda's static view (function, \
              pseudocode line) at the run-time address minus the slide, inferred."
         );
     }
@@ -1909,7 +1910,7 @@ fn arch_check(session: &Session<'_>, connection: &Connection) -> Option<String> 
     })
 }
 
-/// zword's function and pseudocode line for a run-time address.
+/// zda's function and pseudocode line for a run-time address.
 fn map_address(
     session: &Session<'_>,
     runtime: u64,
@@ -1961,7 +1962,7 @@ fn map_address(
     if at["status"] == "preparing" {
         mapping["status"] = json!("preparing");
         mapping["reason"] = json!(
-            "zword is still building this binary's function index; repeat with debug_read what \
+            "zda is still building this binary's function index; repeat with debug_read what \
              stop (the stop is kept)"
         );
         return mapping;
@@ -2120,49 +2121,49 @@ fn pseudocode_line(session: &Session<'_>, entry: u64, address: u64, detail: Deta
     line
 }
 
-/// The command-line options of `zword debug`.
+/// The command-line options of `zda debug`.
 #[derive(Debug, Clone)]
-#[cfg_attr(zword_commands, derive(clap::Args))]
+#[cfg_attr(zda_commands, derive(clap::Args))]
 pub struct DebugArgs {
     /// A Unix-domain socket path the debug server listens on (for example
     /// qemu-aarch64 -g /tmp/q.sock). Unix hosts only.
-    #[cfg_attr(zword_commands, arg(long, conflicts_with = "command"))]
+    #[cfg_attr(zda_commands, arg(long, conflicts_with = "command"))]
     pub socket: Option<String>,
     /// Actions in order: stop, state, regs[:NAME,...], mem:LOC:LEN,
     /// breakpoints, break:LOC, hbreak:LOC, clear:LOC, hclear:LOC, continue,
     /// step, wait, interrupt, detach, kill. LOC is 0xADDR (run-time),
-    /// s0xADDR (zword's static address) or a function name. Repeatable. At
+    /// s0xADDR (zda's static address) or a function name. Repeatable. At
     /// the end a program started by the command after -- is killed, and a
     /// --socket server is detached from, unless the last action is detach
     /// or kill.
-    #[cfg_attr(zword_commands, arg(long = "do"))]
+    #[cfg_attr(zda_commands, arg(long = "do"))]
     pub actions: Vec<String>,
     /// Milliseconds a continue, step, wait or interrupt waits (at most 30000).
-    #[cfg_attr(zword_commands, arg(long, default_value_t = debugger::DEFAULT_TIMEOUT_MS))]
+    #[cfg_attr(zda_commands, arg(long, default_value_t = debugger::DEFAULT_TIMEOUT_MS))]
     pub timeout_ms: u64,
     /// The slide of the image in the process (run-time minus static
     /// address), instead of what the server reports. May be negative.
     #[cfg_attr(
-        zword_commands,
+        zda_commands,
         arg(long, allow_hyphen_values = true, conflicts_with = "load_address")
     )]
     pub slide: Option<String>,
     /// The run-time address of the image's lowest segment.
-    #[cfg_attr(zword_commands, arg(long))]
+    #[cfg_attr(zda_commands, arg(long))]
     pub load_address: Option<String>,
     /// The binary is this shared object in the process (its svr4 name or
     /// file name).
-    #[cfg_attr(zword_commands, arg(long))]
+    #[cfg_attr(zda_commands, arg(long))]
     pub module: Option<String>,
     /// With --module, when the library is not mapped at the first stop: run
     /// the program to its entry point (its loader and library initialisers
     /// execute). Without this the program is never resumed by the open.
-    #[cfg_attr(zword_commands, arg(long, requires = "module"))]
+    #[cfg_attr(zda_commands, arg(long, requires = "module"))]
     pub advance: bool,
     /// The debug server command, run with its standard input and output as
-    /// the connection, after `--` (for example -- gdbserver - ./prog). zword
+    /// the connection, after `--` (for example -- gdbserver - ./prog). zda
     /// runs exactly this command, which starts the program.
-    #[cfg_attr(zword_commands, arg(last = true))]
+    #[cfg_attr(zda_commands, arg(last = true))]
     pub command: Vec<String>,
 }
 
@@ -2218,8 +2219,8 @@ impl DebugArgs {
     }
 }
 
-/// Run `zword debug`: open, each action, then close (unless an action
-/// closed the connection): kill for a command zword started, detach for a
+/// Run `zda debug`: open, each action, then close (unless an action
+/// closed the connection): kill for a command zda started, detach for a
 /// socket. One JSON answer with a row per action.
 pub fn cli(session: &Session<'_>, args: &DebugArgs, detail: Detail) -> Result<Value> {
     let (open, actions) = args.plan()?;
@@ -2671,7 +2672,7 @@ fn pending_breakpoint(
         },
         "connection": {"state": state_name(connection), "pending": connection.pending.len()},
         "next": "debug_run with action continue: when the dynamic loader maps the library \
-                 (also through dlopen), zword places this breakpoint at the library's slide \
+                 (also through dlopen), zda places this breakpoint at the library's slide \
                  and runs on until a stop.",
     });
     match (hook, connection.loader) {

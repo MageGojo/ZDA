@@ -1,4 +1,5 @@
 #!/bin/bash
+# Modified by APIzero for ZDA. See NOTICE.
 # Run every target in parallel on CPUs 8-19 for a time budget.
 #   campaign.sh <seed> <seconds> [findings-dir]
 # Each target gets its own driver; the in-tree families take turns on two
@@ -8,7 +9,7 @@ SEED=${1:-1}
 SECONDS_BUDGET=${2:-3600}
 DEST=${ZFUZZ_HOME:-/root/zfuzz}
 FINDINGS=${3:-$DEST/findings}
-CORPUS=${ZFUZZ_CORPUS:-/root/zword-bench/corpus}
+CORPUS=${ZFUZZ_CORPUS:-/root/zda-bench/corpus}
 # A private copy: a rebuild during the run must not replace the binary the
 # drivers spawn their workers from.
 mkdir -p "$DEST/bin"

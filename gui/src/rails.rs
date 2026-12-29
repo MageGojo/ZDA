@@ -1,4 +1,5 @@
 // theme-lint: 0
+// Modified by APIzero for ZDA. See NOTICE.
 //! Which side panes the window shows: the functions sidebar and the
 //! inspector (View > Functions Sidebar, ⇧⌘L; View > Inspector, ⇧⌘I).
 //!
@@ -15,8 +16,8 @@ pub enum Rail {
 impl Rail {
     fn id(self) -> egui::Id {
         egui::Id::unique(match self {
-            Rail::Functions => "zword.rail.functions.hidden",
-            Rail::Inspector => "zword.rail.inspector.hidden",
+            Rail::Functions => "zda.rail.functions.hidden",
+            Rail::Inspector => "zda.rail.inspector.hidden",
         })
     }
 }

@@ -1,6 +1,7 @@
+<!-- Modified by APIzero for ZDA. See NOTICE. -->
 # Objective-C and Swift metadata
 
-zword reads the Objective-C runtime metadata and the Swift reflection metadata of 64-bit Mach-O images (arm64, arm64e, x86-64) as observed data, names functions from it, prints Objective-C message sends with their selectors, and answers agents through one bounded query.
+zda reads the Objective-C runtime metadata and the Swift reflection metadata of 64-bit Mach-O images (arm64, arm64e, x86-64) as observed data, names functions from it, prints Objective-C message sends with their selectors, and answers agents through one bounded query.
 
 ## Modules
 
@@ -38,7 +39,7 @@ See "Objective-C message sends" in `docs/pseudocode-semantics.md`.
 
 ## The `metadata` query
 
-`zword metadata <path-or-id> --kind K [--name N] [--filter F] [--offset O --limit L] [--methods M]` and the MCP tool `metadata` return one answer per call.
+`zda metadata <path-or-id> --kind K [--name N] [--filter F] [--offset O --limit L] [--methods M]` and the MCP tool `metadata` return one answer per call.
 
 | kind | answer |
 | --- | --- |
@@ -57,7 +58,7 @@ Class lists show up to three methods per class by default, with instance methods
 
 Lists inside one answer row (ivars, properties, protocols, selectors of a protocol, Swift fields, vtables, overrides) are cut to 256 rows. `truncated` gives each cut list's full length.
 
-For a protocol method with an Objective-C block argument, `types` can contain only `@?`. The `protocol` detail query also reports `extended_types` when `protocol_t::extendedMethodTypes` supplies it. This raw encoding preserves the block signature; it is observed metadata, not a guessed function prototype. Zword reports a partial protocol record if that array is present but cannot be read or aligned with the method lists.
+For a protocol method with an Objective-C block argument, `types` can contain only `@?`. The `protocol` detail query also reports `extended_types` when `protocol_t::extendedMethodTypes` supplies it. This raw encoding preserves the block signature; it is observed metadata, not a guessed function prototype. ZDA reports a partial protocol record if that array is present but cannot be read or aligned with the method lists.
 
 Parsed metadata is kept per process (four images); it is not persisted in the store: reading it takes one pass over the metadata sections.
 
@@ -71,4 +72,4 @@ In an image with loader fixups (`LC_DYLD_CHAINED_FIXUPS` or `LC_DYLD_INFO` opcod
 - `tests/swift_metadata.rs`: a synthetic Mach-O with every `__swift5_*` record kind, symbolic references, a class vtable and override table; hostile counts and parent cycles. Synthetic coverage does not establish real-app completeness; a public real-artifact check needs an independently obtained input and an original-byte-qualified receipt.
 - `tests/swift_demangle.rs`: demangler productions with expected text derived from `Mangling.rst`.
 - `src/objc_send_tests.rs`: message-send printing in the native pipeline.
-- Real artifact: `cargo test --release --lib objc::real_artifact -- --ignored` with `ZWORD_OBJC_REAL=<Mach-O>` dumps the parse for a locally acquired image. Compare its classes, methods, stubs and fixups with the original bytes and an independent reader. Earlier private-artifact results are not a public coverage claim; see [evidence status](../benchmarks/evidence-status.md).
+- Real artifact: `cargo test --release --lib objc::real_artifact -- --ignored` with `ZDA_OBJC_REAL=<Mach-O>` dumps the parse for a locally acquired image. Compare its classes, methods, stubs and fixups with the original bytes and an independent reader. Earlier private-artifact results are not a public coverage claim; see [evidence status](../benchmarks/evidence-status.md).

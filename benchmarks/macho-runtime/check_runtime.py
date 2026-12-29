@@ -1,3 +1,4 @@
+# Modified by APIzero for ZDA. See NOTICE.
 """Check emitted names and addresses against independent Mach-O symbol listings."""
 
 import argparse
@@ -145,7 +146,7 @@ def main():
         raise SystemExit("Run with Python assertions enabled")
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("samples", type=Path)
-    parser.add_argument("bin_dir", type=Path, help="directory containing zword and zword-mcp")
+    parser.add_argument("bin_dir", type=Path, help="directory containing zda and zda-mcp")
     parser.add_argument("report", type=Path)
     parser.add_argument("--baseline", action="store_true", help="record earlier ambiguous-name behavior")
     parser.add_argument("--nm", default="llvm-nm-18")
@@ -156,8 +157,8 @@ def main():
     args = parser.parse_args()
     root = args.samples.resolve()
     ext = ".exe" if os.name == "nt" else ""
-    binary = (args.bin_dir / ("zword" + ext)).resolve()
-    mcp = (args.bin_dir / ("zword-mcp" + ext)).resolve()
+    binary = (args.bin_dir / ("zda" + ext)).resolve()
+    mcp = (args.bin_dir / ("zda-mcp" + ext)).resolve()
     manifest = json.loads((root / "manifest.json").read_text())
     rows = {}
     assert not args.report.exists()
@@ -178,7 +179,7 @@ def main():
             with args.save_symbols.open("x", encoding="utf8") as output:
                 json.dump(listing, output, indent=2, sort_keys=True)
                 output.write("\n")
-    with TemporaryDirectory(prefix="zword-runtime-") as tmp:
+    with TemporaryDirectory(prefix="zda-runtime-") as tmp:
         server = Mcp(mcp, Path(tmp) / "mcp", root, tools="all", extra=("--no-local-session",))
         timer = Timer(180, server.p.kill)
         timer.start()
@@ -198,7 +199,7 @@ def main():
         totals.update({"libraries": 1, "pairs": row["pairs"], "matched_addresses": row["matched_addresses"],
                        "ambiguous_name_safe": int(row["ambiguous_name_safe"])})
     report = {
-        "baseline": args.baseline, "zword_sha256": digest(binary), "mcp_sha256": digest(mcp),
+        "baseline": args.baseline, "zda_sha256": digest(binary), "mcp_sha256": digest(mcp),
         "tools": manifest["tools"], "nm": listing["nm"], "host": platform.system(),
         "manifest_sha256": manifest_sha,
         "sources": manifest["sources"], "totals": dict(totals), "rows": rows,

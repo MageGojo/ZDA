@@ -1,3 +1,4 @@
+// Modified by APIzero for ZDA. See NOTICE.
 //! Content-addressed, paged structural instruction views for standard DEX.
 
 pub(crate) use crate::store::{checked_file, digest};

@@ -1,10 +1,11 @@
+// Modified by APIzero for ZDA. See NOTICE.
 //! The printed form of the x86 bit scans and counts (BSF, BSR, POPCNT,
 //! LZCNT, TZCNT; IR `X86BitCount`). The text must carry everything the
 //! instruction computes from (Intel SDM, each instruction's Operation
 //! section): the operand width, the source value as read (a register
 //! narrowed to the width, or a memory read of that width at the operand's
 //! address), and, for a 16-bit destination, the destination's prior value,
-//! whose bits 16-63 the instruction keeps. `include/zword.h` computes the
+//! whose bits 16-63 the instruction keeps. `include/zda.h` computes the
 //! result from exactly these.
 
 use crate::decompile::emit::tests::{check_citations, run, side, text};

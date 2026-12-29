@@ -1,3 +1,4 @@
+// Modified by APIzero for ZDA. See NOTICE.
 //! Rules a PlayStation Vita module (src/vita.rs) is read by, through the
 //! command line: what `vita-elf-create` of the VitaSDK writes, and modules
 //! whose tables are wrong or say less than one could think. `tool.velf` and
@@ -8,7 +9,7 @@ use std::path::{Path, PathBuf};
 use std::process::Command;
 
 use serde_json::Value;
-use zword::image::Image;
+use zda::image::Image;
 
 #[path = "common/ask_again.rs"]
 mod ask_again;
@@ -51,7 +52,7 @@ impl Work {
 
     /// Run with the store; exit status and output.
     fn run(&self, arguments: &[&str]) -> (bool, String) {
-        let output = Command::new(env!("CARGO_BIN_EXE_zword"))
+        let output = Command::new(env!("CARGO_BIN_EXE_zda"))
             .args(arguments)
             .args(["--store", &self.store])
             .answer()
@@ -101,7 +102,7 @@ impl Work {
 
 /// What `inspect` says of a Vita file.
 fn inspect(path: &str) -> Value {
-    let page = zword::vita::inspect::inspect(Path::new(path), 0, 200).unwrap();
+    let page = zda::vita::inspect::inspect(Path::new(path), 0, 200).unwrap();
     serde_json::to_value(page.unwrap()).unwrap()
 }
 
@@ -115,7 +116,7 @@ fn gaps(page: &Value) -> Vec<String> {
 /// Function symbols of the laid-out image: address with bit 0 for Thumb.
 fn image_functions(bytes: &[u8]) -> Vec<(u32, String)> {
     use object::{Object, ObjectSymbol};
-    let built = zword::vita::layout::layout(bytes, "test").unwrap();
+    let built = zda::vita::layout::layout(bytes, "test").unwrap();
     object::File::parse(&built.bytes[..])
         .unwrap()
         .symbols()
@@ -553,7 +554,7 @@ fn rows_past_the_symbol_limit_are_not_read() {
     assert!(!gaps.contains("list of uses"), "{gaps}");
 }
 
-/// What a version of zword from before the format left in a store
+/// What a version of zda from before the format left in a store
 /// (tests/fixtures/vita/store-before-layout): the function index, strings,
 /// references and sweep plan of the raw file do not answer for the module.
 #[test]
@@ -642,7 +643,7 @@ fn private_directory(path: &Path) {
     builder.create(path).unwrap();
 }
 
-/// Copy a fixture into a store with the mode zword gives its files.
+/// Copy a fixture into a store with the mode zda gives its files.
 fn copy_private(from: &Path, to: &Path) {
     use std::io::Write;
     let bytes = std::fs::read(from).unwrap();
@@ -753,7 +754,7 @@ fn the_symbols_of_an_sce_elf_are_kept() {
     let whole = std::fs::read(fixture("tool.velf")).unwrap();
     let names = ["classify", "apply", "arm_pick", "leaf_b", "triple"];
     let moved = {
-        // Both segments at 0: the module is placed by zword.
+        // Both segments at 0: the module is placed by zda.
         let mut bytes = whole.clone();
         for index in 0..2 {
             let address = 52 + 32 * index + 8;
@@ -946,7 +947,7 @@ fn names_of_a_nid_database_are_checked() {
         let file = work.file(name, text.as_bytes());
         work.run(&["annotations-import", &path, &file])
     };
-    // A name of the form zword generates would claim another function, and a
+    // A name of the form zda generates would claim another function, and a
     // C keyword is no name.
     for name in ["SceOther_0x87654321", "return"] {
         let (ok, text) = import("one.yml", &database(&format!("{name}: 0x12345678")));
@@ -970,7 +971,7 @@ fn names_of_a_nid_database_are_checked() {
         conflicts.contains("first") && conflicts.contains("second"),
         "{reply}"
     );
-    // Not YAML zword reads one way: octal or decimal, a merge key, a key
+    // Not YAML zda reads one way: octal or decimal, a merge key, a key
     // twice.
     for (index, rows) in ["real: 010", "real: 0x12345678\n<<: 5", "real: 0x"]
         .iter()
@@ -1012,7 +1013,7 @@ fn a_folder_of_databases_is_one_database() {
     assert_eq!(again["already_named"], 2, "{again}");
 }
 
-/// Offsets of the image zword made are said to be such by every command
+/// Offsets of the image zda made are said to be such by every command
 /// that prints one.
 #[test]
 fn offsets_of_the_layout_are_labelled() {
@@ -1044,7 +1045,7 @@ fn the_images_open() {
     let work = Work::new("open");
     for name in ["tool.velf", "tool.self", "rows24.velf"] {
         let bytes = std::fs::read(fixture(name)).unwrap();
-        let built = zword::vita::layout::layout(&bytes, "test").unwrap();
+        let built = zda::vita::layout::layout(&bytes, "test").unwrap();
         let path = work.dir.file(name, &built.bytes);
         assert_eq!(Image::open(&path).unwrap().info.architecture, "arm");
     }
@@ -1235,7 +1236,7 @@ fn addresses_are_the_linked_ones_wherever_a_module_is_placed() {
             });
             let rows: Rows = rows.collect();
             module.imports = vec![("Lib", 5, vec![], rows)];
-            let loaded = zword::vita::layout::Module::load(&module.build()).unwrap();
+            let loaded = zda::vita::layout::Module::load(&module.build()).unwrap();
             assert!(loaded.complete(), "{what}: {:?}", loaded.tables.gaps);
             assert_eq!(loaded.rebased, moved, "{what}");
             let mut placed: Vec<u32> = loaded.memory.segments[..2]
@@ -1282,7 +1283,7 @@ fn uses_variable(code: &[u8], starts: &[u32], uses: &[(u32, u32, i32)]) -> Modul
 }
 
 /// The address of an imported variable, and of a field of one, is printed as
-/// that and not as the address zword made up, and no command says what the
+/// that and not as the address zda made up, and no command says what the
 /// variable holds.
 #[test]
 fn an_address_of_an_imported_variable_is_named() {
@@ -1321,7 +1322,7 @@ fn an_address_of_an_imported_variable_is_named() {
     let path = work.file("address.velf", &bytes);
     let page = inspect(&path);
     assert!(gaps(&page).is_empty(), "{page}");
-    let base = zword::vita::layout::Module::load(&bytes)
+    let base = zda::vita::layout::Module::load(&bytes)
         .unwrap()
         .tables
         .imports[0]
@@ -1425,7 +1426,7 @@ fn lists_of_uses_are_read_within_a_limit() {
     let list = module.put(&words(&[12 << 4, 1 | 2 << 8, 0x40]), 4);
     let rows = (0..4000).map(|nid| (nid, list)).collect();
     module.imports = vec![("Lib", 5, vec![], rows)];
-    let loaded = zword::vita::layout::Module::load(&module.build()).unwrap();
+    let loaded = zda::vita::layout::Module::load(&module.build()).unwrap();
     assert_eq!(loaded.tables.uses.len(), 1);
     let gaps = loaded.tables.gaps.join("\n");
     assert!(
@@ -1446,7 +1447,7 @@ fn lists_of_uses_are_read_within_a_limit() {
     let first = module.put(&chain, 4);
     let rows = (0..count).map(|row| (row, first + 12 * row + 8)).collect();
     module.imports = vec![("Lib", 5, vec![], rows)];
-    let loaded = zword::vita::layout::Module::load(&module.build()).unwrap();
+    let loaded = zda::vita::layout::Module::load(&module.build()).unwrap();
     assert!(loaded.tables.uses.is_empty());
     let read = loaded.tables.entries_read();
     assert_eq!(read, 1 << 17);
@@ -1472,11 +1473,11 @@ fn an_unwind_table_in_the_data_segment_is_found_there() {
     let path = work.file("data.velf", &bytes);
     let page = inspect(&path);
     assert_eq!(page["status"], "laid_out_on_analysis", "{page}");
-    let loaded = zword::vita::layout::Module::load(&bytes).unwrap();
+    let loaded = zda::vita::layout::Module::load(&bytes).unwrap();
     assert_eq!(loaded.tables.info.unwrap().exidx, (DATA, DATA + 24));
     let starts: Vec<u32> = work.sweep(&path).iter().map(|row| row.0).collect();
     assert!(starts.contains(&TEXT), "{starts:x?}");
-    let built = zword::vita::layout::layout(&bytes, "test").unwrap();
+    let built = zda::vita::layout::layout(&bytes, "test").unwrap();
     let file = object::File::parse(&built.bytes[..]).unwrap();
     let section = object::Object::section_by_name(&file, ".ARM.exidx").unwrap();
     assert_eq!(object::ObjectSection::address(&section), u64::from(DATA));
@@ -1654,7 +1655,7 @@ fn a_function_called_after_an_extra_load_is_swept() {
 }
 
 /// The small ones: the transient inventory reads the laid-out image,
-/// `inspect` does not call the raw file unsupported, and zword's own mark is
+/// `inspect` does not call the raw file unsupported, and zda's own mark is
 /// no string of the module.
 #[test]
 fn a_moved_module_is_the_same_to_every_command() {
@@ -1663,7 +1664,7 @@ fn a_moved_module_is_the_same_to_every_command() {
     let preview = work.json(&["preview-function-inventory", &path, "--limit", "100"]);
     let start = format!("0x{:x}", linked("module_start"));
     assert!(preview.to_string().contains(&start), "{preview}");
-    let output = Command::new(env!("CARGO_BIN_EXE_zword"))
+    let output = Command::new(env!("CARGO_BIN_EXE_zda"))
         .args(["inspect", &path])
         .output()
         .unwrap();

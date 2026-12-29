@@ -1,3 +1,4 @@
+// Modified by APIzero for ZDA. See NOTICE.
 //! The CLI commands `libsig-build`, `libsig-apply` and `libsig-matches`.
 
 use std::{path::PathBuf, time::Instant};
@@ -28,14 +29,14 @@ pub struct BuildArgs {
     #[arg(long)]
     pub output: Option<PathBuf>,
     /// The store that keeps the sets.
-    #[arg(long, default_value = ".zword")]
+    #[arg(long, default_value = ".zda")]
     pub store: PathBuf,
     /// List the store's sets and build nothing.
     #[arg(long)]
     pub list: bool,
 }
 
-/// `zword libsig-build`.
+/// `zda libsig-build`.
 pub fn build(args: &BuildArgs) -> Result<Value> {
     if args.list {
         let (sets, damaged) = stored::stored_sets(&args.store)?;
@@ -164,7 +165,7 @@ pub struct ApplyArgs {
     pub detail: String,
 }
 
-/// `zword libsig-apply`.
+/// `zda libsig-apply`.
 pub fn apply(session: &Session<'_>, args: &ApplyArgs) -> Result<Value> {
     let options = ApplyOptions {
         sets: args.sets.clone(),
@@ -223,7 +224,7 @@ pub fn parse_address(text: &str) -> Result<u64> {
     u64::from_str_radix(digits, 16).context("a malformed address")
 }
 
-/// `zword libsig-matches`.
+/// `zda libsig-matches`.
 pub fn matches(session: &Session<'_>, args: &MatchesArgs) -> Result<Value> {
     let listing = Listing {
         offset: args.offset,

@@ -1,3 +1,4 @@
+// Modified by APIzero for ZDA. See NOTICE.
 //! A persistent, versioned per-binary search index of the linear decode, so
 //! instruction and constant searches of a large image read candidates
 //! instead of decoding every instruction.
@@ -125,7 +126,7 @@ pub fn fingerprint(
 ) -> String {
     let mut hasher = Sha256::new();
     hasher.update(format!(
-        "zword-search-index-v{INDEX_VERSION}\0{binary_id}\0{}\0",
+        "zda-search-index-v{INDEX_VERSION}\0{binary_id}\0{}\0",
         arch.name()
     ));
     for range in ranges {
@@ -1869,7 +1870,7 @@ mod tests {
         assert_eq!(get_varint(&eleven, &mut 0), None);
     }
 
-    /// A unique scratch root `%TEMP%/zword-test-search-index-<name>-<pid>-<n>`
+    /// A unique scratch root `%TEMP%/zda-test-search-index-<name>-<pid>-<n>`
     /// this test creates (and alone removes), with the work under
     /// `<root>/work`, so a cleanup that looks at siblings of a work
     /// directory only ever sees the test's own directories.
@@ -1886,7 +1887,7 @@ mod tests {
             #[cfg(not(windows))]
             let base = std::env::temp_dir();
             let root = base.join(format!(
-                "zword-test-search-index-{name}-{}-{}",
+                "zda-test-search-index-{name}-{}-{}",
                 std::process::id(),
                 NEXT.fetch_add(1, std::sync::atomic::Ordering::Relaxed)
             ));

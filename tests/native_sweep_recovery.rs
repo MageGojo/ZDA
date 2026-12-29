@@ -1,3 +1,4 @@
+// Modified by APIzero for ZDA. See NOTICE.
 use std::{
     collections::BTreeMap,
     env, fs,
@@ -9,7 +10,7 @@ use std::{
 
 use anyhow::{Context, Result, ensure};
 use serde_json::Value;
-use zword::{discovery::DiscoveryLimits, image::Image, store, sweep};
+use zda::{discovery::DiscoveryLimits, image::Image, store, sweep};
 
 const TIMEOUT: Duration = Duration::from_secs(30);
 
@@ -234,7 +235,7 @@ fn integrity_page_isolates_a_truncated_committed_batch() -> Result<()> {
             Some(graph),
         )?;
         assert_eq!(graph_page.artifact_id, graph);
-        let semantic = zword::decomp_store::read_decompilation_page(
+        let semantic = zda::decomp_store::read_decompilation_page(
             &plan.root,
             &plan.binary,
             result.address,
@@ -263,13 +264,13 @@ fn integrity_page_isolates_a_truncated_committed_batch() -> Result<()> {
 #[test]
 #[ignore = "spawned by killed_claim_owner_does_not_change_committed_sweep_results"]
 fn sweep_worker_process() -> Result<()> {
-    let Some(root) = env::var_os("ZWORD_SWEEP_TEST_ROOT") else {
+    let Some(root) = env::var_os("ZDA_SWEEP_TEST_ROOT") else {
         return Ok(());
     };
     let root = PathBuf::from(root);
-    let binary = env::var("ZWORD_SWEEP_TEST_BINARY")?;
-    let sweep = env::var("ZWORD_SWEEP_TEST_ID")?;
-    let checkpoint = env::var_os("ZWORD_SWEEP_TEST_CHECKPOINT");
+    let binary = env::var("ZDA_SWEEP_TEST_BINARY")?;
+    let sweep = env::var("ZDA_SWEEP_TEST_ID")?;
+    let checkpoint = env::var_os("ZDA_SWEEP_TEST_CHECKPOINT");
     let runner = sweep::SweepRunner::open(&root, &binary, &sweep)?;
     let progress = runner.run(1, || {
         if let Some(path) = &checkpoint {
@@ -334,7 +335,7 @@ impl Plan {
                 let bytes = store::export_function_pack(root, binary, pack.address, id, 1 << 24)?;
                 ("manifest", bytes)
             } else {
-                let bytes = zword::decomp_store::export_decompilation_pack(
+                let bytes = zda::decomp_store::export_decompilation_pack(
                     root,
                     binary,
                     pack.address,
@@ -353,12 +354,12 @@ impl Plan {
         let mut command = Command::new(env::current_exe()?);
         command
             .args(["--ignored", "--exact", "sweep_worker_process"])
-            .env("ZWORD_SWEEP_TEST_ROOT", &self.root)
-            .env("ZWORD_SWEEP_TEST_BINARY", &self.binary)
-            .env("ZWORD_SWEEP_TEST_ID", &self.sweep)
-            .env_remove("ZWORD_SWEEP_TEST_CHECKPOINT");
+            .env("ZDA_SWEEP_TEST_ROOT", &self.root)
+            .env("ZDA_SWEEP_TEST_BINARY", &self.binary)
+            .env("ZDA_SWEEP_TEST_ID", &self.sweep)
+            .env_remove("ZDA_SWEEP_TEST_CHECKPOINT");
         if let Some(path) = checkpoint {
-            command.env("ZWORD_SWEEP_TEST_CHECKPOINT", path);
+            command.env("ZDA_SWEEP_TEST_CHECKPOINT", path);
         }
         Ok(Worker(command.spawn()?))
     }
@@ -430,12 +431,12 @@ impl Scratch {
             .canonicalize()
             .context("resolving the scratch parent")?;
         let path = parent.join(format!(
-            "zword-recovery-{}-{now}-{serial}",
+            "zda-recovery-{}-{now}-{serial}",
             std::process::id()
         ));
         fs::create_dir(&path)?;
         #[cfg(windows)]
-        zword::windows_path_trust::windows_profile::admit_or_protect_empty_confidential_directory(
+        zda::windows_path_trust::windows_profile::admit_or_protect_empty_confidential_directory(
             &path,
         )?;
         Ok(Self(path))

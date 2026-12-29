@@ -1,4 +1,5 @@
 // theme-lint: 0
+// Modified by APIzero for ZDA. See NOTICE.
 //! Set Type… (Y): a C type for a pseudocode variable or parameter, a
 //! prototype for a function, a type (and name) for a global, written with
 //! `apply_type`. And a struct field's rename, written through the type
@@ -419,7 +420,7 @@ impl SetTypeDialog {
         let mut close = false;
         let mut start = false;
         widgets::dialog(target.title())
-            .id(Id::unique("zword.set_type"))
+            .id(Id::unique("zda.set_type"))
             .min_width(WIDTH)
             .default_width(WIDTH)
             .show(ctx, |ui| {
@@ -806,7 +807,7 @@ impl FieldRename {
         let mut close = false;
         let mut start = false;
         widgets::dialog(title.clone())
-            .id(Id::unique("zword.field_rename"))
+            .id(Id::unique("zda.field_rename"))
             .min_width(WIDTH)
             .default_width(WIDTH)
             .show(ctx, |ui| {

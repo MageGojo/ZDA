@@ -1,6 +1,7 @@
+// Modified by APIzero for ZDA. See NOTICE.
 use std::env;
 use std::path::Path;
-use zword::ne;
+use zda::ne;
 
 fn main() {
     let args: Vec<String> = env::args().collect();

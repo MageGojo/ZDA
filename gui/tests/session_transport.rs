@@ -1,7 +1,8 @@
-//! Live owner-local attach check. Supply ZWORD_GUI_TEST_SESSION_MCP,
-//! ZWORD_GUI_TEST_SESSION_STORE, ZWORD_GUI_TEST_SESSION_ROOT and an isolated
-//! absolute ZWORD_STATE_DIR. The import root contains a copy of a native
-//! executable, named by ZWORD_GUI_TEST_SESSION_SAMPLE.
+// Modified by APIzero for ZDA. See NOTICE.
+//! Live owner-local attach check. Supply ZDA_GUI_TEST_SESSION_MCP,
+//! ZDA_GUI_TEST_SESSION_STORE, ZDA_GUI_TEST_SESSION_ROOT and an isolated
+//! absolute ZDA_STATE_DIR. The import root contains a copy of a native
+//! executable, named by ZDA_GUI_TEST_SESSION_SAMPLE.
 //! The fixture is imported as data and never run.
 
 use std::io::{BufRead, BufReader, Write};
@@ -11,10 +12,10 @@ use std::sync::mpsc::{self, Receiver};
 use std::time::{Duration, Instant};
 
 use serde_json::{Value, json};
-use zword_gui::mcp::McpClient;
-use zword_gui::mcp::client::parse_tool_result;
-use zword_gui::mcp::framing::{self, Incoming};
-use zword_gui::mcp::session::{SessionRole, discover_sessions, find_session};
+use zda_gui::mcp::McpClient;
+use zda_gui::mcp::client::parse_tool_result;
+use zda_gui::mcp::framing::{self, Incoming};
+use zda_gui::mcp::session::{SessionRole, discover_sessions, find_session};
 
 struct Agent {
     child: Child,
@@ -111,10 +112,10 @@ impl Drop for Agent {
 #[ignore = "requires live fixtures, run scripts/live.rs"]
 fn agent_stdio_discovers_and_notifies_gui_without_losing_its_engine() {
     let (Ok(engine), Ok(store), Ok(root), Ok(state)) = (
-        std::env::var("ZWORD_GUI_TEST_SESSION_MCP"),
-        std::env::var("ZWORD_GUI_TEST_SESSION_STORE"),
-        std::env::var("ZWORD_GUI_TEST_SESSION_ROOT"),
-        std::env::var("ZWORD_STATE_DIR"),
+        std::env::var("ZDA_GUI_TEST_SESSION_MCP"),
+        std::env::var("ZDA_GUI_TEST_SESSION_STORE"),
+        std::env::var("ZDA_GUI_TEST_SESSION_ROOT"),
+        std::env::var("ZDA_STATE_DIR"),
     ) else {
         panic!("live fixture required: supply the isolated live session test environment");
     };
@@ -150,8 +151,8 @@ fn agent_stdio_discovers_and_notifies_gui_without_losing_its_engine() {
     attached.set_notification_waker(move || {
         let _ = tx.try_send(());
     });
-    let sample = std::env::var("ZWORD_GUI_TEST_SESSION_SAMPLE")
-        .expect("supply ZWORD_GUI_TEST_SESSION_SAMPLE");
+    let sample =
+        std::env::var("ZDA_GUI_TEST_SESSION_SAMPLE").expect("supply ZDA_GUI_TEST_SESSION_SAMPLE");
     let imported = agent.tool("list_functions", json!({ "path": sample, "limit": 1 }));
     let binary_id = imported["binary_id"].as_str().expect("imported fixture ID");
     let address = imported["functions"][0]["address"]
@@ -179,7 +180,7 @@ fn agent_stdio_discovers_and_notifies_gui_without_losing_its_engine() {
             }
         }
     };
-    let navigate = notification("notifications/zword/navigate");
+    let navigate = notification("notifications/zda/navigate");
     assert_eq!(navigate["address"], address.as_str());
     assert_eq!(navigate["view"], "hex");
 
@@ -191,7 +192,7 @@ fn agent_stdio_discovers_and_notifies_gui_without_losing_its_engine() {
         }),
     );
     assert_eq!(saved["status"], "applied", "{saved}");
-    let changed = notification("notifications/zword/annotation_changed");
+    let changed = notification("notifications/zda/annotation_changed");
     assert_eq!(changed["role"], "agent");
     assert_eq!(changed["revision"], saved["revision"]);
     let query = json!({"binary_id":binary_id,"address":address,"detail":"full"});

@@ -1,3 +1,4 @@
+// Modified by APIzero for ZDA. See NOTICE.
 //! Import stubs of the `.plt`, `.plt.sec` and `.plt.got` sections of an
 //! x86-64 ELF image (sweep v125 discovery).
 
@@ -183,7 +184,7 @@ fn ibt_fixture() -> Vec<u8> {
 fn discover_fixture(bytes: &[u8], policy: bool) -> Vec<FunctionCandidate> {
     static NEXT: AtomicUsize = AtomicUsize::new(0);
     let path = std::env::temp_dir().join(format!(
-        "zword-elf-plt-stubs-{}-{}",
+        "zda-elf-plt-stubs-{}-{}",
         std::process::id(),
         NEXT.fetch_add(1, Ordering::Relaxed)
     ));

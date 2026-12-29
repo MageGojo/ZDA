@@ -1,3 +1,4 @@
+// Modified by APIzero for ZDA. See NOTICE.
 //! V2 selects the extended decoder independently of the observed subtype.
 
 use super::*;

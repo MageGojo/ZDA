@@ -1,3 +1,4 @@
+// Modified by APIzero for ZDA. See NOTICE.
 //! The plans of a PE image whose import tables releases up to 0.2.4 refused
 //! for their size ([`LARGE_PE_IMPORTS`]).
 
@@ -12,7 +13,7 @@ fn only_a_large_image_has_plans_of_its_own() -> Result<()> {
     for wide in [true, false] {
         for (count, large) in [(100, false), (9_300, true)] {
             let scratch = std::env::temp_dir().join(format!(
-                "zword-large-import-plans-{wide}-{count}-{}",
+                "zda-large-import-plans-{wide}-{count}-{}",
                 std::process::id()
             ));
             let _ = fs::remove_dir_all(&scratch);

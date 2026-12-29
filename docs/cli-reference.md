@@ -1,135 +1,136 @@
-# zword command and feature reference
+<!-- Modified by APIzero for ZDA. See NOTICE. -->
+# zda command and feature reference
 
 This is the detailed command reference and per-format behaviour that used to be in the README. For a first introduction, read the [README](../README.md) and the [agent quickstart](quickstart-agents.md).
 
 ## Current commands
 
 ```text
-zword inspect <path> [--offset N] [--limit N]
-zword i64-inspect <path | binary-id --store DIR> [--section ranges|flags|records|functions|names|types] [--offset N] [--limit N]
-zword dyld-image <binary-id> <image-index> [--subcache BINARY_ID]... [--store DIR]
-zword dyld-select <binary-id> <image-index> [--subcache BINARY_ID]... [--store DIR]
-zword fileset-image <binary-id> <ordinal> [--store DIR]
-zword fileset-select <binary-id> <ordinal> [--store DIR]
-zword fileset-bytes <binary-id> <ordinal> <segment-index> [--store DIR] [--offset N] [--limit N]
-zword apple-analyze (--path FILE | --binary-id ID) [--store DIR] [--offset N] [--limit N] [--link-offset N] [--link-limit N] [--max-functions N] [--max-expanded-bytes N]
-zword apple-analyze (--path FILE | --binary-id ID) [--store DIR] --all [--metadata-only | --workers N --candidate-deadline-ms N] [--max-expanded-bytes N]
-zword macho-slice-select <universal-binary-id> <slice-index> [--store DIR]
-zword define-function <binary-or-path> (--address 0xADDRESS [--name NAME] | --from FILE) [--remove] [--by user|agent] [--author TEXT] [--store DIR]
-zword remove-function-definition <binary-or-path> (--address 0xADDRESS | --from FILE) [--store DIR]
-zword macho-slice-bytes <slice-view-id> [--store DIR] [--offset N] [--limit N]
-zword pe-imports <binary-id> [--store DIR] [--offset N] [--limit N]
-zword pe-delay-imports <binary-id> [--store DIR] [--offset N] [--limit N]
-zword pe-exports <binary-id> [--store DIR] [--offset N] [--limit N]
-zword resources <file> [--type T] [--id ID] [--lang LANG] [--decode] [--items N] [--hex OFFSET:LENGTH] [--string ID | --message ID] [--mui FILE]... [--no-auto-mui] [--offset N] [--limit N]
-zword cil-instructions <binary-id> <method-token-hex> [--store DIR] [--offset N] [--limit N]
-zword cil-control-flow <binary-id> <method-token-hex> [--store DIR] [--offset N] [--limit N]
-zword cil-persist <binary-id> <method-token-hex> [--store DIR]
-zword cil-read <binary-id> <method-token-hex> <artifact-id> [--store DIR] [--offset N] [--limit N]
-zword cil-decompile <binary-id> <method-token-hex> [--store DIR]
-zword cil-read-decompilation <binary-id> <method-token-hex> <artifact-id> [--store DIR] [--offset N] [--limit N]
-zword cil-sweep-prepare <binary-id> [--store DIR]
-zword cil-sweep-run <binary-id> <sweep-id> [--store DIR] [--max-methods N | --all [--workers N] [--result-pages]]
-zword cil-sweep-progress <binary-id> <sweep-id> [--store DIR]
-zword cil-sweep-page <binary-id> <sweep-id> [--store DIR] [--offset N] [--limit N]
-zword dex-find <name> (--path FILE | --binary-id ID) [--store DIR] [--class-descriptor DESCRIPTOR] [--offset N] [--limit N] [--member-offset N]
-zword dex-class-methods <binary-id> <class-index> [--store DIR] [--offset N] [--limit N]
-zword dex-method-code <binary-id> <class-index> <method-index> [--store DIR] [--offset N] [--limit N]
-zword dex-method-instructions <binary-id> <class-index> <method-index> [--store DIR] [--offset N] [--limit N]
-zword dex-persist <binary-id> <class-index> <method-index> [--store DIR]
-zword dex-read <binary-id> <class-index> <method-index> <artifact-id> [--store DIR] [--offset N] [--limit N]
-zword dex-decompile <binary-id> <class-index> <method-index> [--store DIR]
-zword dex-read-decompilation <binary-id> <class-index> <method-index> <artifact-id> [--store DIR] [--offset N] [--limit N] [--handler-pages]
-zword apk-unpack (--path FILE | --binary-id ID) [--store DIR] [--workers N] [--max-depth N] [--max-expanded-bytes N]
-zword dex-sweep-prepare <binary-id> [--store DIR]
-zword dex-sweep-run <binary-id> <sweep-id> [--store DIR] [--max-methods N | --all [--workers N] [--result-pages]]
-zword dex-sweep-progress <binary-id> <sweep-id> [--store DIR]
-zword dex-sweep-page <binary-id> <sweep-id> [--store DIR] [--offset N] [--limit N]
-zword jvm-method <binary-id> <method-index> [--store DIR] [--offset N] [--case-offset N] [--limit N]
-zword jvm-decompile <binary-id> <method-index> [--store DIR]
-zword jvm-read-decompilation <binary-id> <method-index> <artifact-id> [--store DIR] [--offset N] [--limit N]
-zword jvm-sweep-prepare <binary-id> [--store DIR]
-zword jvm-sweep-run <binary-id> <sweep-id> [--store DIR] [--max-methods N | --all [--workers 1..4] [--result-pages]]
-zword jvm-sweep-progress <binary-id> <sweep-id> [--store DIR]
-zword jvm-sweep-classes <binary-id> <sweep-id> [--store DIR] [--offset N] [--limit N]
-zword jvm-sweep-page <binary-id> <sweep-id> [--store DIR] [--offset N] [--limit N]
-zword wasm-function <binary-id> <index> [--store DIR] [--offset N] [--limit N]
-zword wasm-persist <binary-id> <index> [--store DIR]
-zword wasm-read <binary-id> <index> <artifact-id> [--store DIR] [--offset N] [--limit N]
-zword wasm-decompile <binary-id> <index> [--store DIR]
-zword wasm-read-decompilation <binary-id> <index> <artifact-id> [--store DIR] [--offset N] [--limit N]
-zword wasm-sweep-prepare <binary-id> [--store DIR]
-zword wasm-sweep-run <binary-id> <sweep-id> [--store DIR] [--max-functions N | --all [--workers N] [--result-pages]]
-zword wasm-sweep-progress <binary-id> <sweep-id> [--store DIR]
-zword wasm-sweep-page <binary-id> <sweep-id> [--store DIR] [--offset N] [--limit N]
-zword source-import <directory> [--store DIR]
-zword source-inventory <snapshot-id> [--store DIR] [--offset N] [--limit N]
-zword source-search <snapshot-id> <query> [--store DIR] [--offset N] [--limit N]
-zword source-read <snapshot-id> <path> [--store DIR] [--offset N] [--limit N]
-zword source-build-symbols <snapshot-id> [--edition 2024] [--store DIR]
-zword source-symbols <snapshot-id> <index-id> <name> [--role definition|reference] [--store DIR] [--offset N] [--limit N]
-zword ipsw-inventory <path> [--offset N] [--limit N]
-zword img4-inspect <path> [--byte-offset N] [--limit N]
-zword materialize <archive> <entry-index> [--output-dir DIR] [--max-bytes N]
-zword materialize-slice <fat-mach-o> <slice-index> [--output-dir DIR] [--max-bytes N]
-zword materialize-img4-payload <path> [--output-dir DIR] [--max-bytes N]
-zword decode-img4-payload <path> [--output-dir DIR] [--max-bytes N]
-zword materialize-dmg-volume <path> <index> [--output-dir DIR] [--max-bytes N]
-zword hfs-catalog <path> [--cursor JSON] [--limit N]
-zword apfs-directory <path> <volume-oid> [--inode N] [--offset N] [--limit N]
-zword apfs-file-extents <path> <volume-oid> <inode> [--offset N] [--limit N]
-zword materialize-apfs-file <path> <volume-oid> <inode> [--output-dir DIR] [--max-bytes N]
-zword materialize-hfs-file <path> <locator-json> [--output-dir DIR] [--max-bytes N]
-zword import <path> [--store DIR] [--max-input-bytes N]
-zword analyze <path> --address 0xADDRESS [--store DIR] [--max-input-bytes N]
-zword analyze-id <binary-id> --address 0xADDRESS [--store DIR]
-zword decompile-id <binary-id> --address 0xADDRESS [--graph-artifact-id ID] [--store DIR]
-zword read-decompilation <binary-id> 0xADDRESS <artifact-id> [--offset N] [--limit N]
-zword read-decompilation-diagnostics <binary-id> 0xADDRESS <artifact-id> [--offset N] [--limit N]
-zword read-semantic-document <binary-id> 0xADDRESS <artifact-id> <ir|ssa|hir|go_recovery|macho_cleanup> [--offset N] [--limit N]
-zword read <binary-id> 0xADDRESS [--store DIR] [--offset N] [--limit N] [--call-target-offset N] [--artifact-id ID]
-zword sweep-prepare <binary-id> [--store DIR] [--max-candidates N]
-zword sweep-run <binary-id> <sweep-id> [--store DIR] [--max-candidates N]
-zword sweep-export <file-or-binary-id> --output FILE [--store DIR] [--workers N]
-zword sweep-progress <binary-id> <sweep-id> [--store DIR]
-zword sweep-page <binary-id> <sweep-id> [--store DIR] [--offset N] [--limit N]
-zword sweep-integrity <binary-id> <sweep-id> [--kind native|cil|dex|jvm|wasm] [--store DIR] [--offset N] [--limit N]
-zword sweep-ranges <binary-id> <sweep-id> [--store DIR] [--offset N] [--limit N]
-zword sweep-inline-data <binary-id> <sweep-id> [--store DIR] [--offset N] [--limit N]
-zword xref-build <binary-id> <sweep-id> [--include-data] [--max-graphs N] [--max-instructions N] [--max-references N] [--store DIR]
-zword xref-to <binary-id> <index-id> 0xTARGET [--store DIR] [--offset N] [--limit N]
-zword xref-from <binary-id> 0xADDRESS <graph-artifact-id> [--store DIR] [--offset N] [--limit N]
-zword read-native-bytes <binary-id> 0xADDRESS [--store DIR] [--length N] [--allow-short]
-zword instructions-at <binary-id> 0xADDRESS [--store DIR] [--count N]
-zword catalog [--binary-id ID] [--store DIR] [--offset N] [--limit N]
-zword strings-build <binary-id> [--store DIR]
-zword strings <binary-id> [--index-id ID] [--query TEXT] [--ignore-case] [--min-length N] [--encoding ascii|utf8|utf16le] [--section NAME] [--address 0xADDRESS] [--store DIR] [--offset N] [--limit N]
-zword strings-xrefs <binary-id> [string filters] [--reference-index-id ID] [--max-references N] [--store DIR] [--offset N] [--limit N]
-zword functions <binary-id> [--sweep-id ID] [--name NAME] [--name-contains TEXT] [--ignore-case] [--address 0xADDRESS] [--containing 0xADDRESS] [--status complete|partial|unsupported|failed|pending] [--probe-limit N] [--store DIR] [--offset N] [--limit N]
-zword symbols <binary-id> [--view all|static|dynamic|imports|exports] [--query TEXT] [--ignore-case] [--store DIR] [--offset N] [--limit N]
-zword decompile-at <binary-id> 0xADDRESS [--limit N] [--store DIR]
+zda inspect <path> [--offset N] [--limit N]
+zda i64-inspect <path | binary-id --store DIR> [--section ranges|flags|records|functions|names|types] [--offset N] [--limit N]
+zda dyld-image <binary-id> <image-index> [--subcache BINARY_ID]... [--store DIR]
+zda dyld-select <binary-id> <image-index> [--subcache BINARY_ID]... [--store DIR]
+zda fileset-image <binary-id> <ordinal> [--store DIR]
+zda fileset-select <binary-id> <ordinal> [--store DIR]
+zda fileset-bytes <binary-id> <ordinal> <segment-index> [--store DIR] [--offset N] [--limit N]
+zda apple-analyze (--path FILE | --binary-id ID) [--store DIR] [--offset N] [--limit N] [--link-offset N] [--link-limit N] [--max-functions N] [--max-expanded-bytes N]
+zda apple-analyze (--path FILE | --binary-id ID) [--store DIR] --all [--metadata-only | --workers N --candidate-deadline-ms N] [--max-expanded-bytes N]
+zda macho-slice-select <universal-binary-id> <slice-index> [--store DIR]
+zda define-function <binary-or-path> (--address 0xADDRESS [--name NAME] | --from FILE) [--remove] [--by user|agent] [--author TEXT] [--store DIR]
+zda remove-function-definition <binary-or-path> (--address 0xADDRESS | --from FILE) [--store DIR]
+zda macho-slice-bytes <slice-view-id> [--store DIR] [--offset N] [--limit N]
+zda pe-imports <binary-id> [--store DIR] [--offset N] [--limit N]
+zda pe-delay-imports <binary-id> [--store DIR] [--offset N] [--limit N]
+zda pe-exports <binary-id> [--store DIR] [--offset N] [--limit N]
+zda resources <file> [--type T] [--id ID] [--lang LANG] [--decode] [--items N] [--hex OFFSET:LENGTH] [--string ID | --message ID] [--mui FILE]... [--no-auto-mui] [--offset N] [--limit N]
+zda cil-instructions <binary-id> <method-token-hex> [--store DIR] [--offset N] [--limit N]
+zda cil-control-flow <binary-id> <method-token-hex> [--store DIR] [--offset N] [--limit N]
+zda cil-persist <binary-id> <method-token-hex> [--store DIR]
+zda cil-read <binary-id> <method-token-hex> <artifact-id> [--store DIR] [--offset N] [--limit N]
+zda cil-decompile <binary-id> <method-token-hex> [--store DIR]
+zda cil-read-decompilation <binary-id> <method-token-hex> <artifact-id> [--store DIR] [--offset N] [--limit N]
+zda cil-sweep-prepare <binary-id> [--store DIR]
+zda cil-sweep-run <binary-id> <sweep-id> [--store DIR] [--max-methods N | --all [--workers N] [--result-pages]]
+zda cil-sweep-progress <binary-id> <sweep-id> [--store DIR]
+zda cil-sweep-page <binary-id> <sweep-id> [--store DIR] [--offset N] [--limit N]
+zda dex-find <name> (--path FILE | --binary-id ID) [--store DIR] [--class-descriptor DESCRIPTOR] [--offset N] [--limit N] [--member-offset N]
+zda dex-class-methods <binary-id> <class-index> [--store DIR] [--offset N] [--limit N]
+zda dex-method-code <binary-id> <class-index> <method-index> [--store DIR] [--offset N] [--limit N]
+zda dex-method-instructions <binary-id> <class-index> <method-index> [--store DIR] [--offset N] [--limit N]
+zda dex-persist <binary-id> <class-index> <method-index> [--store DIR]
+zda dex-read <binary-id> <class-index> <method-index> <artifact-id> [--store DIR] [--offset N] [--limit N]
+zda dex-decompile <binary-id> <class-index> <method-index> [--store DIR]
+zda dex-read-decompilation <binary-id> <class-index> <method-index> <artifact-id> [--store DIR] [--offset N] [--limit N] [--handler-pages]
+zda apk-unpack (--path FILE | --binary-id ID) [--store DIR] [--workers N] [--max-depth N] [--max-expanded-bytes N]
+zda dex-sweep-prepare <binary-id> [--store DIR]
+zda dex-sweep-run <binary-id> <sweep-id> [--store DIR] [--max-methods N | --all [--workers N] [--result-pages]]
+zda dex-sweep-progress <binary-id> <sweep-id> [--store DIR]
+zda dex-sweep-page <binary-id> <sweep-id> [--store DIR] [--offset N] [--limit N]
+zda jvm-method <binary-id> <method-index> [--store DIR] [--offset N] [--case-offset N] [--limit N]
+zda jvm-decompile <binary-id> <method-index> [--store DIR]
+zda jvm-read-decompilation <binary-id> <method-index> <artifact-id> [--store DIR] [--offset N] [--limit N]
+zda jvm-sweep-prepare <binary-id> [--store DIR]
+zda jvm-sweep-run <binary-id> <sweep-id> [--store DIR] [--max-methods N | --all [--workers 1..4] [--result-pages]]
+zda jvm-sweep-progress <binary-id> <sweep-id> [--store DIR]
+zda jvm-sweep-classes <binary-id> <sweep-id> [--store DIR] [--offset N] [--limit N]
+zda jvm-sweep-page <binary-id> <sweep-id> [--store DIR] [--offset N] [--limit N]
+zda wasm-function <binary-id> <index> [--store DIR] [--offset N] [--limit N]
+zda wasm-persist <binary-id> <index> [--store DIR]
+zda wasm-read <binary-id> <index> <artifact-id> [--store DIR] [--offset N] [--limit N]
+zda wasm-decompile <binary-id> <index> [--store DIR]
+zda wasm-read-decompilation <binary-id> <index> <artifact-id> [--store DIR] [--offset N] [--limit N]
+zda wasm-sweep-prepare <binary-id> [--store DIR]
+zda wasm-sweep-run <binary-id> <sweep-id> [--store DIR] [--max-functions N | --all [--workers N] [--result-pages]]
+zda wasm-sweep-progress <binary-id> <sweep-id> [--store DIR]
+zda wasm-sweep-page <binary-id> <sweep-id> [--store DIR] [--offset N] [--limit N]
+zda source-import <directory> [--store DIR]
+zda source-inventory <snapshot-id> [--store DIR] [--offset N] [--limit N]
+zda source-search <snapshot-id> <query> [--store DIR] [--offset N] [--limit N]
+zda source-read <snapshot-id> <path> [--store DIR] [--offset N] [--limit N]
+zda source-build-symbols <snapshot-id> [--edition 2024] [--store DIR]
+zda source-symbols <snapshot-id> <index-id> <name> [--role definition|reference] [--store DIR] [--offset N] [--limit N]
+zda ipsw-inventory <path> [--offset N] [--limit N]
+zda img4-inspect <path> [--byte-offset N] [--limit N]
+zda materialize <archive> <entry-index> [--output-dir DIR] [--max-bytes N]
+zda materialize-slice <fat-mach-o> <slice-index> [--output-dir DIR] [--max-bytes N]
+zda materialize-img4-payload <path> [--output-dir DIR] [--max-bytes N]
+zda decode-img4-payload <path> [--output-dir DIR] [--max-bytes N]
+zda materialize-dmg-volume <path> <index> [--output-dir DIR] [--max-bytes N]
+zda hfs-catalog <path> [--cursor JSON] [--limit N]
+zda apfs-directory <path> <volume-oid> [--inode N] [--offset N] [--limit N]
+zda apfs-file-extents <path> <volume-oid> <inode> [--offset N] [--limit N]
+zda materialize-apfs-file <path> <volume-oid> <inode> [--output-dir DIR] [--max-bytes N]
+zda materialize-hfs-file <path> <locator-json> [--output-dir DIR] [--max-bytes N]
+zda import <path> [--store DIR] [--max-input-bytes N]
+zda analyze <path> --address 0xADDRESS [--store DIR] [--max-input-bytes N]
+zda analyze-id <binary-id> --address 0xADDRESS [--store DIR]
+zda decompile-id <binary-id> --address 0xADDRESS [--graph-artifact-id ID] [--store DIR]
+zda read-decompilation <binary-id> 0xADDRESS <artifact-id> [--offset N] [--limit N]
+zda read-decompilation-diagnostics <binary-id> 0xADDRESS <artifact-id> [--offset N] [--limit N]
+zda read-semantic-document <binary-id> 0xADDRESS <artifact-id> <ir|ssa|hir|go_recovery|macho_cleanup> [--offset N] [--limit N]
+zda read <binary-id> 0xADDRESS [--store DIR] [--offset N] [--limit N] [--call-target-offset N] [--artifact-id ID]
+zda sweep-prepare <binary-id> [--store DIR] [--max-candidates N]
+zda sweep-run <binary-id> <sweep-id> [--store DIR] [--max-candidates N]
+zda sweep-export <file-or-binary-id> --output FILE [--store DIR] [--workers N]
+zda sweep-progress <binary-id> <sweep-id> [--store DIR]
+zda sweep-page <binary-id> <sweep-id> [--store DIR] [--offset N] [--limit N]
+zda sweep-integrity <binary-id> <sweep-id> [--kind native|cil|dex|jvm|wasm] [--store DIR] [--offset N] [--limit N]
+zda sweep-ranges <binary-id> <sweep-id> [--store DIR] [--offset N] [--limit N]
+zda sweep-inline-data <binary-id> <sweep-id> [--store DIR] [--offset N] [--limit N]
+zda xref-build <binary-id> <sweep-id> [--include-data] [--max-graphs N] [--max-instructions N] [--max-references N] [--store DIR]
+zda xref-to <binary-id> <index-id> 0xTARGET [--store DIR] [--offset N] [--limit N]
+zda xref-from <binary-id> 0xADDRESS <graph-artifact-id> [--store DIR] [--offset N] [--limit N]
+zda read-native-bytes <binary-id> 0xADDRESS [--store DIR] [--length N] [--allow-short]
+zda instructions-at <binary-id> 0xADDRESS [--store DIR] [--count N]
+zda catalog [--binary-id ID] [--store DIR] [--offset N] [--limit N]
+zda strings-build <binary-id> [--store DIR]
+zda strings <binary-id> [--index-id ID] [--query TEXT] [--ignore-case] [--min-length N] [--encoding ascii|utf8|utf16le] [--section NAME] [--address 0xADDRESS] [--store DIR] [--offset N] [--limit N]
+zda strings-xrefs <binary-id> [string filters] [--reference-index-id ID] [--max-references N] [--store DIR] [--offset N] [--limit N]
+zda functions <binary-id> [--sweep-id ID] [--name NAME] [--name-contains TEXT] [--ignore-case] [--address 0xADDRESS] [--containing 0xADDRESS] [--status complete|partial|unsupported|failed|pending] [--probe-limit N] [--store DIR] [--offset N] [--limit N]
+zda symbols <binary-id> [--view all|static|dynamic|imports|exports] [--query TEXT] [--ignore-case] [--store DIR] [--offset N] [--limit N]
+zda decompile-at <binary-id> 0xADDRESS [--limit N] [--store DIR]
 ```
 
 Commands write JSON to stdout by default. `analyze` captures an immutable input and records a reachable disassembly graph for x86-64, AArch64, linked i386 ELF or PE, and linked little-endian ARM32 ELF in ARM or Thumb mode. `decompile-id` lifts a stored graph into IR and SSA and persists C-like pseudocode with byte and address provenance. Unsupported effects and uncertain function boundaries remain explicit. `sweep-prepare` discovers candidates and records unexplored executable ranges. Repeated `sweep-run` calls decompile bounded slices. Separate processes can claim different candidates concurrently and resume after restart. Stored graphs, pseudocode, and diagnostic pages use immutable artifact IDs.
 
 When a verified i386 ELF leaf might read an [incoming stack word](pseudocode-semantics.md#incoming-stack-words-in-i386-elf) at `[esp+4]`, `decompile-id` and the MCP tool `decompile_function` need symbol evidence from the snapshot, even if no words ultimately get names. If only the graph is available, the request fails. Restore the snapshot and retry. A verified cached decompilation for the same graph and profile remains readable without the snapshot.
 
-For ARM32 ELF graphs with a known instruction mode, new analyses that use ARM argument evidence need the image to determine how floating-point arguments are passed. If Zword has neither a cached answer nor the required image metadata, restore the snapshot and retry. A sweep leaves that candidate pending for retry. A saved answer with the matching pin remains readable offline.
+For ARM32 ELF graphs with a known instruction mode, new analyses that use ARM argument evidence need the image to determine how floating-point arguments are passed. If ZDA has neither a cached answer nor the required image metadata, restore the snapshot and retry. A sweep leaves that candidate pending for retry. A saved answer with the matching pin remains readable offline.
 
 `read` has two independent cursors. Pass `next_offset` to `--offset` for blocks and `next_call_target_offset` to `--call-target-offset` for up to 1,024 more call targets. Both start at zero. Use the same `--artifact-id` on every continuation. If only targets remain, set `--offset` to `block_count` to omit blocks.
 
 `inspect` recognizes IMG4/IM4P wrappers, PS5 SLB2 v3 outer tables, UDIF disk images, encrypted DMG signatures, HFS volumes, APFS containers, dyld shared caches, and Java class headers by content. `img4-inspect` reports wrapper metadata and the payload offset. `materialize-img4-payload` copies the original payload bytes with their encoding intact. `decode-img4-payload` expands supported plaintext `complzss` and LZFSE into a separate child, capped at 1 GiB by default. `materialize-dmg-volume` decodes one supported UDIF block map into a raw volume. APFS inspection verifies supported checkpoints and reports volume metadata. Use `hfs-catalog` and `materialize-hfs-file` to select an ordinary data fork without mounting the volume. Dyld inspection reports mappings, image paths, and subcache references for the supplied file.
 
-Successful MCP ZIP, Mach-O slice, Image4, and UDIF materializations return an `origin_id`. Save this alongside the child binary ID. `read_child_origin` and `zword child-origin` reopen its digest-verified source record after restart, including when the parent and child snapshots are offline. [Agent workflow](agent-workflow.md)
+Successful MCP ZIP, Mach-O slice, Image4, and UDIF materializations return an `origin_id`. Save this alongside the child binary ID. `read_child_origin` and `zda child-origin` reopen its digest-verified source record after restart, including when the parent and child snapshots are offline. [Agent workflow](agent-workflow.md)
 
 For core WebAssembly modules, `inspect` inventories functions, imports, and exports. `wasm-function` shows validated operators, exact byte spans, and bounded operand and control stack previews. Use `wasm-persist` once, then `wasm-read` with the returned ID for verified operator pages after restart. `wasm-decompile` saves structured stack pseudocode with per-operator byte provenance, and `wasm-read-decompilation` pages it with its own artifact ID.
 
 Use `apk-unpack` for a static DEX sweep across unencrypted containers. The Rust library entry point is `store::android_apk::unpack::Options::analyze`. It checks the start of each file for DEX, Compact DEX, ZIP (including APK sets, JARs and bundle paths), gzip or zlib. Each compressed stream must have a valid trailer and end exactly at EOF. It does not execute the app, decrypt entries, infer runtime loading or recover original names.
 
 ```sh
-zword apk-unpack --path app.apks --store STORE --workers 2 > report.json
-zword dex-sweep-page DEX_ID SWEEP_ID --store STORE
-zword dex-read-decompilation DEX_ID CLASS_INDEX METHOD_INDEX ARTIFACT_ID --store STORE
+zda apk-unpack --path app.apks --store STORE --workers 2 > report.json
+zda dex-sweep-page DEX_ID SWEEP_ID --store STORE
+zda dex-read-decompilation DEX_ID CLASS_INDEX METHOD_INDEX ARTIFACT_ID --store STORE
 ```
 
 Use `dex[].sweep.binary_id` and `dex[].sweep.sweep_id` for the second command. Its result entries supply the selectors and saved artifact ID for the third. Follow `dex[].node` into the zero-based `nodes` array, then follow `parent` to the input. Each ZIP member retains its index and each child retains an `origin_id`. Use `duplicate_of` to find an earlier copy. Sweeps count a binary once even when several paths lead to it. Rerunning with the same store reuses completed method records.
@@ -143,8 +144,8 @@ Use `apk-analyze --path app.apk --store STORE` for an APK overview and resumable
 Page `jni.next_offset` with `--jni-offset` within that same window. The default `--jni-limit` is 12 and the maximum is 16. Zero disables matching. A declaration can match a library outside the window. Then advance `--offset` to the top-level `next_offset` and reset `--jni-offset` to 0. Failed members keep their coordinates. Use `android-xml` and `android-resources` with the returned child and origin IDs for details.
 
 ```sh
-zword apk-analyze --path app.apk --store STORE --all --workers 2 > analysis.jsonl
-zword apk-analyze --binary-id APK_ID --store STORE --all > resumed.jsonl
+zda apk-analyze --path app.apk --store STORE --all --workers 2 > analysis.jsonl
+zda apk-analyze --binary-id APK_ID --store STORE --all > resumed.jsonl
 ```
 
 `--all` streams `inventory`, each `member`, `jni` pages local to the preceding DEX (or `jni_error` on reopen), then a `summary`. A missing summary means the stream is incomplete. Rerunning re-emits the inventory and reuses saved rows. Check `pending` even with a summary if another process has claims. Count members and JNI declarations per physical entry and methods and functions per distinct `(binary_id, sweep_id)` pair. Different libraries can share a sweep ID. Read code with `dex-sweep-page` and `sweep-page` using the child and sweep IDs. Whole-package status remains at most `partial` because runtime loading, resource selection and other assets are unverified.
@@ -175,13 +176,13 @@ Use the native sweep pin at the candidate's entry, or save a native decompilatio
 
 A binding can also record original call-site evidence for a supported Android Bionic `TIOCSWINSZ` operation. The typed view applies its three-argument contract to that exact site when the proof matches the saved graph. See the [Android request definition](https://android.googlesource.com/platform/bionic/+/android-15.0.0_r1/libc/kernel/uapi/asm-generic/ioctls.h) and [Bionic call implementation](https://android.googlesource.com/platform/bionic/+/android-15.0.0_r1/libc/bionic/ioctl.cpp).
 
-To expand a JVM switch, pass the opcode byte offset within its `Code` array and a zero-based entry offset. For example, `zword jvm-method ID 3 --offset 12 --case-offset 0 --limit 32` requests the first 32 cases at PC 12. Follow `next_case_offset` until it is null. Limits range from 1 to 64 cases per page. The MCP tool `read_jvm_method_instructions` accepts the same PC in `offset` and the same optional `case_offset`. Omitting the case offset selects ordinary instruction pages.
+To expand a JVM switch, pass the opcode byte offset within its `Code` array and a zero-based entry offset. For example, `zda jvm-method ID 3 --offset 12 --case-offset 0 --limit 32` requests the first 32 cases at PC 12. Follow `next_case_offset` until it is null. Limits range from 1 to 64 cases per page. The MCP tool `read_jvm_method_instructions` accepts the same PC in `offset` and the same optional `case_offset`. Omitting the case offset selects ordinary instruction pages.
 
 The case view includes signed keys, method-relative targets, the default, class file byte offsets and raw entry bytes. It checks **all** destinations on each request, even those outside the page. A null boundary check means that a decoding error left that destination unverified. A known invalid target returns `failed`. The case view is structural evidence and retains the structural reader's `partial` scope. Reading a case table never rewrites an existing pseudocode pin.
 
 For Java class files, use `inspect` to find method indexes and `jvm-decompile` to save stack-slot pseudocode, source byte spans, and ordered exception table entries. The current profile renders supported lambda, string concatenation, null constant and record object method bootstraps. Other bootstrap calls retain their metadata and report partial coverage when their stack effects can be determined. Profile v3 also checks that every reachable local load or increment reads an assigned slot of the expected category. An invalid load or increment keeps the bytes, reports `failed` and gives a slot diagnostic. Limited analysis can return `partial`. Profile v4 covers the full `Code` length range, including methods with more than 16,384 instructions. The stack, local and output budgets still apply. For a recognized `ObjectMethods.bootstrap` call, `record_equals`, `record_hash_code` or `record_to_string` identifies the operation and ordered constant-pool field handles. Profile v5 checks call names, constructor forms, argument slots and version restrictions on interface references. Nonzero switch padding is accepted from class version 51. `jvm-read-decompilation` pages v1 through v6 pins after restart. Prepare a new sweep to apply current checks. Existing sweep IDs resume under their saved profile. `jvm-method` pages structural instruction boundaries and encoded operands by byte offset.
 
-For an ordered exception table, start with `zword jvm-read-decompilation ID METHOD PIN --handler-offset 0 --limit 32`. In MCP, pass `handler_offset` to `read_jvm_decompilation`. Omit the line `offset` in this mode. Request 1 to 64 entries and follow `next_offset` until null. Handler offsets count entries from zero. Each entry includes a class-file position, the protected range with an exclusive end, the handler PC and a catch index (zero matches any exception). Compare `available_count` to `declared_count`. The status belongs to the saved method. An older pin or a damaged table can retain only a prefix. The method's inline `exception_table` is a preview in v6. Both page views read the pinned artifact without reopening the class file.
+For an ordered exception table, start with `zda jvm-read-decompilation ID METHOD PIN --handler-offset 0 --limit 32`. In MCP, pass `handler_offset` to `read_jvm_decompilation`. Omit the line `offset` in this mode. Request 1 to 64 entries and follow `next_offset` until null. Handler offsets count entries from zero. Each entry includes a class-file position, the protected range with an exclusive end, the handler PC and a catch index (zero matches any exception). Compare `available_count` to `declared_count`. The status belongs to the saved method. An older pin or a damaged table can retain only a prefix. The method's inline `exception_table` is a preview in v6. Both page views read the pinned artifact without reopening the class file.
 
 For a whole Java class, JAR, JMOD 1.0, or ZIP containing class files, prepare a sweep and use its `sweep_id` to run the plan. The default slice handles up to eight methods. `--all` claims successive batches with one worker by default. Select up to four with `--workers`. `--result-pages` on a full run writes progress followed by the same ordered pages as `jvm-sweep-page`, one JSON value per line. Each page contains up to 128 rows. Check `pending` after a full run because another client can hold claims. Reuse the same sweep ID to resume. The MCP tool `run_jvm_sweep_slice` keeps its bounded request size. Multiple processes can share the store and claim different methods. `jvm-sweep-classes` lists the original class members and class inventory diagnostics. `jvm-sweep-page` gives the class binary ID, method index, status, and saved pseudocode pin. Materialize a nested JAR before preparing its sweep. JMOD 1.0 is recognized in the ZIP family. Inspect pages and member extraction use absolute file offsets including the four-byte prefix. Check `failed_classes` and `unsupported_classes` in addition to method counts. A damaged payload can have a class row without a binary ID. A bodyless declaration has an `absent` method row, counted under `unsupported` in progress.
 
@@ -223,7 +224,7 @@ Use `apfs-directory` to page catalog entries from the selected live APFS checkpo
 
 ### Wii U executables and libraries
 
-For Wii U executables and libraries (`.rpx`, `.rpl`), `inspect` reports `wiiu_rpx`: the module kind, FILEINFO fields, import modules and export count. Every analysis command takes the file and reads the image Zword lays out from it; file offsets then count in that image, which `file_offset_base: "wiiu_rpx_layout"` says. See [Wii U](wiiu.md) for what is applied, synthesized and missing.
+For Wii U executables and libraries (`.rpx`, `.rpl`), `inspect` reports `wiiu_rpx`: the module kind, FILEINFO fields, import modules and export count. Every analysis command takes the file and reads the image ZDA lays out from it; file offsets then count in that image, which `file_offset_base: "wiiu_rpx_layout"` says. See [Wii U](wiiu.md) for what is applied, synthesized and missing.
 
 ### Apple application bundles and Universal Mach-O
 
@@ -232,10 +233,10 @@ Mach-O. Supply exactly one source. Keep the store and the parent ID for
 later calls. Existing single-image commands keep their default selection.
 
 ```sh
-zword apple-analyze --path Bearings.ipa --store STORE --limit 2
-zword apple-analyze --binary-id PARENT_ID --store STORE --offset 2 --limit 1 --max-functions 0
-zword apple-analyze --path UniversalDirections --store STORE --all --metadata-only > slices.jsonl
-zword apple-analyze --binary-id PARENT_ID --store STORE --all --workers 2 > package.jsonl
+zda apple-analyze --path Bearings.ipa --store STORE --limit 2
+zda apple-analyze --binary-id PARENT_ID --store STORE --offset 2 --limit 1 --max-functions 0
+zda apple-analyze --path UniversalDirections --store STORE --all --metadata-only > slices.jsonl
+zda apple-analyze --binary-id PARENT_ID --store STORE --all --workers 2 > package.jsonl
 ```
 
 A page returns an inventory and a window of images. ZIP order comes first,
@@ -292,26 +293,26 @@ For Mach-O filesets, `inspect` lists embedded images. Use `fileset-image` and `f
 
 Starting with 0.2.4, selecting an ordinary arm64e member of an arm64e.x1 fileset uses the x1 decoder and gives that member a distinct `binary_id` (V2). This applies to `fileset-select`, one-call commands with `--kext` and `kernel-sweep`. All other fileset selections keep their V1 IDs, including members whose own headers declare arm64e.x1.
 
-To resume an earlier plan, use the Zword version that prepared it and run `zword sweep-run <original-binary-id> <original-sweep-id>` in the same store. After upgrading, prepare a new sweep for the binary ID you want to analyze. Annotations and user-defined function starts stay under the original binary ID. Packages before 0.2.4 cannot open V2 views.
+To resume an earlier plan, use the ZDA version that prepared it and run `zda sweep-run <original-binary-id> <original-sweep-id>` in the same store. After upgrading, prepare a new sweep for the binary ID you want to analyze. Annotations and user-defined function starts stay under the original binary ID. Packages before 0.2.4 cannot open V2 views.
 
 ## Apple platform commands
 
 ```text
-zword kernel <path> [--view summary|kexts|syscalls|mach-traps|mig|classes|names|find|pointer|callers] [--kext BUNDLE_ID] [--query TEXT] [--address 0xADDRESS] [--store DIR] [--offset N] [--limit N]
-zword kernel-sweep <path> [--kext BUNDLE_ID]... [--workers N] [--time-budget S] [--store DIR]
-zword dyld-cache <cache> <action> ...
-zword firmware <operation> <input> ...
-zword firmware inspect <flash.bin> --arch cortex-m --base <address>
-zword firmware select <flash.bin> --arch cortex-m --base <address> [--store DIR]
-zword firmware select <flash.bin> --arch arm|thumb [--base ADDR] [--code-range START:END:MODE]... [--entry ADDR[:MODE]]...
-zword firmware select <flash.bin> --arch arm|thumb [--base ADDR] --code-end END
-zword firmware select <program.com> --arch dos-com
-zword firmware select <rom.bin> --arch 6502|65c02|8051 [--base ADDR] [--entry ADDR]... [--vectors]
-zword firmware select <rom.bin> --arch 8051 --map OFFSET:CODE:SIZE [--map bank:N:OFFSET:CODE:SIZE:HELPER]...
-zword firmware select <image.bin> --arch m68k|m68020 --base <address> [--entry <address>]... [--vectors] [--abi none|gcc] [--store DIR]
-zword firmware select <megadrive.bin> [--abi none|gcc] [--store DIR]
-zword firmware select <game.gba> [--arch gba] [--base 0x2000000] [--map ROM:RAM:SIZE]... [--entry <address>[:arm|:thumb]]... [--store DIR]
-zword apple <path> <operation> [--member NAME] [--aea-key KEY] [--aea-private-key PEM] ...
+zda kernel <path> [--view summary|kexts|syscalls|mach-traps|mig|classes|names|find|pointer|callers] [--kext BUNDLE_ID] [--query TEXT] [--address 0xADDRESS] [--store DIR] [--offset N] [--limit N]
+zda kernel-sweep <path> [--kext BUNDLE_ID]... [--workers N] [--time-budget S] [--store DIR]
+zda dyld-cache <cache> <action> ...
+zda firmware <operation> <input> ...
+zda firmware inspect <flash.bin> --arch cortex-m --base <address>
+zda firmware select <flash.bin> --arch cortex-m --base <address> [--store DIR]
+zda firmware select <flash.bin> --arch arm|thumb [--base ADDR] [--code-range START:END:MODE]... [--entry ADDR[:MODE]]...
+zda firmware select <flash.bin> --arch arm|thumb [--base ADDR] --code-end END
+zda firmware select <program.com> --arch dos-com
+zda firmware select <rom.bin> --arch 6502|65c02|8051 [--base ADDR] [--entry ADDR]... [--vectors]
+zda firmware select <rom.bin> --arch 8051 --map OFFSET:CODE:SIZE [--map bank:N:OFFSET:CODE:SIZE:HELPER]...
+zda firmware select <image.bin> --arch m68k|m68020 --base <address> [--entry <address>]... [--vectors] [--abi none|gcc] [--store DIR]
+zda firmware select <megadrive.bin> [--abi none|gcc] [--store DIR]
+zda firmware select <game.gba> [--arch gba] [--base 0x2000000] [--map ROM:RAM:SIZE]... [--entry <address>[:arm|:thumb]]... [--store DIR]
+zda apple <path> <operation> [--member NAME] [--aea-key KEY] [--aea-private-key PEM] ...
 ```
 
 For a little-endian Cortex-M flash dump with its vector table at file offset zero,
@@ -319,12 +320,12 @@ pass the address corresponding to that offset. For example, for an STM32 dump
 starting at `0x08000000`:
 
 ```sh
-zword firmware inspect flash.bin --arch cortex-m --base 0x08000000
-view=$(zword firmware select flash.bin --arch cortex-m --base 0x08000000)
+zda firmware inspect flash.bin --arch cortex-m --base 0x08000000
+view=$(zda firmware select flash.bin --arch cortex-m --base 0x08000000)
 id=$(printf '%s' "$view" | jq -r .binary_id)
 entry=$(printf '0x%x' "$(printf '%s' "$view" | jq -r .view.entry)")
-zword analyze-id "$id" --address "$entry"
-zword read "$id" "$entry"
+zda analyze-id "$id" --address "$entry"
+zda read "$id" "$entry"
 ```
 
 The first two words are the initial stack pointer and Thumb reset vector. The
@@ -338,7 +339,7 @@ with END exclusive. Entries use loaded addresses. Gaps are data. A Thumb
 entry may set bit zero. Supply `--base` if the load address is unknown.
 
 ```sh
-zword firmware select mixed.bin --arch arm --base 0x20040000 \
+zda firmware select mixed.bin --arch arm --base 0x20040000 \
   --code-range 0:0x40:arm --code-range 0x40:0x80:thumb --entry 0x20040000
 ```
 
@@ -368,11 +369,11 @@ For Objective-C and Swift, `metadata` accepts the executable path or
 its imported ID, including a selected Universal slice or dyld image.
 
 ```sh
-zword metadata Directions --kind summary
-zword metadata Directions --kind swift_types --limit 3
-zword metadata Directions --kind swift_type --name Directions.West.Point
-zword metadata Directions --kind imp --name='-[ZWCompass turn:]'
-zword metadata Directions --kind senders --name turn: --limit 8
+zda metadata Directions --kind summary
+zda metadata Directions --kind swift_types --limit 3
+zda metadata Directions --kind swift_type --name Directions.West.Point
+zda metadata Directions --kind imp --name='-[ZWCompass turn:]'
+zda metadata Directions --kind senders --name turn: --limit 8
 ```
 
 Use `--offset` with the returned `next_offset`. In `senders` this cursor
@@ -389,27 +390,27 @@ an empty page as absence. Unreadable or encrypted records may leave
 useful neighboring rows. See the
 [reproducible examples](../benchmarks/macho-runtime/README.md).
 
-`kernel` reads an IM4P, raw or fileset kernelcache and answers about its kexts, system calls, Mach traps, MIG routines, IOKit classes and vtables, fixed-up pointers and callers across kexts; names derived from tables and vtables are labelled inferred with their source. `kernel-sweep` runs resumable per-kext sweeps. `dyld-cache` reads a split dyld shared cache (subcaches and `.symbols`, slide info v1-v5, cross-image stubs, ObjC tables) and `select` returns a cache-aware image view. `firmware` handles iBoot, SecureROM, SEP, DeviceTree, trust caches and IM4M, with an inferred load base and its evidence; `decrypt` needs a user-supplied IV and key. `apple` reads IPSW and OTA components, APFS OS volumes (sealed, snapshots, firmlinks, compressed, sparse and cloned files), pbzx, xz, Apple Archive and AEA containers and RTKit firmware; AEA profile 1 is decrypted only with `--aea-key` or `--aea-private-key`. Run `zword <command> --help` for each command's operations and options. The MCP tools are `kernelcache`, `kernelcache_select_kext`, `dyld_cache`, `apple_firmware` and `apple_platform`.
+`kernel` reads an IM4P, raw or fileset kernelcache and answers about its kexts, system calls, Mach traps, MIG routines, IOKit classes and vtables, fixed-up pointers and callers across kexts; names derived from tables and vtables are labelled inferred with their source. `kernel-sweep` runs resumable per-kext sweeps. `dyld-cache` reads a split dyld shared cache (subcaches and `.symbols`, slide info v1-v5, cross-image stubs, ObjC tables) and `select` returns a cache-aware image view. `firmware` handles iBoot, SecureROM, SEP, DeviceTree, trust caches and IM4M, with an inferred load base and its evidence; `decrypt` needs a user-supplied IV and key. `apple` reads IPSW and OTA components, APFS OS volumes (sealed, snapshots, firmlinks, compressed, sparse and cloned files), pbzx, xz, Apple Archive and AEA containers and RTKit firmware; AEA profile 1 is decrypted only with `--aea-key` or `--aea-private-key`. Run `zda <command> --help` for each command's operations and options. The MCP tools are `kernelcache`, `kernelcache_select_kext`, `dyld_cache`, `apple_firmware` and `apple_platform`.
 
 ## One-call questions
 
 These commands answer a question about a native binary from a file path or a binary ID alone. A path is imported on first use, and no sweep is needed:
 
 ```text
-zword find-function <path-or-id> <name> [--contains] [--ignore-case] [--detail brief|full]
-zword function-at <path-or-id> <address> [--detail brief|full]
-zword function-coverage <path-or-id>
-zword decompile <path-or-id> (<name-or-0xaddress> | --entry | --export NAME) [--text | --evidence | --emit-c] [--readable-floats] [--abi none|cdecl|pascal|watcom] [--max-bytes N] [--offset N] [--detail brief|full]
-zword xrefs <path-or-id> <name-or-0xaddress> [--detail brief|full]
-zword callers <path-or-id> <name-or-0xaddress> [--detail brief|full]
-zword callees <path-or-id> <name-or-0xaddress> [--detail brief|full]
-zword find-string <path-or-id> <text> [--exact] [--ignore-case] [--detail brief|full]
-zword prepare <path-or-id> [--wait] [--no-strings]
+zda find-function <path-or-id> <name> [--contains] [--ignore-case] [--detail brief|full]
+zda function-at <path-or-id> <address> [--detail brief|full]
+zda function-coverage <path-or-id>
+zda decompile <path-or-id> (<name-or-0xaddress> | --entry | --export NAME) [--text | --evidence | --emit-c] [--readable-floats] [--abi none|cdecl|pascal|watcom] [--max-bytes N] [--offset N] [--detail brief|full]
+zda xrefs <path-or-id> <name-or-0xaddress> [--detail brief|full]
+zda callers <path-or-id> <name-or-0xaddress> [--detail brief|full]
+zda callees <path-or-id> <name-or-0xaddress> [--detail brief|full]
+zda find-string <path-or-id> <text> [--exact] [--ignore-case] [--detail brief|full]
+zda prepare <path-or-id> [--wait] [--no-strings]
 ```
 
 The seven question commands print a brief answer by default: the whole answer, its `status`, `partial` (the incomplete sources of a partial answer), `inferred` (the keys whose content is inferred), and `binary_id` when the target was a path. `--detail full` prints the same answer with its provenance: index summaries and IDs, artifact pins, coverage, function extents and evidence, every call or string site, the `input` record of a path, and the notes. Every key of a brief answer has the same value in the full answer. `decompile --text` prints the pseudocode alone either way. The CLI also offers [C export](#export-one-native-function-as-c). See [brief and full answers](agent-workflow.md#brief-and-full-answers).
 
-On a linked i386 ELF, `zword decompile sample.elf probe --text` can show `uint32_t stack_4` for the word four bytes above ESP at entry. If you saved a prototype, zword withholds it because the words may not correspond to its parameters, even when the counts match. A prototype from the file's DWARF is shown when the words match its parameters (see [the agent workflow](agent-workflow.md#types-and-debug-info)), and withheld otherwise. The JSON reply for the page containing the header then reports `status: "partial"` and gives the reason in `types.signature.withheld`. Use `--no-types` to see the underlying decompilation.
+On a linked i386 ELF, `zda decompile sample.elf probe --text` can show `uint32_t stack_4` for the word four bytes above ESP at entry. If you saved a prototype, zda withholds it because the words may not correspond to its parameters, even when the counts match. A prototype from the file's DWARF is shown when the words match its parameters (see [the agent workflow](agent-workflow.md#types-and-debug-info)), and withheld otherwise. The JSON reply for the page containing the header then reports `status: "partial"` and gives the reason in `types.signature.withheld`. Use `--no-types` to see the underlying decompilation.
 
 Each command prepares what it needs inside the call: a function index from discovery and the image's name tables, a quick reference index from one linear decode of the indexed functions, and a string index. Preparation checks `--budget-ms` (default 2000) between stages; a stage already started can finish after the budget, so this is not a strict wall-clock deadline. A result with `status: "preparing"` carries a progress fraction and is continued by running the same command again. `decompile` returns the whole function, and pages only when it exceeds `--max-bytes`. Function starts found by decoding, extents without a declared size, and reference rows are inferred, and results say which is which. The MCP tools `find_function`, `function_at`, `decompile`, `xrefs`, `callers`, `callees`, and `find_string` are the same operations. On a kernelcache, `--kext BUNDLE_ID` answers for one kext; on a dyld shared cache path, `--image` answers for one cached image by index, install name or basename (the two cannot be combined). See [the agent workflow](agent-workflow.md#one-call-tools).
 
@@ -424,7 +425,7 @@ Each command prepares what it needs inside the call: a function index from disco
 
 In a full answer to a call that named a path, `input.imported` is `true` when the call copied the file into the store. It is `false` when the store already held the same bytes, for example because an earlier call or another process imported them, a saved path record matched (`path_check: "sampled"`, not on Windows), or a concurrent call published the copy first. The `binary_id` is the SHA-256 of the file, so it is valid either way.
 
-`zword sweep-run <binary-id> <sweep-id> --all [--workers N] [--time-budget S] [--candidate-deadline-ms N]` runs a prepared sweep to completion in one process and can be interrupted and resumed. The MCP server runs the same sweep as a background job with `start_sweep`, `sweep_job_status`, and `cancel_sweep`.
+`zda sweep-run <binary-id> <sweep-id> --all [--workers N] [--time-budget S] [--candidate-deadline-ms N]` runs a prepared sweep to completion in one process and can be interrupted and resumed. The MCP server runs the same sweep as a background job with `start_sweep`, `sweep_job_status`, and `cancel_sweep`.
 
 `sweep-export` prepares or resumes the native sweep and exports its saved pseudocode through the same verified store readers used by MCP. The destination must be a new path in an existing directory on a filesystem with hard-link support. The TSV has no header. Each row contains the hexadecimal candidate address, sweep result status, standard base64 of the UTF-8 pseudocode, and a JSON object with artifact pins and any text metadata. A row with no pseudocode has an empty third field. The command prints a JSON summary with the sweep ID, discovery and result counts, and the number of rows exported. Unsupported or failed discovery and interrupted runs that leave pending work have `exported: null`. Retry with the same store and discovery options to resume.
 
@@ -457,7 +458,7 @@ For DOS MZ and selected COM views, `decompile --abi cdecl` or MCP
 [DOS notes](retro-analysis.md) describe the four choices and evidence.
 This option is independent of the m68k firmware selection option.
 
-`zword decompile <path-or-id> scale --readable-floats` shows verified scalar
+`zda decompile <path-or-id> scale --readable-floats` shows verified scalar
 SSE addition, subtraction, multiplication and division as operators. The
 MCP `decompile` tool accepts `readable_floats: true`. The view assumes the
 default floating-point environment. Eligible finite constants come from
@@ -477,14 +478,14 @@ narrowed only if no full-width read can affect a printed value.
 Use `--emit-c` to save inferred C for inspection. The second command shows the supporting instruction bytes, coverage and artifact IDs in JSON.
 
 ```sh
-zword decompile samples/app.elf main --emit-c > main.inferred.c
-zword decompile samples/app.elf main --detail full --evidence
+zda decompile samples/app.elf main --emit-c > main.inferred.c
+zda decompile samples/app.elf main --detail full --evidence
 ```
 
 Select a function by name or address, the image entry with `--entry`, or a PE export with `--export NAME`. The function's graph must use `x86_64`, `i386`, `arm` (including Thumb), `aarch64` or `aarch64_ilp32`. This CLI option leaves saved pseudocode, sweep exports and MCP replies unchanged.
 
 - The entire function must fit one page. Leave `--offset` at zero. With `--emit-c`, `--max-bytes` defaults to its maximum of `1048576` (1 MiB of pseudocode, before the header). Even a single line must fit the chosen limit. For larger functions, omit `--emit-c` and follow `next_offset` in JSON.
-- Check the exit code before using redirected output. Exit 0 can still mean partial analysis. Read both `status` and `analysis_status` in the [opening comment](pseudocode-semantics.md#c-export). To inspect unresolved effects, pass `binary_id`, `address` and `decompilation.artifact_id` from the full JSON reply to `zword read-decompilation-diagnostics`.
+- Check the exit code before using redirected output. Exit 0 can still mean partial analysis. Read both `status` and `analysis_status` in the [opening comment](pseudocode-semantics.md#c-export). To inspect unresolved effects, pass `binary_id`, `address` and `decompilation.artifact_id` from the full JSON reply to `zda read-decompilation-diagnostics`.
 - If `types.pointer_steps.unresolved` in the full JSON reply lists any steps, export stops. C scales pointer offsets by element size, so a step left in bytes could change the address. Try `--emit-c --no-types` to export the underlying text without applied types.
 - Keep each export in a separate C file. The header can define macros for [inferred addresses](pseudocode-semantics.md#c-export) such as `&g_3000`. The macros remain in effect after the function. They supply no storage or relocation information.
 - A register that a call reads beside its arguments, `f(x0, x8=v1)`, is written as a comment, `f(x0 /* x8 = v1 */)`. C cannot pass it, so the call in the exported file lacks it.
@@ -494,9 +495,9 @@ Treat the output as untrusted text. Keep it out of automatic builds. It may fail
 
 ## Defining function starts
 
-`define-function` makes addresses you know to be function starts (from a symbol list another tool trusts, for example) into functions of the binary. `--from FILE` reads up to 4,096 starts: a JSON array of `{"address": "0x...", "name": "..."}` objects or address strings, or text with one `address [name]` per line (tab- or space-separated, `#` starts a comment). Each address is checked against the image: inside an executable segment and the code discovery reads, aligned for the architecture (on ARM32 bit 0 selects a Thumb start), and not inside a decoded instruction of an indexed function. A refused entry is listed under `refused` with its reason; the others are saved together. A start on a known function's decoded body or inside its declared extent is listed under `inside_function` (a conflict) and becomes a start without shortening that function; one that only an inferred next-start extent held is listed under `follows_function`. The starts are saved with the binary's annotations (`zword annotations <target> --kind function_definition` lists them), seed discovery, and appear in `function-at`, `find-function`, `decompile` and new sweeps with `confidence: "user"` and evidence `user_definition`. The function index is rebuilt on its next use; run `sweep-prepare` for a sweep that includes them. `remove-function-definition` (or `define-function --remove`) deletes definitions. When every entry is refused, the reply's status is `failed` and the command exits 1.
+`define-function` makes addresses you know to be function starts (from a symbol list another tool trusts, for example) into functions of the binary. `--from FILE` reads up to 4,096 starts: a JSON array of `{"address": "0x...", "name": "..."}` objects or address strings, or text with one `address [name]` per line (tab- or space-separated, `#` starts a comment). Each address is checked against the image: inside an executable segment and the code discovery reads, aligned for the architecture (on ARM32 bit 0 selects a Thumb start), and not inside a decoded instruction of an indexed function. A refused entry is listed under `refused` with its reason; the others are saved together. A start on a known function's decoded body or inside its declared extent is listed under `inside_function` (a conflict) and becomes a start without shortening that function; one that only an inferred next-start extent held is listed under `follows_function`. The starts are saved with the binary's annotations (`zda annotations <target> --kind function_definition` lists them), seed discovery, and appear in `function-at`, `find-function`, `decompile` and new sweeps with `confidence: "user"` and evidence `user_definition`. The function index is rebuilt on its next use; run `sweep-prepare` for a sweep that includes them. `remove-function-definition` (or `define-function --remove`) deletes definitions. When every entry is refused, the reply's status is `failed` and the command exits 1.
 
-`annotations <target>` lists the saved annotations with `--kind`, `--query`, `--address`, `--key` and `--key-prefix` filters and `--offset`/`--limit` paging. `--key-prefix` matches the start of the key byte for byte, so `zword annotations <target> --kind note --key-prefix bookmark.` lists notes that use the desktop bookmark convention.
+`annotations <target>` lists the saved annotations with `--kind`, `--query`, `--address`, `--key` and `--key-prefix` filters and `--offset`/`--limit` paging. `--key-prefix` matches the start of the key byte for byte, so `zda annotations <target> --kind note --key-prefix bookmark.` lists notes that use the desktop bookmark convention.
 
 ## Exit status
 
@@ -513,18 +514,18 @@ The analysis commands report a failure inside an answer with exit 1 as well: `sw
 ## Work from Ghidra and IDA
 
 ```text
-zword interop-import <path-or-id> <file> [--format idc|map|ghidra_xml|symbols|csv] [--dry-run] [--types apply|text]
+zda interop-import <path-or-id> <file> [--format idc|map|ghidra_xml|symbols|csv] [--dry-run] [--types apply|text]
         [--image-base HEX] [--on-conflict keep|overwrite] [--allow-other-binary] [--keep-observed] [--by user|agent]
-zword interop-export <path-or-id> --format idapython|ghidra_script|map|symbols|csv [--out FILE]
+zda interop-export <path-or-id> --format idapython|ghidra_script|map|symbols|csv [--out FILE]
 ```
 
-`interop-import` reads a Ghidra XML export, an IDA `.idc` or `.map`, an `nm`-style list or CSV into the binary's saved annotations as one revision. It executes nothing it reads and reads no project database. The reply states the address move from the file's image base to zword's (`addresses`), checks that the file belongs to the binary (`verification`; a file of another binary is `rejected`), and counts what was read, written and skipped with examples. Every entry carries the author `import:<format>:<first 16 hex digits of the file's SHA-256>`, and answers show it: an imported name or comment has `name_source` or `comment_source: "imported"` with `name_origin` or `comment_origin`, so it differs from one typed with `annotate` and from anything zword observed or inferred.
+`interop-import` reads a Ghidra XML export, an IDA `.idc` or `.map`, an `nm`-style list or CSV into the binary's saved annotations as one revision. It executes nothing it reads and reads no project database. The reply states the address move from the file's image base to zda's (`addresses`), checks that the file belongs to the binary (`verification`; a file of another binary is `rejected`), and counts what was read, written and skipped with examples. Every entry carries the author `import:<format>:<first 16 hex digits of the file's SHA-256>`, and answers show it: an imported name or comment has `name_source` or `comment_source: "imported"` with `name_origin` or `comment_origin`, so it differs from one typed with `annotate` and from anything zda observed or inferred.
 
-With `--types apply` (the default), a function prototype whose every type is known is also saved as a `type.function_signature` with `source: "imported"`, `from` and `origin` (format and file SHA-256), and `decompile` applies it at read time like a declared signature. A type name is known when the saved types or the built-in library define it, when it is one of Ghidra's fixed-size scalar names (`uint`, `longlong`, `undefined8`), or when the file defines it as a typedef or structure; those typedefs are saved with the same source. Every other prototype stays text (`interop.prototype`) and is counted under `skipped`: `type_unknown`, `type_unparsed`, `type_placeholder` (only `undefined` types), `type_no_function` (zword has no function there), or `type_kept` (the function has a declared or debug-info signature, which an import never replaces). `types.prototypes` in the reply gives `stated`, `promoted` and `kept_as_text`. `--types text` promotes nothing.
+With `--types apply` (the default), a function prototype whose every type is known is also saved as a `type.function_signature` with `source: "imported"`, `from` and `origin` (format and file SHA-256), and `decompile` applies it at read time like a declared signature. A type name is known when the saved types or the built-in library define it, when it is one of Ghidra's fixed-size scalar names (`uint`, `longlong`, `undefined8`), or when the file defines it as a typedef or structure; those typedefs are saved with the same source. Every other prototype stays text (`interop.prototype`) and is counted under `skipped`: `type_unknown`, `type_unparsed`, `type_placeholder` (only `undefined` types), `type_no_function` (zda has no function there), or `type_kept` (the function has a declared or debug-info signature, which an import never replaces). `types.prototypes` in the reply gives `stated`, `promoted` and `kept_as_text`. `--types text` promotes nothing.
 
-`interop-export` renders the annotations as a Ghidra Java script, an IDAPython script, a map, a symbol list or CSV. Types with `source: "imported"` are not written in zword's rendering; the text the other tool stated goes back instead. The IDA formats are tested as text only; IDA was not run. [Coming from Ghidra or IDA](coming-from-ghidra.md) explains the exchange workflow.
+`interop-export` renders the annotations as a Ghidra Java script, an IDAPython script, a map, a symbol list or CSV. Types with `source: "imported"` are not written in zda's rendering; the text the other tool stated goes back instead. The IDA formats are tested as text only; IDA was not run. [Coming from Ghidra or IDA](coming-from-ghidra.md) explains the exchange workflow.
 
-`i64-inspect` provides read-only access to a 64-bit IDA database (`.i64`, format 6). Its sections are `ranges` (default), `flags` per address, raw `records` of ID0, `functions` from the `$ funcs` netnode, `names` at mapped addresses, and local `types`. Rows report the database's claims. Given a path, Zword reads the file again on each call. With a binary ID and `--store`, Zword reads flags directly and caches a bounded prefix of each other section. Pages beyond the prefix come from the snapshot. Follow `next_offset` to continue. Pages hold at most 256 rows (`--limit`, default 100) and about 256 KiB. A section cut by a parser limit or missing rows is `partial` with `partial_reasons`. The MCP tool `i64_inspect` gives the same pages outside `core`. See [Coming from Ghidra or IDA](coming-from-ghidra.md#ida).
+`i64-inspect` provides read-only access to a 64-bit IDA database (`.i64`, format 6). Its sections are `ranges` (default), `flags` per address, raw `records` of ID0, `functions` from the `$ funcs` netnode, `names` at mapped addresses, and local `types`. Rows report the database's claims. Given a path, ZDA reads the file again on each call. With a binary ID and `--store`, ZDA reads flags directly and caches a bounded prefix of each other section. Pages beyond the prefix come from the snapshot. Follow `next_offset` to continue. Pages hold at most 256 rows (`--limit`, default 100) and about 256 KiB. A section cut by a parser limit or missing rows is `partial` with `partial_reasons`. The MCP tool `i64_inspect` gives the same pages outside `core`. See [Coming from Ghidra or IDA](coming-from-ghidra.md#ida).
 
 ## Build
 
@@ -533,60 +534,60 @@ cargo build --release
 cargo test
 ```
 
-zword is implemented in Rust. File inputs are treated as untrusted, and analysis must enforce explicit resource limits.
+zda is implemented in Rust. File inputs are treated as untrusted, and analysis must enforce explicit resource limits.
 
 ## Local release candidates
 
 The [beta quickstart](quickstart.md) covers checksum verification, installation, and a complete MCP session using the portable Windows and Linux x86-64 archives.
 
-To create an archive, build `zword` and `zword-mcp` for one host. The notice generator needs Python 3 and the `rust-docs` component for the Rust toolchain that built the executables. Generate the notices with that toolchain active and the same checkout, lockfile, Rust target, and Cargo features. Run the packer from that checkout and use the beta label associated with the build. For a default-feature Linux x86-64 build, run the following commands.
+To create an archive, build `zda` and `zda-mcp` for one host. The notice generator needs Python 3 and the `rust-docs` component for the Rust toolchain that built the executables. Generate the notices with that toolchain active and the same checkout, lockfile, Rust target, and Cargo features. Run the packer from that checkout and use the beta label associated with the build. For a default-feature Linux x86-64 build, run the following commands.
 
 ```text
 rustup component add rust-docs
 python3 scripts/generate-third-party-notices.py --target x86_64-unknown-linux-gnu --output target/release/THIRD-PARTY-NOTICES.txt
-cargo run --locked --release --bin zword-release -- --target linux-x86_64 --bin-dir target/release --out-dir target/dist --label beta.2 --third-party-notices target/release/THIRD-PARTY-NOTICES.txt
+cargo run --locked --release --bin zda-release -- --target linux-x86_64 --bin-dir target/release --out-dir target/dist --label beta.2 --third-party-notices target/release/THIRD-PARTY-NOTICES.txt
 ```
 
 For Windows x86-64, use `python` and the Rust target that built the executables (`x86_64-pc-windows-msvc` or `x86_64-pc-windows-gnu`) with the generator. Pass `--target windows-x86_64` to the packer. The packer checks the binary headers, the GNU symbol requirements of Linux dynamic builds, and the target and lockfile recorded in the notices. It records `LICENSE` and `THIRD-PARTY-NOTICES.txt` in the internal manifest and checksums, writes fixed ZIP metadata, and emits the archive with its SHA-256 sidecar in a new candidate directory.
 
 ## MCP headless mode
 
-`zword-mcp setup` adds a stdio entry for this server to the Claude Code, Claude Desktop, Cursor, Pi, OpenCode and Antigravity configurations it finds, creating a store and an import root; `--print` is a dry run, and an existing entry is replaced only with `--force`. See the [one-step setup](quickstart-agents.md#one-step-setup).
+`zda-mcp setup` adds a stdio entry for this server to the Claude Code, Claude Desktop, Cursor, Pi, OpenCode and Antigravity configurations it finds, creating a store and an import root; `--print` is a dry run, and an existing entry is replaced only with `--force`. See the [one-step setup](quickstart-agents.md#one-step-setup).
 
-Writable stdio servers publish a local session for same-user clients unless started with `--enable-debugger` or `--patch-output-dir`. The engine package includes the CLI and MCP server. A compatible desktop client is optional and must be installed separately. Use `--no-local-session` or set `ZWORD_MCP_NO_LOCAL_SESSION=1` to disable discovery and attachment. A desktop client can identify itself when it initializes its own stdio connection. Use `--session-role gui` or `--session-role agent` to override stdio role detection. A GUI that shows the binary-wide views `overview`, `search` and `bookmarks` declares them in its initialize capabilities as `experimental["zword/session"].views`; `show_in_gui` answers `unsupported` instead of sending such a view to a GUI that did not. See [the local session tools](agent-workflow.md#attaching-to-a-local-session).
+Writable stdio servers publish a local session for same-user clients unless started with `--enable-debugger` or `--patch-output-dir`. The engine package includes the CLI and MCP server. A compatible desktop client is optional and must be installed separately. Use `--no-local-session` or set `ZDA_MCP_NO_LOCAL_SESSION=1` to disable discovery and attachment. A desktop client can identify itself when it initializes its own stdio connection. Use `--session-role gui` or `--session-role agent` to override stdio role detection. A GUI that shows the binary-wide views `overview`, `search` and `bookmarks` declares them in its initialize capabilities as `experimental["zda/session"].views`; `show_in_gui` answers `unsupported` instead of sending such a view to a GUI that did not. See [the local session tools](agent-workflow.md#attaching-to-a-local-session).
 
 Build and run the shared local server:
 
 ```text
-cargo run --release --bin zword-mcp -- --listen 127.0.0.1:8765 --jobs 6 --sweep-jobs 5 --store .zword --import-root /path/to/artifacts
+cargo run --release --bin zda-mcp -- --listen 127.0.0.1:8765 --jobs 6 --sweep-jobs 5 --store .zda --import-root /path/to/artifacts
 ```
 
-Point each local agent at `http://127.0.0.1:8765/mcp` using Streamable HTTP, with the header `Authorization: Bearer TOKEN`. The server prints a new token to standard error at start-up. To choose it, set `ZWORD_MCP_HTTP_TOKEN`, or on Unix put 32 to 512 printable characters in a regular file with no group or other access (for example, `chmod 600 FILE`) and pass `--http-token-file FILE`. Windows token files are currently refused because their ACLs are not verified; use the environment variable or a generated token there. A request without the token is answered 401; a request with an `Origin` header (a web page) or another `Host` is answered 403, unless the origin is one you named with `--cors-origin`. The agents share one content-addressed store and can reuse the same binary, graph, and decompilation IDs. The server coalesces identical in-flight analysis, decompilation, and sweep preparation requests. The HTTP listener accepts loopback addresses only.
+Point each local agent at `http://127.0.0.1:8765/mcp` using Streamable HTTP, with the header `Authorization: Bearer TOKEN`. The server prints a new token to standard error at start-up. To choose it, set `ZDA_MCP_HTTP_TOKEN`, or on Unix put 32 to 512 printable characters in a regular file with no group or other access (for example, `chmod 600 FILE`) and pass `--http-token-file FILE`. Windows token files are currently refused because their ACLs are not verified; use the environment variable or a generated token there. A request without the token is answered 401; a request with an `Origin` header (a web page) or another `Host` is answered 403, unless the origin is one you named with `--cors-origin`. The agents share one content-addressed store and can reuse the same binary, graph, and decompilation IDs. The server coalesces identical in-flight analysis, decompilation, and sweep preparation requests. The HTTP listener accepts loopback addresses only.
 
 Server options that decide what clients may do (all off or empty by default; a client cannot change them):
 
 | Option | Effect |
 | --- | --- |
 | `--import-root DIR` | Clients can open files under `DIR` by path. Repeat it for several directories (for example the samples and a directory of extracted members): a path is admitted when it resolves inside any of them, tried in the order given, each with the same confinement rules (no `..` out of a root, no link out of it, also not into another root), and a refusal names every root. Without it no tool opens a file by path (binary IDs of the store still work). Everything under every root is readable and searchable by every client: give directories that hold only the files to analyse. The store is never readable through any of them. There is deliberately no per-call way to admit another path: an agent's arguments can be steered by text inside a sample, so only the operator's command line widens what is readable. |
-| `--allow-path-open` | Trusted local use over stdio: tools open a file by an absolute path anywhere the server's user can read, without `--import-root` (which still works beside it; relative paths go to the roots). `ZWORD_MCP_ALLOW_PATH_OPEN=1` does the same; any other value of the variable is an error that names it. The server refuses to start with it and `--listen`, so it never applies to HTTP clients, and it turns local session attachment off (as `--enable-debugger` does), so no other same-user process reaches the user's files by attaching. Each path is walked from the root of its volume by the import-root rules, opened for that call only (no drive stays held, so a removable drive can be ejected). Only a regular file is admitted: no directory, device, FIFO or socket, no path whose walk crosses a directory on the device file system mounted at `/dev`, judged by the directory's device whatever the spelling (`/DEV/fd/7` on a case-insensitive macOS volume too), or that starts with `/dev` as spelled (on macOS `/dev/fd/N` would duplicate one of the server's own descriptors), and on Linux no file on, or directory crossed of, a kernel pseudo file system (proc, sysfs, fusectl, selinuxfs, smackfs, nfsd, securityfs, debugfs, tracefs, bpf, cgroup, cgroup2, configfs, efivarfs, pstore, devpts, mqueue, binfmt_misc, nsfs, resctrl, usbdevfs; FUSE mounts such as sshfs and the Flatpak document portal are admitted); on macOS and FreeBSD none on devfs, fdesc or procfs. On Unix a symbolic link resolves to its target, which must pass the same rules. On Windows only a local drive path (`C:\...` or `\\?\C:\...`) is accepted, never a device namespace (`\\.\`), `\\?\GLOBALROOT`, pipe or network path, and every reparse point on the way is refused, as in an import root: symbolic links, junctions and cloud placeholders, so files in OneDrive or iCloud Drive folders cannot be opened by path. This server's store, its private state directory with the installation key, and the user's default Zword state directory (when `ZWORD_STATE_DIR` chose another) stay unreadable; other stores are ordinary files. `--max-input-bytes` applies. Directories are listed only by `index_source_directory`, within an import root; the companion lookups of an opened file read its own directory, bounded and with the store excluded (a PE's PDB and MUI files, a dyld cache's subcaches). The server prints one line on standard error saying that path opens are unrestricted, and its instructions and the descriptions of tools that take a path say so. |
+| `--allow-path-open` | Trusted local use over stdio: tools open a file by an absolute path anywhere the server's user can read, without `--import-root` (which still works beside it; relative paths go to the roots). `ZDA_MCP_ALLOW_PATH_OPEN=1` does the same; any other value of the variable is an error that names it. The server refuses to start with it and `--listen`, so it never applies to HTTP clients, and it turns local session attachment off (as `--enable-debugger` does), so no other same-user process reaches the user's files by attaching. Each path is walked from the root of its volume by the import-root rules, opened for that call only (no drive stays held, so a removable drive can be ejected). Only a regular file is admitted: no directory, device, FIFO or socket, no path whose walk crosses a directory on the device file system mounted at `/dev`, judged by the directory's device whatever the spelling (`/DEV/fd/7` on a case-insensitive macOS volume too), or that starts with `/dev` as spelled (on macOS `/dev/fd/N` would duplicate one of the server's own descriptors), and on Linux no file on, or directory crossed of, a kernel pseudo file system (proc, sysfs, fusectl, selinuxfs, smackfs, nfsd, securityfs, debugfs, tracefs, bpf, cgroup, cgroup2, configfs, efivarfs, pstore, devpts, mqueue, binfmt_misc, nsfs, resctrl, usbdevfs; FUSE mounts such as sshfs and the Flatpak document portal are admitted); on macOS and FreeBSD none on devfs, fdesc or procfs. On Unix a symbolic link resolves to its target, which must pass the same rules. On Windows only a local drive path (`C:\...` or `\\?\C:\...`) is accepted, never a device namespace (`\\.\`), `\\?\GLOBALROOT`, pipe or network path, and every reparse point on the way is refused, as in an import root: symbolic links, junctions and cloud placeholders, so files in OneDrive or iCloud Drive folders cannot be opened by path. This server's store, its private state directory with the installation key, and the user's default ZDA state directory (when `ZDA_STATE_DIR` chose another) stay unreadable; other stores are ordinary files. `--max-input-bytes` applies. Directories are listed only by `index_source_directory`, within an import root; the companion lookups of an opened file read its own directory, bounded and with the store excluded (a PE's PDB and MUI files, a dyld cache's subcaches). The server prints one line on standard error saying that path opens are unrestricted, and its instructions and the descriptions of tools that take a path say so. |
 | `--enable-debugger` | Turns the `debug_*` tools on. They run, modify and kill live processes. |
-| `--debug-profile NAME=JSON-ARRAY` | A debug server command clients may start by `NAME`, for example `gdb=["/usr/bin/gdbserver","-","/abs/samples/prog"]`: the exact argument vector, an absolute program (checked at start-up, `PATH` is never searched), no shell, a minimal environment. Repeatable; `--debug-profiles-file FILE` reads a JSON object of them. The old `ZWORD_DEBUG_COMMANDS` variable is ignored and a `pipe` argument is refused. |
+| `--debug-profile NAME=JSON-ARRAY` | A debug server command clients may start by `NAME`, for example `gdb=["/usr/bin/gdbserver","-","/abs/samples/prog"]`: the exact argument vector, an absolute program (checked at start-up, `PATH` is never searched), no shell, a minimal environment. Repeatable; `--debug-profiles-file FILE` reads a JSON object of them. The old `ZDA_DEBUG_COMMANDS` variable is ignored and a `pipe` argument is refused. |
 | `--debug-socket-dir DIR` | The one directory whose Unix-domain sockets `debug_open` may connect to, by file name. |
 | `--patch-output-dir DIR` | Turns `patch_write` on. Patched copies are new files in `DIR` only (outside the store, not a dot-directory), mode 0600, named by a plain file name. On Windows the experimental writer's variable is needed as well. |
-| `--http-token-file FILE` | On Unix, read the bearer token of `--listen` from a regular file with no group or other access. Currently refused on Windows; use `ZWORD_MCP_HTTP_TOKEN` or the generated token. |
+| `--http-token-file FILE` | On Unix, read the bearer token of `--listen` from a regular file with no group or other access. Currently refused on Windows; use `ZDA_MCP_HTTP_TOKEN` or the generated token. |
 | `--cors-origin ORIGIN` | With `--listen`, let browser pages of this one origin call the server (CORS). Repeat it for more origins. `ORIGIN` is the exact text a browser sends as `Origin`: `https://host[:port]`, `http://localhost[:port]` (or `127.0.0.1`, `[::1]`; no other plain-http host), `moz-extension://ID` or `chrome-extension://ID`. There is no wildcard and no pattern; see [Browser clients](#browser-clients-cors). |
-| `--hydrate-received` | Linux: a bootstrap wrapper at `--store` that this installation made is a writable native store; one whose capsule it did not produce is served read-only, with the capsule readers only and no import root. This option hydrates a received wrapper into a writable store instead (its records stay labelled received). `--activate-bootstrap` is the old spelling. The command line uses `ZWORD_HYDRATE_RECEIVED=1` for the same choice. |
-| `--recompute-unauthenticated` | Serve no cached derived record (function index, graphs, pseudocode) from a store this installation did not write: they are computed again from the input bytes. With `ZWORD_FULL_VERIFY=1`, recommended for every store or capsule received from someone else. Replies from such a store carry `store_provenance` either way. |
+| `--hydrate-received` | Linux: a bootstrap wrapper at `--store` that this installation made is a writable native store; one whose capsule it did not produce is served read-only, with the capsule readers only and no import root. This option hydrates a received wrapper into a writable store instead (its records stay labelled received). `--activate-bootstrap` is the old spelling. The command line uses `ZDA_HYDRATE_RECEIVED=1` for the same choice. |
+| `--recompute-unauthenticated` | Serve no cached derived record (function index, graphs, pseudocode) from a store this installation did not write: they are computed again from the input bytes. With `ZDA_FULL_VERIFY=1`, recommended for every store or capsule received from someone else. Replies from such a store carry `store_provenance` either way. |
 
 Launch options for a host application that runs the server (defaults keep today's behaviour; each has an environment variable, and a value on the command line wins over it; a variable that is set but not a whole number in range is an error that names it):
 
 | Option | Variable | Range | Default | Effect |
 | --- | --- | --- | --- | --- |
-| `--call-budget-ms N` | `ZWORD_MCP_CALL_BUDGET_MS` | 100 to 600000 | 2000 | The `budget_ms` of a call that passes none: how long the call waits for index preparation before it answers `preparing` (repeat the call to continue). It is not a hard timeout: a call whose indexes are ready, or one that decompiles, can run longer. A call's own `budget_ms` still wins. |
-| `--max-output-bytes N` | `ZWORD_MCP_MAX_OUTPUT_BYTES` | 1024 to 3145728 | none (the 3 MiB MCP reply limit) | The most bytes of result text one answer carries. A tool that pages by `max_reply_bytes` is never asked for more and returns what fits with `next_offset` or `next_call`; any other answer that would exceed it is refused with `status` and `error` `output_limit_reached`, `max_output_bytes` and a message on how to ask for less. No JSON is cut. |
-| `--idle-shutdown-secs N` | `ZWORD_MCP_IDLE_SHUTDOWN_SECS` | 0 to 604800 | 0 (off) | Stdio only (refused with `--listen` unless 0): exit with status 0 after `N` seconds with no `tools/call` in flight or `tools/list` (other requests such as `initialize`, `ping` and resource reads neither count nor keep it running), no background job (sweep job, index preparation) in the server or an analysis worker, and no attached owner-local client. Once it decides to exit the server starts no request: one that arrives then is answered `status` `unavailable`, `error` `server_closing`, `retryable` true with `retry_after_ms` 1000 (the server may still call the close off, or a new server serves the store); a request in flight is never cut short (the server then stays). |
+| `--call-budget-ms N` | `ZDA_MCP_CALL_BUDGET_MS` | 100 to 600000 | 2000 | The `budget_ms` of a call that passes none: how long the call waits for index preparation before it answers `preparing` (repeat the call to continue). It is not a hard timeout: a call whose indexes are ready, or one that decompiles, can run longer. A call's own `budget_ms` still wins. |
+| `--max-output-bytes N` | `ZDA_MCP_MAX_OUTPUT_BYTES` | 1024 to 3145728 | none (the 3 MiB MCP reply limit) | The most bytes of result text one answer carries. A tool that pages by `max_reply_bytes` is never asked for more and returns what fits with `next_offset` or `next_call`; any other answer that would exceed it is refused with `status` and `error` `output_limit_reached`, `max_output_bytes` and a message on how to ask for less. No JSON is cut. |
+| `--idle-shutdown-secs N` | `ZDA_MCP_IDLE_SHUTDOWN_SECS` | 0 to 604800 | 0 (off) | Stdio only (refused with `--listen` unless 0): exit with status 0 after `N` seconds with no `tools/call` in flight or `tools/list` (other requests such as `initialize`, `ping` and resource reads neither count nor keep it running), no background job (sweep job, index preparation) in the server or an analysis worker, and no attached owner-local client. Once it decides to exit the server starts no request: one that arrives then is answered `status` `unavailable`, `error` `server_closing`, `retryable` true with `retry_after_ms` 1000 (the server may still call the close off, or a new server serves the store); a request in flight is never cut short (the server then stays). |
 
-`initialize` reports the effective values under `_meta["zword/launch"]` (`path_open` is `import_root_only` or `any_readable_file`, then `call_budget_ms`, `max_output_bytes` and `idle_shutdown_secs`), and the server instructions mention every value that differs from the default.
+`initialize` reports the effective values under `_meta["zda/launch"]` (`path_open` is `import_root_only` or `any_readable_file`, then `call_budget_ms`, `max_output_bytes` and `idle_shutdown_secs`), and the server instructions mention every value that differs from the default.
 
 A tool that pages by reply bytes (it takes `max_reply_bytes`) keeps that bound for the whole result text, the labels the server adds (`untrusted_text`, `store_provenance`) included: the caller's `max_reply_bytes`, or 16384 when none is given, at most `--max-output-bytes`. When the caller or `--max-output-bytes` sets the bound, the tool is asked for it less the bytes of those labels, so it runs once; an answer still over the bound (or over 16384 when no budget was given) is asked again with a budget lowered by the excess, at most three times, and its `next_call` names the caller's bound again. A function graph page whose one block is larger is still returned alone up to 65536 bytes when no budget was given, as documented for those readers.
 
@@ -596,10 +597,10 @@ Over HTTP the server answers each request on its own, so debugger connections be
 
 ### Browser clients (CORS)
 
-By default the HTTP server answers no web page: every request with an `Origin` header gets 403 (also one that names the server's own address: Zword serves no pages, so no page has that origin legitimately), a browser's preflight (`OPTIONS`) gets no CORS answer, and no response carries an `Access-Control-*` header. A browser-based agent (a Firefox or Chromium extension, or a local page) therefore cannot connect until you name its origin:
+By default the HTTP server answers no web page: every request with an `Origin` header gets 403 (also one that names the server's own address: ZDA serves no pages, so no page has that origin legitimately), a browser's preflight (`OPTIONS`) gets no CORS answer, and no response carries an `Access-Control-*` header. A browser-based agent (a Firefox or Chromium extension, or a local page) therefore cannot connect until you name its origin:
 
 ```text
-zword-mcp --listen 127.0.0.1:8765 --store .zword --import-root /path/to/artifacts \
+zda-mcp --listen 127.0.0.1:8765 --store .zda --import-root /path/to/artifacts \
   --cors-origin moz-extension://4f1b2c3d-5e6f-4a7b-8c9d-0e1f2a3b4c5d \
   --cors-origin http://localhost:3000
 ```
@@ -629,7 +630,7 @@ A worker's death returns `status: failed`, `error: worker_exited` and `reason` (
 
 Paged tools take `max_reply_bytes` (1 KiB to 1.5 MiB, default 16 KiB) and return whole records. When the next record does not fit, the reply is a tool error (`isError: true`) with `status: "reply_budget_too_small"`, `rows_returned: 0`, `retry_offset` and `required_bytes`, and no rows and no `next_offset`: retry at `retry_offset` with at least `required_bytes`. It is never an empty last page. With no budget given, `read_pinned_function` and `read_function` return one basic block larger than 16 KiB alone, up to 64 KiB.
 
-`store_provenance` on a reply marks a store whose records this installation cannot authenticate. `reason: "no_installation_key"` means Zword could not read its installation key: its per-user state folder (`%LOCALAPPDATA%\zword`, or `ZWORD_STATE_DIR`) failed the check that only you can read it, and the refusal is printed on standard error at start-up. Without the key no store can be recognised as this installation's, including one it wrote; see [install.md](install.md#windows-when-zword-refuses-a-folder).
+`store_provenance` on a reply marks a store whose records this installation cannot authenticate. `reason: "no_installation_key"` means ZDA could not read its installation key: its per-user state folder (`%LOCALAPPDATA%\zda`, or `ZDA_STATE_DIR`) failed the check that only you can read it, and the refusal is printed on standard error at start-up. Without the key no store can be recognised as this installation's, including one it wrote; see [install.md](install.md#windows-when-zda-refuses-a-folder).
 
 See [the agent workflow](agent-workflow.md) for tool ordering, pagination, and status rules.
 
@@ -669,8 +670,8 @@ Cost of raising the bounds:
 
 An index above the default bounds is not read by 0.2.3 or earlier.
 
-Builds of one binary's reference indexes run one at a time, across processes; a second build waits for the first. Each bound value is an index of its own, so a store keeps at most two indexes of one sweep and kind (with or without `--include-data`): the one that stopped at no bound, and the most recent one that stopped at a bound. A build that stops at a bound removes the earlier indexes that stopped at one, whichever bound and value they used; a build that stops at no bound removes every earlier index of its sweep and kind. The new index is written and synced before the old ones are removed. A request already reading a removed index finishes; an index ID from a replaced build is afterwards refused with a message that says so: use the ID the newer build printed (`zword catalog`, `list_store`). `strings-xrefs` (`find_string_references`) without `--reference-index-id` chooses again when a build replaces the index it chose before it could open it.
+Builds of one binary's reference indexes run one at a time, across processes; a second build waits for the first. Each bound value is an index of its own, so a store keeps at most two indexes of one sweep and kind (with or without `--include-data`): the one that stopped at no bound, and the most recent one that stopped at a bound. A build that stops at a bound removes the earlier indexes that stopped at one, whichever bound and value they used; a build that stops at no bound removes every earlier index of its sweep and kind. The new index is written and synced before the old ones are removed. A request already reading a removed index finishes; an index ID from a replaced build is afterwards refused with a message that says so: use the ID the newer build printed (`zda catalog`, `list_store`). `strings-xrefs` (`find_string_references`) without `--reference-index-id` chooses again when a build replaces the index it chose before it could open it.
 
-A `zword-mcp` server accepts `max_graphs`, `max_instructions` and `max_references` from its clients only up to a ceiling its operator sets with `--xref-max-graphs N`, `--xref-max-instructions N` and `--xref-max-references N` (each from the default to the largest value above). The ceiling defaults to the default bounds, so on a shared server no client can start a build larger than before unless the operator allows it. A request above the ceiling is refused with a message that names the server option. The `zword` command line has no ceiling.
+A `zda-mcp` server accepts `max_graphs`, `max_instructions` and `max_references` from its clients only up to a ceiling its operator sets with `--xref-max-graphs N`, `--xref-max-instructions N` and `--xref-max-references N` (each from the default to the largest value above). The ceiling defaults to the default bounds, so on a shared server no client can start a build larger than before unless the operator allows it. A request above the ceiling is refused with a message that names the server option. The `zda` command line has no ceiling.
 
 `coverage.partial_graphs` counts the indexed functions whose own stored graph is partial (for example a function with an indirect jump that has no table, or with exception metadata that is not fully read). It is a property of each graph in the sweep and does not depend on the bounds: the function a bound stops at is not indexed and not counted. Read a function's graph (`analyze-id`) to see the warnings that say why it is partial.

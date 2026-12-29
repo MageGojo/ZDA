@@ -1,3 +1,4 @@
+# Modified by APIzero for ZDA. See NOTICE.
 """Rebuild small PE probes and check the native Rust API through its example.
 
 Run in a VS x64 developer shell. The only processes launched are the trusted
@@ -888,7 +889,7 @@ def main():
     if not __debug__:
         parser.error("Run without Python -O so assertions are enabled")
     agent = args.agent.resolve(strict=True)
-    with tempfile.TemporaryDirectory(prefix="zword-native-check-") as root:
+    with tempfile.TemporaryDirectory(prefix="zda-native-check-") as root:
         work = Path(root)
         if args.alias_matrix:
             results = check_aliases(agent, work)

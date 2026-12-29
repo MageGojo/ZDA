@@ -1,3 +1,4 @@
+// Modified by APIzero for ZDA. See NOTICE.
 use super::*;
 use crate::image::input::ImageInput;
 use fixture::{Body, Image, Import, Library, image, kernel32, libraries};
@@ -476,7 +477,7 @@ fn an_unread_slot_is_a_gap_of_the_function_that_calls_it() -> Result<()> {
         let at = image.descriptors[0] + 20 + 12;
         put32(&mut image.bytes, at, 0x7000_0000);
         let path = std::env::temp_dir().join(format!(
-            "zword-unread-import-{}-{wide}.bin",
+            "zda-unread-import-{}-{wide}.bin",
             std::process::id()
         ));
         std::fs::write(&path, &image.bytes).context("writing the PE import fixture")?;

@@ -1,16 +1,17 @@
+// Modified by APIzero for ZDA. See NOTICE.
 use std::path::PathBuf;
 use std::time::Duration;
 
-use zword_gui::model::AppState;
-use zword_gui::worker::{Event, ServerSettings, Worker};
+use zda_gui::model::AppState;
+use zda_gui::worker::{Event, ServerSettings, Worker};
 
 #[test]
 #[ignore = "requires live fixtures, run scripts/live.rs"]
 fn same_length_changed_file_is_rejected_before_server_start() {
     let (Ok(executable), Ok(base_store), Ok(sample)) = (
-        std::env::var("ZWORD_GUI_MCP"),
-        std::env::var("ZWORD_GUI_STORE"),
-        std::env::var("ZWORD_GUI_SAMPLE"),
+        std::env::var("ZDA_GUI_MCP"),
+        std::env::var("ZDA_GUI_STORE"),
+        std::env::var("ZDA_GUI_SAMPLE"),
     ) else {
         panic!("live fixture required: no real MCP fixture");
     };

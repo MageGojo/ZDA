@@ -1,10 +1,11 @@
+// Modified by APIzero for ZDA. See NOTICE.
 //! PE x64 switches Clang builds for `x86_64-w64-windows-gnu` (issue #16),
 //! through the CLI: a jump table of signed 32-bit offsets from the table,
 //! read with `movsxd` and added to the table's address.
 //!
 //! The fixtures are in `tests/fixtures/pe_clang_switch/` (see its README for
 //! the source, compiler and flags). The expected cases come from the source
-//! and the Clang listing, never from zword's output.
+//! and the Clang listing, never from zda's output.
 
 use std::process::Command;
 
@@ -22,15 +23,15 @@ const FIXTURES: &str = concat!(
     "/tests/fixtures/pe_clang_switch"
 );
 
-fn zword(args: &[&str]) -> Value {
-    let output = Command::new(env!("CARGO_BIN_EXE_zword"))
+fn zda(args: &[&str]) -> Value {
+    let output = Command::new(env!("CARGO_BIN_EXE_zda"))
         .args(args)
         .answer()
-        .expect("running zword");
+        .expect("running zda");
     let stdout = String::from_utf8_lossy(&output.stdout);
     assert!(
         output.status.success(),
-        "zword {args:?} failed: {}{}",
+        "zda {args:?} failed: {}{}",
         stdout,
         String::from_utf8_lossy(&output.stderr)
     );
@@ -52,8 +53,8 @@ fn decompile(test: &str, opt: &str) -> (Value, String) {
         "--store",
         &store,
     ];
-    let first = zword(&args);
-    let again = zword(&args);
+    let first = zda(&args);
+    let again = zda(&args);
     assert_eq!(first["pseudocode"], again["pseudocode"]);
     assert_eq!(
         first["decompilation"]["artifact_id"],

@@ -1,3 +1,4 @@
+// Modified by APIzero for ZDA. See NOTICE.
 use super::*;
 use std::io::Write;
 
@@ -44,7 +45,7 @@ fn open(cpu: u32, commands: &[Vec<u8>], payload: &[u8]) -> Result<Kernelcache> {
     bytes.0.resize(PAYLOAD as usize, 0);
     bytes.0.extend_from_slice(payload);
     let path = std::env::temp_dir().join(format!(
-        "zword-empty-prelink-{}-{:?}",
+        "zda-empty-prelink-{}-{:?}",
         std::process::id(),
         std::thread::current().id()
     ));

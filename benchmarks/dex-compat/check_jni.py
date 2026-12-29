@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# Modified by APIzero for ZDA. See NOTICE.
 """Compare selected bindings with javac -h and readelf on a local test APK."""
 import argparse
 from collections import Counter
@@ -156,7 +157,7 @@ if __name__ == "__main__":
     parser.add_argument("--server", type=Path, help="also check an independent Linux MCP store")
     parser.add_argument("--legacy", type=Path, help="CLI with the historical v1 initializer bug")
     args = parser.parse_args()
-    with TemporaryDirectory(prefix="zword-jni-check-") as directory:
+    with TemporaryDirectory(prefix="zda-jni-check-") as directory:
         client = None
         if args.server:
             client = Mcp(args.server.resolve(), Path(directory) / "mcp", args.base.resolve(),

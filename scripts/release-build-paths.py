@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# Modified by APIzero for ZDA. See NOTICE.
 """Remap local Rust source paths and check both executables before packaging."""
 
 import argparse
@@ -116,8 +117,8 @@ def main():
         if args.command == "flags":
             sys.stdout.buffer.write(remap_flags(roots).encode("utf-8"))
             return 0
-        cli_ok = check_binary(args.cli, "zword", roots)
-        mcp_ok = check_binary(args.mcp, "zword-mcp", roots)
+        cli_ok = check_binary(args.cli, "zda", roots)
+        mcp_ok = check_binary(args.mcp, "zda-mcp", roots)
         return 0 if cli_ok and mcp_ok else 1
     except (OSError, ValueError, RuntimeError):
         print("could not normalize or encode the local build paths", file=sys.stderr)

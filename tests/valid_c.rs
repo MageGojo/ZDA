@@ -1,4 +1,5 @@
-//! The valid-C layer (profile bit 40) through the `zword` CLI on small
+// Modified by APIzero for ZDA. See NOTICE.
+//! The valid-C layer (profile bit 40) through the `zda` CLI on small
 //! synthetic x86-64 ELF images: exact division and multiplication print as
 //! C operators, the x87 register-clearing sequence is modeled, and an
 //! unknown argument list is a comment. The expected text follows from the
@@ -19,11 +20,11 @@ fn decompile(code: &[u8], label: &str) -> Value {
     let scratch = fixtures::Scratch::new(label);
     let store = scratch.0.join("store");
     let image = fixtures::write(&scratch.0, &fixtures::elf64_code(code));
-    let output = Command::new(env!("CARGO_BIN_EXE_zword"))
+    let output = Command::new(env!("CARGO_BIN_EXE_zda"))
         .args(["decompile", image.to_str().unwrap(), "0x1000", "--store"])
         .arg(Path::new(&store))
         .answer()
-        .expect("running zword");
+        .expect("running zda");
     let stdout = String::from_utf8_lossy(&output.stdout);
     assert!(
         output.status.success(),

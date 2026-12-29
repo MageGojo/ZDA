@@ -1,3 +1,4 @@
+// Modified by APIzero for ZDA. See NOTICE.
 //! Read-only metadata inspection for Apple's dyld shared cache files.
 //!
 //! Layouts follow Apple's [dyld cache format] and [cache reader].
@@ -2303,7 +2304,7 @@ mod tests {
     #[test]
     fn sparse_image_reads_verified_code_and_reports_a_missing_code_range() {
         let root = std::env::temp_dir().join(format!(
-            "zword-sparse-dyld-image-{}-{}",
+            "zda-sparse-dyld-image-{}-{}",
             std::process::id(),
             std::time::SystemTime::now()
                 .duration_since(std::time::UNIX_EPOCH)
@@ -2611,7 +2612,7 @@ mod tests {
         let mut bytes = fixture(112, true);
         bytes[..16].copy_from_slice(b"dyld_v1arm64ex1\0");
         let path = std::env::temp_dir().join(format!(
-            "zword-dyld-x1-{}-{}",
+            "zda-dyld-x1-{}-{}",
             std::process::id(),
             std::time::SystemTime::now()
                 .duration_since(std::time::UNIX_EPOCH)

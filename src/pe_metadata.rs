@@ -1,3 +1,4 @@
+// Modified by APIzero for ZDA. See NOTICE.
 use anyhow::{Context, Result, bail, ensure};
 use serde::{Deserialize, Serialize};
 use std::{
@@ -832,10 +833,8 @@ mod delay_tests {
     }
 
     fn pages(bytes: &[u8], suffix: &str, verify: impl FnOnce(&Path) -> Result<()>) -> Result<()> {
-        let path = std::env::temp_dir().join(format!(
-            "zword-delay-import-{}-{suffix}",
-            std::process::id()
-        ));
+        let path =
+            std::env::temp_dir().join(format!("zda-delay-import-{}-{suffix}", std::process::id()));
         std::fs::write(&path, bytes)?;
         let result = verify(&path);
         std::fs::remove_file(&path)?;

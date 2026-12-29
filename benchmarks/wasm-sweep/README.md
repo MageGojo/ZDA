@@ -1,3 +1,4 @@
+<!-- Modified by APIzero for ZDA. See NOTICE. -->
 # Core WebAssembly and whole-run measurements
 
 ## Coverage and behavior
@@ -17,7 +18,7 @@ operator pages, pseudocode, statuses, offsets and artifact IDs.
 Run in this directory with Python 3.10 or newer. Use a fresh output
 path. Provide the earlier sliced CLI, a directory containing the current
 CLI and MCP server, and an optimized CLI built with
-`cargo build --locked --release --bin zword`. The executable arguments
+`cargo build --locked --release --bin zda`. The executable arguments
 on Windows include `.exe`. No Node packages are required.
 
 ```sh
@@ -28,8 +29,8 @@ python measure.py "$RELEASE_CLI" cil "$DOTNET_RUNTIME/System.Collections.dll" ci
 ```
 
 Omit `--samples` to regenerate the inputs in a temporary directory.
-To run the offscreen desktop tests, set `ZWORD_GUI_MCP` to the server
-and `ZWORD_GUI_MANAGED` to the generated sample directory. At the
+To run the offscreen desktop tests, set `ZDA_GUI_MCP` to the server
+and `ZDA_GUI_MANAGED` to the generated sample directory. At the
 repository root run `cargo test --manifest-path gui/Cargo.toml --locked
 --lib live_managed_wasm -- --ignored`. The tests follow the separate
 export and function tables, validate independent raw and pseudocode

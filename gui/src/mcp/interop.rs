@@ -1,4 +1,5 @@
 // theme-lint: 0
+// Modified by APIzero for ZDA. See NOTICE.
 //! Typed requests and replies for interop, debug info and signatures.
 //!
 //! The writes are File > Import from IDA/Ghidra… (`interop_import`),
@@ -23,7 +24,7 @@ pub enum Write {
     /// Names, comments, function starts and types from an IDA or Ghidra
     /// export (`.idc`, `.map`, Ghidra XML, an nm list or CSV).
     Interop,
-    /// A Zword annotations export.
+    /// A ZDA annotations export.
     Annotations,
     /// A PDB or a DWARF file of the binary.
     DebugInfo,
@@ -82,7 +83,7 @@ pub enum Input {
     /// A file's text, inline (no import root of this window's: an attached
     /// session).
     Text(String),
-    /// A Zword annotations document.
+    /// A ZDA annotations document.
     Document(Value),
     /// Nothing: the stored signature sets.
     Nothing,
@@ -309,7 +310,7 @@ impl Report {
                             .unwrap_or_default();
                         format!("The file holds the annotations of another binary{other}.")
                     } else if raw.contains("is not a zword-annotations document") {
-                        "The file is not a Zword annotations export.".to_owned()
+                        "The file is not a ZDA annotations export.".to_owned()
                     } else {
                         let errors = strings_at(&reply["errors"], "message");
                         match errors.first() {
@@ -569,7 +570,7 @@ impl Export {
     /// The submenu entry and the save dialog's file type.
     pub fn label(self) -> &'static str {
         match self {
-            Export::Annotations => "Zword Annotations",
+            Export::Annotations => "ZDA Annotations",
             Export::IdaPython => "IDAPython Script…",
             Export::GhidraScript => "Ghidra Script…",
             Export::Map => "MAP File…",
@@ -581,7 +582,7 @@ impl Export {
     /// The file type's name in the save dialog.
     pub fn kind(self) -> &'static str {
         match self {
-            Export::Annotations => "Zword annotations",
+            Export::Annotations => "ZDA annotations",
             Export::IdaPython => "IDAPython script",
             Export::GhidraScript => "Ghidra script",
             Export::Map => "MAP file",
@@ -605,7 +606,7 @@ impl Export {
     /// script must be saved under its class name.
     pub fn file_name(self, stem: &str) -> String {
         match self {
-            Export::GhidraScript => "ZwordAnnotations.java".to_owned(),
+            Export::GhidraScript => "ZdaAnnotations.java".to_owned(),
             Export::Annotations => format!("{stem}.annotations.json"),
             _ => format!("{stem}.{}", self.extension()),
         }
@@ -738,7 +739,7 @@ pub fn read_document(bytes: &[u8]) -> Result<(Value, u64), String> {
     let document: Value = serde_json::from_slice(bytes)
         .map_err(|error| format!("The file is not JSON ({error})."))?;
     if !document.is_object() {
-        return Err("The file is not a Zword annotations export.".to_owned());
+        return Err("The file is not a ZDA annotations export.".to_owned());
     }
     let entries = document["entries"].as_array().map_or(0, Vec::len) as u64;
     Ok((document, entries))
@@ -749,7 +750,7 @@ pub fn read_document(bytes: &[u8]) -> Result<(Value, u64), String> {
 /// its own buttons, and the first letter is upper case.
 pub fn plain(message: &str) -> String {
     if message.contains("format was not recognized") {
-        return "The format was not recognized. Zword reads IDA .idc scripts and .map files, \
+        return "The format was not recognized. ZDA reads IDA .idc scripts and .map files, \
                 Ghidra XML exports, nm-style symbol lists and CSV."
             .to_owned();
     }
@@ -1021,7 +1022,7 @@ mod tests {
         assert!(!report.can_override);
         assert_eq!(
             report.reason.as_deref(),
-            Some("The file is not a Zword annotations export.")
+            Some("The file is not a ZDA annotations export.")
         );
         assert!(
             read_document(b"not json")
@@ -1128,7 +1129,7 @@ mod tests {
             "Applied library signatures: 11 applied, 8 skipped, 1 rejected"
         );
         assert_eq!(report.detail, ["Named: 0x401000 memcpy"]);
-        let none = json!({"status": "no_sets", "message": "No signature set fits this binary. Build sets from the libraries it links with `zword libsig-build --store <store> <library.a>...` (or --system for the libraries installed here), then apply again."});
+        let none = json!({"status": "no_sets", "message": "No signature set fits this binary. Build sets from the libraries it links with `zda libsig-build --store <store> <library.a>...` (or --system for the libraries installed here), then apply again."});
         let report = Report::parse(Write::Signatures, &none, None);
         assert_eq!(report.outcome, Outcome::Rejected);
         assert!(!report.can_override);
@@ -1142,7 +1143,7 @@ mod tests {
         assert!(
             report
                 .line(None)
-                .contains("with “zword libsig-build --store <store> <library.a>…” (or"),
+                .contains("with “zda libsig-build --store <store> <library.a>…” (or"),
             "{}",
             report.line(None)
         );
@@ -1196,10 +1197,7 @@ mod tests {
             Export::IdaPython.arguments(ID, 0, None)["format"],
             "idapython"
         );
-        assert_eq!(
-            Export::GhidraScript.file_name("ls"),
-            "ZwordAnnotations.java"
-        );
+        assert_eq!(Export::GhidraScript.file_name("ls"), "ZdaAnnotations.java");
         assert_eq!(Export::Csv.file_name("ls"), "ls.csv");
         for export in Export::INTEROP {
             assert_eq!(Export::from_id(export.id()), Some(export));

@@ -1,3 +1,4 @@
+// Modified by APIzero for ZDA. See NOTICE.
 //! Names for constant addresses (`names`, the names layer).
 //!
 //! The fixtures are real machine code (PE and ELF x86-64 RIP-relative
@@ -461,7 +462,7 @@ fn elf_image(code: &[u8]) -> crate::image::Image {
     }
     put(&mut bytes, 0x1000, code);
     let path = std::env::temp_dir().join(format!(
-        "zword-names-landings-{}-{}.elf",
+        "zda-names-landings-{}-{}.elf",
         std::process::id(),
         code.len()
     ));

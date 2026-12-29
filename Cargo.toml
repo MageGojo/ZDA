@@ -1,20 +1,23 @@
+# Modified by APIzero for ZDA. See NOTICE.
 [package]
-name = "zword"
+name = "zda"
 version = "0.2.6"
 edition = "2024"
 # The oldest toolchain that builds every target with the locked dependencies
 # (ra_ap_* 0.0.360 declare 1.98); checked with `cargo +1.98.1 check --all-targets`.
 rust-version = "1.98"
-default-run = "zword"
-description = "Rust analysis library, CLI and MCP server for agents inspecting, decompiling and cross-referencing binaries and firmware"
+default-run = "zda"
+description = "ZDA (零析) by APIzero — Rust library, CLI and MCP server for binary analysis and decompilation"
 readme = "README.md"
 keywords = ["reverse-engineering", "decompiler", "disassembler", "mcp", "binary-analysis"]
 categories = ["command-line-utilities", "development-tools", "parser-implementations"]
 license = "Apache-2.0"
+repository = "https://github.com/MageGojo/ZDA"
 exclude = [
     # The desktop is an independent application, also when a source checkout
     # is packaged outside a Git working tree.
     "gui/**",
+    "deliverables/**",
     "benchmarks/results/**",
     "benchmarks/headless-concurrency-timings.json",
     "benchmarks/headless-concurrency.duplicates.json",
@@ -24,37 +27,37 @@ exclude = [
 ]
 
 [lib]
-name = "zword"
+name = "zda"
 path = "src/lib.rs"
 
 [[bin]]
-name = "zword"
+name = "zda"
 path = "src/main.rs"
 required-features = ["cli"]
 
 [[bin]]
-name = "zword-bench"
-path = "src/bin/zword-bench.rs"
+name = "zda-bench"
+path = "src/bin/zda-bench.rs"
 required-features = ["cli"]
 
 [[bin]]
-name = "zword-capsule"
-path = "src/bin/zword-capsule.rs"
+name = "zda-capsule"
+path = "src/bin/zda-capsule.rs"
 required-features = ["cli"]
 
 [[bin]]
-name = "zword-mcp"
-path = "src/bin/zword-mcp.rs"
+name = "zda-mcp"
+path = "src/bin/zda-mcp.rs"
 required-features = ["mcp"]
 
 [[bin]]
-name = "zword-protogen"
-path = "src/bin/zword-protogen.rs"
+name = "zda-protogen"
+path = "src/bin/zda-protogen.rs"
 required-features = ["cli"]
 
 [[bin]]
-name = "zword-release"
-path = "src/bin/zword-release.rs"
+name = "zda-release"
+path = "src/bin/zda-release.rs"
 required-features = ["cli"]
 
 [[example]]
@@ -134,7 +137,7 @@ debugger = ["native", "dep:quick-xml"]
 # mimalloc as the global allocator: 10 to 17% less sweep CPU, 24 to 46% more
 # peak RSS (benchmarks/results/speed-batch7). Off by default.
 mimalloc = ["dep:mimalloc"]
-# The ZWORD_BENCH_* environment switches: experimental store writers and
+# The ZDA_BENCH_* environment switches: experimental store writers and
 # measurement paths that the benchmark harnesses compare (`bench_switch!` in
 # src/capsule.rs). Off by default and in every release build. Without it the
 # variables are never read and their names are not in the executables
@@ -153,7 +156,7 @@ bench-switches = []
 #   windows_path_trust::windows_profile;
 # - on single functions: annotations (one), artifact (two), patch::write
 #   (one more), sweep::export (six), and the MCP server's security module
-#   (src/bin/zword_mcp/security.rs, two).
+#   (src/bin/zda_mcp/security.rs, two).
 # The library's unit tests (lib.rs) and two integration test files
 # (tests/common/mod.rs, tests/parser_alloc_limits.rs) may use `unsafe`.
 # Everything else, the format parsers, loaders, emulator and decompiler
@@ -234,7 +237,7 @@ zip = { version = "9.7", default-features = false, features = ["deflate-flate2-z
 
 [dev-dependencies]
 # The body trait axum serves, for a test body that is written slowly
-# (src/bin/zword_mcp/security.rs). Already in the tree through axum.
+# (src/bin/zda_mcp/security.rs). Already in the tree through axum.
 http-body = "1"
 
 [target.'cfg(target_os = "macos")'.dependencies]

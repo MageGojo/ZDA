@@ -1,5 +1,13 @@
 # Changelog
 
+## ZDA (unreleased)
+
+APIzero maintains ZDA independently from [Zword](https://github.com/sai2fast/zword).
+This tree includes the library, analysis and desktop work based on Zword 0.2.6,
+with new package names, application artwork and configuration paths.
+See [NOTICE](NOTICE) for attribution and [the build guide](README.en.md) to get started.
+The entries below describe the original Zword releases.
+
 ## 0.2.6 · 2026-12-26
 
 ### Fixed
@@ -227,7 +235,7 @@ Zword lays out ARM32 relocatable objects and kernel modules, reads more Apple ke
 - **arm64e.x1 dyld caches.** `dyld-cache` and `dyld_cache` read the iOS 27 and macOS 27 layout with slide info v5. Zword checks the cache header and the selected Mach-O image before it uses x1 instructions. The main image list pages even when a companion file is missing, and a companion opened alone is `partial` without an image list. Other x1 header and slide layouts are `unsupported`.
 - **dyld mapping details.** A full `info` shows the declared TPRO ranges (`tpro_mappings`) and the file backing each verified range; an unresolved range has `backing: null`. Unknown mapping flags on iOS leave the summary `partial` even with every companion present. `omitted_files` lists files that are available but left out of the view, apart from missing ones. The checks describe the files on disk. See [dyld shared caches](docs/dyld-shared-cache.md).
 - **Coverage receipts for kernel and dyld caches.** New scripts check paged [kernel inventories](benchmarks/replay/kernel-cache/README.md), [kernel sweeps](benchmarks/replay/kernel-cache/whole-sweep.md) and [x1 dyld inventories](benchmarks/replay/dyld-cache/README.md). The sweep checks distinguish decoded bytes from bytes inside proposed function ranges. A finished sweep can still have partial results and unexplored code.
-- **An agent skill for Zword.** [`skills/zword`](skills/zword/SKILL.md) tells an agent how to set Zword up, which MCP tool answers each question, what to do on `preparing`, `busy`, `partial` and the other statuses, how to page and cite original bytes, and how to work from the CLI without MCP; reference pages cover every tool, containers and firmware, result fields and CLI recipes. Copy the folder into your client's skills folder (for Claude Code, `~/.claude/skills/`). See the [agent quick start](docs/quickstart-agents.md#one-step-setup).
+- **An agent skill for Zword.** [`skills/zword`](https://github.com/sai2fast/zword/blob/9c99967111a889da95b594ac0f092c4118b0bfb3/skills/zword/SKILL.md) tells an agent how to set Zword up, which MCP tool answers each question, what to do on `preparing`, `busy`, `partial` and the other statuses, how to page and cite original bytes, and how to work from the CLI without MCP; reference pages cover every tool, containers and firmware, result fields and CLI recipes. Copy the folder into your client's skills folder (for Claude Code, `~/.claude/skills/`). See the [agent quick start](docs/quickstart-agents.md#one-step-setup).
 
 ### Changed
 

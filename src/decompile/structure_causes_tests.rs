@@ -1,20 +1,21 @@
+// Modified by APIzero for ZDA. See NOTICE.
 //! Measurement of why functions of a stored sweep do not come out
 //! structured (a control keyword, no `goto`, no raw fallback: metric 4 of
 //! `benchmarks/replay/borer-compare/m4_quality.py`).
 //!
 //! This is not a pass/fail fixture. It reads a real store named by the
 //! environment, so it is ignored by default. For each address listed in
-//! `ZWORD_STRUCT_ADDRESSES` (one hexadecimal address per line; every row of
+//! `ZDA_STRUCT_ADDRESSES` (one hexadecimal address per line; every row of
 //! the sweep when unset) it renders the stored graph again under the profile
-//! `ZWORD_STRUCT_PROFILE` names (the current one when unset) and records
+//! `ZDA_STRUCT_PROFILE` names (the current one when unset) and records
 //! whether the text is structured, why not, and the cause of each `goto`.
-//! The texts go to `ZWORD_STRUCT_OUT.texts`.
+//! The texts go to `ZDA_STRUCT_OUT.texts`.
 
 use std::collections::{BTreeMap, BTreeSet};
 use std::fmt::Write as _;
 use std::path::Path;
 
-/// The m4 definition, on zword's text: a control keyword, no `goto`, no
+/// The m4 definition, on zda's text: a control keyword, no `goto`, no
 /// raw-fallback marker, counted on the lines after the definition.
 fn m4_shape(lines: &[String]) -> (bool, usize, bool) {
     let word = |line: &str, words: &[&str]| {
@@ -45,17 +46,17 @@ fn m4_shape(lines: &[String]) -> (bool, usize, bool) {
 }
 
 #[test]
-#[ignore = "measures a real stored sweep: set ZWORD_STRUCT_STORE, _BINARY, _SWEEP and _OUT"]
+#[ignore = "measures a real stored sweep: set ZDA_STRUCT_STORE, _BINARY, _SWEEP and _OUT"]
 fn structure_causes_of_a_stored_sweep() {
     let variable = |name: &str| {
         std::env::var(name).unwrap_or_else(|_| panic!("set {name} to run this measurement"))
     };
-    let store = variable("ZWORD_STRUCT_STORE");
-    let binary = variable("ZWORD_STRUCT_BINARY");
-    let sweep = variable("ZWORD_STRUCT_SWEEP");
-    let out = variable("ZWORD_STRUCT_OUT");
+    let store = variable("ZDA_STRUCT_STORE");
+    let binary = variable("ZDA_STRUCT_BINARY");
+    let sweep = variable("ZDA_STRUCT_SWEEP");
+    let out = variable("ZDA_STRUCT_OUT");
     let root = Path::new(&store);
-    let wanted: Option<BTreeSet<u64>> = std::env::var("ZWORD_STRUCT_ADDRESSES").ok().map(|path| {
+    let wanted: Option<BTreeSet<u64>> = std::env::var("ZDA_STRUCT_ADDRESSES").ok().map(|path| {
         std::fs::read_to_string(path)
             .unwrap()
             .lines()
@@ -65,7 +66,7 @@ fn structure_causes_of_a_stored_sweep() {
             })
             .collect()
     });
-    let profile = match std::env::var("ZWORD_STRUCT_PROFILE") {
+    let profile = match std::env::var("ZDA_STRUCT_PROFILE") {
         Ok(id) => crate::decompile::profile::profile(id.parse().unwrap()).expect("known profile"),
         Err(_) => crate::decompile::profile::current(),
     };

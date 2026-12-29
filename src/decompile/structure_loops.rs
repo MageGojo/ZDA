@@ -1,3 +1,4 @@
+// Modified by APIzero for ZDA. See NOTICE.
 //! Loops as source code writes them (the source-structure layer,
 //! `PassSet::SOURCE_STRUCTURE`, docs/pseudocode-semantics.md "Source
 //! structure").

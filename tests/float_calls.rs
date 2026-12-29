@@ -1,3 +1,4 @@
+// Modified by APIzero for ZDA. See NOTICE.
 //! The floats-and-saves layer on compiled code (`tests/fixtures/float_calls`,
 //! built from the sources beside them; see their README).
 //!
@@ -28,11 +29,11 @@ fn fixture(name: &str) -> PathBuf {
 
 fn decompile(scratch: &fixtures::Scratch, file: &str, function: &str) -> (String, String) {
     let path = fixture(file);
-    let output = Command::new(env!("CARGO_BIN_EXE_zword"))
+    let output = Command::new(env!("CARGO_BIN_EXE_zda"))
         .args(["decompile", path.to_str().unwrap(), function, "--store"])
         .arg(scratch.0.join("store"))
         .answer()
-        .expect("running zword");
+        .expect("running zda");
     assert!(
         output.status.success(),
         "{file} {function}: {}",

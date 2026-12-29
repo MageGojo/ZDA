@@ -1,6 +1,7 @@
+<!-- Modified by APIzero for ZDA. See NOTICE. -->
 # Apple kernelcaches
 
-zword reads Apple kernelcaches directly from an IM4P wrapper (LZFSE or
+zda reads Apple kernelcaches directly from an IM4P wrapper (LZFSE or
 `complzss`), from a raw decompressed kernelcache, or from a macOS kernel
 collection. The modules are:
 
@@ -16,7 +17,7 @@ collection. The modules are:
 
 ## Inputs and layouts
 
-Zword saves the complete IM4P wrapper and its decoded kernel as separate
+ZDA saves the complete IM4P wrapper and its decoded kernel as separate
 snapshots in `<store>/objects`. A record in `<store>/kernel-inputs` uses
 the wrapper's full SHA-256. A later query checks the decoded snapshot's
 ID and size before reuse. For a supported `complzss` payload with
@@ -28,11 +29,11 @@ kernel sweep and the compressed kernel's Adler-32 check.
   supplies a bundle identifier and the member's header location. The
   collection plist can add versions and `kmod_info` addresses.
 * **Merged prelinked caches** can describe modules by `ModuleIndex`.
-  Zword checks each index against the `__kmod_info` and `__kmod_start`
+  ZDA checks each index against the `__kmod_info` and `__kmod_start`
   tables. The plist supplies the bundle identifier. Consecutive verified
   start pointers give inferred executable intervals. There is no
   independent member header for these intervals.
-* **Split prelinked caches** have embedded Mach-O headers. Zword checks
+* **Split prelinked caches** have embedded Mach-O headers. ZDA checks
   instruction sections against the collection's file offsets and virtual
   addresses before adding them to discovery. Padding between extensions
   stays outside those sections. Missing or inconsistent member metadata
@@ -101,7 +102,7 @@ Every name records its source and a confidence:
 `ADRP x0; ADD x0; RET` returning the class's metaclass; the vtable is the run
 of code-pointer slots around the slot that holds it, preceded by two zero
 words.
-Zword stores one copy of an inherited slot when the target and
+ZDA stores one copy of an inherited slot when the target and
 diversity agree with the parent. It keeps differing slot metadata on
 the child, even if both entries point to the same function.
 
@@ -118,7 +119,7 @@ code-pattern parts report `unsupported`.
 The analysis is saved as JSON under `<store>/kernel-analysis-v1/`, keyed by
 the analysis version and the SHA-256 of the entire decoded collection.
 A stored snapshot can reuse its digest when an authenticated verification
-record matches the open file. Otherwise Zword hashes the full file.
+record matches the open file. Otherwise ZDA hashes the full file.
 Keep raw inputs unchanged for the entire query or lifetime of an open
 collection. File identity and cached page checks detect some edits but
 cannot guarantee a consistent view during concurrent writes.
@@ -126,10 +127,10 @@ cannot guarantee a consistent view during concurrent writes.
 ## Agent use
 
 ```
-zword kernel <kc> --view summary|kexts|syscalls|mach-traps|mig|classes|names|find|pointer|callers [--kext ID] [--query TEXT] [--address 0x..]
-zword decompile <kc> --kext com.apple.iokit.IOSurface <name-or-0xaddress>
-zword xrefs|callers|callees|find-function|find-string|function-at <kc> --kext <ID> ...
-zword kernel-sweep <kc> [--kext ID ...] [--workers N] [--time-budget S]
+zda kernel <kc> --view summary|kexts|syscalls|mach-traps|mig|classes|names|find|pointer|callers [--kext ID] [--query TEXT] [--address 0x..]
+zda decompile <kc> --kext com.apple.iokit.IOSurface <name-or-0xaddress>
+zda xrefs|callers|callees|find-function|find-string|function-at <kc> --kext <ID> ...
+zda kernel-sweep <kc> [--kext ID ...] [--workers N] [--time-budget S]
 ```
 
 MCP offers the same views through `kernelcache`. The `binary_id` from

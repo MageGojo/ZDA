@@ -1,3 +1,4 @@
+# Modified by APIzero for ZDA. See NOTICE.
 """Compare ordered JVM exception evidence to javap and executable source."""
 import argparse
 import json
@@ -191,7 +192,7 @@ def main():
         samples = root / "samples"
         samples.mkdir()
         path = fixture(args.jdk_bin, samples)
-        server = args.bin_dir / ("zword-mcp" + SUFFIX)
+        server = args.bin_dir / ("zda-mcp" + SUFFIX)
         mcp = Mcp(server, root / "ipc", samples, tools="core,bytecode",
                   extra=("--no-local-session",), client="jvm-check-handlers")
         deadline = Timer(1200, mcp.p.kill)

@@ -1,3 +1,4 @@
+// Modified by APIzero for ZDA. See NOTICE.
 //! Bounded x64 FH3 catch-continuation recovery. The parent has already
 //! resolved the PE exception handler to the named __CxxFrameHandler3
 //! import. The table layout is the one emitted by LLVM's

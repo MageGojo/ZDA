@@ -1,3 +1,4 @@
+// Modified by APIzero for ZDA. See NOTICE.
 //! Functions that leave a value in RAX and one in XMM0
 //! (`tests/fixtures/float_results`): the pseudocode returns the one their
 //! callers read, and says so where XMM1 may hold a second half. `decompile`

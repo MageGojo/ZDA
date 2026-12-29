@@ -1,3 +1,4 @@
+// Modified by APIzero for ZDA. See NOTICE.
 //! The array-types layer (`PassSet::ARRAY_TYPES`, profile bit 33): each
 //! case is a PE32+ x86-64 function given by its instruction bytes, printed
 //! under the dispatcher before the layer and under `current()`. The

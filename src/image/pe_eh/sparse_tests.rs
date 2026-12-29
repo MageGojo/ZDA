@@ -1,3 +1,4 @@
+// Modified by APIzero for ZDA. See NOTICE.
 //! The by-kind reader over an original synthetic PE32+ file with sparse
 //! sections, independently generated handlers, and an ordinary import table.
 
@@ -643,7 +644,7 @@ impl Drop for Opened {
 }
 
 fn open(bytes: &[u8], name: &str) -> Opened {
-    let path = std::env::temp_dir().join(format!("zword-pe-eh-{name}-{}", std::process::id()));
+    let path = std::env::temp_dir().join(format!("zda-pe-eh-{name}-{}", std::process::id()));
     std::fs::write(&path, bytes).unwrap();
     Opened(Image::open(&path).unwrap(), path)
 }
@@ -1204,7 +1205,7 @@ fn the_by_kind_reader_has_an_analyzer_id_of_its_own() {
         "direct analysis reads language handlers by kind exactly when the switch says so"
     );
 
-    let root = std::env::temp_dir().join(format!("zword-pe-eh-store-{}", std::process::id()));
+    let root = std::env::temp_dir().join(format!("zda-pe-eh-store-{}", std::process::id()));
     let binary = "0".repeat(64);
     let ids = [
         AnalysisProfile::Current,
@@ -1324,10 +1325,10 @@ fn an_out_of_order_exception_directory_is_sorted_not_refused() {
 /// directory, so that a build from before the batch 9 review fixes can be
 /// run on the same files (`benchmarks/results/handlers-batch9/NOTES.md`).
 #[test]
-#[ignore = "writes the fixture images: set ZWORD_EH_FIXTURE_DIR"]
+#[ignore = "writes the fixture images: set ZDA_EH_FIXTURE_DIR"]
 fn write_the_fixture_images() {
     let directory = std::path::PathBuf::from(
-        std::env::var("ZWORD_EH_FIXTURE_DIR").expect("set ZWORD_EH_FIXTURE_DIR"),
+        std::env::var("ZDA_EH_FIXTURE_DIR").expect("set ZDA_EH_FIXTURE_DIR"),
     );
     let length = scope_fh4().len();
     let veneer = 0x1f20f0_u32;

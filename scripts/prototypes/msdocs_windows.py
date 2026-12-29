@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
+# Modified by APIzero for ZDA. See NOTICE.
 """Write the Windows prototype rows that replace the Wine-derived (LGPL) rows.
 
-Zword's `windows` prototype table is generated from MinGW-w64 headers by
-`src/bin/zword-protogen.rs`. Twenty-nine of those headers carry a GNU LGPL
+ZDA's `windows` prototype table is generated from MinGW-w64 headers by
+`src/bin/zda-protogen.rs`. Twenty-nine of those headers carry a GNU LGPL
 notice because they come from Wine. The generator no longer takes function
 declarations from them. This script writes the declarations of the same
 functions from Microsoft's public API documentation instead, as plain C
@@ -46,7 +47,7 @@ Usage (no third-party Python packages):
 `fetch` downloads the Learn pages into DIR (nothing is executed). `build`
 reads DIR and the two checkouts and writes the header. `--known` lists the
 type names the generator's base translation unit already defines (one per
-line; `zword-protogen msdocs-known` prints it).
+line; `zda-protogen msdocs-known` prints it).
 """
 
 from __future__ import annotations
@@ -60,7 +61,7 @@ import urllib.request
 from pathlib import Path
 
 LEARN = "https://learn.microsoft.com/en-us"
-USER_AGENT = "zword-protogen-docs/1"
+USER_AGENT = "zda-protogen-docs/1"
 
 # Declarations written from the cited documentation page because the page has
 # no syntax block of its own or documents the generic (TCHAR) name only.

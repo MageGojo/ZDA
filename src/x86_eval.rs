@@ -1,3 +1,4 @@
+// Modified by APIzero for ZDA. See NOTICE.
 //! Test-only reference interpreter for scalar x86-64 effects.
 //!
 //! It runs one instruction's effects on a concrete machine state so tests can

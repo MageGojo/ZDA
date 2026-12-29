@@ -1,3 +1,4 @@
+// Modified by APIzero for ZDA. See NOTICE.
 //! Bit 118 acts only on the low lane of scalar arithmetic. The whole XMM
 //! argument and result remain visible under a released plan.
 

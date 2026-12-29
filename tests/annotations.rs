@@ -1,4 +1,5 @@
-//! Saved annotations through the `zword` CLI and the `zword-mcp` server:
+// Modified by APIzero for ZDA. See NOTICE.
+//! Saved annotations through the `zda` CLI and the `zda-mcp` server:
 //! set, show at read time, list, export and import, and concurrent writers
 //! in separate processes on one store.
 //!
@@ -23,13 +24,13 @@ mod fixtures;
 #[path = "common/onecall_fixtures.rs"]
 mod onecall_fixtures;
 
-fn zword(store: &Path, args: &[&str]) -> Value {
-    let output = Command::new(env!("CARGO_BIN_EXE_zword"))
+fn zda(store: &Path, args: &[&str]) -> Value {
+    let output = Command::new(env!("CARGO_BIN_EXE_zda"))
         .args(args)
         .arg("--store")
         .arg(store)
         .answer()
-        .expect("running zword");
+        .expect("running zda");
     let stdout = String::from_utf8_lossy(&output.stdout);
     assert!(
         output.status.success(),
@@ -54,11 +55,11 @@ fn annotations_are_saved_shown_listed_exported_and_imported() {
     let path = fixture(&scratch.0.join("inputs"));
     let path = path.to_str().unwrap();
 
-    let before = zword(&store, &["decompile", path, "main"]);
+    let before = zda(&store, &["decompile", path, "main"]);
     let id = before["binary_id"].as_str().unwrap().to_owned();
-    let before = zword(&store, &["decompile", &id, "main"]);
+    let before = zda(&store, &["decompile", &id, "main"]);
     assert!(before.get("annotations").is_none(), "{before}");
-    let callees_before = zword(&store, &["callees", &id, "main"]);
+    let callees_before = zda(&store, &["callees", &id, "main"]);
 
     let edits = json!([
         {"kind": "function_name", "address": "0x400110", "value": "do_work"},
@@ -68,7 +69,7 @@ fn annotations_are_saved_shown_listed_exported_and_imported() {
         {"kind": "note", "key": "conclusions", "value": "a greeting printer"},
         {"kind": "tag", "key": "reviewed"},
     ]);
-    let applied = zword(
+    let applied = zda(
         &store,
         &[
             "annotate",
@@ -88,13 +89,13 @@ fn annotations_are_saved_shown_listed_exported_and_imported() {
         {"kind": "function_name", "address": "0x400100", "value": "fine_name"},
         {"kind": "function_name", "address": "0x400130", "value": "sub_400130"},
     ]);
-    let rejected = zword(&store, &["annotate", &id, "--edits", &bad.to_string()]);
+    let rejected = zda(&store, &["annotate", &id, "--edits", &bad.to_string()]);
     assert_eq!(rejected["status"], "rejected", "{rejected}");
     assert_eq!(rejected["errors"][0]["index"], 1);
     assert_eq!(rejected["revision"], 1);
 
     // Variable names are checked against the pseudocode.
-    let variable = zword(
+    let variable = zda(
         &store,
         &[
             "annotate",
@@ -118,7 +119,7 @@ fn annotations_are_saved_shown_listed_exported_and_imported() {
         "{variable}"
     );
 
-    let after = zword(&store, &["decompile", &id, "main"]);
+    let after = zda(&store, &["decompile", &id, "main"]);
     let text = after["pseudocode"].as_str().unwrap();
     assert!(text.contains("do_work"), "{text}");
     assert!(text.contains("// calls the worker"), "{text}");
@@ -129,13 +130,13 @@ fn annotations_are_saved_shown_listed_exported_and_imported() {
         "entry of the program"
     );
     // The stored text is unchanged and available on request.
-    let plain = zword(&store, &["decompile", &id, "main", "--no-annotations"]);
+    let plain = zda(&store, &["decompile", &id, "main", "--no-annotations"]);
     assert_eq!(plain, before);
-    let callees_plain = zword(&store, &["callees", &id, "main", "--no-annotations"]);
+    let callees_plain = zda(&store, &["callees", &id, "main", "--no-annotations"]);
     assert_eq!(callees_plain, callees_before);
 
     // Rows name the annotated function beside its observed name.
-    let callees = zword(&store, &["callees", &id, "main"]);
+    let callees = zda(&store, &["callees", &id, "main"]);
     let rows = callees["callees"].as_array().unwrap();
     let worker = rows
         .iter()
@@ -145,7 +146,7 @@ fn annotations_are_saved_shown_listed_exported_and_imported() {
     assert_eq!(worker["name"], "helper", "{worker}");
 
     // find-function finds the annotated name; decompile accepts it.
-    let found = zword(&store, &["find-function", &id, "do_work"]);
+    let found = zda(&store, &["find-function", &id, "do_work"]);
     assert_eq!(
         found["annotated_matches"]["rows"][0]["address"], "0x400110",
         "{found}"
@@ -160,18 +161,18 @@ fn annotations_are_saved_shown_listed_exported_and_imported() {
         "{found}"
     );
     assert_eq!(found["annotated_matches"]["total"], 1, "{found}");
-    let by_name = zword(&store, &["decompile", &id, "do_work"]);
+    let by_name = zda(&store, &["decompile", &id, "do_work"]);
     assert_eq!(by_name["address"], "0x400110", "{by_name}");
     assert_eq!(by_name["annotation_match"]["name"], "do_work", "{by_name}");
 
     // Listing, filters and history.
-    let listed = zword(&store, &["annotations", &id]);
+    let listed = zda(&store, &["annotations", &id]);
     assert_eq!(listed["total"], 6, "{listed}");
     assert_eq!(listed["entries"][0]["by"], "user");
     assert_eq!(listed["entries"][0]["author"], "tester");
-    let names = zword(&store, &["annotations", &id, "--kind", "function_name"]);
+    let names = zda(&store, &["annotations", &id, "--kind", "function_name"]);
     assert_eq!(names["total"], 1);
-    let renamed = zword(
+    let renamed = zda(
         &store,
         &[
             "annotate",
@@ -190,7 +191,7 @@ fn annotations_are_saved_shown_listed_exported_and_imported() {
         renamed["edits"][0]["previous"]["value"], "do_work",
         "{renamed}"
     );
-    let history = zword(
+    let history = zda(
         &store,
         &[
             "annotations",
@@ -213,7 +214,7 @@ fn annotations_are_saved_shown_listed_exported_and_imported() {
 
     // Export, then import into another store that holds the same binary.
     let document = scratch.0.join("annotations.json");
-    let exported = zword(
+    let exported = zda(
         &store,
         &[
             "annotations-export",
@@ -224,20 +225,20 @@ fn annotations_are_saved_shown_listed_exported_and_imported() {
     );
     assert_eq!(exported["entry_count"], 6, "{exported}");
     let other = scratch.0.join("other");
-    zword(&other, &["import", path]);
-    let imported = zword(
+    zda(&other, &["import", path]);
+    let imported = zda(
         &other,
         &["annotations-import", &id, document.to_str().unwrap()],
     );
     assert_eq!(imported["status"], "applied", "{imported}");
-    let copy = zword(&other, &["annotations-export", &id]);
-    let original = zword(&store, &["annotations-export", &id]);
+    let copy = zda(&other, &["annotations-export", &id]);
+    let original = zda(&store, &["annotations-export", &id]);
     assert_eq!(statements(&copy), statements(&original));
     // A replace with a smaller document removes the rest.
     let mut smaller: Value = serde_json::from_slice(&std::fs::read(&document).unwrap()).unwrap();
     smaller["entries"].as_array_mut().unwrap().truncate(2);
     std::fs::write(&document, smaller.to_string()).unwrap();
-    let replaced = zword(
+    let replaced = zda(
         &other,
         &[
             "annotations-import",
@@ -247,10 +248,10 @@ fn annotations_are_saved_shown_listed_exported_and_imported() {
         ],
     );
     assert_eq!(replaced["outcomes"]["removed"], 4, "{replaced}");
-    assert_eq!(zword(&other, &["annotations", &id])["total"], 2);
+    assert_eq!(zda(&other, &["annotations", &id])["total"], 2);
 }
 
-/// A newline-delimited JSON-RPC session with a `zword-mcp` child.
+/// A newline-delimited JSON-RPC session with a `zda-mcp` child.
 struct Server {
     child: std::process::Child,
     reader: BufReader<std::process::ChildStdout>,
@@ -259,9 +260,9 @@ struct Server {
 
 impl Server {
     fn start(store: &Path, import_root: &Path) -> Self {
-        let mut child = Command::new(env!("CARGO_BIN_EXE_zword-mcp"))
+        let mut child = Command::new(env!("CARGO_BIN_EXE_zda-mcp"))
             .args(
-                std::env::var("ZWORD_TEST_MCP_ARGS")
+                std::env::var("ZDA_TEST_MCP_ARGS")
                     .unwrap_or_default()
                     .split_whitespace(),
             )
@@ -273,7 +274,7 @@ impl Server {
             .stdout(Stdio::piped())
             .stderr(Stdio::null())
             .spawn()
-            .expect("starting zword-mcp");
+            .expect("starting zda-mcp");
         let reader = BufReader::new(child.stdout.take().unwrap());
         let mut server = Self {
             child,
@@ -621,7 +622,7 @@ fn bookmark_notes_list_by_key_prefix() {
     assert_eq!(refused["isError"], true, "{refused}");
     drop(server);
 
-    let cli = zword(
+    let cli = zda(
         &store,
         &[
             "annotations",
@@ -729,7 +730,7 @@ fn every_page_and_excerpt_shows_the_lines_of_the_whole_answer() {
     let inputs = scratch.0.join("inputs");
     std::fs::create_dir_all(&inputs).unwrap();
     let image = fixtures::write(&inputs, &fixtures::elf64_code(&reader_of_a_parcel(60)));
-    let plain = zword(&store, &["decompile", image.to_str().unwrap(), "0x1000"]);
+    let plain = zda(&store, &["decompile", image.to_str().unwrap(), "0x1000"]);
     let id = plain["binary_id"].as_str().unwrap().to_owned();
     assert_eq!(plain["complete_text"], true, "{plain}");
     let text = plain["pseudocode"].as_str().unwrap();
@@ -788,7 +789,7 @@ fn every_page_and_excerpt_shows_the_lines_of_the_whole_answer() {
         assert!(text.contains(&format!("{prototype} {{")), "{text}");
 
         for offset in [count - 2, 0] {
-            let page = zword(
+            let page = zda(
                 &store,
                 &[
                     "decompile",
@@ -937,11 +938,11 @@ fn two_variables_of_a_text_swap_their_names_in_one_batch() {
     let scratch = fixtures::Scratch::new("annotations-swap");
     let store = scratch.0.join("store");
     let path = aarch64_fixture(&scratch.0.join("inputs"));
-    let plain = zword(&store, &["decompile", path.to_str().unwrap(), "0x400150"]);
+    let plain = zda(&store, &["decompile", path.to_str().unwrap(), "0x400150"]);
     let id = plain["binary_id"].as_str().unwrap().to_owned();
     let plain = plain["pseudocode"].as_str().unwrap().to_owned();
     let shown = || {
-        let answer = zword(&store, &["decompile", &id, "0x400150"]);
+        let answer = zda(&store, &["decompile", &id, "0x400150"]);
         answer["pseudocode"].as_str().unwrap().to_owned()
     };
     let batch = |edits: &[(&str, Option<&str>)]| {
@@ -953,7 +954,7 @@ fn two_variables_of_a_text_swap_their_names_in_one_batch() {
             })
             .collect();
         let edits = Value::from(edits).to_string();
-        zword(&store, &["annotate", &id, "--edits", &edits])
+        zda(&store, &["annotate", &id, "--edits", &edits])
     };
     let refused = |edits: &[(&str, Option<&str>)], index: u64, message: &str| {
         let before = shown();
@@ -1004,14 +1005,14 @@ fn a_loop_counter_is_named_and_gives_its_name_away() {
     let scratch = fixtures::Scratch::new("annotations-counter");
     let store = scratch.0.join("store");
     let path = loop_fixture(&scratch.0.join("inputs"));
-    let plain = zword(&store, &["decompile", path.to_str().unwrap(), "0x400140"]);
+    let plain = zda(&store, &["decompile", path.to_str().unwrap(), "0x400140"]);
     let id = plain["binary_id"].as_str().unwrap().to_owned();
     let plain = plain["pseudocode"].as_str().unwrap().to_owned();
     let annotate = |variable: &str, name: &str| {
         let edits = json!([{"kind": "variable_name", "address": "0x400140", "variable": variable, "value": name}]);
-        let answer = zword(&store, &["annotate", &id, "--edits", &edits.to_string()]);
+        let answer = zda(&store, &["annotate", &id, "--edits", &edits.to_string()]);
         assert_eq!(answer["status"], "applied", "{answer}");
-        let answer = zword(&store, &["decompile", &id, "0x400140"]);
+        let answer = zda(&store, &["decompile", &id, "0x400140"]);
         answer["pseudocode"].as_str().unwrap().to_owned()
     };
     assert!(plain.contains("i + 1") || plain.contains("i++"), "{plain}");
@@ -1024,12 +1025,12 @@ fn a_loop_counter_is_named_and_gives_its_name_away() {
     let named = annotate("i", "j");
     assert_eq!(named, with_words(&plain, &[("i", "j"), ("rsi", "i")]));
     let other = scratch.0.join("other");
-    zword(&other, &["import", path.to_str().unwrap()]);
+    zda(&other, &["import", path.to_str().unwrap()]);
     let edits =
         json!([{"kind": "variable_name", "address": "0x400140", "variable": "rsi", "value": "i"}]);
-    let answer = zword(&other, &["annotate", &id, "--edits", &edits.to_string()]);
+    let answer = zda(&other, &["annotate", &id, "--edits", &edits.to_string()]);
     assert_eq!(answer["status"], "applied", "{answer}");
-    let answer = zword(&other, &["decompile", &id, "0x400140"]);
+    let answer = zda(&other, &["decompile", &id, "0x400140"]);
     let named = answer["pseudocode"].as_str().unwrap();
     let number = (1..10).find(|n| {
         let counter = format!("v{n}");
@@ -1046,7 +1047,7 @@ fn a_name_of_a_local_means_one_variable() {
     let path = aarch64_fixture(&scratch.0.join("inputs"));
     let path = path.to_str().unwrap();
     let text = |answer: &Value| answer["pseudocode"].as_str().unwrap().to_owned();
-    let plain = zword(&store, &["decompile", path, "0x400100"]);
+    let plain = zda(&store, &["decompile", path, "0x400100"]);
     let id = plain["binary_id"].as_str().unwrap().to_owned();
     // The registers of the arguments keep their names, and no variable has
     // one of them: `x - a` is `v3 - v1`.
@@ -1061,12 +1062,12 @@ fn a_name_of_a_local_means_one_variable() {
     // not.
     let annotate = |variable: &str, name: &str| {
         let edits = json!([{"kind": "variable_name", "address": "0x400100", "variable": variable, "value": name}]);
-        zword(&store, &["annotate", &id, "--edits", &edits.to_string()])
+        zda(&store, &["annotate", &id, "--edits", &edits.to_string()])
     };
     let refused = annotate("v3", "v5");
     assert_eq!(refused["status"], "rejected", "{refused}");
     assert_eq!(annotate("v3", "shifted")["status"], "applied");
-    let named = text(&zword(&store, &["decompile", &id, "0x400100"]));
+    let named = text(&zda(&store, &["decompile", &id, "0x400100"]));
     assert!(named.contains("(src1=shifted, src2=v1, "), "{named}");
 
     // So is, as before, a name saved for another variable or given to two
@@ -1084,7 +1085,7 @@ fn a_name_of_a_local_means_one_variable() {
                 None => json!({"op": "remove", "kind": "variable_name", "address": "0x400100", "variable": variable}),
             })
             .collect();
-        zword(
+        zda(
             &store,
             &["annotate", &id, "--edits", &Value::from(edits).to_string()],
         )
@@ -1092,24 +1093,24 @@ fn a_name_of_a_local_means_one_variable() {
     let refused = batch(&[("v4", Some("width")), ("v5", Some("width"))]);
     assert_eq!(refused["status"], "rejected", "{refused}");
     assert_eq!(refused["errors"].as_array().unwrap().len(), 2, "{refused}");
-    assert_eq!(text(&zword(&store, &["decompile", &id, "0x400100"])), named);
+    assert_eq!(text(&zda(&store, &["decompile", &id, "0x400100"])), named);
     // A name that moves within the batch is free: two variables swap
     // theirs, and one takes the name that another one loses.
     assert_eq!(annotate("v5", "width")["status"], "applied");
     let swapped = batch(&[("v3", Some("width")), ("v5", Some("shifted"))]);
     assert_eq!(swapped["status"], "applied", "{swapped}");
-    let after = text(&zword(&store, &["decompile", &id, "0x400100"]));
+    let after = text(&zda(&store, &["decompile", &id, "0x400100"]));
     assert!(after.contains("(src1=width, src2=v1, "), "{after}");
     let moved = batch(&[("v5", Some("width")), ("v3", None)]);
     assert_eq!(moved["status"], "applied", "{moved}");
-    let after = text(&zword(&store, &["decompile", &id, "0x400100"]));
+    let after = text(&zda(&store, &["decompile", &id, "0x400100"]));
     assert!(after.contains("(src1=v3, src2=v1, "), "{after}");
     assert!(after.contains("width"), "{after}");
 
     // Names a document gives without the text they belong to: in `helper`
     // `v1` is the variable it always was, in `main` it is not.
     let other = scratch.0.join("other");
-    zword(&other, &["import", path]);
+    zda(&other, &["import", path]);
     let document = scratch.0.join("names.json");
     let entry = |function: &str, variable: &str, name: &str| {
         json!({
@@ -1128,18 +1129,18 @@ fn a_name_of_a_local_means_one_variable() {
         ],
     });
     std::fs::write(&document, names.to_string()).unwrap();
-    let imported = zword(
+    let imported = zda(
         &other,
         &["annotations-import", &id, document.to_str().unwrap()],
     );
     assert_eq!(imported["status"], "applied", "{imported}");
-    let helper = zword(&other, &["decompile", &id, "0x400130"]);
+    let helper = zda(&other, &["decompile", &id, "0x400130"]);
     assert!(
         text(&helper).contains("return old * (old + 1);"),
         "{helper}"
     );
     assert!(helper["annotations"].get("unpinned_variables").is_none());
-    let main = zword(&other, &["decompile", &id, "0x400100"]);
+    let main = zda(&other, &["decompile", &id, "0x400100"]);
     assert_eq!(text(&main), text(&plain));
     assert_eq!(
         main["annotations"]["unpinned_variables"]["identifiers"],

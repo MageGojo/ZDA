@@ -1,3 +1,4 @@
+// Modified by APIzero for ZDA. See NOTICE.
 //! Component discovery inside IPSW and OTA archives.
 //!
 //! One bounded call answers "what is in this firmware archive and how do I
@@ -6,7 +7,7 @@
 //! four-character type, AEA, pbzx, Apple Archive, UDIF disk image, xz, ...),
 //! paired with the metadata files that describe it (`.root_hash`,
 //! `.trustcache`, `.mtree`, `.integrity_catalog`), and given the sequence of
-//! zword tools that opens it.
+//! zda tools that opens it.
 //!
 //! Roles come from observed sources only: `Restore.plist`
 //! (`SystemRestoreImageFileSystems`, `DeviceMap`, `SupportedProductTypes`)
@@ -72,7 +73,7 @@ pub struct Component {
     pub boards: Vec<String>,
     /// Metadata members that describe this component (seal hashes, trust caches).
     pub related: Vec<String>,
-    /// zword tool calls that open this component, in order.
+    /// zda tool calls that open this component, in order.
     pub open_with: Vec<&'static str>,
     pub note: Option<&'static str>,
 }
@@ -567,7 +568,7 @@ fn open_with(kind: &str, wrapper: Option<&str>) -> Vec<&'static str> {
 fn note(kind: &str, wrapper: Option<&str>) -> Option<&'static str> {
     match (kind, wrapper) {
         ("encrypted_disk_image", _) => Some(
-            "AEA-encrypted: profile 1 decrypts with a user-supplied key (aea_key, or aea_private_key for the fcs-response key wrap); zword never fetches keys",
+            "AEA-encrypted: profile 1 decrypts with a user-supplied key (aea_key, or aea_private_key for the fcs-response key wrap); zda never fetches keys",
         ),
         ("volume_metadata", _) => Some("seal or trust metadata for the named disk image"),
         ("boot_chain_component", _) => Some(
@@ -908,7 +909,7 @@ mod tests {
         use std::time::{SystemTime, UNIX_EPOCH};
         let nonce = SystemTime::now().duration_since(UNIX_EPOCH)?.as_nanos();
         let truncated = std::env::temp_dir().join(format!(
-            "zword-truncated-apple-archive-{}-{nonce}.aar",
+            "zda-truncated-apple-archive-{}-{nonce}.aar",
             std::process::id()
         ));
         let result = (|| -> Result<()> {
@@ -939,7 +940,7 @@ mod tests {
 
         let nonce = SystemTime::now().duration_since(UNIX_EPOCH)?.as_nanos();
         let path = std::env::temp_dir().join(format!(
-            "zword-component-test-{}-{nonce}.ipsw",
+            "zda-component-test-{}-{nonce}.ipsw",
             std::process::id()
         ));
         let result = (|| -> Result<()> {

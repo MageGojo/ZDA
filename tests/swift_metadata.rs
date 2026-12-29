@@ -1,3 +1,4 @@
+// Modified by APIzero for ZDA. See NOTICE.
 //! Swift reflection and runtime metadata on a synthetic Mach-O laid out by
 //! hand from the Swift ABI (`docs/ABI/TypeMetadata.rst`,
 //! `include/swift/ABI/Metadata.h`, `RemoteInspection/Records.h`). There is
@@ -9,8 +10,8 @@
 mod objc_builder;
 
 use objc_builder::*;
-use zword::macho_meta::{MachoMeta, MetaStatus, PlainPointers};
-use zword::swift;
+use zda::macho_meta::{MachoMeta, MetaStatus, PlainPointers};
+use zda::swift;
 
 fn a(offset: u64) -> u64 {
     BASE + offset

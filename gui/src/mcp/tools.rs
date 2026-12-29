@@ -1,5 +1,6 @@
 // theme-lint: 0
-//! Typed requests and replies for the zword-mcp tools the GUI uses.
+// Modified by APIzero for ZDA. See NOTICE.
+//! Typed requests and replies for the zda-mcp tools the GUI uses.
 //!
 //! Requests build the documented argument objects. Replies are parsed from
 //! the tool's JSON tolerantly: unknown keys are ignored and optional keys
@@ -16,7 +17,7 @@ use serde_json::{Value, json};
 /// answer a cold binary in one call, short enough to report progress.
 pub const PREPARE_BUDGET_MS: u64 = 15_000;
 
-/// The answer state every zword result carries in `status`.
+/// The answer state every zda result carries in `status`.
 #[derive(Debug, Clone, PartialEq, Eq, Default)]
 pub enum Status {
     Complete,

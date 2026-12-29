@@ -1,4 +1,5 @@
 // theme-lint: 0
+// Modified by APIzero for ZDA. See NOTICE.
 //! A bounded bytecode and package browser. The existing MCP server owns the
 //! input, results and sweep. Navigation stores selectors, never whole pages.
 
@@ -793,9 +794,7 @@ mod tests {
         store: &Path,
     ) -> AppState {
         let settings = ServerSettings {
-            executable: PathBuf::from(
-                std::env::var_os("ZWORD_GUI_MCP").expect("set ZWORD_GUI_MCP"),
-            ),
+            executable: PathBuf::from(std::env::var_os("ZDA_GUI_MCP").expect("set ZDA_GUI_MCP")),
             store: store.to_owned(),
             jobs: None,
         };
@@ -853,11 +852,11 @@ mod tests {
     }
 
     #[test]
-    #[ignore = "requires ZWORD_GUI_MCP and ZWORD_GUI_JVM_HANDLERS from jvm-locals/check_handlers.py"]
+    #[ignore = "requires ZDA_GUI_MCP and ZDA_GUI_JVM_HANDLERS from jvm-locals/check_handlers.py"]
     fn live_jvm_handlers_read_every_saved_row_from_the_same_method() {
         let dir = tempfile::tempdir().unwrap();
         let class = PathBuf::from(
-            std::env::var_os("ZWORD_GUI_JVM_HANDLERS").expect("set ZWORD_GUI_JVM_HANDLERS"),
+            std::env::var_os("ZDA_GUI_JVM_HANDLERS").expect("set ZDA_GUI_JVM_HANDLERS"),
         );
         let (worker, events) = Worker::new(|| {});
         worker.set_private_session(true);
@@ -911,12 +910,11 @@ mod tests {
     }
 
     #[test]
-    #[ignore = "requires ZWORD_GUI_MCP and ZWORD_GUI_JVM_SWITCH from jvm-locals/check_switches.py"]
+    #[ignore = "requires ZDA_GUI_MCP and ZDA_GUI_JVM_SWITCH from jvm-locals/check_switches.py"]
     fn live_jvm_switches_follow_all_pages_from_the_pinned_method() {
         let dir = tempfile::tempdir().unwrap();
-        let class = PathBuf::from(
-            std::env::var_os("ZWORD_GUI_JVM_SWITCH").expect("set ZWORD_GUI_JVM_SWITCH"),
-        );
+        let class =
+            PathBuf::from(std::env::var_os("ZDA_GUI_JVM_SWITCH").expect("set ZDA_GUI_JVM_SWITCH"));
         let (worker, events) = Worker::new(|| {});
         worker.set_private_session(true);
         let ctx = Context::default();
@@ -972,11 +970,11 @@ mod tests {
     }
 
     #[test]
-    #[ignore = "requires ZWORD_GUI_MCP and ZWORD_GUI_JVM_SAMPLES from jvm-locals"]
+    #[ignore = "requires ZDA_GUI_MCP and ZDA_GUI_JVM_SAMPLES from jvm-locals"]
     fn live_jvm_classes_archives_and_pins() {
         let dir = tempfile::tempdir().unwrap();
         let root = PathBuf::from(
-            std::env::var_os("ZWORD_GUI_JVM_SAMPLES").expect("set ZWORD_GUI_JVM_SAMPLES"),
+            std::env::var_os("ZDA_GUI_JVM_SAMPLES").expect("set ZDA_GUI_JVM_SAMPLES"),
         );
         let (worker, events) = Worker::new(|| {});
         worker.set_private_session(true);
@@ -1141,12 +1139,11 @@ mod tests {
     }
 
     #[test]
-    #[ignore = "requires ZWORD_GUI_MCP and the generated ZWORD_GUI_DEX_CORPUS"]
+    #[ignore = "requires ZDA_GUI_MCP and the generated ZDA_GUI_DEX_CORPUS"]
     fn live_android_browser_against_staged_files_and_the_real_server() {
         let dir = tempfile::tempdir().unwrap();
-        let corpus = PathBuf::from(
-            std::env::var_os("ZWORD_GUI_DEX_CORPUS").expect("set ZWORD_GUI_DEX_CORPUS"),
-        );
+        let corpus =
+            PathBuf::from(std::env::var_os("ZDA_GUI_DEX_CORPUS").expect("set ZDA_GUI_DEX_CORPUS"));
         let (worker, events) = Worker::new(|| {});
         worker.set_private_session(true);
         let ctx = Context::default();
@@ -1260,11 +1257,11 @@ mod tests {
     }
 
     #[test]
-    #[ignore = "requires ZWORD_GUI_MCP and ZWORD_GUI_APK_FIXTURE from the JNI comparison"]
+    #[ignore = "requires ZDA_GUI_MCP and ZDA_GUI_APK_FIXTURE from the JNI comparison"]
     fn live_apk_package_members_bindings_and_native_pins() {
         let dir = tempfile::tempdir().unwrap();
         let apk = PathBuf::from(
-            std::env::var_os("ZWORD_GUI_APK_FIXTURE").expect("set ZWORD_GUI_APK_FIXTURE"),
+            std::env::var_os("ZDA_GUI_APK_FIXTURE").expect("set ZDA_GUI_APK_FIXTURE"),
         );
         let (worker, events) = Worker::new(|| {});
         worker.set_private_session(true);
@@ -1406,11 +1403,11 @@ mod tests {
     }
 
     #[test]
-    #[ignore = "requires ZWORD_GUI_MCP and ZWORD_GUI_APPLE_SAMPLES from the runtime comparison"]
+    #[ignore = "requires ZDA_GUI_MCP and ZDA_GUI_APPLE_SAMPLES from the runtime comparison"]
     fn live_apple_images_metadata_sweeps_and_universal_selection() {
         let dir = tempfile::tempdir().unwrap();
         let root = PathBuf::from(
-            std::env::var_os("ZWORD_GUI_APPLE_SAMPLES").expect("set ZWORD_GUI_APPLE_SAMPLES"),
+            std::env::var_os("ZDA_GUI_APPLE_SAMPLES").expect("set ZDA_GUI_APPLE_SAMPLES"),
         );
         let (worker, events) = Worker::new(|| {});
         worker.set_private_session(true);

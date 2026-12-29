@@ -1,3 +1,4 @@
+// Modified by APIzero for ZDA. See NOTICE.
 //! The printing half of the valid-C layer (`PassSet::VALID_C`, profile bit
 //! 40): x86 operations that spread one result over two registers print as
 //! C operators where C computes exactly the same bits, and every other
@@ -130,7 +131,7 @@ impl Printer<'_> {
     ///
     /// Where no operand the function can have there makes C's `/` undefined
     /// (`divide_facts`), it is that operator in the type of the instruction.
-    /// Everywhere else it is the helper of `include/zword.h` that has the
+    /// Everywhere else it is the helper of `include/zda.h` that has the
     /// instruction's results for a zero divisor and for the most negative
     /// value over minus one: `zw_arm_udiv32(n, d)`.
     ///

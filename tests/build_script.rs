@@ -1,3 +1,4 @@
+// Modified by APIzero for ZDA. See NOTICE.
 //! Tests for the helpers in `build.rs` that record the build commit.
 //!
 //! Cargo reruns a build script, and so rebuilds the whole package, on every
@@ -15,8 +16,7 @@ use build_script::{clean_commit, commit_watch_paths};
 
 /// A fresh directory laid out like a `.git` directory.
 fn git_dir(name: &str) -> PathBuf {
-    let root =
-        std::env::temp_dir().join(format!("zword-build-script-{name}-{}", std::process::id()));
+    let root = std::env::temp_dir().join(format!("zda-build-script-{name}-{}", std::process::id()));
     let _ = fs::remove_dir_all(&root);
     fs::create_dir_all(root.join("refs").join("heads")).unwrap();
     fs::write(root.join("HEAD"), "ref: refs/heads/main\n").unwrap();

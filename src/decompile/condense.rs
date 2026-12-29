@@ -1,3 +1,4 @@
+// Modified by APIzero for ZDA. See NOTICE.
 //! Condensed forms of the printed text.
 //!
 //! The statement tree (`emit`) says what runs and in which order; the

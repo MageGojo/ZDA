@@ -1,3 +1,4 @@
+// Modified by APIzero for ZDA. See NOTICE.
 //! A tiny thin 64-bit Mach-O writer for the Objective-C and Swift metadata
 //! tests. Layouts are `<mach-o/loader.h>`: a `mach_header_64`, one
 //! `LC_SEGMENT_64` per segment with its `section_64` rows. File offsets

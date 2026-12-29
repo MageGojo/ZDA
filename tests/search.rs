@@ -1,3 +1,4 @@
+// Modified by APIzero for ZDA. See NOTICE.
 //! Code search over hand-assembled images: expected addresses and offsets
 //! are the literals documented in `common/native_fixtures.rs` or derived here
 //! from the bytes written, not from the tool's output.
@@ -6,7 +7,7 @@ use std::path::{Path, PathBuf};
 
 use anyhow::Result;
 use serde_json::Value;
-use zword::{
+use zda::{
     lookup::{self, OpenedImage},
     native_view::ImageSource,
     onecall::{self, Budget, Detail, FunctionListing, Session},
@@ -206,7 +207,7 @@ fn instruction_sequences_and_named_targets() {
 
 #[test]
 fn searches_follow_published_graph_pins_across_sweep_pages() -> Result<()> {
-    use zword::{discovery::DiscoveryLimits, search::index::IndexUse, sweep};
+    use zda::{discovery::DiscoveryLimits, search::index::IndexUse, sweep};
 
     let scratch = fixtures::Scratch::new("search-graph-pages");
     // Entry calls one tiny function per slot in the first page. The last
@@ -293,7 +294,7 @@ fn searches_follow_published_graph_pins_across_sweep_pages() -> Result<()> {
     let resume = Some(expired["next_cursor"].as_str().unwrap().to_owned());
     let last = search(IndexUse::Auto, resume)?;
     assert_eq!(last, search(IndexUse::Off, cursor.clone())?);
-    zword::batch_pack::clear_caches();
+    zda::batch_pack::clear_caches();
     assert_eq!(first, search(IndexUse::Auto, None)?);
     assert_eq!(last, search(IndexUse::Auto, cursor)?);
     let expected = format!("0x{:x}", 0x1000 + 5 * count + 1 + 6 * (count - 1));
@@ -332,7 +333,7 @@ fn searches_follow_published_graph_pins_across_sweep_pages() -> Result<()> {
 #[test]
 fn cached_graph_bytes_preserve_replies_and_cannot_hide_damage() -> Result<()> {
     use std::fs;
-    use zword::{discovery::DiscoveryLimits, search::index::IndexUse, sweep};
+    use zda::{discovery::DiscoveryLimits, search::index::IndexUse, sweep};
 
     let scratch = fixtures::Scratch::new("search-graph-cache");
     let root = scratch.0.join("store");
@@ -415,15 +416,15 @@ fn cached_graph_bytes_preserve_replies_and_cannot_hide_damage() -> Result<()> {
     assert_eq!(damaged["status"], "partial");
     assert_eq!(damaged["source"]["unreadable_seen"], 1);
     assert_eq!(damaged["total"], 0);
-    zword::batch_pack::clear_caches();
+    zda::batch_pack::clear_caches();
     assert_eq!(damaged, search(IndexUse::Off)?);
     fs::write(&container, intact)?;
     assert_eq!(search(IndexUse::Auto)?, original);
 
     // A once-valid cache entry is never evidence the graph is still there.
-    zword::batch_pack::clear_caches();
+    zda::batch_pack::clear_caches();
     fs::rename(object.join("packs"), object.join("missing"))?;
-    zword::batch_pack::clear_caches();
+    zda::batch_pack::clear_caches();
     let missing = search(IndexUse::Auto)?;
     assert_eq!(missing, search(IndexUse::Off)?);
     assert_eq!(missing["status"], "partial");

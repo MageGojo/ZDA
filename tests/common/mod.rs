@@ -1,10 +1,11 @@
+// Modified by APIzero for ZDA. See NOTICE.
 //! Deterministic structured-mutation harness shared by the hostile-input and
 //! store-corruption integration tests.
 //!
 //! The harness has no dependencies beyond the standard library. Every input is
 //! a pure function of `(base seed, target name, corpus entry, iteration)`, so a
 //! reported failure reproduces by rerunning the same test with the same
-//! `ZWORD_HOSTILE_SEED` and `ZWORD_HOSTILE_SCALE`.
+//! `ZDA_HOSTILE_SEED` and `ZDA_HOSTILE_SCALE`.
 //!
 //! Invariants enforced for every input:
 //! * the parser never panics (`catch_unwind`),
@@ -44,7 +45,7 @@ use std::{
     time::{Duration, Instant},
 };
 
-/// Default base seed. Override with `ZWORD_HOSTILE_SEED`.
+/// Default base seed. Override with `ZDA_HOSTILE_SEED`.
 pub const DEFAULT_SEED: u64 = 0x7a77_6f72_6420_3031;
 /// A serialized accepted result larger than this is an unbounded response.
 pub const MAX_RESULT_BYTES: usize = 8 * 1024 * 1024;
@@ -126,16 +127,16 @@ pub fn allocation_peaks() -> Option<(usize, usize)> {
 }
 
 pub fn base_seed() -> u64 {
-    env_u64("ZWORD_HOSTILE_SEED").unwrap_or(DEFAULT_SEED)
+    env_u64("ZDA_HOSTILE_SEED").unwrap_or(DEFAULT_SEED)
 }
 
 /// Multiplies every target's random iteration count.
 pub fn scale() -> u64 {
-    env_u64("ZWORD_HOSTILE_SCALE").unwrap_or(1).max(1)
+    env_u64("ZDA_HOSTILE_SCALE").unwrap_or(1).max(1)
 }
 
 fn per_input_bound() -> Duration {
-    Duration::from_millis(env_u64("ZWORD_HOSTILE_INPUT_MS").unwrap_or(20_000))
+    Duration::from_millis(env_u64("ZDA_HOSTILE_INPUT_MS").unwrap_or(20_000))
 }
 
 fn env_u64(name: &str) -> Option<u64> {
@@ -666,9 +667,9 @@ pub fn guarded<T>(run: impl FnOnce() -> T) -> Result<T, String> {
 }
 
 fn failure_directory() -> PathBuf {
-    std::env::var_os("ZWORD_HOSTILE_FAILURES")
+    std::env::var_os("ZDA_HOSTILE_FAILURES")
         .map(PathBuf::from)
-        .unwrap_or_else(|| std::env::temp_dir().join("zword-hostile-failures"))
+        .unwrap_or_else(|| std::env::temp_dir().join("zda-hostile-failures"))
 }
 
 fn save_failure(target: &str, id: &str, bytes: &[u8]) -> String {
@@ -966,7 +967,7 @@ fn record(name: &str, stats: &Stats, failures: usize) {
         scale(),
     );
     eprintln!("{line}");
-    if let Some(path) = std::env::var_os("ZWORD_HOSTILE_REPORT")
+    if let Some(path) = std::env::var_os("ZDA_HOSTILE_REPORT")
         && let Ok(mut file) = fs::OpenOptions::new().create(true).append(true).open(path)
     {
         let _ = writeln!(file, "{line}");
@@ -1008,7 +1009,7 @@ pub fn process_peak_bytes() -> Option<u64> {
 }
 
 pub fn assert_process_memory_bounded(context: &str) {
-    if std::env::var_os("ZWORD_HOSTILE_SKIP_MEMORY").is_some() {
+    if std::env::var_os("ZDA_HOSTILE_SKIP_MEMORY").is_some() {
         return;
     }
     if let Some((largest, live)) = allocation_peaks() {
@@ -1042,7 +1043,7 @@ impl Scratch {
             .canonicalize()
             .expect("resolving the scratch parent");
         let path = parent.join(format!(
-            "zword-hostile-{label}-{}-{}",
+            "zda-hostile-{label}-{}-{}",
             std::process::id(),
             NEXT.fetch_add(1, Ordering::Relaxed)
         ));

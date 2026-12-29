@@ -1,3 +1,4 @@
+// Modified by APIzero for ZDA. See NOTICE.
 //! Linked C++ fixtures with compiler-generated FDEs and LSDAs.
 //! See tests/fixtures/elf_exceptions/README.md for the source and layout.
 //! Only the analysis CLI runs. The shared objects are data.
@@ -6,7 +7,7 @@ use std::path::{Path, PathBuf};
 use std::process::Command;
 
 use serde_json::Value;
-use zword::decompile::Unknown;
+use zda::decompile::Unknown;
 
 #[path = "common/ask_again.rs"]
 mod ask_again;
@@ -23,13 +24,13 @@ fn fixture(name: &str) -> PathBuf {
 
 fn decompile(path: &Path, function: &str) -> (Value, Vec<Unknown>) {
     let scratch = fixtures::Scratch::new("elf-exceptions");
-    let output = Command::new(env!("CARGO_BIN_EXE_zword"))
+    let output = Command::new(env!("CARGO_BIN_EXE_zda"))
         .arg("decompile")
         .arg(path)
         .args([function, "--detail", "full", "--store"])
         .arg(&scratch.0)
         .answer()
-        .expect("running zword");
+        .expect("running zda");
     assert!(
         output.status.success(),
         "{function}: {}",
@@ -41,7 +42,7 @@ fn decompile(path: &Path, function: &str) -> (Value, Vec<Unknown>) {
         .unwrap()
         .strip_prefix("0x")
         .unwrap();
-    let unknowns = zword::decomp_store::read_decompilation_diagnostics(
+    let unknowns = zda::decomp_store::read_decompilation_diagnostics(
         &scratch.0,
         answer["binary_id"].as_str().unwrap(),
         u64::from_str_radix(entry, 16).unwrap(),

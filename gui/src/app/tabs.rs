@@ -1,4 +1,5 @@
 // theme-lint: 0
+// Modified by APIzero for ZDA. See NOTICE.
 //! The tab set: opening, showing, closing and releasing tabs, their
 //! groups, colors and pins, and what the strip and the Files sidebar show
 //! for them.
@@ -8,7 +9,7 @@ use crate::tab::LaunchPlace;
 use crate::views::diff::{DiffPeer, PeerNames};
 use crate::views::tab_strip::TabState;
 
-impl ZwordApp {
+impl ZdaApp {
     /// Put the tabs in `order` (see [`tabset::normalize`]).
     pub(super) fn reorder(&mut self, order: Vec<usize>) {
         self.active = tabset::apply_order(&mut self.tabs, &order, self.active);
@@ -321,7 +322,7 @@ impl ZwordApp {
 
     pub(super) fn attach(&mut self, id: String) {
         if !valid_session_id(&id) {
-            self.error("Invalid Zword session ID.");
+            self.error("Invalid ZDA session ID.");
             return;
         }
         if let Some(index) = self
@@ -832,20 +833,20 @@ mod tests {
     use super::*;
     use crate::tab::{ANALYSIS_DWELL, LOAD_DWELL};
 
-    fn app() -> ZwordApp {
-        ZwordApp::with_context(
+    fn app() -> ZdaApp {
+        ZdaApp::with_context(
             &egui::Context::default(),
             Settings::default(),
             LaunchOptions {
                 // No server: opening a file fails before anything starts.
-                server: Some(PathBuf::from("/nonexistent/zword-mcp")),
+                server: Some(PathBuf::from("/nonexistent/zda-mcp")),
                 ..Default::default()
             },
         )
     }
 
     /// A tab that looks loaded, without a server.
-    fn loaded(app: &ZwordApp, path: &str, id: char) -> Tab {
+    fn loaded(app: &ZdaApp, path: &str, id: char) -> Tab {
         let mut tab = Tab::new(&app.ctx, LaunchOptions::default());
         tab.state.begin_open(PathBuf::from(path), 1);
         let binary = tab.state.binary.as_mut().unwrap();
@@ -855,7 +856,7 @@ mod tests {
         tab
     }
 
-    fn labels(app: &ZwordApp) -> Vec<String> {
+    fn labels(app: &ZdaApp) -> Vec<String> {
         app.tabs.iter().map(Tab::label).collect()
     }
 
@@ -911,15 +912,15 @@ mod tests {
         assert_eq!(analysis_fraction("analyzed: 3 complete"), None);
     }
 
-    fn dormant_tabs(app: &mut ZwordApp, count: usize) {
+    fn dormant_tabs(app: &mut ZdaApp, count: usize) {
         for i in 0..count {
             let tab = Tab::dormant(&app.ctx, format!("/nonexistent/f{i}").into(), None);
             app.tabs.push(tab);
         }
     }
 
-    /// One frame's input for [`ZwordApp::load_shown`].
-    fn frame_with(app: &mut ZwordApp, events: Vec<egui::Event>, now: Instant) {
+    /// One frame's input for [`ZdaApp::load_shown`].
+    fn frame_with(app: &mut ZdaApp, events: Vec<egui::Event>, now: Instant) {
         let ctx = app.ctx.clone();
         let raw = egui::RawInput {
             events,
@@ -1020,7 +1021,7 @@ mod tests {
     #[test]
     fn tab_limits_follow_the_settings() {
         let old = Instant::now() - Duration::from_secs(60);
-        let tabs = |app: &mut ZwordApp, count: usize, shown: Instant| {
+        let tabs = |app: &mut ZdaApp, count: usize, shown: Instant| {
             for i in 0..count {
                 let mut tab = loaded(app, &format!("/f{i}"), char::from(b'a' + i as u8));
                 tab.shown_at = shown + Duration::from_millis(i as u64);
@@ -1070,7 +1071,7 @@ mod tests {
             app.tabs.push(tab);
         }
         let now = Instant::now();
-        let shown = |app: &mut ZwordApp, index: usize| {
+        let shown = |app: &mut ZdaApp, index: usize| {
             app.active = index;
             for (i, tab) in app.tabs.iter_mut().enumerate() {
                 tab.note_shown(i == index, now);

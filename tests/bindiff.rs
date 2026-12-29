@@ -1,4 +1,5 @@
-//! `zword diff` on two synthetic builds made from one function list with
+// Modified by APIzero for ZDA. See NOTICE.
+//! `zda diff` on two synthetic builds made from one function list with
 //! known edits: one function changed, one removed, one added, and every
 //! address moved. The expected classification follows from the edits, not
 //! from the tool's output.
@@ -112,13 +113,13 @@ fn new_build() -> Vec<u8> {
     build(&functions)
 }
 
-fn zword(store: &Path, args: &[&str]) -> Value {
-    let output = Command::new(env!("CARGO_BIN_EXE_zword"))
+fn zda(store: &Path, args: &[&str]) -> Value {
+    let output = Command::new(env!("CARGO_BIN_EXE_zda"))
         .args(args)
         .arg("--store")
         .arg(store)
         .output()
-        .expect("running zword");
+        .expect("running zda");
     let stdout = String::from_utf8_lossy(&output.stdout);
     assert!(
         output.status.success(),
@@ -141,7 +142,7 @@ fn names_of(rows: &Value, side: &str) -> Vec<String> {
 
 #[test]
 fn a_synthetic_pair_is_classified_as_built() {
-    let scratch = std::env::temp_dir().join(format!("zword-bindiff-{}", std::process::id()));
+    let scratch = std::env::temp_dir().join(format!("zda-bindiff-{}", std::process::id()));
     let _ = std::fs::remove_dir_all(&scratch);
     std::fs::create_dir_all(&scratch).unwrap();
     let (old, new) = (scratch.join("old.elf"), scratch.join("new.elf"));
@@ -151,7 +152,7 @@ fn a_synthetic_pair_is_classified_as_built() {
     let (old, new) = (old.to_str().unwrap(), new.to_str().unwrap());
     let budget = ["--budget-ms", "600000"];
 
-    let summary = zword(&store, &[&["diff", old, new][..], &budget].concat());
+    let summary = zda(&store, &[&["diff", old, new][..], &budget].concat());
     // The fixture's function index reports undecoded bytes, so the diff
     // says partial and lists that cause.
     assert!(
@@ -172,18 +173,18 @@ fn a_synthetic_pair_is_classified_as_built() {
             && changes.as_array().unwrap().contains(&"constants".into()),
         "{changes}"
     );
-    let added = zword(
+    let added = zda(
         &store,
         &[&["diff", old, new, "--view", "added"][..], &budget].concat(),
     );
     assert_eq!(names_of(&added["rows"], ""), ["fresh"]);
-    let removed = zword(
+    let removed = zda(
         &store,
         &[&["diff", old, new, "--view", "removed"][..], &budget].concat(),
     );
     assert_eq!(names_of(&removed["rows"], ""), ["gone"]);
     // Paging over identical pairs.
-    let page = zword(
+    let page = zda(
         &store,
         &[
             &[
@@ -206,7 +207,7 @@ fn a_synthetic_pair_is_classified_as_built() {
     assert_eq!(page["next_offset"], Value::Null);
 
     // Without names the same pairs are found from code and structure.
-    let blind = zword(
+    let blind = zda(
         &store,
         &[
             &["diff", old, new, "--no-names", "--view", "changed"][..],
@@ -227,7 +228,7 @@ fn a_synthetic_pair_is_classified_as_built() {
     assert_ne!(blind["diff_id"], summary["diff_id"]);
 
     // The detail of the changed pair.
-    let pair = zword(
+    let pair = zda(
         &store,
         &[
             &["diff", old, new, "--view", "pair", "--function", "f3"][..],
@@ -253,7 +254,7 @@ fn a_synthetic_pair_is_classified_as_built() {
         .collect();
     assert!(text.iter().all(|line| !line.contains("sub_")), "{text:?}");
     // An identical pair diffs to no lines.
-    let same = zword(
+    let same = zda(
         &store,
         &[
             &["diff", old, new, "--view", "pair", "--function", "f5"][..],
@@ -263,7 +264,7 @@ fn a_synthetic_pair_is_classified_as_built() {
     );
     assert_eq!(same["pseudocode_diff"]["equal"], true, "{same}");
     // A removed function is not paired.
-    let gone = zword(
+    let gone = zda(
         &store,
         &[
             &["diff", old, new, "--view", "pair", "--function", "gone"][..],
@@ -281,7 +282,7 @@ fn a_synthetic_pair_is_classified_as_built() {
         corpus::elf64(EM_AARCH64, &corpus::AARCH64_CODE, &[], Vec::new(), false).bytes,
     )
     .unwrap();
-    let mixed = zword(
+    let mixed = zda(
         &store,
         &[&["diff", old, other.to_str().unwrap()][..], &budget].concat(),
     );
@@ -331,7 +332,7 @@ fn an_address_gap_does_not_pair_unrelated_aarch64_functions() {
     let new = scratch.file("new.elf", &build_gap("introduced", &introduced, 0x529626e9));
     let store = scratch.path().join("store");
     let listing = |view| {
-        zword(
+        zda(
             &store,
             &[
                 "diff",
@@ -353,7 +354,7 @@ fn an_address_gap_does_not_pair_unrelated_aarch64_functions() {
 
 #[test]
 fn concurrent_first_calls_publish_one_diff() {
-    let scratch = std::env::temp_dir().join(format!("zword-bindiff-race-{}", std::process::id()));
+    let scratch = std::env::temp_dir().join(format!("zda-bindiff-race-{}", std::process::id()));
     let _ = std::fs::remove_dir_all(&scratch);
     std::fs::create_dir_all(&scratch).unwrap();
     let (old, new) = (scratch.join("old.elf"), scratch.join("new.elf"));
@@ -362,7 +363,7 @@ fn concurrent_first_calls_publish_one_diff() {
     let store = scratch.join("store");
     let children: Vec<_> = (0..4)
         .map(|_| {
-            Command::new(env!("CARGO_BIN_EXE_zword"))
+            Command::new(env!("CARGO_BIN_EXE_zda"))
                 .args(["diff", old.to_str().unwrap(), new.to_str().unwrap()])
                 .args(["--budget-ms", "600000", "--store"])
                 .arg(&store)
@@ -389,7 +390,7 @@ fn concurrent_first_calls_publish_one_diff() {
         assert_eq!(answer["counts"], finished[0]["counts"]);
     }
     // A later call reads the published diff.
-    let again = zword(
+    let again = zda(
         &store,
         &[
             "diff",

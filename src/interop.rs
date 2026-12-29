@@ -1,4 +1,5 @@
-//! Moving work between zword and IDA or Ghidra (batch 10, item 8).
+// Modified by APIzero for ZDA. See NOTICE.
+//! Moving work between zda and IDA or Ghidra (batch 10, item 8).
 //!
 //! Import reads the documented text interchange formats of the other tools
 //! (IDA's IDC and MAP files, Ghidra's XML export, `nm`-style symbol lists,
@@ -10,10 +11,10 @@
 //! so `decompile` applies it at read time and says where it came from; the
 //! others stay text and are counted. Export renders the saved annotations as a ready-to-run
 //! IDAPython or Ghidra script, a MAP file, a symbol list or CSV. No IDA or
-//! Ghidra database is read, nothing read is executed, and zword runs
+//! Ghidra database is read, nothing read is executed, and zda runs
 //! nothing it writes.
 
-#[cfg(zword_commands)]
+#[cfg(zda_commands)]
 pub mod cli;
 pub mod export;
 pub mod ghidra_xml;
@@ -62,7 +63,7 @@ pub const PROTOTYPE: &str = "interop.prototype";
 pub const DATA_TYPE: &str = "interop.data_type";
 /// A structure or union definition, keyed by name.
 pub const STRUCT: &str = "interop.struct";
-/// A function start another tool declares and zword's index lacks.
+/// A function start another tool declares and zda's index lacks.
 pub const FUNCTION: &str = "interop.function";
 /// One import: its file, format, address mapping and counts.
 pub const ORIGIN: &str = "interop.origin";
@@ -318,7 +319,7 @@ pub fn parse(format: Format, input: impl Read, limit: u64) -> Result<Parsed> {
     Ok(parse_stating(format, input, limit)?.0)
 }
 
-/// Names another tool makes itself, which zword makes its own way.
+/// Names another tool makes itself, which zda makes its own way.
 pub fn is_generated(name: &str) -> bool {
     const PREFIXES: &[&str] = &[
         "sub_",
@@ -975,7 +976,7 @@ impl Placement {
                     });
                 let (_, start, _) =
                     by_name.or_else(|| facts.sections.get((*index as usize).checked_sub(1)?))?;
-                // A segment-relative address is already in zword's image.
+                // A segment-relative address is already in zda's image.
                 return start.checked_add(*offset);
             }
         };
@@ -1102,7 +1103,7 @@ pub fn import(session: &Session<'_>, input: &Input<'_>, options: &ImportOptions)
             }),
             Ok(Err(answer)) => Err(answer["message"]
                 .as_str()
-                .unwrap_or("the image has no ABI zword lays types out for")
+                .unwrap_or("the image has no ABI zda lays types out for")
                 .to_owned()),
             Err(error) => Err(format!("the image could not be opened: {error:#}")),
         }
@@ -1157,29 +1158,29 @@ pub fn import_parsed(
         }
     };
     // Address mapping.
-    let zword_base = facts.as_ref().map_or(0, |facts| facts.base);
+    let zda_base = facts.as_ref().map_or(0, |facts| facts.base);
     let (stated, base_source) = match (options.image_base, parsed.stated_base) {
         (Some(base), _) => (Some(base), "argument"),
         (None, Some(base)) => (Some(base), "stated"),
         (None, None) => (None, "assumed"),
     };
-    let delta = stated.map_or(0i128, |stated| zword_base as i128 - stated as i128);
+    let delta = stated.map_or(0i128, |stated| zda_base as i128 - stated as i128);
     let placement = Placement {
         delta,
         facts,
         segments: std::mem::take(&mut parsed.segments),
     };
     let addresses = json!({
-        "zword_image_base": hex(zword_base),
+        "zda_image_base": hex(zda_base),
         "stated_image_base": parsed.stated_base.map(hex),
         "image_base_argument": options.image_base.map(hex),
         "base": base_source,
         "delta": if delta < 0 { format!("-{:#x}", -delta) } else { format!("{delta:#x}") },
         "rebased": delta != 0,
         "note": match (base_source, delta != 0) {
-            (_, true) => "Every address of the file was moved by delta (zword's image base minus the base the file states).",
-            ("assumed", false) => "The file states no image base: its addresses were taken as zword's.",
-            _ => "The file's image base is zword's: addresses were taken as they are.",
+            (_, true) => "Every address of the file was moved by delta (zda's image base minus the base the file states).",
+            ("assumed", false) => "The file states no image base: its addresses were taken as zda's.",
+            _ => "The file's image base is zda's: addresses were taken as they are.",
         },
     });
     // Verification.
@@ -1423,7 +1424,7 @@ pub fn import_parsed(
         "addresses": addresses,
         "verification": verification,
         "read": read_json,
-        "functions": {"matched_zword": plan.functions_matched, "new_starts": plan.functions_new},
+        "functions": {"matched_zda": plan.functions_matched, "new_starts": plan.functions_new},
         "changes": {"created": plan.created, "changed": plan.changed, "unchanged": plan.unchanged},
         "comments": {"cleaned": plan.cleaned, "cut": plan.cut},
         "types": types_json,
@@ -1495,7 +1496,7 @@ pub fn import_parsed(
             "size": origin.size,
             "sha256": origin.sha256,
             "stated_image_base": parsed.stated_base.map(hex),
-            "image_base": hex(zword_base),
+            "image_base": hex(zda_base),
             "delta": answer["addresses"]["delta"],
             "verdict": verdict,
             "counts": Value::Object(counts),
@@ -1651,15 +1652,14 @@ fn plan(
             _ => {}
         }
     }
-    let zword_function =
-        |address: u64| index.is_some_and(|index| index.at_entry(address).is_some());
-    let is_function = |address: u64| file_functions.contains(&address) || zword_function(address);
+    let zda_function = |address: u64| index.is_some_and(|index| index.at_entry(address).is_some());
+    let is_function = |address: u64| file_functions.contains(&address) || zda_function(address);
     // Desired entries: (kind, key) -> value.
     let mut desired: BTreeMap<(&'static str, String), Value> = BTreeMap::new();
     let mut functions_matched = 0;
     let mut functions_new = 0;
     for (address, end) in &function_ends {
-        if zword_function(*address) {
+        if zda_function(*address) {
             functions_matched += 1;
         } else {
             functions_new += 1;
@@ -1809,7 +1809,7 @@ fn plan(
             {
                 let last = last_prototype.entry(*address).or_insert(slot);
                 if *last != slot
-                    && (index.is_none() || zword_function(*address))
+                    && (index.is_none() || zda_function(*address))
                     && !stated_here(type_store::SIGNATURE, &address_key(*address))
                     && clean_type(c).is_some_and(|text| !is_generated_prototype(&text))
                 {
@@ -1847,15 +1847,15 @@ fn plan(
             prototypes += 1;
             if let Some(promoter) = promoter {
                 let key = address_key(*address);
-                if index.is_some() && !zword_function(*address) {
-                    // A signature is applied where zword decompiles a
+                if index.is_some() && !zda_function(*address) {
+                    // A signature is applied where zda decompiles a
                     // function; the other tool's function starts that
-                    // zword's index lacks (interop.function) have none.
+                    // zda's index lacks (interop.function) have none.
                     skipped.add("type_no_function", || {
                         json!({
                             "address": hex(*address),
                             "prototype": text,
-                            "why": "zword's function index has no function at this address",
+                            "why": "zda's function index has no function at this address",
                         })
                     });
                 } else if stated_here(type_store::SIGNATURE, &key) {

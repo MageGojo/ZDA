@@ -1,3 +1,4 @@
+// Modified by APIzero for ZDA. See NOTICE.
 //! The type tools shared by the CLI and the MCP server: `define_types`,
 //! `types`, `apply_type`, `remove_types` (and `load_debug_info` in
 //! [`super::debug`]). Every write is one annotation revision.
@@ -61,7 +62,7 @@ pub struct Target {
     /// their own; None where the file does not say it.
     pub hard_float: Option<bool>,
     pub path: std::path::PathBuf,
-    /// The laid-out image of the file at `path`, when zword made one.
+    /// The laid-out image of the file at `path`, when zda made one.
     pub layout: Option<std::path::PathBuf>,
 }
 
@@ -273,7 +274,7 @@ pub fn define(session: &Session<'_>, request: &Define, writer: &Writer) -> Resul
         "binary_id": session.binary_id,
         "abi": target.abi.name,
         "types": rows,
-        "layout": "computed by zword for this ABI from the declarations given",
+        "layout": "computed by zda for this ABI from the declarations given",
     });
     if !parsed.prototypes.is_empty() {
         answer["prototypes"] = json!(
@@ -608,7 +609,7 @@ pub fn list(root: &Path, binary_id: &str, listing: &Listing) -> Result<Value> {
         "offset": listing.offset,
         "counts": counts,
         "rows": rows,
-        "note": "Types are stated by a user or an agent (source declared) or read from a debug file (source debug_info); zword infers none of them. Built-ins are listed with builtin true.",
+        "note": "Types are stated by a user or an agent (source declared) or read from a debug file (source debug_info); zda infers none of them. Built-ins are listed with builtin true.",
     });
     set.note_left_out(&mut answer);
     if let Some(next) = next_offset {

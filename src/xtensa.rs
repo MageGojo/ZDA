@@ -1,9 +1,10 @@
+// Modified by APIzero for ZDA. See NOTICE.
 //! Xtensa ELF images (little-endian, as Espressif's ESP8266 and ESP32
 //! build them): architecture `xtensa` for code of the windowed ABI and
 //! `xtensa_call0` for the call0 ABI.
 //!
 //! Which ABI an image uses is not in its ELF header (both write
-//! `EF_XTENSA_XT_INSN | EF_XTENSA_XT_LIT`): zword infers it from the entry
+//! `EF_XTENSA_XT_INSN | EF_XTENSA_XT_LIT`): zda infers it from the entry
 //! point's first instruction, `entry` for the windowed ABI. That choice is
 //! an inference; an image without an entry point is taken as windowed.
 //!

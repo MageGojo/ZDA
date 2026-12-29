@@ -1,3 +1,4 @@
+// Modified by APIzero for ZDA. See NOTICE.
 //! The derived image of a Vita module: a linked ELF32 ARM file (`ET_EXEC`)
 //! with the segments at their addresses, their relocations applied, an
 //! import stub and slot per imported function, and symbols for what the
@@ -63,19 +64,19 @@ pub const OFFSET_BASE: &str = "vita_module_layout";
 /// four printable bytes follow each other, so it is no string of the module.
 const LAYOUT_MARK: &[u8; 6] = b"\x90vi\x91ta";
 /// `e_ident[8]` of a laid-out image whose floating-point convention is
-/// zword's assumption, see [`undeclared_float_convention`].
+/// zda's assumption, see [`undeclared_float_convention`].
 const ASSUMED_FLOATS: usize = 8;
 /// Section type of the list of imported variables: 12 bytes each, the
 /// first address that is taken to be of the variable, its own address and
 /// the offset of its name in the text that follows the rows, sorted. The
 /// first row is the number of rows, the end of the last variable, and 0.
-const SHT_ZWORD_VARIABLES: u32 = 0x8076_6172;
+const SHT_ZDA_VARIABLES: u32 = 0x8076_6172;
 const VARIABLE_ROW: usize = 12;
 /// Where a module that has to be moved is placed. The format names no
 /// address, and any page would do.
 pub const REBASE_ADDRESS: u32 = 0x8100_0000;
 const PAGE: u64 = 0x1000;
-/// Segments end below this: the regions zword adds follow the last one.
+/// Segments end below this: the regions zda adds follow the last one.
 const SEGMENT_LIMIT: u64 = (1 << 32) - (64 << 20);
 const STUB_BYTES: u32 = 12;
 /// Sections the code segments are split into at most. The image reader
@@ -132,7 +133,7 @@ pub struct Module {
     /// First address after the segments and variables that the added regions
     /// use.
     regions: u32,
-    /// The import stubs zword writes over, by address.
+    /// The import stubs zda writes over, by address.
     stubs: Vec<Stub>,
     /// Address ranges of the module's own tables, with a section name and
     /// type.
@@ -781,7 +782,7 @@ impl Module {
         }
         if let Some(first) = first {
             self.tables.gap(format!(
-                "{refused} imported functions have a stub zword did not take over, so calls to \
+                "{refused} imported functions have a stub zda did not take over, so calls to \
                  them are not named: {first}"
             ));
         }
@@ -903,7 +904,7 @@ fn header(
 
 /// Where the module's own bytes end in the derived image at `path` of the
 /// module `source_sha256`; `None` for a file that is not one. An input that
-/// carries such a trailer itself cannot name its own hash in it. What follows is zword's: import slots, the
+/// carries such a trailer itself cannot name its own hash in it. What follows is zda's: import slots, the
 /// tables that name them and the symbol names.
 pub fn input_bytes_end(path: &std::path::Path, source_sha256: &str) -> Option<u64> {
     use std::io::Read as _;
@@ -943,7 +944,7 @@ pub(crate) fn is_laid_out(header: &[u8], image: &mut (impl std::io::Read + std::
             })
 }
 
-/// What zword gave an image, that a reader of its addresses must know.
+/// What zda gave an image, that a reader of its addresses must know.
 #[derive(Debug, Default)]
 pub struct Given {
     /// The file does not say how floating-point arguments are passed; the
@@ -963,7 +964,7 @@ pub struct Variables {
 }
 
 impl Variables {
-    /// The name, address and offset of `address` from it when it is one zword
+    /// The name, address and offset of `address` from it when it is one zda
     /// gave to an imported variable or a place in or around one.
     pub fn at(&self, address: u64) -> Option<(&str, u64, i64)> {
         let next = self.rows.partition_point(|row| u64::from(row.0) <= address);
@@ -1027,7 +1028,7 @@ fn read_variables(image: &mut (impl std::io::Read + std::io::Seek)) -> Result<Va
     let mut section = [0; 40];
     image.seek(SeekFrom::Start(u64::from(sections) + 40 * u64::from(index)))?;
     image.read_exact(&mut section)?;
-    if super::u32_at(&section, 4)? != SHT_ZWORD_VARIABLES {
+    if super::u32_at(&section, 4)? != SHT_ZDA_VARIABLES {
         return Ok(Variables::default());
     }
     let (offset, size) = (super::u32_at(&section, 16)?, super::u32_at(&section, 20)?);
@@ -1441,7 +1442,7 @@ pub fn layout(bytes: &[u8], source_sha256: &str) -> Result<ObjectLayout> {
         // Last of the sections here, where `read_variables` looks for it.
         writer.section(header(
             ".zword.variables",
-            SHT_ZWORD_VARIABLES,
+            SHT_ZDA_VARIABLES,
             0,
             0,
             offset,
@@ -1711,7 +1712,7 @@ fn warnings(module: &Module, counts: &Counts) -> Vec<String> {
         .filter(|segment| segment.compression == "zlib" && segment.stored_length != 0)
         .count();
     let mut out = vec![format!(
-        "PlayStation Vita module{} laid out by zword (layout v{LAYOUT_VERSION}) from its {} \
+        "PlayStation Vita module{} laid out by zda (layout v{LAYOUT_VERSION}) from its {} \
          ({}): bytes are the module's segments{}{}, not input file bytes at the same offsets; \
          {} relocations were applied ({} short and {} long entries, {} sites already held the \
          linked value), so relocated words are linked values",

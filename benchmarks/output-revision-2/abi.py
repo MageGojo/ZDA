@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# Modified by APIzero for ZDA. See NOTICE.
 """Check AAPCS64 register evidence and measure source-level ambiguity."""
 import argparse
 import hashlib
@@ -90,7 +91,7 @@ def main():
     lld = rust_lld()
     report = {"clang": subprocess.check_output([args.clang, "--version"],
                                               text=True).splitlines()[0], "builds": {}}
-    with tempfile.TemporaryDirectory(prefix="zword-abi-") as tmp:
+    with tempfile.TemporaryDirectory(prefix="zda-abi-") as tmp:
         root = Path(tmp)
         for level in (2, 3):
             images = {k: build(args.clang, lld, root, level, k)

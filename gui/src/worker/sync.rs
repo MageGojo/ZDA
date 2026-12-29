@@ -1,7 +1,8 @@
 // theme-lint: 0
+// Modified by APIzero for ZDA. See NOTICE.
 //! Keeping names in step with agent edits.
 //!
-//! `notifications/zword/annotation_changed` names the binary and the new
+//! `notifications/zda/annotation_changed` names the binary and the new
 //! revision, not the edited entry. A tab therefore reads the saved function
 //! names (`annotations`, kind `function_name`) after a burst of
 //! notifications, applies the differences to its function list, and reads
@@ -449,7 +450,7 @@ impl Worker {
             let _ = errors.send(Err(message));
             (w.repaint)();
         };
-        self.spawn("zword-gui-names", failed, move |w| {
+        self.spawn("zda-gui-names", failed, move |w| {
             let current = || w.open_is_current(generation);
             let result = w.saved_names(&binary_id, addresses, open, &current);
             if current() {
@@ -579,7 +580,7 @@ impl Worker {
                 result: Err(message),
             })
         };
-        self.spawn("zword-gui-refresh", failed, move |w| {
+        self.spawn("zda-gui-refresh", failed, move |w| {
             let current = || w.selection_is_current(selection);
             let result = w.read_pseudocode_again(binary_id, address, &current);
             if current() {
@@ -597,7 +598,7 @@ impl Worker {
         address: u64,
         current: &dyn Fn() -> bool,
     ) -> Result<Box<Decompilation>, String> {
-        let client = self.client().ok_or("zword-mcp is not running")?;
+        let client = self.client().ok_or("zda-mcp is not running")?;
         let request = Decompile {
             binary: BinaryRef::BinaryId(binary_id),
             address,
@@ -787,7 +788,7 @@ mod tests {
             9,
             json!([
                 {"kind": "function_name", "key": "0x1000", "value": "r2_fn_1", "by": "agent", "author": "alpine-edit", "revision": 8},
-                {"kind": "function_name", "key": "0x2000", "value": "mine", "by": "user", "author": "zword-gui", "revision": 3},
+                {"kind": "function_name", "key": "0x2000", "value": "mine", "by": "user", "author": "zda-gui", "revision": 3},
                 {"kind": "function_name", "key": "0x3000", "value": "anon", "by": "agent", "revision": 4},
                 {"kind": "function_comment", "key": "0x1000", "value": "x", "by": "agent", "revision": 5},
             ]),

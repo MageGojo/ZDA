@@ -1,3 +1,4 @@
+// Modified by APIzero for ZDA. See NOTICE.
 //! Function graphs under sweep profile v46: calls that do not return, dispatch
 //! tables whose guard is not the entry block, several tables in one function,
 //! and boundary confidence taken from the image's own tables.
@@ -9,7 +10,7 @@ mod common;
 
 use anyhow::Result;
 use common::{Scratch, corpus};
-use zword::{
+use zda::{
     analysis::{self, AnalysisStatus, BoundaryConfidence, Limits, NORETURN_WARNING_PREFIX},
     image::Image,
 };
@@ -409,7 +410,7 @@ fn a_dispatch_reachable_past_its_guard_is_not_recovered() -> Result<()> {
 /// proof that the evidence was inconsistent and dropped the table's rows.
 #[test]
 fn table_targets_behind_a_later_guard_are_indexed_as_references() -> Result<()> {
-    use zword::{
+    use zda::{
         discovery::DiscoveryLimits,
         references::{self, ReferenceKind},
         store, sweep,
@@ -668,7 +669,7 @@ fn gcc_dispatch_forms_are_recovered_only_when_the_index_is_bounded() -> Result<(
 /// `unsupported` with the reason; before profile v46 they were `failed`.
 #[test]
 fn sweep_rows_in_an_encrypted_range_are_unsupported_with_the_reason() -> Result<()> {
-    use zword::{discovery::DiscoveryLimits, store, sweep};
+    use zda::{discovery::DiscoveryLimits, store, sweep};
 
     let scratch = Scratch::new("encrypted-rows");
     let root = scratch.0.join("store");
@@ -1105,7 +1106,7 @@ fn general_patched(
 fn jump_table_at(
     graph: &analysis::FunctionGraph,
     offset: u64,
-) -> Option<&zword::jump_table::JumpTableEvidence> {
+) -> Option<&zda::jump_table::JumpTableEvidence> {
     graph
         .blocks
         .iter()

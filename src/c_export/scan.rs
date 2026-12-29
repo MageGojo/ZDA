@@ -1,3 +1,4 @@
+// Modified by APIzero for ZDA. See NOTICE.
 //! Small, non-recursive scanner for the shapes the native printer emits.
 //! Only the fixed vocabulary in state.rs can contribute declarations.
 //! Every token, even a field or a label, can veto an address macro.
@@ -83,7 +84,7 @@ fn check_lines(text: &str) -> Result<()> {
                 !line.trim_end_matches([' ', '\t']).ends_with('\\')
                     && line
                         .chars()
-                        .all(|c| c == '\t' || !zword::ident::hides_text(c))
+                        .all(|c| c == '\t' || !zda::ident::hides_text(c))
             }),
         "--emit-c does not support line splicing or hidden characters"
     );

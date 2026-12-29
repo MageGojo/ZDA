@@ -1,3 +1,4 @@
+// Modified by APIzero for ZDA. See NOTICE.
 use std::{
     cell::Cell,
     collections::{BTreeMap, BTreeSet},
@@ -587,12 +588,12 @@ struct ElfMetadata {
     /// Instruction sets of the entries a GBA or raw ARM32 view declares.
     arm32_view_entries: BTreeMap<u64, ArmMode>,
     arm32_modes: ArmModeCache,
-    /// The image is a layout zword made of a relocatable ELF object: its
+    /// The image is a layout zda made of a relocatable ELF object: its
     /// trailer holds a layout report of the current layout version.
     laid_out_object: bool,
     /// The laid-out image of a Wii U RPX/RPL (`wiiu_rpx`).
     wiiu_layout: Option<Arc<crate::wiiu_rpx::LaidOut>>,
-    /// What zword gave the laid-out image of a PlayStation Vita module
+    /// What zda gave the laid-out image of a PlayStation Vita module
     /// (`vita`); `None` for every other image.
     vita_layout: Option<Arc<crate::vita::layout::Given>>,
     /// A linked ARM ELF whose own metadata says its core runs Thumb only
@@ -1453,7 +1454,7 @@ impl Image {
             }
             (info, ElfMetadata::default(), high_vm_segments)
         };
-        // An image zword laid out from a relocatable object carries the
+        // An image zda laid out from a relocatable object carries the
         // layout report: what is synthetic is reported with every analysis.
         // The trailer is bytes of the file: it is honored only when it is
         // consistent with the image and its layout rules, and its warnings
@@ -4993,25 +4994,25 @@ impl Image {
         }) && covering.next().is_none()
     }
 
-    /// Whether this image is the layout zword made of a relocatable ELF
+    /// Whether this image is the layout zda made of a relocatable ELF
     /// object.
     pub(crate) fn is_laid_out_object(&self) -> bool {
         self.elf_metadata.laid_out_object
     }
 
-    /// The file of the layout this image was read from, when it is one zword
+    /// The file of the layout this image was read from, when it is one zda
     /// made.
     pub(crate) fn layout_path(&self) -> Option<&Path> {
         self.is_laid_out_object().then_some(self.path.as_path())
     }
 
-    /// What zword gave this image when it is the layout of a PlayStation
+    /// What zda gave this image when it is the layout of a PlayStation
     /// Vita module; `None` for every other image.
     pub(crate) fn vita_layout(&self) -> Option<&Arc<crate::vita::layout::Given>> {
         self.elf_metadata.vita_layout.as_ref()
     }
 
-    /// The imported variable whose address, or that of a place in it, zword
+    /// The imported variable whose address, or that of a place in it, zda
     /// made `address`: its name, its own address and the offset from it. What
     /// is there is not known before the module is loaded.
     pub(crate) fn imported_variable(&self, address: u64) -> Option<(&str, u64, i64)> {
@@ -11903,12 +11904,12 @@ fn bounded_warning(mut warning: String, limit: usize) -> String {
 }
 
 const RAW_OBJECT_WARNING: &str = "{format} opened without its layout: a relocatable object's \
-     sections have no addresses until it is linked. zword lays out x86-64 and AArch64 objects \
+     sections have no addresses until it is linked. zda lays out x86-64 and AArch64 objects \
      (ELF and COFF) when they are analyzed from a store: import the file, then sweep-prepare, \
      decompile or the MCP tools analyze its laid-out image";
 
 const RAW_RPX_WARNING: &str = "Wii U RPX/RPL opened without its layout: its sections are \
-     compressed and it has no program headers. zword lays it out when it is analyzed from a \
+     compressed and it has no program headers. zda lays it out when it is analyzed from a \
      store: import the file, then sweep-prepare, decompile or the MCP tools analyze its \
      laid-out image";
 
@@ -11991,7 +11992,7 @@ pub fn is_object_layout_failure(error: &anyhow::Error) -> bool {
     error.downcast_ref::<ObjectLayoutFailed>().is_some()
 }
 
-/// An error that says an input is a relocatable object zword does not lay
+/// An error that says an input is a relocatable object zda does not lay
 /// out, so its code is not analyzed: an explicit unsupported state, not a
 /// failure. The message says what the input is.
 #[derive(Debug, Clone)]
@@ -12025,7 +12026,7 @@ pub fn unsupported_native_layout(error: &anyhow::Error) -> bool {
             .is_some()
 }
 
-/// A Mach-O image (or universal slice) whose CPU subtype zword recognizes
+/// A Mach-O image (or universal slice) whose CPU subtype zda recognizes
 /// but does not analyze: an explicit unsupported state, not a failure. The
 /// message names the architecture and the reason.
 #[derive(Debug, Clone)]
@@ -12050,7 +12051,7 @@ pub fn is_arm64e_x1_subtype(cpu_type: u32, cpu_subtype: u32) -> bool {
 }
 
 /// Why a Mach-O CPU type and subtype is not analyzed, or `None` when it
-/// may be. Every subtype zword recognizes is analyzed: arm64e.x1 is read
+/// may be. Every subtype zda recognizes is analyzed: arm64e.x1 is read
 /// with the arm64e rules, since its header, load commands, chained-fixup
 /// formats and pointer-authentication data match the arm64e slice of the
 /// same binary (`macho_fixups::CPU_SUBTYPE_ARM64E_X1`), and its code with
@@ -12081,7 +12082,7 @@ pub fn unsupported_object(error: &anyhow::Error) -> Option<&str> {
 /// For a Mach-O relocatable object (MH_OBJECT, filetype 1) whose header
 /// starts at `offset`, why its code is not analyzed. Its branches and
 /// address references are unrelocated (`bl #0`, `call` to the next
-/// instruction, ADRP pages of 0) until it is linked, and zword lays out ELF
+/// instruction, ADRP pages of 0) until it is linked, and zda lays out ELF
 /// and COFF objects only (elf_rel, coff_obj), so reading its single segment
 /// as code would invent call targets.
 pub fn macho_object_reason(file: &mut File, offset: u64) -> Result<Option<String>> {
@@ -12120,13 +12121,13 @@ pub fn macho_object_reason(file: &mut File, offset: u64) -> Result<Option<String
     };
     Ok(Some(format!(
         "this is a relocatable Mach-O object (MH_OBJECT, {architecture}): its branches and \
-         address references stay unrelocated until it is linked, and zword lays out and \
+         address references stay unrelocated until it is linked, and zda lays out and \
          relocates ELF and COFF objects only, so its code is not analyzed. Analyze the image it \
          is linked into; its symbol table is listed as stored (CLI symbols, MCP read_symbols)"
     )))
 }
 
-/// Which relocatable object `path` is, when zword lays it out.
+/// Which relocatable object `path` is, when zda lays it out.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum RelocatableObject {
     Elf,
@@ -12198,7 +12199,7 @@ pub fn object_layout_snapshot(
         let length = std::fs::metadata(path)?.len();
         if length > crate::elf_rel::MAX_OBJECT_BYTES {
             return Err(anyhow::anyhow!(
-                "relocatable object is {length} bytes; zword lays out objects of at most {} MiB",
+                "relocatable object is {length} bytes; zda lays out objects of at most {} MiB",
                 crate::elf_rel::MAX_OBJECT_BYTES >> 20
             )
             .context(ObjectLayoutFailed));
@@ -12400,7 +12401,7 @@ fn stored_layout(
     Ok(Some(snapshot.path))
 }
 
-/// Whether the image at `path` is the `format` layout zword's current rules
+/// Whether the image at `path` is the `format` layout zda's current rules
 /// made from the input `source_id`.
 fn is_layout_of(path: &Path, format: &str, source_id: &str) -> bool {
     let report = File::open(path)
@@ -14291,7 +14292,7 @@ mod tests {
     fn relocatable_layout_files_are_private_on_windows() -> Result<()> {
         let root =
             PathBuf::from(std::env::var_os("LOCALAPPDATA").context("LOCALAPPDATA")?).join(format!(
-                "zword-rel-layout-private-{}-{:x}",
+                "zda-rel-layout-private-{}-{:x}",
                 std::process::id(),
                 std::time::SystemTime::now()
                     .duration_since(std::time::UNIX_EPOCH)?
@@ -14432,7 +14433,7 @@ mod tests {
         use std::os::unix::fs::PermissionsExt;
 
         let root = std::env::temp_dir().canonicalize()?.join(format!(
-            "zword-rel-layout-private-{}-{:x}",
+            "zda-rel-layout-private-{}-{:x}",
             std::process::id(),
             std::time::SystemTime::now()
                 .duration_since(std::time::UNIX_EPOCH)?
@@ -14854,8 +14855,7 @@ mod tests {
         }
         bytes[0x440..0x44c].copy_from_slice(&[0x09, 1, 1, 0, 1, 0x30, 0, 0, 0x10, 0x10, 0, 0]);
         bytes[0x450] = 0x21; // V1 CHAININFO.
-        let path =
-            std::env::temp_dir().join(format!("zword-pe-unwind-owner-{}", std::process::id()));
+        let path = std::env::temp_dir().join(format!("zda-pe-unwind-owner-{}", std::process::id()));
         let check = |specimen: &[u8], expected: Option<Range<u64>>| -> Result<()> {
             std::fs::write(&path, specimen)?;
             let image = Image::open(&path)?;
@@ -14971,8 +14971,7 @@ mod tests {
             put32(&mut bytes, at + 8, UNWIND_RVA);
         }
         bytes[0x41200 + (UNWIND_RVA as usize - 0x42000)] = 1;
-        let path =
-            std::env::temp_dir().join(format!("zword-pe-owner-budget-{}", std::process::id()));
+        let path = std::env::temp_dir().join(format!("zda-pe-owner-budget-{}", std::process::id()));
         std::fs::write(&path, &bytes)?;
         let result = (|| -> Result<()> {
             let image = Image::open(&path)?;
@@ -15021,7 +15020,7 @@ mod tests {
             put32(&mut bytes, header + 36, read_only.0);
         }
         bytes[0x204..0x208].copy_from_slice(&[1, 2, 3, 4]);
-        let path = std::env::temp_dir().join(format!("zword-pe-table-{}", std::process::id()));
+        let path = std::env::temp_dir().join(format!("zda-pe-table-{}", std::process::id()));
         std::fs::write(&path, &bytes)?;
         let result = (|| -> Result<()> {
             let image = Image::open(&path)?;
@@ -15117,7 +15116,7 @@ mod tests {
         bytes[180..184].copy_from_slice(&24_u32.to_le_bytes());
         bytes[184..192].copy_from_slice(&0x1000_u64.to_le_bytes());
         bytes[0x100..].copy_from_slice(&0xd65f03c0_u32.to_le_bytes());
-        let path = std::env::temp_dir().join(format!("zword-macho-main-{}", std::process::id()));
+        let path = std::env::temp_dir().join(format!("zda-macho-main-{}", std::process::id()));
         std::fs::write(&path, bytes)?;
         let opened = parse_object(&File::open(&path)?.into(), &mut Vec::new());
         std::fs::remove_file(path)?;
@@ -15232,7 +15231,7 @@ mod tests {
             fat[index * 4..index * 4 + 4].copy_from_slice(&value.to_be_bytes());
         }
         fat.extend_from_slice(&thin);
-        let path = std::env::temp_dir().join(format!("zword-fat-armv7-{}", std::process::id()));
+        let path = std::env::temp_dir().join(format!("zda-fat-armv7-{}", std::process::id()));
         std::fs::write(&path, &fat)?;
         let selected = Image::open_macho_slice(&path, 0).and_then(|(image, _)| {
             let file_offset = FAT_OFFSET as u64 + u64::from(START_FILE);
@@ -15341,7 +15340,7 @@ mod tests {
         let ret = 0xd65f03c0_u32.to_le_bytes();
         thin[0x100..0x104].copy_from_slice(&ret);
         thin[0x110..0x113].copy_from_slice(&[0x80, 2, 0]);
-        let path = std::env::temp_dir().join(format!("zword-macho-slice-{}", std::process::id()));
+        let path = std::env::temp_dir().join(format!("zda-macho-slice-{}", std::process::id()));
         std::fs::write(&path, &parent)?;
         let result = (|| -> Result<()> {
             let (mut image, slice) = Image::open_macho_slice(&path, 0)?;
@@ -15532,7 +15531,7 @@ mod tests {
         };
 
         let path =
-            std::env::temp_dir().join(format!("zword-macho-static-data-{}", std::process::id()));
+            std::env::temp_dir().join(format!("zda-macho-static-data-{}", std::process::id()));
         let result = (|| -> Result<()> {
             std::fs::write(&path, bytes)?;
             let image = Image::open(&path)?;
@@ -15681,7 +15680,7 @@ mod tests {
         put64(&mut bytes, TABLE, 0x1300);
         put64(&mut bytes, TABLE + 8, 0x1304);
         let path =
-            std::env::temp_dir().join(format!("zword-macho-rebased-table-{}", std::process::id()));
+            std::env::temp_dir().join(format!("zda-macho-rebased-table-{}", std::process::id()));
         let result = (|| -> Result<()> {
             std::fs::write(&path, &bytes)?;
             let image = Image::open(&path)?;
@@ -15768,8 +15767,7 @@ mod tests {
             bytes[start + 40..start + 48].copy_from_slice(&memsz.to_le_bytes());
         }
         bytes[0x100..0x104].copy_from_slice(&[1, 2, 3, 4]);
-        let path =
-            std::env::temp_dir().join(format!("zword-elf-static-data-{}", std::process::id()));
+        let path = std::env::temp_dir().join(format!("zda-elf-static-data-{}", std::process::id()));
         let check = || -> Result<()> {
             std::fs::write(&path, bytes)?;
             let mut image = Image::open(&path)?;
@@ -15879,7 +15877,7 @@ mod tests {
         bytes[72..80].copy_from_slice(&120_u64.to_le_bytes());
         bytes[96..104].copy_from_slice(&8_u64.to_le_bytes());
         bytes[104..112].copy_from_slice(&4_u64.to_le_bytes());
-        let path = std::env::temp_dir().join(format!("zword-elf-load-{}", std::process::id()));
+        let path = std::env::temp_dir().join(format!("zda-elf-load-{}", std::process::id()));
         let mut file = File::create(&path)?;
         file.write_all(&bytes)?;
         drop(file);

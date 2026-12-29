@@ -1,3 +1,4 @@
+// Modified by APIzero for ZDA. See NOTICE.
 //! The census of an image's C++ names, kept in the store.
 //!
 //! The census (`ItaniumCensus`) is a function of the image's name tables
@@ -46,7 +47,7 @@ fn file_name(binary_id: &str) -> String {
     let source = super::source_digest_for_profile(super::super::profile::current().id);
     let mut hasher = Sha256::new();
     for part in [
-        "zword-itanium-census",
+        "zda-itanium-census",
         &VERSION.to_string(),
         env!("CARGO_PKG_VERSION"),
         &binary_id.to_ascii_lowercase(),

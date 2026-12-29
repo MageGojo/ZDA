@@ -1,3 +1,4 @@
+// Modified by APIzero for ZDA. See NOTICE.
 //! Raw ARM32 images, Cortex-M flash dumps and Apple firmware: loading (IM4P unwrap, decompression, user-keyed
 //! decryption), inspection, and analysis views.
 //!
@@ -1117,7 +1118,7 @@ pub struct M68kOptions<'a> {
 }
 
 /// The first bytes of `path` hold a Sega Mega Drive / Genesis ROM header.
-#[cfg(zword_commands)]
+#[cfg(zda_commands)]
 pub(crate) fn file_is_mega_drive(path: &Path) -> bool {
     let mut prefix = [0_u8; crate::m68k::MEGA_DRIVE_HEADER_END];
     File::open(path)
@@ -1503,17 +1504,17 @@ mod tests {
 
     #[cfg(feature = "full")]
     use crate::img4_crypt::tests::{der, im4p};
-    #[cfg(zword_commands)]
+    #[cfg(zda_commands)]
     use sha2::{Digest, Sha256};
 
-    #[cfg(zword_commands)]
+    #[cfg(zda_commands)]
     struct Scratch(std::path::PathBuf);
 
-    #[cfg(zword_commands)]
+    #[cfg(zda_commands)]
     impl Scratch {
         fn new(label: &str) -> Self {
             let path = std::env::temp_dir().join(format!(
-                "zword-raw-firmware-{label}-{}-{:?}",
+                "zda-raw-firmware-{label}-{}-{:?}",
                 std::process::id(),
                 std::thread::current().id()
             ));
@@ -1523,7 +1524,7 @@ mod tests {
         }
     }
 
-    #[cfg(zword_commands)]
+    #[cfg(zda_commands)]
     impl Drop for Scratch {
         fn drop(&mut self) {
             let _ = std::fs::remove_dir_all(&self.0);
@@ -1543,7 +1544,7 @@ mod tests {
         image
     }
 
-    #[cfg(zword_commands)]
+    #[cfg(zda_commands)]
     fn hex(bytes: &[u8]) -> String {
         bytes.iter().map(|byte| format!("{byte:02x}")).collect()
     }
@@ -1551,7 +1552,7 @@ mod tests {
     /// C2-M1: a decrypted payload is stored with a provenance record (never
     /// the key), labelled derived, and unverified when the IV was not
     /// checked; every later reader of the child gets that label.
-    #[cfg(zword_commands)]
+    #[cfg(zda_commands)]
     #[test]
     fn decrypted_children_carry_provenance_and_an_unverified_iv_is_labelled() -> Result<()> {
         let scratch = Scratch::new("provenance");

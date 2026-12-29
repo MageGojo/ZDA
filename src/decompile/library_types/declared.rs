@@ -1,3 +1,4 @@
+// Modified by APIzero for ZDA. See NOTICE.
 //! Documented declarations of system library functions the prototype
 //! database has no row for, read by the use-types layer
 //! (`PassSet::USE_TYPES`) only: their parameter count fixes a call's
@@ -7,7 +8,7 @@
 //! A row applies only to a call bound to the library that declares it: an
 //! import of that library, or (for a Windows DLL's own exports) a function
 //! the image's export directory or symbol table names. Every row was
-//! written for zword from the source named beside its table, in our own
+//! written for zda from the source named beside its table, in our own
 //! words; nothing is copied from a header file.
 
 use super::known::{FnSig, K, To};

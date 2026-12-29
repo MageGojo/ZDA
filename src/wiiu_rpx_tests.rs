@@ -1,3 +1,4 @@
+// Modified by APIzero for ZDA. See NOTICE.
 //! Hostile and damaged RPX files, built by hand here.
 
 use std::io::{Cursor, Write};
@@ -829,7 +830,7 @@ fn weak_undefined_symbols_are_zero_and_named() {
 }
 
 #[test]
-fn names_that_zword_reserves_are_changed_wherever_they_come_from() {
+fn names_that_zda_reserves_are_changed_wherever_they_come_from() {
     let mut parts = module(
         &[MFLR, BL, MTLR, BLR],
         &[(TEXT + 4, 6, 10, 0), (TEXT + 4, 4, 10, 0)],

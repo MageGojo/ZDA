@@ -1,3 +1,4 @@
+// Modified by APIzero for ZDA. See NOTICE.
 //! Library names in other answers, applied at read time.
 //!
 //! `annotations::present` calls these helpers while it shapes a one-call
@@ -15,7 +16,7 @@ use super::stored::{self, Applied};
 /// The kind a substitution of a library name reports.
 pub const KIND: &str = "library_signature";
 
-pub const NOTE: &str = "Values marked library_match are inferred by zword from library signatures \
+pub const NOTE: &str = "Values marked library_match are inferred by zda from library signatures \
                         (apply_signatures): the code at the start equals a library function's code. \
                         Names the image's tables give are never replaced. Pass annotations false \
                         for the answer without them; signature_matches lists every match.";

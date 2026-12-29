@@ -1,7 +1,8 @@
-# fuzz-local: dynamic testing of the zword parsers
+<!-- Modified by APIzero for ZDA. See NOTICE. -->
+# fuzz-local: dynamic testing of the zda parsers
 
 **Internal testing, not an independent audit.** These fuzzers were written
-and run by the same agents that develop zword, on one machine, for a few
+and run by the same agents that develop zda, on one machine, for a few
 CPU-hours per target at most. A target that found nothing has not been
 shown to be free of defects; coverage numbers below say how much of the
 code each target reached, not that what it reached is correct.
@@ -53,7 +54,7 @@ The libFuzzer names are `deep_<target>` and `<family>`.
 
 Seeds (`src/seeds.rs`, `zfuzz seeds`): `tests/fixtures/**`, the synthetic
 builders of `tests/common/corpus.rs`, hand-made inputs (`src/crafted.rs`),
-the heads (192 KiB) of the files in `/root/zword-bench/corpus` (never
+the heads (192 KiB) of the files in `/root/zda-bench/corpus` (never
 copied into the repository), and every saved finding. The libFuzzer
 dictionary is `fuzz/dictionaries/formats.dict` (magic numbers, section and
 segment names, edge values, demangler and XML tokens, and values from the
@@ -71,7 +72,7 @@ fuzz-local/scripts/sync.sh                 # copy the tree to /root/zfuzz/src, a
 fuzz-local/scripts/lf-build.sh             # cargo +nightly fuzz build (ASan) into /root/zfuzz/target-lf
 fuzz-local/scripts/lf-run.sh 3600 deep_session deep_native ...   # seconds per target
 fuzz-local/scripts/lf-status.sh            # execs, edges (cov), features (ft), corpus, artifacts
-fuzz-local/scripts/lf-triage.sh            # rerun each artifact: class, message, first zword frames
+fuzz-local/scripts/lf-triage.sh            # rerun each artifact: class, message, first zda frames
 fuzz-local/scripts/campaign.sh 3 3600      # zfuzz on every target for an hour (seed 3)
 fuzz-local/scripts/status.sh               # zfuzz progress and findings
 fuzz-local/scripts/recheck.sh              # rerun every saved zfuzz finding with the current build
@@ -161,7 +162,7 @@ the CPUs.
 
 Locations and IDs refer to the December 2 campaign, not the current source
 lines. The last column distinguishes campaign fixes from the later
-[recheck on `13399e63`](https://github.com/sai2fast/zword/issues/27).
+[recheck on `13399e63`](https://github.com/MageGojo/ZDA/issues/27).
 “Not reproduced” is an observation at that revision, not a proven fix.
 “Unverified” means there is no later result attributable to that row.
 The libFuzzer artifacts were not part of that recheck.

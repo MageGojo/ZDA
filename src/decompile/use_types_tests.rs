@@ -1,3 +1,4 @@
+// Modified by APIzero for ZDA. See NOTICE.
 //! The use-types layer (`PassSet::USE_TYPES`, profile bit 37): each case is
 //! an ELF x86-64 function given by its instruction bytes (some calling
 //! library functions through their PLT entries, whose prototypes are the
@@ -222,7 +223,7 @@ fn the_layer_is_bit_37_over_return_types() {
 fn a_store_through_errno_location_keeps_its_cast() {
     // call __errno_location; mov dword [rax], 0x22; xor eax, eax; ret. A
     // reader compiling the text reads a call's whole register
-    // (`include/zword.h`): the result is no `int *` there, so the cast stays.
+    // (`include/zda.h`): the result is no `int *` there, so the cast stays.
     let (before, after) = texts(
         ERRNO,
         &[&[0xc7, 0x00, 0x22, 0x00, 0x00, 0x00], &[0x31, 0xc0], RET],

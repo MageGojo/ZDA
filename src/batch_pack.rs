@@ -1,3 +1,4 @@
+// Modified by APIzero for ZDA. See NOTICE.
 //! Batch containers: one immutable file holding the graph and semantic packs
 //! of every function a sweep batch publishes.
 //!
@@ -3939,7 +3940,7 @@ mod tests {
             #[cfg(not(windows))]
             let base = std::env::temp_dir();
             let path = base.join(format!(
-                "zword-batch-{label}-{}-{now}-{serial}",
+                "zda-batch-{label}-{}-{now}-{serial}",
                 std::process::id()
             ));
             #[allow(unused_mut)]
@@ -4951,7 +4952,7 @@ mod tests {
         use std::os::windows::fs::OpenOptionsExt;
         const FILE_SHARE_READ_WRITE: u32 = 0x1 | 0x2;
         let directory = std::env::temp_dir().join(format!(
-            "zword-replace-busy-{}-{}",
+            "zda-replace-busy-{}-{}",
             std::process::id(),
             SystemTime::now()
                 .duration_since(UNIX_EPOCH)
@@ -5366,7 +5367,7 @@ mod tests {
     /// share the remembered addresses and the cached indexes. Returns whether
     /// this is that process.
     fn in_own_process(name: &str) -> bool {
-        const CHILD: &str = "ZWORD_TEST_OWN_PROCESS";
+        const CHILD: &str = "ZDA_TEST_OWN_PROCESS";
         if std::env::var_os(CHILD).is_some() {
             return true;
         }
@@ -6044,12 +6045,12 @@ mod tests {
     }
 
     /// Read every container of a store an earlier release wrote, named by
-    /// `ZWORD_TEST_LEGACY_STORE`: each index, each section, and each entry
+    /// `ZDA_TEST_LEGACY_STORE`: each index, each section, and each entry
     /// that stores its pack, whose manifest must hash to its ID prefix.
     #[test]
     #[ignore = "reads a store written by an earlier release"]
     fn a_store_written_by_an_earlier_release_reads_in_full() {
-        let root = PathBuf::from(std::env::var_os("ZWORD_TEST_LEGACY_STORE").unwrap());
+        let root = PathBuf::from(std::env::var_os("ZDA_TEST_LEGACY_STORE").unwrap());
         let (mut containers, mut legacy, mut entries_read) = (0, 0, 0);
         let mut pending = vec![root.join("objects")];
         while let Some(directory) = pending.pop() {

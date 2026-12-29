@@ -1,4 +1,5 @@
 #!/bin/bash
+# Modified by APIzero for ZDA. See NOTICE.
 # Copy the worktree to a Linux-native directory (builds on /mnt/c are slow)
 # and build the fuzzer there.
 #   sync.sh            copy and build
@@ -9,7 +10,7 @@ HERE=$(cd "$(dirname "$0")/../.." && pwd)
 DEST=${ZFUZZ_HOME:-/root/zfuzz}
 mkdir -p "$DEST/src" "$DEST/patched"
 # Keep the patched files of the last sync, so a file whose patched content
-# did not change keeps its time stamp and cargo does not rebuild zword.
+# did not change keeps its time stamp and cargo does not rebuild zda.
 for p in "$HERE"/fuzz-local/findings/patches/*.patch; do
   for f in $(sed -n 's#^+++ b/##p' "$p"); do
     [ -f "$DEST/src/$f" ] && mkdir -p "$(dirname "$DEST/patched/$f")" && cp -p "$DEST/src/$f" "$DEST/patched/$f"

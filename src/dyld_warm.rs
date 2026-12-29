@@ -1,3 +1,4 @@
+// Modified by APIzero for ZDA. See NOTICE.
 //! Advisory, durable warm lookup for opt-in sparse dyld selections.
 //!
 //! A record is usable only while every original family member retains its
@@ -550,7 +551,7 @@ mod tests {
         DyldView,
     )> {
         let scratch = std::env::temp_dir().join(format!(
-            "zword-dyld-warm-{}-{:?}-{}",
+            "zda-dyld-warm-{}-{:?}-{}",
             std::process::id(),
             std::thread::current().id(),
             NEXT_TEMP.fetch_add(1, Ordering::Relaxed)

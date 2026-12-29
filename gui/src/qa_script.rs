@@ -1,5 +1,6 @@
 // theme-lint: 0
-//! Scripted input for desktop QA runs (`ZWORD_GUI_QA_SCRIPT=FILE`).
+// Modified by APIzero for ZDA. See NOTICE.
+//! Scripted input for desktop QA runs (`ZDA_GUI_QA_SCRIPT=FILE`).
 //!
 //! Each line of the script is one step; blank lines and `#` comments are
 //! skipped. Coordinates are in egui points (window pixels divided by the
@@ -37,7 +38,7 @@ use std::time::{Duration, Instant};
 
 use egui::{Event, Key, Modifiers, PointerButton, Pos2, Vec2};
 
-pub const ENV: &str = "ZWORD_GUI_QA_SCRIPT";
+pub const ENV: &str = "ZDA_GUI_QA_SCRIPT";
 
 #[derive(Debug)]
 struct NativeDrop(PathBuf);
@@ -92,7 +93,7 @@ pub struct Output {
 impl QaScript {
     pub fn from_env() -> Option<Result<Self, String>> {
         // Artifact check in scripts/notices.rs, even after symbols are stripped.
-        std::hint::black_box(b"ZWORD_DESKTOP_SCRIPTED_INPUT_ENABLED");
+        std::hint::black_box(b"ZDA_DESKTOP_SCRIPTED_INPUT_ENABLED");
         let path = PathBuf::from(std::env::var_os(ENV).filter(|v| !v.is_empty())?);
         Some(Self::load(&path))
     }

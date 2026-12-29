@@ -1,3 +1,4 @@
+// Modified by APIzero for ZDA. See NOTICE.
 use super::*;
 
 fn scratch(name: &str) -> PathBuf {
@@ -6,7 +7,7 @@ fn scratch(name: &str) -> PathBuf {
     #[cfg(not(windows))]
     let base = std::env::temp_dir();
     let dir = base.join(format!(
-        "zword-dyld-inplace-unit-{name}-{}-{:?}",
+        "zda-dyld-inplace-unit-{name}-{}-{:?}",
         std::process::id(),
         std::thread::current().id()
     ));

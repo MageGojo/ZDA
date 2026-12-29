@@ -1,3 +1,4 @@
+// Modified by APIzero for ZDA. See NOTICE.
 //! PE x64 exception owners by handler kind.
 //!
 //! The index keeps one small row per owner and one identification per
@@ -1769,14 +1770,14 @@ mod measure {
     /// `benchmarks/results/handlers-batch9/scripts/eh_crosscheck.py`, and
     /// prints one line per distinct handler.
     #[test]
-    #[ignore = "measures a real image: set ZWORD_EH_IMAGE and ZWORD_EH_OUT"]
+    #[ignore = "measures a real image: set ZDA_EH_IMAGE and ZDA_EH_OUT"]
     fn exception_evidence_of_a_real_image() {
         let variable = |name: &str| {
             std::env::var(name).unwrap_or_else(|_| panic!("set {name} to run this measurement"))
         };
-        let image = Image::open(std::path::Path::new(&variable("ZWORD_EH_IMAGE"))).unwrap();
-        let prove_rethrows = std::env::var("ZWORD_EH_PROVE_RETHROWS").as_deref() == Ok("1");
-        let graph_entries: std::collections::BTreeSet<_> = std::env::var("ZWORD_EH_GRAPH_ENTRIES")
+        let image = Image::open(std::path::Path::new(&variable("ZDA_EH_IMAGE"))).unwrap();
+        let prove_rethrows = std::env::var("ZDA_EH_PROVE_RETHROWS").as_deref() == Ok("1");
+        let graph_entries: std::collections::BTreeSet<_> = std::env::var("ZDA_EH_GRAPH_ENTRIES")
             .unwrap_or_default()
             .split(',')
             .filter(|address| !address.is_empty())
@@ -1814,7 +1815,7 @@ mod measure {
                 println!("earlier reader  0x{handler:x}  {owners:6}  {verdict}");
             }
         }
-        let file = std::fs::File::create(variable("ZWORD_EH_OUT")).unwrap();
+        let file = std::fs::File::create(variable("ZDA_EH_OUT")).unwrap();
         let mut out = std::io::BufWriter::new(file);
         let sorted = |mut list: Vec<u64>| {
             list.sort_unstable();

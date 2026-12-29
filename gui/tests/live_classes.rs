@@ -1,3 +1,4 @@
+// Modified by APIzero for ZDA. See NOTICE.
 // theme-lint: 0
 //! The stripped PE, ELF and arm64e macOS `ls` samples each have an
 //! eight-byte zero at 0x10000c0d8 that 0x1000016e0 reads. They have no
@@ -6,8 +7,8 @@
 use std::path::PathBuf;
 use std::time::Duration;
 
-use zword_gui::mcp::classes::{Access, ClassDetail, ClassSource, group_globals};
-use zword_gui::worker::{Event, ServerSettings, Worker};
+use zda_gui::mcp::classes::{Access, ClassDetail, ClassSource, group_globals};
+use zda_gui::worker::{Event, ServerSettings, Worker};
 
 const GLOBAL: u64 = 0x1_0000_c0d8;
 const READER: u64 = 0x1_0000_16e0;
@@ -17,8 +18,8 @@ fn env(name: &str) -> Option<String> {
 }
 
 fn open(sample: &str) -> (Worker, std::sync::mpsc::Receiver<Event>, String, Vec<u64>) {
-    let mcp = env("ZWORD_GUI_MCP").expect("supply ZWORD_GUI_MCP");
-    let store = env("ZWORD_GUI_STORE").expect("supply ZWORD_GUI_STORE");
+    let mcp = env("ZDA_GUI_MCP").expect("supply ZDA_GUI_MCP");
+    let store = env("ZDA_GUI_STORE").expect("supply ZDA_GUI_STORE");
     let sample = env(sample).unwrap_or_else(|| panic!("supply {sample}"));
     let (worker, events) = Worker::new(|| {});
     let next = || {
@@ -64,7 +65,7 @@ fn open(sample: &str) -> (Worker, std::sync::mpsc::Receiver<Event>, String, Vec<
 #[test]
 #[ignore = "requires the source-built hier.cpp fixture, run scripts/live.rs"]
 fn a_class_has_its_known_base_and_virtual_methods() {
-    let (worker, _events, binary, _) = open("ZWORD_GUI_CLASS_SAMPLE");
+    let (worker, _events, binary, _) = open("ZDA_GUI_CLASS_SAMPLE");
     let page = worker
         .read_class_page(&binary, ClassSource::Cpp, "", 0, &|| true)
         .expect("class list");
@@ -96,7 +97,7 @@ fn a_class_has_its_known_base_and_virtual_methods() {
 #[test]
 #[ignore = "requires live fixtures, run scripts/live.rs"]
 fn a_global_shows_its_section_size_and_value_and_who_reads_it() {
-    let (worker, events, binary, functions) = open("ZWORD_GUI_SAMPLE");
+    let (worker, events, binary, functions) = open("ZDA_GUI_SAMPLE");
     let next = || {
         events
             .recv_timeout(Duration::from_secs(300))
@@ -113,7 +114,7 @@ fn a_global_shows_its_section_size_and_value_and_who_reads_it() {
         .read_global(&binary, GLOBAL, &current)
         .expect("facts");
     assert_eq!(facts.address, GLOBAL);
-    let section = match env("ZWORD_GUI_FIXTURE").as_deref() {
+    let section = match env("ZDA_GUI_FIXTURE").as_deref() {
         Some("pe" | "elf") => ".data",
         None => "__DATA,__bss",
         Some(other) => panic!("unknown fixture {other}"),

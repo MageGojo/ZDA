@@ -1,3 +1,4 @@
+# Modified by APIzero for ZDA. See NOTICE.
 import sys
 import tempfile
 import unittest
@@ -13,7 +14,7 @@ class ReleaseGuideTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             install = Path(directory)
             (install / "LICENSE").write_bytes((checkout / "LICENSE").read_bytes())
-            stage_guides(checkout, install, "sai2fast/zword", "a" * 40)
+            stage_guides(checkout, install, "MageGojo/ZDA", "a" * 40)
             members = [path for path in install.rglob("*") if path.is_file()]
             verify_links(install, members)
 
@@ -27,14 +28,14 @@ class ReleaseGuideTests(unittest.TestCase):
                     self.assertTrue((install / name).is_file())
             policy = (install / "benchmarks/corpus-policy.md").read_text(encoding="utf-8")
             self.assertIn("](evidence-status.md)", policy)
-            self.assertNotIn("github.com/sai2fast/zword", policy)
+            self.assertNotIn("github.com/MageGojo/ZDA", policy)
             readme = (install / "README.md").read_text(encoding="utf-8")
             self.assertIn("[Benchmarks](benchmarks/README.md)", readme)
             self.assertFalse((install / "benchmarks/competition-leaderboard.md").exists())
 
             changelog = (install / "CHANGELOG.md").read_text(encoding="utf-8")
             self.assertIn("](docs/engineering-notes-0.2.2.md)", changelog)
-            self.assertIn(f"](https://github.com/sai2fast/zword/blob/{'a' * 40}/gui/README.md)",
+            self.assertIn(f"](https://github.com/MageGojo/ZDA/blob/{'a' * 40}/gui/README.md)",
                           changelog)
 
 

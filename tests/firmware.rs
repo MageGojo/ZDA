@@ -1,8 +1,9 @@
+// Modified by APIzero for ZDA. See NOTICE.
 //! End-to-end checks of firmware operations through the CLI.
 //!
 //! Fixtures are built here byte by byte. Expected values come from the
 //! fixture layout (addresses, strings, digests computed by the test's own
-//! reference SHA-1 vectors), never from zword's output.
+//! reference SHA-1 vectors), never from zda's output.
 
 use std::{
     fs,
@@ -22,21 +23,21 @@ mod retro;
 const BASE: u64 = 0x1_8000_0000;
 
 fn scratch(name: &str) -> PathBuf {
-    let path = std::env::temp_dir().join(format!("zword-firmware-{name}-{}", std::process::id()));
+    let path = std::env::temp_dir().join(format!("zda-firmware-{name}-{}", std::process::id()));
     let _ = fs::remove_dir_all(&path);
     fs::create_dir_all(&path).unwrap();
     path
 }
 
-fn zword(args: &[&str]) -> Value {
-    let output = Command::new(env!("CARGO_BIN_EXE_zword"))
+fn zda(args: &[&str]) -> Value {
+    let output = Command::new(env!("CARGO_BIN_EXE_zda"))
         .args(args)
         .answer()
-        .expect("running zword");
+        .expect("running zda");
     let stdout = String::from_utf8_lossy(&output.stdout);
     assert!(
         output.status.success(),
-        "zword {args:?} failed: {}{}",
+        "zda {args:?} failed: {}{}",
         stdout,
         String::from_utf8_lossy(&output.stderr)
     );
@@ -169,7 +170,7 @@ fn iboot_inspect_select_and_native_analysis() {
     let path_text = path.to_str().unwrap();
     let store_text = store.to_str().unwrap();
 
-    let report = zword(&["firmware", "inspect", path_text]);
+    let report = zda(&["firmware", "inspect", path_text]);
     assert_eq!(report["payload_kind"], "iboot_family");
     let iboot = &report["iboot"];
     assert_eq!(iboot["banner"]["family"], "iBoot");
@@ -186,7 +187,7 @@ fn iboot_inspect_select_and_native_analysis() {
     assert_eq!(iboot["layout"]["code_end"], 0x1000);
     assert_eq!(report["symbol_summary"]["commands"], 3);
 
-    let commands = zword(&[
+    let commands = zda(&[
         "firmware",
         "iboot-symbols",
         path_text,
@@ -215,11 +216,11 @@ fn iboot_inspect_select_and_native_analysis() {
     assert_eq!(commands["records"][1]["help"], "reboot the device");
 
     // A user base overrides inference and is labelled.
-    let overridden = zword(&["firmware", "inspect", path_text, "--base", "0x40000000"]);
+    let overridden = zda(&["firmware", "inspect", path_text, "--base", "0x40000000"]);
     assert_eq!(overridden["iboot"]["base"]["state"], "user_supplied");
     assert_eq!(hex(&overridden["iboot"]["base"]["base"]), 0x4000_0000);
 
-    let selected = zword(&["firmware", "select", path_text, "--store", store_text]);
+    let selected = zda(&["firmware", "select", path_text, "--store", store_text]);
     assert_eq!(selected["status"], "complete");
     let id = selected["binary_id"].as_str().unwrap().to_owned();
     assert_eq!(selected["view"]["architecture"], "aarch64");
@@ -229,7 +230,7 @@ fn iboot_inspect_select_and_native_analysis() {
     assert_eq!(selected["view"]["segments"][1]["executable"], false);
 
     let main = format!("0x{:x}", BASE + 0x500);
-    let decompiled = zword(&[
+    let decompiled = zda(&[
         "decompile",
         &id,
         &main,
@@ -242,7 +243,7 @@ fn iboot_inspect_select_and_native_analysis() {
         text.contains(&format!("{:x}", BASE + 0x600)),
         "pseudocode should show the call to panic: {decompiled}"
     );
-    let callers = zword(&[
+    let callers = zda(&[
         "callers",
         &id,
         &format!("0x{:x}", BASE + 0x600),
@@ -257,12 +258,12 @@ fn iboot_inspect_select_and_native_analysis() {
     );
 
     // A whole-image sweep reaches the reset path, main and panic.
-    let prepared = zword(&["sweep-prepare", &id, "--store", store_text]);
+    let prepared = zda(&["sweep-prepare", &id, "--store", store_text]);
     let sweep = prepared["sweep_id"]
         .as_str()
         .unwrap_or_else(|| panic!("{prepared}"))
         .to_owned();
-    zword(&[
+    zda(&[
         "sweep-run",
         &id,
         &sweep,
@@ -272,7 +273,7 @@ fn iboot_inspect_select_and_native_analysis() {
         "--workers",
         "1",
     ]);
-    let page = zword(&["sweep-page", &id, &sweep, "--store", store_text]);
+    let page = zda(&["sweep-page", &id, &sweep, "--store", store_text]);
     let text = page.to_string();
     for offset in [0_u64, 0x500, 0x600] {
         let address = BASE + offset;
@@ -308,7 +309,7 @@ fn arm32_raw_image_selects_and_decompiles() {
     let path = root.join("LLB.raw");
     fs::write(&path, &image).unwrap();
     let store = root.join("store");
-    let selected = zword(&[
+    let selected = zda(&[
         "firmware",
         "select",
         path.to_str().unwrap(),
@@ -318,7 +319,7 @@ fn arm32_raw_image_selects_and_decompiles() {
     assert_eq!(selected["view"]["architecture"], "arm");
     assert_eq!(hex(&selected["base"]["base"]), base);
     let id = selected["binary_id"].as_str().unwrap();
-    let decompiled = zword(&[
+    let decompiled = zda(&[
         "decompile",
         id,
         &format!("0x{base:x}"),
@@ -377,7 +378,7 @@ fn raw_arm32_ranges_preserve_interworking_and_exclude_data() {
         "--store",
         store,
     ];
-    let automatic = zword(&[
+    let automatic = zda(&[
         "firmware",
         "select",
         path,
@@ -390,23 +391,23 @@ fn raw_arm32_ranges_preserve_interworking_and_exclude_data() {
     ]);
     assert_eq!(automatic["view"]["layout_state"], "inferred_layout");
     let auto_id = automatic["binary_id"].as_str().unwrap();
-    let startup = zword(&["decompile", auto_id, "0x20040000", "--store", store]);
+    let startup = zda(&["decompile", auto_id, "0x20040000", "--store", store]);
     let text = startup["pseudocode"].as_str().unwrap();
     assert!(
         text.contains("__cpsid_if()") && text.contains("sub_20040020("),
         "{text}"
     );
-    let inspect = zword(&[&["firmware", "inspect", path][..], &args].concat());
+    let inspect = zda(&[&["firmware", "inspect", path][..], &args].concat());
     assert_eq!(inspect["layout"]["code_end"], 0x30);
-    let selected = zword(&[&["firmware", "select", path][..], &args].concat());
+    let selected = zda(&[&["firmware", "select", path][..], &args].concat());
     assert_eq!(selected["view"]["version"], 2);
     assert_ne!(selected["binary_id"], auto_id);
     assert_eq!(selected["view"]["segments"], inspect["layout"]["segments"]);
     assert_eq!(selected["view"]["segments"][2]["executable"], false);
     let id = selected["binary_id"].as_str().unwrap();
-    let plan = zword(&["sweep-prepare", id, "--store", store]);
+    let plan = zda(&["sweep-prepare", id, "--store", store]);
     assert_eq!(plan["candidate_count"], 3, "{plan}");
-    let startup = zword(&["decompile", id, "0x20040000", "--store", store]);
+    let startup = zda(&["decompile", id, "0x20040000", "--store", store]);
     for part in [
         "__cpsid_if()",
         "__arm_mcr(",
@@ -418,13 +419,13 @@ fn raw_arm32_ranges_preserve_interworking_and_exclude_data() {
             "{startup}"
         );
     }
-    let body = zword(&["decompile", id, "0x20040020", "--store", store]);
+    let body = zda(&["decompile", id, "0x20040020", "--store", store]);
     assert!(
         body["pseudocode"].as_str().unwrap().contains("+ 1"),
         "{body}"
     );
     for address in ["0x20040020", "0x20040029"] {
-        let defined = zword(&[
+        let defined = zda(&[
             "define-function",
             id,
             "--address",
@@ -438,7 +439,7 @@ fn raw_arm32_ranges_preserve_interworking_and_exclude_data() {
         ("0x20040031", "outside declared"),
         ("0x2004001d", "requests Thumb"),
     ] {
-        let msg = zword_fails(&[
+        let msg = zda_fails(&[
             "define-function",
             id,
             "--address",
@@ -448,7 +449,7 @@ fn raw_arm32_ranges_preserve_interworking_and_exclude_data() {
         ]);
         assert!(msg.contains(why), "{msg}");
     }
-    let combined = zword(&[
+    let combined = zda(&[
         "firmware",
         "select",
         path,
@@ -464,21 +465,19 @@ fn raw_arm32_ranges_preserve_interworking_and_exclude_data() {
         store,
     ]);
     assert_eq!(combined["binary_id"], id);
-    let extra = zword(
+    let extra = zda(&[
         &[
-            &[
-                "firmware",
-                "select",
-                path,
-                "--entry",
-                "0x20040021",
-                "--entry",
-                "0x20040000:arm",
-            ][..],
-            &args,
-        ]
-        .concat(),
-    );
+            "firmware",
+            "select",
+            path,
+            "--entry",
+            "0x20040021",
+            "--entry",
+            "0x20040000:arm",
+        ][..],
+        &args,
+    ]
+    .concat());
     assert_ne!(extra["binary_id"], id);
     assert_eq!(extra["view"]["entry_mode"], "thumb");
     assert_eq!(extra["view"]["entries"][0]["mode"], "arm");
@@ -527,15 +526,15 @@ fn raw_arm32_explicit_ranges_reject_conflicts_and_invalid_boundaries() {
         (&["--code-end", "20", "--arch", "aarch64"], "raw ARM32"),
         (&["--arch", "thumb", "--code-range", "0:4:arm"], "mixed"),
     ] {
-        let msg = zword_fails(&[&args[..], tail].concat());
+        let msg = zda_fails(&[&args[..], tail].concat());
         assert!(msg.contains(why), "{tail:?}: {msg}");
     }
-    let thumb = zword(&[&args[..], &["--arch", "thumb"]].concat());
+    let thumb = zda(&[&args[..], &["--arch", "thumb"]].concat());
     assert_eq!(thumb["entry_mode"], "thumb");
     assert_eq!(thumb["layout"]["code_end"], 24);
-    let shortened = zword(&[&args[..], &["--arch", "thumb", "--code-end", "0xe"]].concat());
+    let shortened = zda(&[&args[..], &["--arch", "thumb", "--code-end", "0xe"]].concat());
     assert_eq!(shortened["layout"]["segments"][1]["file_size"], 10);
-    let over = zword_fails(&[
+    let over = zda_fails(&[
         "firmware",
         "inspect",
         input.to_str().unwrap(),
@@ -563,25 +562,25 @@ fn dos_com_is_opt_in_and_stops_before_inline_bytes() {
     )
     .unwrap();
     let path = path.to_str().unwrap();
-    let result = zword(&["firmware", "inspect", path, "--arch", "dos-com"]);
+    let result = zda(&["firmware", "inspect", path, "--arch", "dos-com"]);
     assert_eq!(result["payload_kind"], "dos_com");
-    let raw = zword(&["import", path, "--store", store]);
-    let selected = zword(&[
+    let raw = zda(&["import", path, "--store", store]);
+    let selected = zda(&[
         "firmware", "select", path, "--arch", "dos-com", "--store", store,
     ]);
     assert_ne!(raw["binary_id"], selected["binary_id"]);
     assert_eq!(selected["view"]["entry"], 256);
     assert_eq!(selected["view"]["segments"][0]["memory_size"], 0xff00);
     let id = selected["binary_id"].as_str().unwrap();
-    let plan = zword(&["sweep-prepare", id, "--store", store]);
+    let plan = zda(&["sweep-prepare", id, "--store", store]);
     assert_eq!(plan["candidate_count"], 1, "{plan}");
-    let d = zword(&["decompile", id, "0x100", "--store", store]);
+    let d = zda(&["decompile", id, "0x100", "--store", store]);
     let text = d["pseudocode"].as_str().unwrap();
     assert!(
         text.contains("DOS_21h_09h_display_string(") && text.contains("DOS_21h_4Ch_exit("),
         "{text}"
     );
-    let refs = zword(&[
+    let refs = zda(&[
         "callers",
         id,
         "0x110",
@@ -591,12 +590,12 @@ fn dos_com_is_opt_in_and_stops_before_inline_bytes() {
         "60000",
     ]);
     assert!(!refs.to_string().contains("0x10c"), "{refs}");
-    let bad = zword_fails(&[
+    let bad = zda_fails(&[
         "firmware", "inspect", path, "--arch", "dos-com", "--base", "0",
     ]);
     assert!(bad.contains("fixed entry"), "{bad}");
     fs::write(path, vec![0; 0xfeff]).unwrap();
-    let error = zword_fails(&["firmware", "inspect", path, "--arch", "dos-com"]);
+    let error = zda_fails(&["firmware", "inspect", path, "--arch", "dos-com"]);
     assert!(error.contains("65278"), "{error}");
     fs::remove_dir_all(root).unwrap();
 }
@@ -616,8 +615,7 @@ fn dos_x87_com_view_has_distinct_pins_and_preserves_references() {
     code.resize(40, 0);
     fs::write(&path, &code).unwrap();
     let path = path.to_str().unwrap();
-    let select =
-        |arch: &str| zword(&["firmware", "select", path, "--arch", arch, "--store", store]);
+    let select = |arch: &str| zda(&["firmware", "select", path, "--arch", arch, "--store", store]);
     let ordinary = select("dos-com");
     let emu = select("dos-com-x87");
     let orig = ordinary["binary_id"].as_str().unwrap();
@@ -630,10 +628,10 @@ fn dos_x87_com_view_has_distinct_pins_and_preserves_references() {
     assert_eq!(emu["view"]["layout_state"], "dos_x87");
     assert!(emu["assumption"].as_str().unwrap().contains("INT 34h"));
     for (key, occupied) in [(orig, 2), (id, 18)] {
-        let plan = zword(&["sweep-prepare", key, "--store", store]);
+        let plan = zda(&["sweep-prepare", key, "--store", store]);
         assert_eq!(plan["decoded_bytes"], occupied, "{plan}");
     }
-    let get = |key: &str| zword(&["decompile", key, "0x100", "--store", store]);
+    let get = |key: &str| zda(&["decompile", key, "0x100", "--store", store]);
     let plain = get(orig);
     assert!(
         !plain["pseudocode"]
@@ -656,7 +654,7 @@ fn dos_x87_com_view_has_distinct_pins_and_preserves_references() {
         ("0x120", "0x100", "data_read"),
         ("0x124", "0x105", "data_write"),
     ] {
-        let rows = zword(&[
+        let rows = zda(&[
             "xrefs",
             id,
             target,
@@ -680,7 +678,7 @@ fn dos_x87_com_view_has_distinct_pins_and_preserves_references() {
         decoded["decompilation"]["artifact_id"]
     );
     assert_eq!(select("dos-com-x87")["binary_id"], id);
-    assert!(zword_fails(&["firmware", "inspect", path, "--arch", "dos-mz-x87"]).contains("DOS MZ"));
+    assert!(zda_fails(&["firmware", "inspect", path, "--arch", "dos-mz-x87"]).contains("DOS MZ"));
     fs::remove_dir_all(root).unwrap();
 }
 
@@ -714,9 +712,9 @@ fn dos_x87_mz_view_uses_parent_relocations_and_rejects_overlays() {
     b[132..136].copy_from_slice(&[0xb8, 42, 0, 0xcb]);
     fs::write(&file, &b).unwrap();
     let path = file.to_str().unwrap();
-    let report = zword(&["firmware", "inspect", path, "--arch", "dos-mz-x87"]);
+    let report = zda(&["firmware", "inspect", path, "--arch", "dos-mz-x87"]);
     assert_eq!(report["dos"]["entry"], 0x10000);
-    let selected = zword(&[
+    let selected = zda(&[
         "firmware",
         "select",
         path,
@@ -726,10 +724,10 @@ fn dos_x87_mz_view_uses_parent_relocations_and_rejects_overlays() {
         store,
     ]);
     let id = selected["binary_id"].as_str().unwrap();
-    let plan = zword(&["sweep-prepare", id, "--store", store]);
+    let plan = zda(&["sweep-prepare", id, "--store", store]);
     assert_eq!(plan["candidate_count"], 2, "{plan}");
     assert_eq!(plan["decoded_bytes"], 17, "{plan}");
-    let answer = zword(&["decompile", id, "0x10000", "--store", store]);
+    let answer = zda(&["decompile", id, "0x10000", "--store", store]);
     let text = answer["pseudocode"].as_str().unwrap();
     assert!(
         text.contains("__dos_int35_emulated_x87_fld1")
@@ -737,7 +735,7 @@ fn dos_x87_mz_view_uses_parent_relocations_and_rejects_overlays() {
             && text.contains("DOS_21h_4Ch_exit("),
         "{text}"
     );
-    let refs = zword(&[
+    let refs = zda(&[
         "callers",
         id,
         "0x40004",
@@ -749,7 +747,7 @@ fn dos_x87_mz_view_uses_parent_relocations_and_rejects_overlays() {
     assert!(refs.to_string().contains("0x10003"), "{refs}");
     b.push(1);
     fs::write(&file, &b).unwrap();
-    let err = zword_fails(&["firmware", "inspect", path, "--arch", "dos-mz-x87"]);
+    let err = zda_fails(&["firmware", "inspect", path, "--arch", "dos-mz-x87"]);
     assert!(err.contains("overlay") || err.contains("appended"), "{err}");
     fs::remove_dir_all(root).unwrap();
 }
@@ -765,7 +763,7 @@ fn dos_abi_view_is_per_request_and_keeps_the_saved_artifact() {
         [0x55, 0x8b, 0xec, 0x8b, 0x46, 4, 0x03, 0x46, 6, 0x5d, 0xc3],
     )
     .unwrap();
-    let selected = zword(&[
+    let selected = zda(&[
         "firmware",
         "select",
         path.to_str().unwrap(),
@@ -775,8 +773,8 @@ fn dos_abi_view_is_per_request_and_keeps_the_saved_artifact() {
         store,
     ]);
     let id = selected["binary_id"].as_str().unwrap();
-    let default = zword(&["decompile", id, "0x100", "--store", store]);
-    let c = zword(&["decompile", id, "0x100", "--store", store, "--abi", "cdecl"]);
+    let default = zda(&["decompile", id, "0x100", "--store", store]);
+    let c = zda(&["decompile", id, "0x100", "--store", store, "--abi", "cdecl"]);
     let meta = &c["decompilation"]["dos_abi"];
     assert_eq!(meta["basis"], "user_assumption", "{c}");
     assert_eq!(meta["words"][1]["location"], "SS:[BP+6]", "{c}");
@@ -789,12 +787,12 @@ fn dos_abi_view_is_per_request_and_keeps_the_saved_artifact() {
         c["decompilation"]["artifact_id"],
         default["decompilation"]["artifact_id"]
     );
-    let none = zword(&["decompile", id, "0x100", "--store", store, "--abi", "none"]);
+    let none = zda(&["decompile", id, "0x100", "--store", store, "--abi", "none"]);
     assert_eq!(none["pseudocode"], default["pseudocode"]);
-    let again = zword(&["decompile", id, "0x100", "--store", store]);
+    let again = zda(&["decompile", id, "0x100", "--store", store]);
     assert_eq!(again["pseudocode"], default["pseudocode"]);
     assert!(again["decompilation"].get("dos_abi").is_none());
-    let other = zword(&[
+    let other = zda(&[
         "firmware",
         "select",
         path.to_str().unwrap(),
@@ -803,7 +801,7 @@ fn dos_abi_view_is_per_request_and_keeps_the_saved_artifact() {
         "--store",
         store,
     ]);
-    let bad = zword_fails(&[
+    let bad = zda_fails(&[
         "decompile",
         other["binary_id"].as_str().unwrap(),
         "0x0",
@@ -850,7 +848,7 @@ fn dos_com_service_xrefs_require_a_live_segment_and_offset() {
     b.resize(0x100, 0);
     b.extend_from_slice(b"note.txt\0");
     fs::write(&path, b).unwrap();
-    let selected = zword(&[
+    let selected = zda(&[
         "firmware",
         "select",
         path.to_str().unwrap(),
@@ -860,7 +858,7 @@ fn dos_com_service_xrefs_require_a_live_segment_and_offset() {
         store,
     ]);
     let id = selected["binary_id"].as_str().unwrap();
-    let refs = zword(&[
+    let refs = zda(&[
         "xrefs",
         id,
         "0x200",
@@ -883,7 +881,7 @@ fn dos_com_service_xrefs_require_a_live_segment_and_offset() {
         .collect::<Vec<_>>();
     actual.sort_unstable();
     assert_eq!(actual, expected, "{refs}");
-    let d = zword(&["decompile", id, "0x100", "--store", store]);
+    let d = zda(&["decompile", id, "0x100", "--store", store]);
     let text = d["pseudocode"].as_str().unwrap();
     assert!(
         text.contains("DOS_21h_3Dh_open__AX__BX(")
@@ -910,7 +908,7 @@ fn dos_com_switch_rows_are_code_segment_words() {
         ],
     )
     .unwrap();
-    let selected = zword(&[
+    let selected = zda(&[
         "firmware",
         "select",
         path.to_str().unwrap(),
@@ -920,14 +918,14 @@ fn dos_com_switch_rows_are_code_segment_words() {
         store,
     ]);
     let id = selected["binary_id"].as_str().unwrap();
-    let d = zword(&["decompile", id, "0x100", "--store", store]);
+    let d = zda(&["decompile", id, "0x100", "--store", store]);
     let text = d["pseudocode"].as_str().unwrap();
     assert!(
         text.contains("switch (BX)") && text.matches("case ").count() == 2,
         "{text}"
     );
     for slot in ["0x118", "0x11a"] {
-        let refs = zword(&["xrefs", id, slot, "--store", store, "--budget-ms", "60000"]);
+        let refs = zda(&["xrefs", id, slot, "--store", store, "--budget-ms", "60000"]);
         let rows = refs["references"].as_array().unwrap();
         assert!(
             rows.iter()
@@ -966,17 +964,17 @@ fn dos_mz_calls_are_shared_by_discovery_xrefs_and_pseudocode() {
     b[132..136].copy_from_slice(&[0xb8, 42, 0, 0xcb]);
     fs::write(&path, &b).unwrap();
     let path = path.to_str().unwrap();
-    let import = zword(&["import", path, "--store", store]);
+    let import = zda(&["import", path, "--store", store]);
     let id = import["binary_id"].as_str().unwrap();
-    let plan = zword(&["sweep-prepare", id, "--store", store]);
+    let plan = zda(&["sweep-prepare", id, "--store", store]);
     assert_eq!(plan["candidate_count"], 2, "{plan}");
-    let d = zword(&["decompile", id, "0x10000", "--store", store]);
+    let d = zda(&["decompile", id, "0x10000", "--store", store]);
     let text = d["pseudocode"].as_str().unwrap();
     assert!(
         text.contains("sub_40004(") && text.contains("DOS_21h_4Ch_exit("),
         "{text}"
     );
-    let refs = zword(&[
+    let refs = zda(&[
         "callers",
         id,
         "0x40004",
@@ -986,7 +984,7 @@ fn dos_mz_calls_are_shared_by_discovery_xrefs_and_pseudocode() {
         "60000",
     ]);
     assert!(refs.to_string().contains("0x10000"), "{refs}");
-    let ret = zword(&["decompile", id, "0x40004", "--store", store]);
+    let ret = zda(&["decompile", id, "0x40004", "--store", store]);
     assert!(
         ret["pseudocode"].as_str().unwrap().contains("return"),
         "{ret}"
@@ -1000,7 +998,7 @@ fn dos_mz_calls_are_shared_by_discovery_xrefs_and_pseudocode() {
     ]);
     b[138..144].copy_from_slice(b"Hello$");
     fs::write(path, &b).unwrap();
-    let refs = zword(&[
+    let refs = zda(&[
         "xrefs",
         path,
         "0x4000a",
@@ -1023,7 +1021,7 @@ fn dos_mz_calls_are_shared_by_discovery_xrefs_and_pseudocode() {
     b[28] = 0x50;
     b[160] = 4;
     fs::write(path, &b).unwrap();
-    let refs = zword(&[
+    let refs = zda(&[
         "xrefs",
         path,
         "0x4000a",
@@ -1035,7 +1033,7 @@ fn dos_mz_calls_are_shared_by_discovery_xrefs_and_pseudocode() {
     assert!(refs["references"].as_array().unwrap().is_empty(), "{refs}");
     b.extend_from_slice(b"more");
     fs::write(path, &b).unwrap();
-    let why = zword_fails(&["analyze", path, "--address", "0x10000"]);
+    let why = zda_fails(&["analyze", path, "--address", "0x10000"]);
     assert!(why.contains("overlay"), "{why}");
     fs::remove_dir_all(root).unwrap();
 }
@@ -1052,18 +1050,18 @@ fn cortex_m_flash() -> [u8; 0x54] {
     image
 }
 
-/// Run zword expecting failure; return its stdout and stderr.
-fn zword_fails(args: &[&str]) -> String {
-    let output = Command::new(env!("CARGO_BIN_EXE_zword"))
+/// Run zda expecting failure; return its stdout and stderr.
+fn zda_fails(args: &[&str]) -> String {
+    let output = Command::new(env!("CARGO_BIN_EXE_zda"))
         .args(args)
         .answer()
-        .expect("running zword");
+        .expect("running zda");
     let text = format!(
         "{}{}",
         String::from_utf8_lossy(&output.stdout),
         String::from_utf8_lossy(&output.stderr)
     );
-    assert!(!output.status.success(), "zword {args:?} succeeded: {text}");
+    assert!(!output.status.success(), "zda {args:?} succeeded: {text}");
     text
 }
 
@@ -1084,18 +1082,18 @@ fn cortex_m_flash_uses_the_thumb_reset_vector() {
         "--store",
         store,
     ];
-    let inspect = zword(&[&["firmware", "inspect"][..], &args].concat());
+    let inspect = zda(&[&["firmware", "inspect"][..], &args].concat());
     assert_eq!(inspect["payload_kind"], "cortex_m");
     assert_eq!(inspect["cortex_m"]["initial_sp"], 0x2000_8000);
     assert_eq!(inspect["cortex_m"]["reset_vector"], 0x0800_0041);
-    let selected = zword(&[&["firmware", "select"][..], &args].concat());
+    let selected = zda(&[&["firmware", "select"][..], &args].concat());
     let view = &selected["view"];
     assert_eq!(view["entry"], 0x0800_0040);
     assert_eq!(view["entry"], inspect["cortex_m"]["entry"]);
     assert_eq!(view["entry_mode"], "thumb");
     assert_eq!(view["segments"][0]["executable"], false);
     let id = selected["binary_id"].as_str().unwrap();
-    zword(&[
+    zda(&[
         "analyze-id",
         id,
         "--address",
@@ -1103,7 +1101,7 @@ fn cortex_m_flash_uses_the_thumb_reset_vector() {
         "--store",
         store,
     ]);
-    let graph = zword(&["read", id, "0x08000040", "--store", store]);
+    let graph = zda(&["read", id, "0x08000040", "--store", store]);
     assert_eq!(graph["arm_mode"], "thumb");
     let insns = &graph["blocks"][0]["instructions"];
     assert_eq!(insns[0]["address"], 0x0800_0040);
@@ -1126,17 +1124,15 @@ fn cortex_m_flash_decodes_non_entry_functions_as_thumb() {
     let store = root.join("store");
     let store = store.to_str().unwrap();
     let base = ["--base", "0x08000000", "--store", store];
-    let selected = zword(
-        &[
-            &["firmware", "select", path, "--arch", "cortex-m"][..],
-            &base,
-        ]
-        .concat(),
-    );
+    let selected = zda(&[
+        &["firmware", "select", path, "--arch", "cortex-m"][..],
+        &base,
+    ]
+    .concat());
     let id = selected["binary_id"].as_str().unwrap();
     // No analyze-id or sweep has run. Nothing calls 0x08000050, so its
     // ownership needs --assume-entry; its Thumb mode comes from the core.
-    let decompiled = zword(&[
+    let decompiled = zda(&[
         "decompile",
         id,
         "0x08000050",
@@ -1146,7 +1142,7 @@ fn cortex_m_flash_decodes_non_entry_functions_as_thumb() {
     ]);
     let text = decompiled.to_string();
     assert!(text.contains("+ 1"), "adds r0, #1 returns r0 + 1: {text}");
-    zword(&[
+    zda(&[
         "analyze-id",
         id,
         "--address",
@@ -1154,7 +1150,7 @@ fn cortex_m_flash_decodes_non_entry_functions_as_thumb() {
         "--store",
         store,
     ]);
-    let graph = zword(&["read", id, "0x08000050", "--store", store]);
+    let graph = zda(&["read", id, "0x08000050", "--store", store]);
     assert_eq!(graph["arm_mode"], "thumb");
     let insns = &graph["blocks"][0]["instructions"];
     assert_eq!(insns[0]["address"], 0x0800_0050);
@@ -1163,18 +1159,18 @@ fn cortex_m_flash_decodes_non_entry_functions_as_thumb() {
     assert_eq!(insns[1]["bytes"], "7047");
     // Odd addresses and the non-executable initial vectors stay unverified.
     for address in ["0x08000051", "0x08000004"] {
-        let error = zword_fails(&["analyze-id", id, "--address", address, "--store", store]);
+        let error = zda_fails(&["analyze-id", id, "--address", address, "--store", store]);
         assert!(error.contains("no verified ARM32 code mode"), "{error}");
     }
 
-    let selected = zword(&[&["firmware", "select", path, "--arch", "arm"][..], &base].concat());
+    let selected = zda(&[&["firmware", "select", path, "--arch", "arm"][..], &base].concat());
     let id = selected["binary_id"].as_str().unwrap();
     assert!(selected["view"].get("entry_mode").is_none());
     for operation in [
         &["decompile", id, "0x08000050", "--assume-entry"][..],
         &["analyze-id", id, "--address", "0x08000050"],
     ] {
-        let error = zword_fails(&[operation, &["--store", store]].concat());
+        let error = zda_fails(&[operation, &["--store", store]].concat());
         assert!(
             error.contains("0x8000050 has no verified ARM32 code mode"),
             "{error}"
@@ -1223,7 +1219,7 @@ fn sep_firmware_children_select_as_their_own_images() {
     let root = scratch("sep");
     let path = root.join("sep-firmware.im4p");
     fs::write(&path, im4p(b"sepi", &image, false)).unwrap();
-    let apps = zword(&["firmware", "sep-apps", path.to_str().unwrap()]);
+    let apps = zda(&["firmware", "sep-apps", path.to_str().unwrap()]);
     assert_eq!(apps["kind"], "sep_firmware");
     assert_eq!(apps["legion"]["header_offset"], 0x1000);
     // No init name at the reconstructed header slot: the table is reported, not guessed.
@@ -1237,7 +1233,7 @@ fn sep_firmware_children_select_as_their_own_images() {
     assert_eq!(children[1]["segments"][0]["file_offset"], 0x3000);
 
     let store = root.join("store");
-    let selected = zword(&[
+    let selected = zda(&[
         "firmware",
         "select",
         path.to_str().unwrap(),
@@ -1249,7 +1245,7 @@ fn sep_firmware_children_select_as_their_own_images() {
     assert_eq!(selected["view"]["base_state"], "declared");
     assert_eq!(hex(&selected["view"]["segments"][0]["address"]), vm);
     let id = selected["binary_id"].as_str().unwrap();
-    let decompiled = zword(&[
+    let decompiled = zda(&[
         "decompile",
         id,
         &format!("0x{vm:x}"),
@@ -1272,7 +1268,7 @@ fn encrypted_im4p_is_reported_and_a_wrong_key_fails_without_output() {
     // The payload is opaque ciphertext; its keybags are fixture values.
     fs::write(&path, im4p(b"ibss", &[0x5a; 4096], true)).unwrap();
     let path_text = path.to_str().unwrap();
-    let report = zword(&["firmware", "inspect", path_text]);
+    let report = zda(&["firmware", "inspect", path_text]);
     assert_eq!(report["status"], "encrypted");
     let keybags = report["encryption"]["keybags"].as_array().unwrap();
     assert_eq!(keybags.len(), 2);
@@ -1283,7 +1279,7 @@ fn encrypted_im4p_is_reported_and_a_wrong_key_fails_without_output() {
     assert_eq!(keybags[1]["wrapped_key"], "23".repeat(32));
 
     let store = root.join("store");
-    let wrong = zword(&[
+    let wrong = zda(&[
         "firmware",
         "decrypt",
         path_text,
@@ -1344,7 +1340,7 @@ fn devicetree_and_trust_cache_payloads_decode_from_im4p() {
     );
     let path = root.join("DeviceTree.im4p");
     fs::write(&path, im4p(b"dtre", &tree, false)).unwrap();
-    let nodes = zword(&["firmware", "devicetree", path.to_str().unwrap()]);
+    let nodes = zda(&["firmware", "devicetree", path.to_str().unwrap()]);
     let paths: Vec<_> = nodes["nodes"]
         .as_array()
         .unwrap()
@@ -1352,7 +1348,7 @@ fn devicetree_and_trust_cache_payloads_decode_from_im4p() {
         .map(|node| node["path"].as_str().unwrap().to_owned())
         .collect();
     assert_eq!(paths, ["/", "/arm-io", "/arm-io/wdt"]);
-    let node = zword(&[
+    let node = zda(&[
         "firmware",
         "devicetree",
         path.to_str().unwrap(),
@@ -1374,7 +1370,7 @@ fn devicetree_and_trust_cache_payloads_decode_from_im4p() {
     cache.extend([2, 1, 3, 0]);
     let path = root.join("StaticTrustCache.im4p");
     fs::write(&path, im4p(b"trst", &cache, false)).unwrap();
-    let page = zword(&["firmware", "trustcache", path.to_str().unwrap()]);
+    let page = zda(&["firmware", "trustcache", path.to_str().unwrap()]);
     assert_eq!(page["version"], 2);
     assert_eq!(page["entry_count"], 1);
     assert_eq!(page["entries"][0]["cdhash"], "ab".repeat(20));
@@ -1417,11 +1413,11 @@ fn write_ipsw(path: &Path, sep: &[u8], sep_digest: &[u8]) {
 fn ipsw_components_map_identities_and_verify_digests() {
     let root = scratch("ipsw");
     let sep = im4p(b"sepi", b"sep", false);
-    // Digest from the test's own RFC 3174 implementation, not zword's.
+    // Digest from the test's own RFC 3174 implementation, not zda's.
     let digest = sha1_reference(&sep);
     let path = root.join("fixture.ipsw");
     write_ipsw(&path, &sep, &digest);
-    let report = zword(&[
+    let report = zda(&[
         "firmware",
         "components",
         path.to_str().unwrap(),
@@ -1435,7 +1431,7 @@ fn ipsw_components_map_identities_and_verify_digests() {
     assert_eq!(components[0]["path"], "Firmware/sep.im4p");
     assert_eq!(components[0]["verification"]["state"], "matched");
     assert_eq!(components[1]["verification"]["state"], "member_missing");
-    let none = zword(&[
+    let none = zda(&[
         "firmware",
         "components",
         path.to_str().unwrap(),

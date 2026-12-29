@@ -1,3 +1,4 @@
+// Modified by APIzero for ZDA. See NOTICE.
 //! What one thread, or one capture, keeps about a PE i386 image must never
 //! answer for another binary.
 //!
@@ -408,7 +409,7 @@ fn captured(variant: &Variant) -> (std::path::PathBuf, Image) {
     static NEXT: AtomicU64 = AtomicU64::new(0);
     let bytes = bytes(variant);
     let path = std::env::temp_dir().join(format!(
-        "zword-pe32-evidence-{}-{}.exe",
+        "zda-pe32-evidence-{}-{}.exe",
         std::process::id(),
         NEXT.fetch_add(1, Ordering::Relaxed)
     ));

@@ -1,8 +1,9 @@
+// Modified by APIzero for ZDA. See NOTICE.
 //! APFS operating-system image access against a synthetic container built
 //! here from the Apple File System Reference layouts (object headers,
 //! Fletcher-64, checkpoints, object maps, B-tree nodes, inode/xattr/extent/
 //! directory records, snapshot metadata, sealed-volume physical trees and
-//! integrity metadata), independently of zword's reader.
+//! integrity metadata), independently of zda's reader.
 //!
 //! Expected file contents are the plaintext inputs; compressed forms are
 //! produced by flate2 (zlib) and lzfse_rust (LZVN and LZFSE encoders).
@@ -11,8 +12,8 @@ use std::collections::BTreeMap;
 use std::io::{Cursor, Write};
 
 use sha2::{Digest, Sha256};
-use zword::apfs::ApfsStatus;
-use zword::apfs_file::{self, ApfsTarget};
+use zda::apfs::ApfsStatus;
+use zda::apfs_file::{self, ApfsTarget};
 
 const BS: usize = 4096;
 /// Two decmpfs chunks: a full 64 KiB chunk and a 3,000-byte tail (LZVN-encodable).
@@ -1070,7 +1071,7 @@ fn sealed_volume_reads_through_physical_hashed_trees() {
     let page = apfs_file::list_path(&mut Cursor::new(&image), live(VOL_B), "/", 0, 8).unwrap();
     assert_eq!(page.entries[0].name, "sealed.bin");
     // The pre-existing strict listing API also reads sealed volumes now.
-    let listing = zword::apfs::list_directory(&mut Cursor::new(&image), VOL_B, 2, 0, 8).unwrap();
+    let listing = zda::apfs::list_directory(&mut Cursor::new(&image), VOL_B, 2, 0, 8).unwrap();
     assert_eq!(listing.status, ApfsStatus::Complete, "{listing:?}");
 }
 

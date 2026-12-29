@@ -1,3 +1,4 @@
+# Modified by APIzero for ZDA. See NOTICE.
 """Verify Apple package evidence, native sweep replay, CLI and MCP agreement."""
 
 import argparse
@@ -336,10 +337,10 @@ def main():
         assert digest(root / name) == expected
     refs = listing(args, root, manifest)
     suffix = ".exe" if os.name == "nt" else ""
-    binary = (args.bin_dir / ("zword" + suffix)).resolve()
-    mcp = (args.bin_dir / ("zword-mcp" + suffix)).resolve()
+    binary = (args.bin_dir / ("zda" + suffix)).resolve()
+    mcp = (args.bin_dir / ("zda-mcp" + suffix)).resolve()
     rows, totals, candidates, graphs, confidence = {}, Counter(), Counter(), Counter(), Counter()
-    with TemporaryDirectory(prefix="zword-apple-") as tmp:
+    with TemporaryDirectory(prefix="zda-apple-") as tmp:
         work = Path(tmp)
         inputs = work / "inputs"
         inputs.mkdir()
@@ -373,7 +374,7 @@ def main():
     report = {"host": platform.system(), "totals": totals, "samples": rows,
               "candidates": candidates, "graphs": graphs, "tools": refs["tools"],
               "manifest_sha256": refs["manifest_sha256"], "confidence": dict(confidence),
-              "zword_sha256": digest(binary), "mcp_sha256": digest(mcp)}
+              "zda_sha256": digest(binary), "mcp_sha256": digest(mcp)}
     save(args.report, report)
     print("Totals", dict(totals), dict(candidates), dict(graphs), dict(confidence))
 

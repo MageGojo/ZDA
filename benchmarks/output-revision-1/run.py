@@ -1,3 +1,4 @@
+# Modified by APIzero for ZDA. See NOTICE.
 """Local, reproducible output regression. Use trusted local builds only."""
 import argparse
 import hashlib
@@ -500,7 +501,7 @@ def main():
     if not __debug__:
         sys.exit("Run without -O so the regression assertions are active")
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--zword", required=True, type=Path)
+    parser.add_argument("--zda", required=True, type=Path)
     parser.add_argument("--work-root", type=Path, default=ROOT / "target",
                         help="private directory for temporary stores and reports")
     parser.add_argument("--baseline", type=Path)
@@ -593,7 +594,7 @@ def main():
     files = dict.fromkeys([image for _, image, _ in images] + classes + pe32 +
                           ([mixed] if mixed else []) + list(layouts.values()))
     summary = {"fixtures": {image.name: hashlib.sha256(image.read_bytes()).hexdigest() for image in files}}
-    for label, exe in (("baseline", opts.baseline), ("candidate", opts.zword)):
+    for label, exe in (("baseline", opts.baseline), ("candidate", opts.zda)):
         if not exe:
             continue
         mcp = opts.mcp.resolve(strict=True) if opts.mcp and label == "candidate" else None
@@ -616,13 +617,13 @@ def main():
         # Reuse the old store twice. The second pass must also work on
         # the bad suffix, where the mapping warning still applies.
         for _ in range(2):
-            reopened = check_index.measure(opts.zword.resolve(strict=True),
+            reopened = check_index.measure(opts.zda.resolve(strict=True),
                                            work / "baseline" / "store", layouts)
             assert reopened == summary["candidate"]["indexes"], reopened
         from check_profiles import check
         cpp = [path for label, path, _ in images if label.startswith("names-")]
         profiles = summary["profiles"] = check(opts.baseline.resolve(strict=True),
-            opts.zword.resolve(strict=True), work / "profiles", fixtures, cpp)
+            opts.zda.resolve(strict=True), work / "profiles", fixtures, cpp)
         print("Profiles", len(profiles["full_pins"]), "pinned pairs,",
               sum(item["entries"] for item in profiles["sweeps"].values()), "sweep entries")
     save(work / "report.json", summary)

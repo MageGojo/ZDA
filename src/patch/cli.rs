@@ -1,3 +1,4 @@
+// Modified by APIzero for ZDA. See NOTICE.
 //! Arguments and handlers of the CLI's patch commands: `assemble`, `patch`,
 //! `patches`, `patch-preview` and `patch-write`. The target (binary ID or
 //! path, store) is the CLI's one-call target.
@@ -39,7 +40,7 @@ pub fn assemble(session: &Session<'_>, args: &AssembleArgs) -> Result<Value> {
     super::tools::assemble(session, address, &args.text, args.forms)
 }
 
-/// `zword assemble x86_64|aarch64 ...`: no binary.
+/// `zda assemble x86_64|aarch64 ...`: no binary.
 pub fn assemble_arch(arch: &str, args: &AssembleArgs) -> Result<Value> {
     let arch = super::asm::Arch::parse(arch)?;
     let address = parse_u64_text(&args.at)?;

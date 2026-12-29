@@ -1,3 +1,4 @@
+# Modified by APIzero for ZDA. See NOTICE.
 """Unit tests for the bench-switch check of scripts/release_hardening.py (synthetic input)."""
 
 from pathlib import Path
@@ -29,7 +30,7 @@ def hardened_pe():
 class BenchSwitchTests(unittest.TestCase):
     def check(self, data, **options):
         with tempfile.TemporaryDirectory() as directory:
-            path = Path(directory) / "zword.exe"
+            path = Path(directory) / "zda.exe"
             path.write_bytes(data)
             return inspect(path, **options)
 

@@ -1,3 +1,4 @@
+// Modified by APIzero for ZDA. See NOTICE.
 //! Bit 98: the Itanium names the name-only decoder leaves mangled are
 //! printed decoded, and only under that bit.
 

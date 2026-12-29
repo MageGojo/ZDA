@@ -1,22 +1,23 @@
-//! Undo and redo of an annotation edit against a real zword-mcp, headless,
+// Modified by APIzero for ZDA. See NOTICE.
+//! Undo and redo of an annotation edit against a real zda-mcp, headless,
 //! as Edit > Undo and Redo write them: a rename is taken back (the engine
 //! name returns) and made again, an unrelated edit in between does not
 //! block it, and an agent's later rename of the same function makes the
 //! undo a conflict that names the agent and writes nothing.
 //!
-//! Requires ZWORD_GUI_MCP and ZWORD_GUI_SAMPLE (as for
+//! Requires ZDA_GUI_MCP and ZDA_GUI_SAMPLE (as for
 //! `live_server`). The store is a fresh private directory beside
-//! ZWORD_GUI_STORE (or in the system temp directory), removed afterwards.
-//! ZWORD_GUI_SELECT picks the function (default: the first listed).
+//! ZDA_GUI_STORE (or in the system temp directory), removed afterwards.
+//! ZDA_GUI_SELECT picks the function (default: the first listed).
 
 use std::path::PathBuf;
 use std::time::Duration;
 
 use serde_json::json;
-use zword_gui::mcp::tools::{ADDRESS_COMMENT, AnnotationEdit, FUNCTION_NAME};
-use zword_gui::model::AppState;
-use zword_gui::worker::annotate::{EditBase, Reverted};
-use zword_gui::worker::{Event, ServerSettings, Worker};
+use zda_gui::mcp::tools::{ADDRESS_COMMENT, AnnotationEdit, FUNCTION_NAME};
+use zda_gui::model::AppState;
+use zda_gui::worker::annotate::{EditBase, Reverted};
+use zda_gui::worker::{Event, ServerSettings, Worker};
 
 fn env(name: &str) -> Option<String> {
     std::env::var(name).ok().filter(|v| !v.is_empty())
@@ -25,10 +26,10 @@ fn env(name: &str) -> Option<String> {
 #[test]
 #[ignore = "requires live fixtures, run scripts/live.rs"]
 fn undo_and_redo_a_rename_and_refuse_after_an_agent_edit() {
-    let (Some(mcp), Some(sample)) = (env("ZWORD_GUI_MCP"), env("ZWORD_GUI_SAMPLE")) else {
-        panic!("live fixture required: set ZWORD_GUI_MCP and ZWORD_GUI_SAMPLE");
+    let (Some(mcp), Some(sample)) = (env("ZDA_GUI_MCP"), env("ZDA_GUI_SAMPLE")) else {
+        panic!("live fixture required: set ZDA_GUI_MCP and ZDA_GUI_SAMPLE");
     };
-    let parent = env("ZWORD_GUI_STORE")
+    let parent = env("ZDA_GUI_STORE")
         .map(PathBuf::from)
         .and_then(|store| store.parent().map(PathBuf::from))
         .unwrap_or_else(std::env::temp_dir);
@@ -70,7 +71,7 @@ fn undo_and_redo_a_rename_and_refuse_after_an_agent_edit() {
     let binary = state.binary.as_ref().unwrap();
     assert!(binary.error.is_none(), "{:?}", binary.error);
     let binary_id = binary.binary_id.clone().unwrap();
-    let entry = env("ZWORD_GUI_SELECT")
+    let entry = env("ZDA_GUI_SELECT")
         .and_then(|a| u64::from_str_radix(a.trim_start_matches("0x"), 16).ok())
         .unwrap_or(binary.functions[0].address);
     let always = || true;

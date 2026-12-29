@@ -1,4 +1,5 @@
 // theme-lint: 0
+// Modified by APIzero for ZDA. See NOTICE.
 //! Annotation reads and writes for the annotation editor and the code
 //! views: the open function's names, plate comment and variable names, the
 //! binary's address comments and global names, and batched edits.
@@ -209,7 +210,7 @@ impl Worker {
         base: &[EditBase],
     ) -> Result<Option<u64>, String> {
         let worker = self.for_write();
-        let client = self.client().ok_or("zword-mcp is not running")?;
+        let client = self.client().ok_or("zda-mcp is not running")?;
         let mut expected = expected;
         for attempt in 0..2 {
             let Some(args) = annotate_arguments(binary_id, edits, expected) else {
@@ -275,7 +276,7 @@ impl Worker {
         arguments: &dyn Fn(Option<u64>) -> Option<Value>,
     ) -> Result<Reverted, String> {
         let worker = self.for_write();
-        let client = self.client().ok_or("zword-mcp is not running")?;
+        let client = self.client().ok_or("zda-mcp is not running")?;
         let mut expected = expected;
         if expected.is_none() {
             // Without a revision the engine cannot refuse: check first.
@@ -700,7 +701,7 @@ pub fn earlier_value(
             "Function starts are changed with Define Function, not reverted here.".into()
         } else {
             format!(
-                "Zword cannot revert {} entries.",
+                "ZDA cannot revert {} entries.",
                 entry.kind.replace('_', " ")
             )
         });
@@ -727,7 +728,7 @@ pub fn earlier_value(
         return if history.complete {
             Ok(None)
         } else {
-            Err("Its earlier value is older than the history Zword reads.".into())
+            Err("Its earlier value is older than the history ZDA reads.".into())
         };
     };
     let Some(value) = &earlier.value else {

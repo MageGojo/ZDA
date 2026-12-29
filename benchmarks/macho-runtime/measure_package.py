@@ -1,3 +1,4 @@
+# Modified by APIzero for ZDA. See NOTICE.
 """Compare fresh CLI runs and replay of all member sweeps on a Linux host."""
 
 import argparse
@@ -136,7 +137,7 @@ def main():
         for name in order:
             exe, workers = versions[name]
             pair = {}
-            with TemporaryDirectory(prefix="zword-apple-trial-") as tmp:
+            with TemporaryDirectory(prefix="zda-apple-trial-") as tmp:
                 pins = None
                 for phase in ("fresh", "resume"):
                     stats, pins, counts = run(exe, workers, ipa, inputs, Path(tmp), pins)

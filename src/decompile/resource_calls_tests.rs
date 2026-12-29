@@ -1,3 +1,4 @@
+// Modified by APIzero for ZDA. See NOTICE.
 use super::*;
 use crate::analysis::{
     AnalysisStatus, Block, BoundaryConfidence, FunctionGraph, InstructionRecord,
@@ -559,14 +560,14 @@ fn recorded_answers_replay_the_same_text() {
 }
 
 /// Not a fixture: decompile one stored function and print what the pass
-/// sees (`ZWORD_RESOURCE_STORE`, `_BINARY`, `_ADDRESS`).
+/// sees (`ZDA_RESOURCE_STORE`, `_BINARY`, `_ADDRESS`).
 #[test]
-#[ignore = "reads a real store: set ZWORD_RESOURCE_STORE, _BINARY and _ADDRESS"]
+#[ignore = "reads a real store: set ZDA_RESOURCE_STORE, _BINARY and _ADDRESS"]
 fn print_the_resource_calls_of_a_stored_function() {
     let variable = |name: &str| std::env::var(name).unwrap_or_else(|_| panic!("set {name}"));
-    let root = std::path::PathBuf::from(variable("ZWORD_RESOURCE_STORE"));
-    let binary = variable("ZWORD_RESOURCE_BINARY");
-    let address = variable("ZWORD_RESOURCE_ADDRESS");
+    let root = std::path::PathBuf::from(variable("ZDA_RESOURCE_STORE"));
+    let binary = variable("ZDA_RESOURCE_BINARY");
+    let address = variable("ZDA_RESOURCE_ADDRESS");
     let address = u64::from_str_radix(address.trim_start_matches("0x"), 16).unwrap();
     let (graph, _) =
         crate::store::load_function_graph(&root, &binary, address, None, 65_536, 4_096).unwrap();

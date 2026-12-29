@@ -1,3 +1,4 @@
+// Modified by APIzero for ZDA. See NOTICE.
 //! Objective-C and Swift metadata of a dyld shared cache image, parsed by
 //! [`crate::objc`] and [`crate::swift`] over slid cache memory.
 //!

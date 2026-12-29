@@ -1,3 +1,4 @@
+// Modified by APIzero for ZDA. See NOTICE.
 //! Decoded instructions in the form a search matches, and instruction
 //! patterns: a mnemonic and positional operand constraints per instruction.
 //!
@@ -32,7 +33,7 @@ pub enum Arch {
 }
 
 impl Arch {
-    /// The decoder for a layout architecture name, or `None` when zword
+    /// The decoder for a layout architecture name, or `None` when zda
     /// does not decode instructions of it for search.
     pub fn from_layout(architecture: &str) -> Option<Self> {
         match architecture {

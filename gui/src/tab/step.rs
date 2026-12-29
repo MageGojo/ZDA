@@ -1,5 +1,6 @@
 // theme-lint: 0
-//! Static stepping: Step Into (F7) and Step Over (F8). Zword never runs
+// Modified by APIzero for ZDA. See NOTICE.
+//! Static stepping: Step Into (F7) and Step Over (F8). ZDA never runs
 //! the binary, so these move through the code, not through a process.
 //!
 //! Step Into opens the function a call calls, through the same follow as

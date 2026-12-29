@@ -1,10 +1,11 @@
+// Modified by APIzero for ZDA. See NOTICE.
 //! Functions whose paths meet in one return, some with a result and some
 //! with the return register as the function received it, on the CPUs whose
 //! return register is also the first argument register. Earlier releases
 //! printed them as an empty or shortened `void` function marked complete.
 //!
 //! Every body is written here as instruction words; what it returns is read
-//! from those words, never from zword's output.
+//! from those words, never from zda's output.
 
 use crate::analysis::{AnalysisProfile, Limits, analyze_function_with_profile};
 use crate::decompile::DecompilationStatus;

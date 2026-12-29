@@ -1,3 +1,4 @@
+// Modified by APIzero for ZDA. See NOTICE.
 //! A mechanised check of the printed text.
 //!
 //! `eval::run_tree` runs the statement tree, which the text is printed

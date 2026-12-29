@@ -1,3 +1,4 @@
+// Modified by APIzero for ZDA. See NOTICE.
 //! A32 encodings the instruction decoder rejects as a whole class, read
 //! far enough to know their length and flow (`DecodeProfile::System`):
 //!

@@ -1,3 +1,4 @@
+# Modified by APIzero for ZDA. See NOTICE.
 """Compile local record and long-method fixtures and compare v3 with v4 or newer."""
 
 import argparse
@@ -151,7 +152,7 @@ def samples(args, root, storage):
     source = long_source(root, increments)
     record = HERE / "RecordCases.java"
     run(javac, "--release", "17", "-encoding", "UTF-8", "-g:none", "-d", root, record, source)
-    mcp = args.bin_dir / ("zword-mcp" + SUFFIX)
+    mcp = args.bin_dir / ("zda-mcp" + SUFFIX)
     server = Mcp(mcp, storage / "ipc", root, tools="core,bytecode",
                  extra=("--no-local-session",), client="jvm-v4-check")
     deadline = Timer(1800, server.p.kill)

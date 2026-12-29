@@ -1,3 +1,4 @@
+// Modified by APIzero for ZDA. See NOTICE.
 //! The shared-results layer (`PassSet::SHARED_RESULTS`, semantic profile
 //! bit 60): a result that meets the incoming return register before the
 //! return, on the CPUs whose first argument register is the return register:
@@ -88,7 +89,7 @@ use crate::ssa::{
 const MAX_ROUNDS: usize = 64;
 
 /// The images the layer is for. Of ARM32 and AArch64 every format with code
-/// that Zword decompiles (a COFF object of either is not laid out, a PE file
+/// that ZDA decompiles (a COFF object of either is not laid out, a PE file
 /// of ARM32 is not lifted, and of an ARMv7 Mach-O image only the entry is).
 /// Of the others those whose convention returns a result in the register of
 /// the first argument.

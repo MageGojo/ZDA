@@ -1,3 +1,4 @@
+// Modified by APIzero for ZDA. See NOTICE.
 //! Call-site recovery over HIR.
 //!
 //! Two steps bracket simplification. `prepare` runs on the HIR as built: a
@@ -355,14 +356,14 @@ pub trait CalleeSource {
         false
     }
 
-    /// The imported variable `address` is of, in an image where zword gave
+    /// The imported variable `address` is of, in an image where zda gave
     /// each one an address of its own, and the offset from its start. Only an
     /// image that `names_globals` has any.
     fn imported_place(&self, _address: u64) -> Option<(String, i64)> {
         None
     }
 
-    /// The answer to `arm32_vfp_arguments` is zword's assumption: the image
+    /// The answer to `arm32_vfp_arguments` is zda's assumption: the image
     /// does not say how floating-point arguments are passed.
     fn assumes_vfp_arguments(&self) -> bool {
         false
@@ -3003,7 +3004,7 @@ pub struct CallTable {
     /// image names globals by them (`CalleeSource::names_globals`).
     pub(super) global_names: std::collections::BTreeMap<u64, String>,
     /// The function uses registers that pass floating-point arguments or
-    /// results only by zword's assumption (`uses_vfp_arguments`).
+    /// results only by zda's assumption (`uses_vfp_arguments`).
     pub(super) assumed_floats: bool,
     /// Keep the same grouped frame slots on every printing, including a
     /// recorded reprint of a body that shares its text limit with pads.
@@ -8598,7 +8599,7 @@ pub(crate) fn read_place(text: &str) -> Option<(String, i64)> {
 }
 
 /// Print the constants of `function` that are the address of an imported
-/// variable, or of a place in one, as that: zword made the address up.
+/// variable, or of a place in one, as that: zda made the address up.
 ///
 /// A constant that is only the address of loads and stores of the start of a
 /// variable is left to the rules that name globals (`global_names`).

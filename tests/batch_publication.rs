@@ -1,3 +1,4 @@
+// Modified by APIzero for ZDA. See NOTICE.
 //! Publication of sweep packs in batch containers: what a process killed at
 //! each step leaves behind, and how containers and per-function pack files
 //! share one store.
@@ -19,7 +20,7 @@ use std::{
 
 use anyhow::{Context, Result, ensure};
 use serde_json::{Value, json};
-use zword::{
+use zda::{
     analysis::Limits,
     batch_pack::{FAULT_EXIT_STATUS, PublicationStep, inject_publication_fault},
     decomp_store::{self, SemanticDocument},
@@ -106,7 +107,7 @@ impl Plan {
         let root = parent
             .canonicalize()
             .context("resolving the scratch parent")?
-            .join(format!("zword-batch-{}-{now}-{serial}", std::process::id()));
+            .join(format!("zda-batch-{}-{now}-{serial}", std::process::id()));
         #[cfg(unix)]
         {
             use std::os::unix::fs::DirBuilderExt;
@@ -116,13 +117,13 @@ impl Plan {
         fs::create_dir(&root)?;
         #[cfg(windows)]
         {
-            zword::windows_path_trust::windows_profile::admit_or_protect_empty_confidential_directory(&root)?;
-            zword::windows_path_trust::windows_profile::verify_confidential_directory(&root)?;
+            zda::windows_path_trust::windows_profile::admit_or_protect_empty_confidential_directory(&root)?;
+            zda::windows_path_trust::windows_profile::verify_confidential_directory(&root)?;
         }
         let source = root.join("fixture.elf");
         fs::write(&source, fixture(leaves))?;
         #[cfg(windows)]
-        zword::windows_path_trust::windows_profile::verify_private_file(&fs::File::open(&source)?)?;
+        zda::windows_path_trust::windows_profile::verify_private_file(&fs::File::open(&source)?)?;
         let snapshot = store::snapshot_input(&source, &root, 1 << 16)?;
         let prepared =
             sweep::prepare_sweep(&root, &snapshot.binary_id, DiscoveryLimits::default())?;
@@ -393,14 +394,14 @@ impl Plan {
         let mut child = Command::new(env::current_exe()?);
         child
             .args(["--ignored", "--exact", "publication_fault_worker"])
-            .env("ZWORD_BATCH_TEST_ROOT", &self.root)
-            .env("ZWORD_BATCH_TEST_BINARY", &self.binary)
-            .env("ZWORD_BATCH_TEST_SWEEP", &self.sweep)
-            .env("ZWORD_BATCH_TEST_STEP", (step as u8).to_string());
+            .env("ZDA_BATCH_TEST_ROOT", &self.root)
+            .env("ZDA_BATCH_TEST_BINARY", &self.binary)
+            .env("ZDA_BATCH_TEST_SWEEP", &self.sweep)
+            .env("ZDA_BATCH_TEST_STEP", (step as u8).to_string());
         if let Some(limit) = limit {
-            child.env("ZWORD_BATCH_TEST_LIMIT", limit.to_string());
+            child.env("ZDA_BATCH_TEST_LIMIT", limit.to_string());
         } else {
-            child.env_remove("ZWORD_BATCH_TEST_LIMIT");
+            child.env_remove("ZDA_BATCH_TEST_LIMIT");
         }
         Ok(child.output()?.status.code())
     }
@@ -434,12 +435,12 @@ impl Drop for Plan {
 #[test]
 #[ignore = "spawned by the publication crash tests"]
 fn publication_fault_worker() -> Result<()> {
-    let Some(root) = env::var_os("ZWORD_BATCH_TEST_ROOT").map(PathBuf::from) else {
+    let Some(root) = env::var_os("ZDA_BATCH_TEST_ROOT").map(PathBuf::from) else {
         return Ok(());
     };
-    let binary = env::var("ZWORD_BATCH_TEST_BINARY")?;
-    let sweep = env::var("ZWORD_BATCH_TEST_SWEEP")?;
-    let step = match env::var("ZWORD_BATCH_TEST_STEP")?.as_str() {
+    let binary = env::var("ZDA_BATCH_TEST_BINARY")?;
+    let sweep = env::var("ZDA_BATCH_TEST_SWEEP")?;
+    let step = match env::var("ZDA_BATCH_TEST_STEP")?.as_str() {
         "1" => PublicationStep::Staged,
         "2" => PublicationStep::ContainerSynced,
         "3" => PublicationStep::ContainerLinked,
@@ -448,7 +449,7 @@ fn publication_fault_worker() -> Result<()> {
         other => anyhow::bail!("unknown publication step {other}"),
     };
     inject_publication_fault(Some(step));
-    match env::var("ZWORD_BATCH_TEST_LIMIT") {
+    match env::var("ZDA_BATCH_TEST_LIMIT") {
         Ok(limit) => {
             sweep::run_sweep_slice(&root, &binary, &sweep, limit.parse()?)?;
         }
@@ -581,7 +582,7 @@ fn a_kill_at_every_publication_step_keeps_published_work_and_loses_nothing() -> 
         assert!(!plan.object().join("functions").exists());
 
         plan.assert_prunes_staging(step, pack_staging, result_staging)?;
-        zword::batch_pack::clear_caches();
+        zda::batch_pack::clear_caches();
         assert_eq!(plan.result_batches(), reference_batches, "{step:?}");
         assert_eq!(plan.rows()?, reference_rows, "{step:?}");
         assert_eq!(plan.packs()?, reference_packs, "{step:?}");
@@ -665,7 +666,7 @@ fn a_whole_sweep_recovers_four_result_batches_sharing_one_container() -> Result<
         assert_eq!(resumed.progress.pending, 0, "{step:?}");
         assert_eq!(plan.containers().len(), 1, "{step:?}");
         plan.assert_prunes_staging(step, pack_staging, result_staging)?;
-        zword::batch_pack::clear_caches();
+        zda::batch_pack::clear_caches();
         assert_eq!(plan.result_batches(), reference_batches, "{step:?}");
         assert_eq!(plan.rows()?, reference_rows, "{step:?}");
         assert_eq!(plan.packs()?, reference_packs, "{step:?}");
@@ -757,12 +758,12 @@ fn pack_files_and_containers_hold_identical_artifacts_and_share_a_store() -> Res
         let original = fs::read(&plan.snapshot)?;
         fs::remove_file(&plan.snapshot)?;
         assert!(store::open_snapshot(&plan.root, &plan.binary).is_err());
-        zword::batch_pack::clear_caches();
+        zda::batch_pack::clear_caches();
         assert_eq!(plan.read_agent_view()?, agent_view);
         assert_eq!(plan.read_pinned()?, answers);
         assert_eq!(plan.packs()?, file_packs);
         fs::write(&plan.snapshot, &original)?;
-        zword::batch_pack::clear_caches();
+        zda::batch_pack::clear_caches();
         assert_eq!(plan.read_pinned()?, answers);
     }
     Ok(())
@@ -792,7 +793,7 @@ fn a_changed_input_changes_no_stored_answer_and_damage_is_reported() -> Result<(
     permissions.set_readonly(false);
     fs::set_permissions(&plan.snapshot, permissions)?;
     fs::write(&plan.snapshot, &bytes)?;
-    zword::batch_pack::clear_caches();
+    zda::batch_pack::clear_caches();
     assert_eq!(plan.read_pinned()?, answers);
 
     // One changed bit in the stored segments of the container: every read
@@ -803,7 +804,7 @@ fn a_changed_input_changes_no_stored_answer_and_damage_is_reported() -> Result<(
     let mut container = fs::read(&path)?;
     container[0] ^= 1;
     fs::write(&path, &container)?;
-    zword::batch_pack::clear_caches();
+    zda::batch_pack::clear_caches();
     let error = store::load_function_graph(
         &plan.root,
         &plan.binary,

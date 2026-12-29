@@ -1,3 +1,4 @@
+# Modified by APIzero for ZDA. See NOTICE.
 """Unit tests for the detectors of scripts/publication_check.py (synthetic inputs only)."""
 
 import gzip
@@ -107,7 +108,7 @@ class PathTests(unittest.TestCase):
     def test_personal_paths_fail_and_placeholders_pass(self):
         # Built at run time, so this file itself holds no personal path.
         name = b"Jd" + b"oe"
-        self.assertIn("user-path", scan("docs/a.md", b"C:\\Users\\" + name + b"\\Desktop\\zword"))
+        self.assertIn("user-path", scan("docs/a.md", b"C:\\Users\\" + name + b"\\Desktop\\zda"))
         self.assertIn("user-path", scan("docs/a.md", b"/mnt/c/Users/" + name + b"/x"))
         self.assertNotIn("user-path", scan("docs/a.md", b"<repo>/x and <home>/winlibs"))
         self.assertNotIn("user-path", scan("docs/a.md", b"${WIN_HOME:-$HOME}/winlibs"))

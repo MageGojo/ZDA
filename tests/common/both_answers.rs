@@ -1,3 +1,4 @@
+// Modified by APIzero for ZDA. See NOTICE.
 //! What `decompile` answers for some functions of an image, after checking
 //! that a sweep of the image gives the same status and pseudocode.
 
@@ -24,14 +25,14 @@ pub fn answers(fixture: &str, names: &[&str]) -> Vec<(Value, Vec<String>)> {
     let input = input.to_str().unwrap();
     let scratch = fixtures::Scratch::new(&fixture.replace(['/', '.', '_'], "-"));
     let export = scratch.0.join("sweep.tsv");
-    let output = Command::new(env!("CARGO_BIN_EXE_zword"))
+    let output = Command::new(env!("CARGO_BIN_EXE_zda"))
         .args(["sweep-export", input, "--output"])
         .arg(&export)
         .arg("--store")
         .arg(scratch.0.join("sweep"))
         .args(["--workers", "2"])
         .output()
-        .expect("running zword sweep-export");
+        .expect("running zda sweep-export");
     assert!(
         output.status.success(),
         "{}",
@@ -40,11 +41,11 @@ pub fn answers(fixture: &str, names: &[&str]) -> Vec<(Value, Vec<String>)> {
     let rows = fs::read_to_string(&export).unwrap();
     let mut answers = Vec::new();
     for &name in names {
-        let output = Command::new(env!("CARGO_BIN_EXE_zword"))
+        let output = Command::new(env!("CARGO_BIN_EXE_zda"))
             .args(["decompile", input, name, "--store"])
             .arg(scratch.0.join("one"))
             .answer()
-            .expect("running zword decompile");
+            .expect("running zda decompile");
         assert!(
             output.status.success(),
             "{name}: {}",
@@ -67,7 +68,7 @@ pub fn answers(fixture: &str, names: &[&str]) -> Vec<(Value, Vec<String>)> {
         assert_eq!(swept.trim_end(), text.trim_end(), "{fixture} {name}");
         assert_eq!(answer["status"], status, "{fixture} {name}");
         let entry = u64::from_str_radix(address.trim_start_matches("0x"), 16).unwrap();
-        let reasons = zword::decomp_store::read_decompilation_diagnostics(
+        let reasons = zda::decomp_store::read_decompilation_diagnostics(
             &scratch.0.join("one"),
             answer["binary_id"].as_str().expect("a binary ID"),
             entry,

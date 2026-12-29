@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# Modified by APIzero for ZDA. See NOTICE.
 """Stage the exact independently qualified release archives and receipts."""
 
 import argparse
@@ -321,7 +322,7 @@ def stage(args):
     old_revisions = set()
     boundary_targets = {}
     for target, extension in TARGETS.items():
-        archive = args.builds / f"zword-{args.tag}-{target}.{extension}"
+        archive = args.builds / f"zda-{args.tag}-{target}.{extension}"
         checksum = digest(archive)
         sidecar = archive.with_name(archive.name + ".sha256")
         require(sidecar.read_text(encoding="utf-8").strip() == f"{checksum}  {archive.name}",

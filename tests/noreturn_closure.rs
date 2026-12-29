@@ -1,3 +1,4 @@
+// Modified by APIzero for ZDA. See NOTICE.
 //! Calls that do not return, and calls that end a function (issue #24).
 //!
 //! The fixtures under `tests/fixtures/noreturn` are built from the issue's
@@ -28,17 +29,17 @@ fn fixture(name: &str) -> PathBuf {
         .join(name)
 }
 
-fn zword(scratch: &fixtures::Scratch, arguments: &[&str]) -> String {
-    zword_in(&scratch.0.join("store"), arguments)
+fn zda(scratch: &fixtures::Scratch, arguments: &[&str]) -> String {
+    zda_in(&scratch.0.join("store"), arguments)
 }
 
-fn zword_in(store: &Path, arguments: &[&str]) -> String {
-    let output = Command::new(env!("CARGO_BIN_EXE_zword"))
+fn zda_in(store: &Path, arguments: &[&str]) -> String {
+    let output = Command::new(env!("CARGO_BIN_EXE_zda"))
         .args(arguments)
         .arg("--store")
         .arg(store)
         .answer()
-        .expect("running zword");
+        .expect("running zda");
     assert!(
         output.status.success(),
         "{arguments:?}: {}",
@@ -49,13 +50,13 @@ fn zword_in(store: &Path, arguments: &[&str]) -> String {
 
 fn decompile(scratch: &fixtures::Scratch, file: &str, function: &str) -> Value {
     let path = fixture(file);
-    let answer = zword(scratch, &["decompile", path.to_str().unwrap(), function]);
+    let answer = zda(scratch, &["decompile", path.to_str().unwrap(), function]);
     serde_json::from_str(&answer).expect("JSON output")
 }
 
 /// The warnings of the stored graph of the function a decompile answered.
 fn graph_warnings(scratch: &fixtures::Scratch, answer: &Value) -> Vec<String> {
-    let graph = zword(
+    let graph = zda(
         scratch,
         &[
             "read",
@@ -233,7 +234,7 @@ fn sweep_rows_carry_the_same_statuses() {
             .unwrap()
             .to_owned();
         let export = scratch.0.join("export.tsv");
-        zword(
+        zda(
             &scratch,
             &[
                 "sweep-export",
@@ -282,7 +283,7 @@ fn a_function_alone_reads_as_it_does_in_a_sweep() {
         let path = path.to_str().unwrap();
         let [rows, on_four] = ["1", "4"].map(|workers| {
             let export = scratch.0.join(format!("{workers}.tsv"));
-            zword_in(
+            zda_in(
                 &scratch.0.join(format!("sweep-{workers}")),
                 &[
                     "sweep-export",
@@ -305,7 +306,7 @@ fn a_function_alone_reads_as_it_does_in_a_sweep() {
             let swept = String::from_utf8(swept).unwrap();
             let store = scratch.0.join(format!("alone-{}", row[0]));
             let alone: Value =
-                serde_json::from_str(&zword_in(&store, &["decompile", path, row[0]])).unwrap();
+                serde_json::from_str(&zda_in(&store, &["decompile", path, row[0]])).unwrap();
             let at = format!("{file} {}", row[0]);
             assert_eq!(alone["status"], row[1], "{at}");
             assert_eq!(text(&alone).trim_end(), swept.trim_end(), "{at}");
@@ -382,7 +383,7 @@ fn a_macho_function_without_a_handler_that_only_aborts_ends_its_callers() {
         let path = scratch.0.join("without.macho");
         std::fs::write(&path, macho_without(file, table)).unwrap();
         for caller in ["_calls", "_calls_deeper", "_calls_catcher"] {
-            let answer = zword(&scratch, &["decompile", path.to_str().unwrap(), caller]);
+            let answer = zda(&scratch, &["decompile", path.to_str().unwrap(), caller]);
             let answer: Value = serde_json::from_str(&answer).expect("JSON output");
             assert!(
                 !text(&answer).contains(NO_FALLTHROUGH),
@@ -464,7 +465,7 @@ fn an_intel_mac_function_that_never_returns_ends_its_callers() {
         let path = scratch.0.join("without.macho");
         std::fs::write(&path, macho_without(file, table)).unwrap();
         for (caller, ..) in MAC_X64 {
-            let answer = zword(&scratch, &["decompile", path.to_str().unwrap(), caller]);
+            let answer = zda(&scratch, &["decompile", path.to_str().unwrap(), caller]);
             let answer: Value = serde_json::from_str(&answer).expect("JSON output");
             assert!(text(&answer).contains("sink"), "{table}: {answer}");
         }
@@ -494,7 +495,7 @@ fn an_exception_table_that_does_not_read_proves_nothing() {
         let path = scratch.0.join("changed.macho");
         std::fs::write(&path, bytes).unwrap();
         let answer = |caller: &str| -> Value {
-            let answer = zword(&scratch, &["decompile", path.to_str().unwrap(), caller]);
+            let answer = zda(&scratch, &["decompile", path.to_str().unwrap(), caller]);
             serde_json::from_str(&answer).expect("JSON output")
         };
         let guarded = answer("_calls_dies_guarded");
@@ -725,7 +726,7 @@ fn an_arm32_proof_stands_alone_only_with_the_exception_index() {
             std::fs::write(&path, bytes).unwrap();
             for (caller, ends) in [("calls_on", false), ("calls", true)] {
                 let start = format!("0x{:x}", arm32_start(caller, column));
-                let answer = zword(&scratch, &["decompile", path.to_str().unwrap(), &start]);
+                let answer = zda(&scratch, &["decompile", path.to_str().unwrap(), &start]);
                 let answer: Value = serde_json::from_str(&answer).expect("JSON output");
                 let after = line_after_call(text(&answer), "dies", column);
                 assert_eq!(after == NO_FALLTHROUGH, ends, "{file} {what}: {answer}");

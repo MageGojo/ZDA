@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# Modified by APIzero for ZDA. See NOTICE.
 """Does the C that Zword prints with declared types compute what the program computes?
 
 Usage: check.py ZWORD [--gcc GCC] [--work DIR] [GCC FLAG...]
@@ -40,7 +41,7 @@ typedef unsigned __int128 uint128_t;
 RUNTIME = """#include "zr_runtime.h"
 struct zr_regs zr_entry;
 void zr_stop(const char *why) { __builtin_trap(); }
-#include "zword.h"
+#include "zda.h"
 """
 # The argument of a call for a parameter of this type; `at` counts the calls.
 VALUES = {

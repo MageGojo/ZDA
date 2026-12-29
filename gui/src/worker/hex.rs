@@ -1,4 +1,5 @@
 // theme-lint: 0
+// Modified by APIzero for ZDA. See NOTICE.
 //! Byte reads for the Hex view: the image layout from `inspect_artifact`,
 //! whole 4 KiB pages through `read_native_bytes` (virtual addresses) or
 //! `read_artifact_bytes` (file offsets, for a file that did not parse),
@@ -163,7 +164,7 @@ impl Worker {
             });
             (w.repaint)();
         };
-        self.spawn("zword-gui-hex-page", failed, move |w| {
+        self.spawn("zda-gui-hex-page", failed, move |w| {
             let current = || w.open_is_current(generation);
             let length = (span.end - span.start) as usize;
             let result = if length == 0 {

@@ -1,3 +1,4 @@
+// Modified by APIzero for ZDA. See NOTICE.
 //! Itanium C++ ABI RTTI (ELF, Mach-O, and PE images built by MinGW).
 //!
 //! A typeinfo object of a polymorphic class starts with a pointer to the

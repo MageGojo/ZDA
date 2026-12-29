@@ -1,3 +1,4 @@
+// Modified by APIzero for ZDA. See NOTICE.
 //! Text helpers: the type scale as `RichText`, and formatters for
 //! addresses, counts, progress, key hints, statuses and errors.
 //!
@@ -327,7 +328,7 @@ pub struct ErrorText {
 }
 
 /// Strip a leading `tool_name:` (snake_case, possibly with a namespace
-/// like `zword/session`) and keep the raw text for the tooltip.
+/// like `zda/session`) and keep the raw text for the tooltip.
 pub fn error_text(raw: &str) -> ErrorText {
     let trimmed = raw.trim();
     let mut rest = trimmed;

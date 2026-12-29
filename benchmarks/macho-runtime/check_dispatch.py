@@ -1,3 +1,4 @@
+# Modified by APIzero for ZDA. See NOTICE.
 """Compare the same Swift enum witness in all 12 local builds.
 
 --execute is for the trusted fixtures built by build_samples.py on Linux.
@@ -296,7 +297,7 @@ def sweep(exe, store, binary_id, addr, sweep_id):
 
 
 def check(args, server, binary, ref, directory):
-    exe, store = args.bin_dir / ("zword" + SUFFIX), directory / "cli"
+    exe, store = args.bin_dir / ("zda" + SUFFIX), directory / "cli"
     directory.mkdir()
     addr, binary_id = hex(ref["start"]), ref["sha256"]
     assert digest(binary) == binary_id
@@ -392,7 +393,7 @@ def main():
     parser.add_argument("samples", type=Path)
     parser.add_argument("bin_dir", type=Path)
     parser.add_argument("report", type=Path)
-    parser.add_argument("--before", type=Path, help="Old zword CLI for the upgrade test.")
+    parser.add_argument("--before", type=Path, help="Old zda CLI for the upgrade test.")
     parser.add_argument("--nm", default="llvm-nm-18")
     parser.add_argument("--objdump", default="llvm-objdump-18")
     parser.add_argument("--clang", default="clang-18")
@@ -419,7 +420,7 @@ def main():
         refs = {k: listing(args, k, binary) for k, binary in inputs.items()}
         if args.save_listing:
             save(args.save_listing, refs)
-    exe, mcp = [args.bin_dir / (name + SUFFIX) for name in ("zword", "zword-mcp")]
+    exe, mcp = [args.bin_dir / (name + SUFFIX) for name in ("zda", "zda-mcp")]
     report = {"platform": platform.platform(), "cli_sha256": digest(exe), "server_sha256": digest(mcp),
               "version": capture(exe, "--version").strip(), "manifest_sha256": digest(root / "manifest.json"),
               "cpu_count": os.cpu_count(), "cases": {}}
@@ -429,7 +430,7 @@ def main():
         report["tools"] = {key: capture(getattr(args, key), "--version").strip().splitlines()[0]
                            for key in ("clang", "qemu", "qemu_x86_64", "nm", "objdump", "lld")}
         report["driver_sha256"] = digest(HERE / "dispatch_compare.c")
-    with TemporaryDirectory(prefix="zword-dispatch-") as temp:
+    with TemporaryDirectory(prefix="zda-dispatch-") as temp:
         work = Path(temp)
         server = Mcp(mcp, work / "mcp", root, tools="core", extra=("--no-local-session",))
         timer = Timer(900, server.p.kill)

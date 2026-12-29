@@ -1,3 +1,4 @@
+// Modified by APIzero for ZDA. See NOTICE.
 //! Motorola 68000-family code: architectures `m68k` (the MC68000
 //! instruction set) and `m68020` (with the MC68010 and MC68020 integer
 //! additions), in raw images mapped at a load address (`raw_firmware`).

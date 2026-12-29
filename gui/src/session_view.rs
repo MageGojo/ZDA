@@ -1,4 +1,5 @@
 // theme-lint: 0
+// Modified by APIzero for ZDA. See NOTICE.
 use std::sync::Arc;
 use std::sync::mpsc::{self, Receiver};
 use std::time::Duration;
@@ -278,7 +279,7 @@ impl FocusPublisher {
         let (send, receive) = mpsc::channel();
         let ctx = ctx.clone();
         let task = std::thread::Builder::new()
-            .name("zword-gui-focus".into())
+            .name("zda-gui-focus".into())
             .spawn(move || {
                 let timeout = Duration::from_secs(4);
                 let mut outcome = Published::Sent;
@@ -424,8 +425,8 @@ mod tests {
         assert_eq!(publisher.fit(Some(focus)).unwrap().view, View::Functions);
     }
 
-    /// Against a real zword-mcp (ZWORD_GUI_MCP, ZWORD_GUI_STORE,
-    /// ZWORD_GUI_SAMPLE, ZWORD_GUI_SELECT): the binary-wide views, the
+    /// Against a real zda-mcp (ZDA_GUI_MCP, ZDA_GUI_STORE,
+    /// ZDA_GUI_SAMPLE, ZDA_GUI_SELECT): the binary-wide views, the
     /// bookmark listing and renamed signatures with this engine, whether
     /// it is 0.2.2 (views, key_prefix, annotated_text) or older (the GUI
     /// falls back and nothing fails).
@@ -434,14 +435,14 @@ mod tests {
         use crate::worker::{Event, Worker};
         use std::sync::atomic::AtomicBool;
         let (Ok(executable), Ok(base_store), Ok(sample)) = (
-            std::env::var("ZWORD_GUI_MCP"),
-            std::env::var("ZWORD_GUI_STORE"),
-            std::env::var("ZWORD_GUI_SAMPLE"),
+            std::env::var("ZDA_GUI_MCP"),
+            std::env::var("ZDA_GUI_STORE"),
+            std::env::var("ZDA_GUI_SAMPLE"),
         ) else {
             eprintln!("skipped: no real MCP fixture");
             return;
         };
-        let address = std::env::var("ZWORD_GUI_SELECT")
+        let address = std::env::var("ZDA_GUI_SELECT")
             .ok()
             .and_then(|a| crate::app::parse_hex_address(&a).ok());
         #[cfg_attr(not(unix), allow(unused_mut))]

@@ -1,6 +1,7 @@
+// Modified by APIzero for ZDA. See NOTICE.
 /* glibc ABI type definitions for the `posix` prototype table.
  *
- * zword-protogen prepends this file to the musl translation unit. The rows
+ * zda-protogen prepends this file to the musl translation unit. The rows
  * describe glibc builds, but musl's x86_64 headers define a few types
  * differently from glibc's ABI. Each definition below is written as a fact
  * from the ABI specification (Linux Standard Base Core 5.0, "Data

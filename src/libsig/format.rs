@@ -1,3 +1,4 @@
+// Modified by APIzero for ZDA. See NOTICE.
 //! The signature set file: format `zword-libsig`, version 1.
 //!
 //! A set is UTF-8 text, one record per line, fields separated by a tab.
@@ -7,7 +8,7 @@
 //!
 //! ```text
 //! zword-libsig    1
-//! set    name=libc    version=2.39    arch=x86_64    object_format=elf    source=/usr/lib/x86_64-linux-gnu/libc.a    source_sha256=<64 hex>    generator=zword 0.1.0    functions=2899
+//! set    name=libc    version=2.39    arch=x86_64    object_format=elf    source=/usr/lib/x86_64-linux-gnu/libc.a    source_sha256=<64 hex>    generator=zda 0.1.0    functions=2899
 //! compiler    GCC:%20(Ubuntu%2013.3.0)%2013.3.0
 //! skipped    too_large    1
 //! f    <name>    <len>    <hash>    <prefix>    <masks>    <aliases>    <refs>    <member>
@@ -384,7 +385,7 @@ pub fn parse(text: &str) -> Result<SigSet> {
     let mut magic = first.split('\t');
     ensure!(
         magic.next() == Some(MAGIC),
-        "not a zword signature set (no {MAGIC} line)"
+        "not a zda signature set (no {MAGIC} line)"
     );
     let version: u32 = magic
         .next()

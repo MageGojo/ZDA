@@ -1,5 +1,6 @@
+// Modified by APIzero for ZDA. See NOTICE.
 //! What a reader of an interchange file returns: the statements of another
-//! tool, before they are placed in zword's image.
+//! tool, before they are placed in zda's image.
 
 use std::{
     collections::BTreeMap,
@@ -374,7 +375,7 @@ pub fn header_fact(parsed: &mut Parsed, comment: &str) {
             }
         }
         "zword-binary-id" => parsed.stated_binary_id = sha256_text(value),
-        "input sha256" | "sha256" | "zword-sha256" => {
+        "input sha256" | "sha256" | "zda-sha256" => {
             if parsed.stated_sha256.is_none() {
                 parsed.stated_sha256 = sha256_text(value);
             }

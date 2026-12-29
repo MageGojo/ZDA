@@ -1,3 +1,4 @@
+// Modified by APIzero for ZDA. See NOTICE.
 //! Measurement of the native pipeline over the functions of a stored sweep.
 //!
 //! This is not a pass/fail fixture. It reads a real store named by the
@@ -172,14 +173,14 @@ fn best_of<T>(runs: usize, mut work: impl FnMut() -> T) -> (Duration, T) {
 }
 
 #[test]
-#[ignore = "measures a real stored sweep: set ZWORD_HIR_STATS_STORE, _BINARY and _SWEEP"]
+#[ignore = "measures a real stored sweep: set ZDA_HIR_STATS_STORE, _BINARY and _SWEEP"]
 fn hir_statistics_for_a_stored_sweep() {
     let variable = |name: &str| {
         std::env::var(name).unwrap_or_else(|_| panic!("set {name} to run this measurement"))
     };
-    let store = variable("ZWORD_HIR_STATS_STORE");
-    let binary = variable("ZWORD_HIR_STATS_BINARY");
-    let sweep = variable("ZWORD_HIR_STATS_SWEEP");
+    let store = variable("ZDA_HIR_STATS_STORE");
+    let binary = variable("ZDA_HIR_STATS_BINARY");
+    let sweep = variable("ZDA_HIR_STATS_SWEEP");
     let root = Path::new(&store);
 
     let mut functions = 0usize;
@@ -420,7 +421,7 @@ fn cc_name(cc: hir::CondCode) -> String {
 /// stored sweep: value counts before and after, the share of surviving
 /// values that are flag tuples, and how each conditional branch is stated.
 #[test]
-#[ignore = "measures a real stored sweep: set ZWORD_HIR_STATS_STORE, _BINARY and _SWEEP"]
+#[ignore = "measures a real stored sweep: set ZDA_HIR_STATS_STORE, _BINARY and _SWEEP"]
 fn simplification_statistics_for_a_stored_sweep() {
     use crate::decompile::conditions::{self, FlagSource, Shape};
     use crate::decompile::hir::{Class, Elimination, Fate, Terminator};
@@ -429,9 +430,9 @@ fn simplification_statistics_for_a_stored_sweep() {
     let variable = |name: &str| {
         std::env::var(name).unwrap_or_else(|_| panic!("set {name} to run this measurement"))
     };
-    let store = variable("ZWORD_HIR_STATS_STORE");
-    let binary = variable("ZWORD_HIR_STATS_BINARY");
-    let sweep = variable("ZWORD_HIR_STATS_SWEEP");
+    let store = variable("ZDA_HIR_STATS_STORE");
+    let binary = variable("ZDA_HIR_STATS_BINARY");
+    let sweep = variable("ZDA_HIR_STATS_SWEEP");
     let root = Path::new(&store);
 
     let placed = |function: &hir::Function| -> usize {
@@ -623,8 +624,8 @@ fn simplification_statistics_for_a_stored_sweep() {
             let profile = profile::native();
             let listing_before = listing::render(&ir, &before, profile);
             let listing_after = listing::render(&ir, &after, profile);
-            // ZWORD_HIR_STATS_PRINT=<hex entry> prints one function.
-            if std::env::var("ZWORD_HIR_STATS_PRINT")
+            // ZDA_HIR_STATS_PRINT=<hex entry> prints one function.
+            if std::env::var("ZDA_HIR_STATS_PRINT")
                 .ok()
                 .and_then(|text| u64::from_str_radix(text.trim_start_matches("0x"), 16).ok())
                 == Some(result.address)
@@ -778,7 +779,7 @@ simplified:
 /// run against the IR on two seeds, every instruction must be cited or
 /// have a recorded fate, and the shape of the output is counted.
 #[test]
-#[ignore = "measures a real stored sweep: set ZWORD_HIR_STATS_STORE, _BINARY and _SWEEP"]
+#[ignore = "measures a real stored sweep: set ZDA_HIR_STATS_STORE, _BINARY and _SWEEP"]
 fn emitter_statistics_for_a_stored_sweep() {
     use crate::decompile::DecompilationStatus;
     use crate::decompile::calls::CalleeKind;
@@ -786,9 +787,9 @@ fn emitter_statistics_for_a_stored_sweep() {
     let variable = |name: &str| {
         std::env::var(name).unwrap_or_else(|_| panic!("set {name} to run this measurement"))
     };
-    let store = variable("ZWORD_HIR_STATS_STORE");
-    let binary = variable("ZWORD_HIR_STATS_BINARY");
-    let sweep = variable("ZWORD_HIR_STATS_SWEEP");
+    let store = variable("ZDA_HIR_STATS_STORE");
+    let binary = variable("ZDA_HIR_STATS_BINARY");
+    let sweep = variable("ZDA_HIR_STATS_SWEEP");
     let root = Path::new(&store);
     let context = Context::for_profile(profile::native());
 
@@ -804,9 +805,9 @@ fn emitter_statistics_for_a_stored_sweep() {
     let (mut hidden, mut live_unknowns) = (0usize, 0u64);
     let mut fates = BTreeMap::<u8, usize>::new();
     let mut emit_time = Duration::ZERO;
-    // ZWORD_HIR_STATS_DUMP=<path> writes every function's text as one JSON
+    // ZDA_HIR_STATS_DUMP=<path> writes every function's text as one JSON
     // object per line, for the quality parser of the comparison gate.
-    let mut dump = std::env::var("ZWORD_HIR_STATS_DUMP")
+    let mut dump = std::env::var("ZDA_HIR_STATS_DUMP")
         .ok()
         .map(|path| std::io::BufWriter::new(std::fs::File::create(path).unwrap()));
     let mut offset = 0;
@@ -848,8 +849,8 @@ fn emitter_statistics_for_a_stored_sweep() {
                 });
                 writeln!(dump, "{row}").unwrap();
             }
-            // ZWORD_HIR_STATS_PRINT=<hex entry> prints one function.
-            if std::env::var("ZWORD_HIR_STATS_PRINT")
+            // ZDA_HIR_STATS_PRINT=<hex entry> prints one function.
+            if std::env::var("ZDA_HIR_STATS_PRINT")
                 .ok()
                 .and_then(|text| u64::from_str_radix(text.trim_start_matches("0x"), 16).ok())
                 == Some(result.address)

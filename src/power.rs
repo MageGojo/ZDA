@@ -1,3 +1,4 @@
+// Modified by APIzero for ZDA. See NOTICE.
 //! PowerPC ELF images: 32-bit big-endian (`ppc`), 64-bit big-endian
 //! (`ppc64`, ELFv1 or ELFv2) and 64-bit little-endian (`ppc64le`, ELFv2).
 //!
@@ -79,7 +80,7 @@ impl Variant {
     }
 
     /// [`Self::for_elf_header`] of the image `file`, which also knows the
-    /// image zword lays out from a Wii U RPX/RPL: its header alone does not
+    /// image zda lays out from a Wii U RPX/RPL: its header alone does not
     /// say so. Nothing is read of any other file.
     pub(crate) fn for_elf_image(
         header: &[u8],

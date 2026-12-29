@@ -1,3 +1,4 @@
+// Modified by APIzero for ZDA. See NOTICE.
 use super::*;
 use crate::decompile::emit::tests::{check_traces, run, side, text};
 use crate::decompile::ssa_build::tests::{
@@ -403,7 +404,7 @@ fn elf_image(code: &[u8]) -> (std::path::PathBuf, crate::image::Image) {
     bytes[104..112].copy_from_slice(&(code.len() as u64).to_le_bytes());
     bytes[0x100..].copy_from_slice(code);
     let path = std::env::temp_dir().join(format!(
-        "zword-callee-effects-{}-{}.elf",
+        "zda-callee-effects-{}-{}.elf",
         std::process::id(),
         NEXT.fetch_add(1, Ordering::Relaxed)
     ));
@@ -759,7 +760,7 @@ fn a_caller_of_many_summarized_callees_can_be_stored() {
     assert!(summarized.iter().all(|(_, registers)| registers.len() == 8));
     // The store accepts the graph.
     let root = std::env::temp_dir().join(format!(
-        "zword-callee-effects-store-{}-{}",
+        "zda-callee-effects-store-{}-{}",
         std::process::id(),
         std::time::SystemTime::now()
             .duration_since(std::time::UNIX_EPOCH)

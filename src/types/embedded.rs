@@ -1,3 +1,4 @@
+// Modified by APIzero for ZDA. See NOTICE.
 //! Load the DWARF an ELF carries in its own sections before a decompile,
 //! as Ghidra applies it on import.
 //!
@@ -46,7 +47,7 @@ use crate::{
 const MAX_PROBLEMS: usize = 3;
 
 /// Author recorded on an automatic import.
-pub const AUTHOR: &str = "zword debug-info auto-load";
+pub const AUTHOR: &str = "zda debug-info auto-load";
 /// The `type.config` key an automatic import writes.
 pub const MARKER_KEY: &str = "auto_debug_info";
 /// Attempts to replace an earlier import while others write annotations.

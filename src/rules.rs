@@ -1,3 +1,4 @@
+// Modified by APIzero for ZDA. See NOTICE.
 //! The rules a function is read by: the profile its graph is made under, and
 //! the text that is asked for. The two belong together. A plan that asked for
 //! the text of one release over the graphs of an earlier one showed functions

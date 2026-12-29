@@ -1,8 +1,9 @@
 // theme-lint: 0
-//! A blocking MCP client for a spawned or attached `zword-mcp` session.
+// Modified by APIzero for ZDA. See NOTICE.
+//! A blocking MCP client for a spawned or attached `zda-mcp` session.
 //!
 //! The client is `Send + Sync`: several threads may issue calls at once and
-//! each waits for its own reply (zword-mcp runs requests concurrently on its
+//! each waits for its own reply (zda-mcp runs requests concurrently on its
 //! worker pool). A reader routes replies by request id and answers pings.
 //! A dedicated writer owns the pipe so a stalled write cannot block RPC
 //! deadlines or shutdown. Another thread drains standard error into a log.
@@ -54,7 +55,7 @@ pub struct ServerConfig {
 }
 
 impl ServerConfig {
-    /// Command-line arguments for `zword-mcp`. No `--tools`: a server started
+    /// Command-line arguments for `zda-mcp`. No `--tools`: a server started
     /// without it offers every tool, so the GUI can call any documented one
     /// directly instead of through `invoke_tool`.
     pub fn args(&self) -> Vec<OsString> {
@@ -94,12 +95,12 @@ pub enum CallError {
 impl std::fmt::Display for CallError {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         match self {
-            CallError::Disconnected(why) => write!(f, "zword-mcp disconnected: {why}"),
+            CallError::Disconnected(why) => write!(f, "zda-mcp disconnected: {why}"),
             CallError::InputBusy => write!(
                 f,
                 "The engine input queue is full. The request was not sent."
             ),
-            CallError::Timeout => write!(f, "zword-mcp did not answer in time"),
+            CallError::Timeout => write!(f, "zda-mcp did not answer in time"),
             CallError::Rpc(e) => write!(f, "{e}"),
             CallError::Tool(message) => write!(f, "{message}"),
             CallError::ReplyBudget(reply) => write!(
@@ -139,9 +140,9 @@ impl Exit {
 impl std::fmt::Display for Exit {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         match self {
-            Self::Signal(signal) => write!(f, "zword-mcp stopped (signal {signal})"),
-            Self::Code(0) => write!(f, "zword-mcp exited"),
-            Self::Code(code) => write!(f, "zword-mcp exited (code {code})"),
+            Self::Signal(signal) => write!(f, "zda-mcp stopped (signal {signal})"),
+            Self::Code(0) => write!(f, "zda-mcp exited"),
+            Self::Code(code) => write!(f, "zda-mcp exited (code {code})"),
         }
     }
 }
@@ -241,7 +242,7 @@ fn reap_later(process: ServerProcess) {
     // Dropping the process waits for it and removes its staged import. If
     // no thread can start, the closure and the process drop here instead.
     if let Ok(reaper) = std::thread::Builder::new()
-        .name("zword-mcp-reaper".into())
+        .name("zda-mcp-reaper".into())
         .spawn(move || drop(process))
     {
         reapers.push(reaper);
@@ -438,7 +439,7 @@ fn watch_exit(
     let id = libc::id_t::try_from(pid).map_err(|_| io::Error::other("bad PID"))?;
     watch.watched.store(true, Ordering::SeqCst);
     let spawned = std::thread::Builder::new()
-        .name("zword-mcp-watch".into())
+        .name("zda-mcp-watch".into())
         .spawn({
             let watch = watch.clone();
             move || {
@@ -498,7 +499,7 @@ impl McpClient {
     /// the engine process or its imported files.
     pub fn attach(entry: &SessionEntry) -> Result<Self, String> {
         let streams = session::connect(entry)
-            .map_err(|error| format!("cannot attach to Zword session: {error}"))?;
+            .map_err(|error| format!("cannot attach to ZDA session: {error}"))?;
         Self::connect_mcp(
             None,
             Some(entry.clone()),
@@ -555,7 +556,7 @@ impl McpClient {
             .stdout(Stdio::piped())
             .stderr(Stdio::piped());
         if !local_session {
-            command.env("ZWORD_MCP_NO_LOCAL_SESSION", "1");
+            command.env("ZDA_MCP_NO_LOCAL_SESSION", "1");
         }
         #[cfg(windows)]
         {
@@ -577,7 +578,7 @@ impl McpClient {
         {
             let log = stderr_log.clone();
             std::thread::Builder::new()
-                .name("zword-mcp-stderr".into())
+                .name("zda-mcp-stderr".into())
                 .spawn(move || read_diagnostics(BufReader::new(stderr), &log))
                 .map_err(|e| e.to_string())?;
         }
@@ -626,7 +627,7 @@ impl McpClient {
         let output = client.output.clone();
         let notifications = client.notifications.clone();
         std::thread::Builder::new()
-            .name("zword-mcp-reader".into())
+            .name("zda-mcp-reader".into())
             .spawn(move || {
                 read_loop(
                     BufReader::new(reader),
@@ -673,7 +674,7 @@ impl McpClient {
                 self.stderr_log
                     .lock()
                     .unwrap()
-                    .push_back(format!("zword-gui: cannot watch the server ({error})"));
+                    .push_back(format!("zda-gui: cannot watch the server ({error})"));
             }
         }
     }
@@ -801,7 +802,7 @@ impl McpClient {
         let alive = self.alive.clone();
         let inbox = self.notifications.clone();
         std::thread::Builder::new()
-            .name("zword-mcp-writer".into())
+            .name("zda-mcp-writer".into())
             .spawn(move || {
                 for frame in queue {
                     if !alive.load(Ordering::SeqCst) {
@@ -1004,12 +1005,12 @@ fn parse_server_info(init: &Value) -> Result<ServerInfo, String> {
         framing::PROTOCOL_VERSION | "2025-03-26" | "2024-11-05"
     ) {
         return Err(format!(
-            "Unsupported MCP protocol {protocol_version}. Choose a compatible zword-mcp in Settings."
+            "Unsupported MCP protocol {protocol_version}. Choose a compatible zda-mcp in Settings."
         ));
     }
     if !init["capabilities"]["tools"].is_object() {
         return Err(
-            "The MCP server did not advertise tool support. Choose zword-mcp in Settings.".into(),
+            "The MCP server did not advertise tool support. Choose zda-mcp in Settings.".into(),
         );
     }
     let name = required(&init["serverInfo"], "name")?;
@@ -1017,9 +1018,9 @@ fn parse_server_info(init: &Value) -> Result<ServerInfo, String> {
     // Release builds append "(commit ..., target)" to the package version.
     let release = version.split_ascii_whitespace().next().unwrap_or_default();
     const MINIMUM: semver::Version = semver::Version::new(0, 2, 2);
-    if name != "zword-mcp" || semver::Version::parse(release).map_or(true, |v| v < MINIMUM) {
+    if name != "zda-mcp" || semver::Version::parse(release).map_or(true, |v| v < MINIMUM) {
         return Err(format!(
-            "Zword desktop requires zword-mcp {MINIMUM} or newer. Found {} {}. Choose a matching engine in Settings.",
+            "ZDA desktop requires zda-mcp {MINIMUM} or newer. Found {} {}. Choose a matching engine in Settings.",
             crate::theme::text::display_label(&name),
             crate::theme::text::display_label(release)
         ));
@@ -1089,13 +1090,13 @@ fn read_loop(
                 let reply = if method == "ping" {
                     framing::encode_response(&id, json!({}))
                 } else {
-                    framing::encode_error_response(&id, -32601, "method not supported by zword-gui")
+                    framing::encode_error_response(&id, -32601, "method not supported by zda-gui")
                 };
                 let _ = enqueue(&output, None, reply);
             }
             Ok(Some(Incoming::Notification { method, params }))
                 if line.len() <= MAX_NOTIFICATION_BYTES
-                    && method.starts_with("notifications/zword/") =>
+                    && method.starts_with("notifications/zda/") =>
             {
                 let wake = {
                     let mut inbox = notifications.lock().unwrap();
@@ -1142,7 +1143,7 @@ fn read_bounded_line(reader: &mut impl BufRead, line: &mut Vec<u8>) -> io::Resul
 
 /// Turn a `tools/call` result into the tool's JSON answer.
 ///
-/// zword-mcp sends each answer as one text content block holding JSON (and,
+/// zda-mcp sends each answer as one text content block holding JSON (and,
 /// with `--structured-content`, the same object again as
 /// `structuredContent`). `isError: true` marks a failed tool call whose text
 /// explains why.
@@ -1269,10 +1270,10 @@ mod tests {
     fn initialization_requires_a_known_protocol_and_server_with_tools() {
         let mut reply = json!({
             "protocolVersion": framing::PROTOCOL_VERSION,
-            "serverInfo": {"name": "zword-mcp", "version": "0.2.2 (commit 123abc, x86_64-pc-windows-gnu)"},
+            "serverInfo": {"name": "zda-mcp", "version": "0.2.2 (commit 123abc, x86_64-pc-windows-gnu)"},
             "capabilities": {"tools": {}}
         });
-        assert_eq!(parse_server_info(&reply).unwrap().name, "zword-mcp");
+        assert_eq!(parse_server_info(&reply).unwrap().name, "zda-mcp");
         for pointer in [
             "/serverInfo/name",
             "/serverInfo/version",
@@ -1294,7 +1295,7 @@ mod tests {
     }
 
     #[test]
-    fn require_a_compatible_zword_engine() {
+    fn require_a_compatible_zda_engine() {
         let init = |name: &str, version: &str| {
             json!({
                 "protocolVersion": framing::PROTOCOL_VERSION,
@@ -1303,14 +1304,14 @@ mod tests {
             })
         };
         for version in ["0.2.1", "0.2.2-rc.1", "unknown", "0.2.2.1"] {
-            let error = parse_server_info(&init("zword-mcp", version)).unwrap_err();
-            assert!(error.contains("zword-mcp 0.2.2 or newer") && error.contains(version));
+            let error = parse_server_info(&init("zda-mcp", version)).unwrap_err();
+            assert!(error.contains("zda-mcp 0.2.2 or newer") && error.contains(version));
         }
         assert!(parse_server_info(&init("another-server", "1.0.0")).is_err());
         for version in [
             "0.2.2", "0.2.3", "0.2.4", "0.2.5", "0.2.6", "0.2.10", "0.10.0", "1.0.0",
         ] {
-            assert!(parse_server_info(&init("zword-mcp", version)).is_ok());
+            assert!(parse_server_info(&init("zda-mcp", version)).is_ok());
         }
     }
 
@@ -1352,7 +1353,7 @@ mod tests {
             notified.fetch_add(1, Ordering::Relaxed);
         }));
         let frame = framing::encode_notification(
-            "notifications/zword/navigate",
+            "notifications/zda/navigate",
             Some(json!({"address": "0x1000"})),
         );
         read_loop(
@@ -1500,9 +1501,9 @@ mod tests {
 
     #[test]
     fn an_exit_reads_as_the_status_bar_says_it() {
-        assert_eq!(Exit::Signal(9).to_string(), "zword-mcp stopped (signal 9)");
-        assert_eq!(Exit::Code(3).to_string(), "zword-mcp exited (code 3)");
-        assert_eq!(Exit::Code(0).to_string(), "zword-mcp exited");
+        assert_eq!(Exit::Signal(9).to_string(), "zda-mcp stopped (signal 9)");
+        assert_eq!(Exit::Code(3).to_string(), "zda-mcp exited (code 3)");
+        assert_eq!(Exit::Code(0).to_string(), "zda-mcp exited");
     }
 
     /// A server that exits when its standard input closes is not killed:
@@ -1598,7 +1599,7 @@ mod tests {
     #[test]
     fn server_args_have_store_and_root() {
         let config = ServerConfig {
-            executable: "zword-mcp".into(),
+            executable: "zda-mcp".into(),
             store: "S".into(),
             import_root: "R".into(),
             jobs: Some(2),

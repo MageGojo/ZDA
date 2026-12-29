@@ -1,3 +1,4 @@
+// Modified by APIzero for ZDA. See NOTICE.
 pub(crate) use crate::store::open_checked;
 use crate::store::open_checked_with_write_sharing;
 use crate::store::{ImportExclusions, ImportRootAnchor, Materialization};
@@ -928,7 +929,7 @@ fn child_kind(directory: &File, path: &Path, name: &OsStr) -> io::Result<ChildKi
     // The BSDs and other Unix systems: POSIX fstatat relative to the held
     // directory, without following a link (Linux reaches the same object
     // through its /proc/self/fd name).
-    #[cfg(all(unix, not(any(target_os = "macos", zword_linux, zword_android))))]
+    #[cfg(all(unix, not(any(target_os = "macos", zda_linux, zda_android))))]
     {
         use std::os::unix::ffi::OsStrExt;
 
@@ -945,7 +946,7 @@ fn child_kind(directory: &File, path: &Path, name: &OsStr) -> io::Result<ChildKi
         };
         Ok(kind)
     }
-    #[cfg(any(windows, zword_linux, zword_android))]
+    #[cfg(any(windows, zda_linux, zda_android))]
     {
         #[cfg(windows)]
         let metadata = {
@@ -1006,7 +1007,7 @@ fn open_child(directory: &File, path: &Path, name: &OsStr, is_dir: bool) -> io::
         crate::store::open_windows_import_child(directory, name, Some(is_dir))
             .map_err(io::Error::other)
     }
-    #[cfg(any(zword_linux, zword_android))]
+    #[cfg(any(zda_linux, zda_android))]
     {
         // `path` names the child through the held directory's
         // /proc/self/fd entry (directory_access).
@@ -1015,7 +1016,7 @@ fn open_child(directory: &File, path: &Path, name: &OsStr, is_dir: bool) -> io::
     }
     // The BSDs and other Unix systems: the same checks as macOS through
     // POSIX fstatat and openat relative to the held directory.
-    #[cfg(all(unix, not(any(target_os = "macos", zword_linux, zword_android))))]
+    #[cfg(all(unix, not(any(target_os = "macos", zda_linux, zda_android))))]
     {
         use std::os::fd::{AsRawFd, FromRawFd};
         use std::os::unix::ffi::OsStrExt;
@@ -1050,7 +1051,7 @@ fn open_child(directory: &File, path: &Path, name: &OsStr, is_dir: bool) -> io::
 }
 
 /// fstatat of one name in a held directory, without following a link.
-#[cfg(all(unix, not(any(target_os = "macos", zword_linux, zword_android))))]
+#[cfg(all(unix, not(any(target_os = "macos", zda_linux, zda_android))))]
 fn posix_child_stat(directory: &File, name: &std::ffi::CStr) -> io::Result<libc::stat> {
     use std::os::fd::AsRawFd;
 
@@ -1073,14 +1074,14 @@ fn posix_child_stat(directory: &File, name: &std::ffi::CStr) -> io::Result<libc:
 }
 
 pub(crate) fn directory_access(file: &File, path: &Path) -> PathBuf {
-    #[cfg(any(zword_linux, zword_android))]
+    #[cfg(any(zda_linux, zda_android))]
     {
         use std::os::fd::AsRawFd;
         let _ = path;
         // Resolve each child relative to the directory already opened without following links.
         PathBuf::from(format!("/proc/self/fd/{}", file.as_raw_fd()))
     }
-    #[cfg(not(any(zword_linux, zword_android)))]
+    #[cfg(not(any(zda_linux, zda_android)))]
     {
         let _ = file;
         path.to_owned()
@@ -1154,7 +1155,7 @@ mod tests {
             // Canonicalize the trusted test parent so only intentional redirects
             // inside the fixture are passed to the source importer.
             let path = std::env::temp_dir().canonicalize()?.join(format!(
-                "zword-source-test-{}-{}",
+                "zda-source-test-{}-{}",
                 std::process::id(),
                 NEXT.fetch_add(1, Ordering::Relaxed)
             ));
@@ -1217,7 +1218,7 @@ mod tests {
     fn first_source_import_initializes_state_before_capturing_exclusions() -> Result<()> {
         // The installation is process-wide. Exercise both first-use cases
         // with a fresh trust registry, independent of other tests.
-        const MODE: &str = "ZWORD_TEST_FIRST_SOURCE_IMPORT";
+        const MODE: &str = "ZDA_TEST_FIRST_SOURCE_IMPORT";
         let Ok(mode) = std::env::var(MODE) else {
             for mode in ["missing", "empty"] {
                 let child = std::process::Command::new(std::env::current_exe()?)

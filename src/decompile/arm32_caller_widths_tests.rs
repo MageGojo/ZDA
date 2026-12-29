@@ -1,3 +1,4 @@
+// Modified by APIzero for ZDA. See NOTICE.
 //! The caller-widths index (semantic bit 95) and what the printer makes of
 //! its answers.
 

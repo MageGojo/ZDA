@@ -1,3 +1,4 @@
+// Modified by APIzero for ZDA. See NOTICE.
 //! Operating system limits for analysis and optional MCP worker isolation.
 //!
 //! The library runs in the caller's process. The MCP server can run input
@@ -6,7 +7,7 @@
 //! schedules requests and enforces deadlines, and `worker` handles requests.
 //! [`os_limits`] provides the platform-specific limits.
 
-#[cfg(all(feature = "mcp", any(zword_linux, zword_android)))]
+#[cfg(all(feature = "mcp", any(zda_linux, zda_android)))]
 mod cgroup;
 pub mod os_limits;
 #[cfg(feature = "mcp")]

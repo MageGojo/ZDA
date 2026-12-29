@@ -1,4 +1,5 @@
 // theme-lint: 0
+// Modified by APIzero for ZDA. See NOTICE.
 //! Whole-binary analysis: one sweep job per tab, polled on its own thread,
 //! the queue that starts automatic analyses a few at a time, and reading
 //! what the store already holds for an artifact a session opened.
@@ -169,7 +170,7 @@ impl AnalysisTask {
         sweep_id: Option<String>,
         ctx: egui::Context,
     ) -> Result<Self, String> {
-        let client = worker.client().ok_or("zword-mcp is not running.")?;
+        let client = worker.client().ok_or("zda-mcp is not running.")?;
         let (send, updates) = mpsc::channel();
         let cancelled = Arc::new(AtomicBool::new(false));
         let abandoned = Arc::new(AtomicBool::new(false));
@@ -178,7 +179,7 @@ impl AnalysisTask {
         let gone = abandoned.clone();
         let shown = foreground.clone();
         std::thread::Builder::new()
-            .name("zword-analysis".into())
+            .name("zda-analysis".into())
             .spawn(move || {
                 let mut gate = RepaintGate::default();
                 let mut last: Option<Progress> = None;
@@ -518,9 +519,9 @@ mod tests {
     #[test]
     fn real_engine_can_cancel_and_resume_a_sweep() {
         let (Ok(executable), Ok(base_store), Ok(sample)) = (
-            std::env::var("ZWORD_GUI_MCP"),
-            std::env::var("ZWORD_GUI_STORE"),
-            std::env::var("ZWORD_GUI_SAMPLE"),
+            std::env::var("ZDA_GUI_MCP"),
+            std::env::var("ZDA_GUI_STORE"),
+            std::env::var("ZDA_GUI_SAMPLE"),
         ) else {
             eprintln!("skipped: no real MCP fixture");
             return;

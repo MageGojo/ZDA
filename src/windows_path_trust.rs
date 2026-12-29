@@ -1,3 +1,4 @@
+// Modified by APIzero for ZDA. See NOTICE.
 use anyhow::{Context, Result, bail, ensure};
 use std::sync::{Mutex, OnceLock};
 
@@ -80,7 +81,7 @@ pub fn install_strict_path_trust(flag: bool) -> Result<bool> {
 }
 
 /// Whether a parent folder that other accounts can change is refused
-/// (strict), or noted once while Zword's own folders stay private (the
+/// (strict), or noted once while ZDA's own folders stay private (the
 /// default). Windows only; the checks of other platforms do not read it.
 pub fn strict_path_trust() -> bool {
     STRICT_OVERRIDE
@@ -666,13 +667,13 @@ pub mod windows_profile {
         })
     }
 
-    /// The check of a folder that is not Zword's own: a parent of the
+    /// The check of a folder that is not ZDA's own: a parent of the
     /// store or of an output, or an output folder the user named.
     ///
     /// Strict: an owner or an entry that lets an untrusted principal
     /// replace items there is refused. Default: it is noted once per
     /// process and admitted. Such a principal can rename or replace the
-    /// folder as a whole, not write inside a folder or file that Zword
+    /// folder as a whole, not write inside a folder or file that ZDA
     /// made private, and those are still checked without this allowance
     /// (`Rule::ConfidentialDirectory`, `Rule::PrivateFile`,
     /// `Rule::Executable`). A descriptor that cannot be read or understood
@@ -1652,7 +1653,7 @@ pub mod windows_profile {
             return pin.verify();
         };
         if fs::read_dir(pin.path())?.next().is_some() {
-            // Zword makes only an empty folder private. What this one
+            // ZDA makes only an empty folder private. What this one
             // holds was written while others could reach it.
             return Err(untrusted.context(
                 "nonempty confidential directory has a public ACL: the folder already holds items and its own owner or access list lets another principal in",
@@ -1936,7 +1937,7 @@ pub mod windows_profile {
                 let stamp = std::time::SystemTime::now()
                     .duration_since(std::time::UNIX_EPOCH)?
                     .as_nanos();
-                let leaf = format!("zword-trust-test-{name}-{}-{stamp}", std::process::id());
+                let leaf = format!("zda-trust-test-{name}-{}-{stamp}", std::process::id());
                 let user = sid_text(&current_user_sid()?);
                 let mut bases = Vec::new();
                 if let Some(local) = std::env::var_os("LOCALAPPDATA") {
@@ -1992,9 +1993,9 @@ pub mod windows_profile {
                 fs::create_dir(&child)?;
                 let output = std::process::Command::new("powershell")
                     .args(["-NoProfile", "-NonInteractive", "-Command", GRANT])
-                    .env("ZWORD_TEST_FOLDER", &child)
-                    .env("ZWORD_TEST_SID", sid)
-                    .env("ZWORD_TEST_RIGHTS", rights)
+                    .env("ZDA_TEST_FOLDER", &child)
+                    .env("ZDA_TEST_SID", sid)
+                    .env("ZDA_TEST_RIGHTS", rights)
                     // A PowerShell 7 parent leaves its module path to
                     // Windows PowerShell, which then cannot load its own
                     // modules.
@@ -2009,7 +2010,7 @@ pub mod windows_profile {
             }
         }
 
-        const GRANT: &str = "$folder = New-Object System.IO.DirectoryInfo($env:ZWORD_TEST_FOLDER); $acl = $folder.GetAccessControl('Access'); $sid = New-Object System.Security.Principal.SecurityIdentifier($env:ZWORD_TEST_SID); $rule = New-Object System.Security.AccessControl.FileSystemAccessRule($sid, $env:ZWORD_TEST_RIGHTS, 'ContainerInherit,ObjectInherit', 'None', 'Allow'); $acl.AddAccessRule($rule); $folder.SetAccessControl($acl)";
+        const GRANT: &str = "$folder = New-Object System.IO.DirectoryInfo($env:ZDA_TEST_FOLDER); $acl = $folder.GetAccessControl('Access'); $sid = New-Object System.Security.Principal.SecurityIdentifier($env:ZDA_TEST_SID); $rule = New-Object System.Security.AccessControl.FileSystemAccessRule($sid, $env:ZDA_TEST_RIGHTS, 'ContainerInherit,ObjectInherit', 'None', 'Allow'); $acl.AddAccessRule($rule); $folder.SetAccessControl($acl)";
 
         impl Drop for OwnerOnly {
             fn drop(&mut self) {
@@ -2108,7 +2109,7 @@ pub mod windows_profile {
             // The profile folder of the report: full control, inherited by
             // everything below, for a SID of another installation.
             let profile = root.child_with_entry("profile", &sid, "FullControl")?;
-            let store = profile.join("zword").join("store");
+            let store = profile.join("zda").join("store");
             // Strict mode, which was the only mode when this test was
             // written: on a joined computer the parent is refused.
             let attempt = |record: &str| -> Result<()> {
@@ -2165,7 +2166,7 @@ pub mod windows_profile {
             for error in with_strict_path_trust(true, || {
                 [
                     preflight_output_directory(&shared.join("out")).err(),
-                    preflight_confidential_directory(&shared.join("zword").join("store")).err(),
+                    preflight_confidential_directory(&shared.join("zda").join("store")).err(),
                     OutputDirectoryPin::new(&shared).err(),
                 ]
             }) {
@@ -2277,7 +2278,7 @@ pub mod windows_profile {
                 .as_nanos();
             let root =
                 PathBuf::from(std::env::var_os("LOCALAPPDATA").context("LOCALAPPDATA")?).join(
-                    format!("zword-generated-file-seal-{}-{stamp}", std::process::id()),
+                    format!("zda-generated-file-seal-{}-{stamp}", std::process::id()),
                 );
             fs::create_dir(&root)?;
             admit_or_protect_empty_confidential_directory(&root)?;
@@ -2310,7 +2311,7 @@ pub mod windows_profile {
                 .as_nanos();
             let root =
                 PathBuf::from(std::env::var_os("LOCALAPPDATA").context("LOCALAPPDATA")?).join(
-                    format!("zword-protected-stage-{}-{stamp}", std::process::id()),
+                    format!("zda-protected-stage-{}-{stamp}", std::process::id()),
                 );
             fs::create_dir(&root)?;
             let grant = std::process::Command::new("icacls")
@@ -2350,11 +2351,10 @@ pub mod windows_profile {
             let stamp = std::time::SystemTime::now()
                 .duration_since(std::time::UNIX_EPOCH)?
                 .as_nanos();
-            let root = PathBuf::from(std::env::var_os("LOCALAPPDATA").context("LOCALAPPDATA")?)
-                .join(format!(
-                    "zword-confidential-directory-{}-{stamp}",
-                    std::process::id()
-                ));
+            let root =
+                PathBuf::from(std::env::var_os("LOCALAPPDATA").context("LOCALAPPDATA")?).join(
+                    format!("zda-confidential-directory-{}-{stamp}", std::process::id()),
+                );
             fs::create_dir(&root)?;
             let grant = std::process::Command::new("icacls")
                 .arg(&root)
@@ -2388,7 +2388,7 @@ pub mod windows_profile {
                 .as_nanos();
             let root =
                 PathBuf::from(std::env::var_os("LOCALAPPDATA").context("LOCALAPPDATA")?).join(
-                    format!("zword-private-directory-{}-{stamp}", std::process::id()),
+                    format!("zda-private-directory-{}-{stamp}", std::process::id()),
                 );
             fs::create_dir(&root)?;
             let result = admit_or_protect_empty_confidential_directory(&root)
@@ -2403,7 +2403,7 @@ pub mod windows_profile {
                 .duration_since(std::time::UNIX_EPOCH)?
                 .as_nanos();
             let parent = PathBuf::from(std::env::var_os("LOCALAPPDATA").context("LOCALAPPDATA")?)
-                .join(format!("zword-future-child-{}-{stamp}", std::process::id()));
+                .join(format!("zda-future-child-{}-{stamp}", std::process::id()));
             fs::create_dir(&parent)?;
             let grant = std::process::Command::new("icacls")
                 .arg(&parent)
@@ -2464,7 +2464,7 @@ pub mod windows_profile {
             // The work folder really carries the grant.
             let inherited = format!("{:#}", confidential(&work).expect_err("no inherited grant"));
             assert!(inherited.contains(AUTHENTICATED_USERS), "{inherited}");
-            let store = work.join(".zword");
+            let store = work.join(".zda");
             with_strict_path_trust(false, || -> Result<()> {
                 preflight_confidential_directory(&store)?;
                 create_private_directory(&store)?;
@@ -2495,7 +2495,7 @@ pub mod windows_profile {
             let shown = handle_path(&handle(work.parent().context("no parent")?)?);
             for error in with_strict_path_trust(true, || {
                 [
-                    preflight_confidential_directory(&work.join(".zword")).err(),
+                    preflight_confidential_directory(&work.join(".zda")).err(),
                     preflight_output_directory(&work.join("out")).err(),
                     OutputDirectoryPin::new(&work).err(),
                 ]
@@ -2670,7 +2670,7 @@ pub mod windows_profile {
         fn held_store_folder_and_its_parent_cannot_be_renamed_or_deleted() -> Result<()> {
             let root = OwnerOnly::new("held")?;
             let work = stock_drive(&root)?;
-            let store = work.join(".zword");
+            let store = work.join(".zda");
             create_private_directory(&store)?;
             let held = HeldFolder::open(&store)?;
             assert_eq!(held.identity(), folder_identity(&store)?);
@@ -2714,7 +2714,7 @@ pub mod windows_profile {
             assert_eq!(exposed_parent(&private.join("store"))?, None);
             let work = stock_drive(&root)?;
             assert_eq!(
-                exposed_parent(&work.join(".zword"))?.as_deref(),
+                exposed_parent(&work.join(".zda"))?.as_deref(),
                 work.parent()
             );
             Ok(())

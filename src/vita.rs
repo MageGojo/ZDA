@@ -1,3 +1,4 @@
+// Modified by APIzero for ZDA. See NOTICE.
 //! PlayStation Vita executables: SCE ELF modules (`.velf`, a decrypted
 //! `eboot.bin`) and the SELF files that wrap them (`eboot.bin`, `.self`,
 //! `.suprx`, `.skprx`), recognized by content.
@@ -5,7 +6,7 @@
 //! A module is a little-endian ELF32 ARM file with an `e_type` of its own.
 //! It names imported and exported functions by 32-bit numbers (NIDs), not
 //! by symbols, and carries relocations in a format of its own. To analyze
-//! one, zword writes a derived image, as it does for a relocatable object
+//! one, zda writes a derived image, as it does for a relocatable object
 //! ([`crate::elf_rel`]): the segments at their addresses, with the module's
 //! relocations applied, and symbols that name what the module's import and
 //! export tables list ([`layout`]).
@@ -20,7 +21,7 @@
 //!   stubs (a loader overwrites them too), the import slots and every
 //!   symbol name (`Library_0xNID`).
 //!
-//! An encrypted SELF is reported as encrypted and is unsupported. zword has
+//! An encrypted SELF is reported as encrypted and is unsupported. zda has
 //! no decryption for it.
 //!
 //! # Where the format facts come from
@@ -109,7 +110,7 @@ pub(crate) fn is_laid_out_input(
         })
 }
 
-/// Why zword reads no code from the Vita file at `path`: it is encrypted or
+/// Why zda reads no code from the Vita file at `path`: it is encrypted or
 /// of a type it does not load. `None` for a loadable module and for one
 /// whose headers cannot be read (a failure, which opening it reports).
 pub fn unsupported_reason(path: &std::path::Path) -> Option<String> {
@@ -123,7 +124,7 @@ pub fn unsupported_reason(path: &std::path::Path) -> Option<String> {
 
 pub(crate) fn over_the_limit() -> String {
     format!(
-        "this PlayStation Vita file is over {} MiB, the largest zword loads",
+        "this PlayStation Vita file is over {} MiB, the largest zda loads",
         MAX_INPUT_BYTES >> 20
     )
 }
@@ -142,7 +143,7 @@ pub fn elf_type_name(value: u16) -> Option<&'static str> {
     })
 }
 
-/// The input is a Vita file zword reads no code from: encrypted, or of a
+/// The input is a Vita file zda reads no code from: encrypted, or of a
 /// type it does not load. An explicit unsupported state.
 pub(crate) fn unsupported(message: String) -> anyhow::Error {
     crate::image::UnsupportedObject(message).into()

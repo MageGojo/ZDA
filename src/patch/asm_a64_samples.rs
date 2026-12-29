@@ -1,5 +1,6 @@
+// Modified by APIzero for ZDA. See NOTICE.
 //! Sample AArch64 instructions of every supported form, for the round-trip
-//! tests. Each is written as zword's decoder prints it where that spelling
+//! tests. Each is written as zda's decoder prints it where that spelling
 //! is the decoder's (`true`: the decoded text must equal it), or in another
 //! accepted spelling (`false`: checked by round trip only).
 

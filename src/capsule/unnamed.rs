@@ -1,3 +1,4 @@
+// Modified by APIzero for ZDA. See NOTICE.
 // FFI: openat(O_TMPFILE) and linkat on Linux x86-64, to write an unnamed file and link it into place.
 #![allow(unsafe_code)]
 //! Opt-in regular-file authority linked directly from an unnamed writer.
@@ -9,10 +10,10 @@ use anyhow::Result;
 use super::{Destination, OutputTiming, flat};
 
 fn required() -> bool {
-    bench_switch!("ZWORD_BENCH_UNNAMED_REQUIRED").is_some_and(|value| value == "1")
+    bench_switch!("ZDA_BENCH_UNNAMED_REQUIRED").is_some_and(|value| value == "1")
 }
 
-#[cfg(all(zword_linux, target_arch = "x86_64"))]
+#[cfg(all(zda_linux, target_arch = "x86_64"))]
 pub(super) fn publish(
     target: &Destination,
     seal: &str,
@@ -188,7 +189,7 @@ pub(super) fn publish(
     })
 }
 
-#[cfg(not(all(zword_linux, target_arch = "x86_64")))]
+#[cfg(not(all(zda_linux, target_arch = "x86_64")))]
 pub(super) fn publish(
     target: &Destination,
     seal: &str,

@@ -1,3 +1,4 @@
+// Modified by APIzero for ZDA. See NOTICE.
 //! The image answers that can change a derived document. Constant folds and
 //! Darwin's canary can change the simplified function. Even a data symbol
 //! used once can change how many tokens the emitter records in provenance.

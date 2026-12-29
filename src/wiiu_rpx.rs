@@ -1,3 +1,4 @@
+// Modified by APIzero for ZDA. See NOTICE.
 //! Wii U executables (`.rpx`) and libraries (`.rpl`): big-endian ELF32
 //! PowerPC files of the Cafe OS ABI (`e_type` 0xFE01, ABI bytes CA FE) with
 //! compressed sections, no program headers, import and export tables, and
@@ -6,7 +7,7 @@
 //! Like a relocatable object (`elf_rel`), such a file is not an image that
 //! can be read as it is stored: its code is compressed and its imported
 //! calls go nowhere until the console's loader binds them. For analysis
-//! zword writes a derived ELF32 image:
+//! zda writes a derived ELF32 image:
 //!
 //! - each allocated section with contents is decompressed and mapped at the
 //!   address its header gives (these are observed link addresses; the
@@ -90,7 +91,7 @@ const MAX_IMPORTS: usize = 1 << 16;
 const MAX_EXPORTS: usize = 1 << 18;
 /// Imports the layout's report lists; it counts the others.
 const MAX_LISTED_IMPORTS: usize = 4096;
-/// The start of the names zword gives to what it synthesizes.
+/// The start of the names zda gives to what it synthesizes.
 const RESERVED_SYMBOL_PREFIX: &[u8] = b"__zword_";
 const MAX_EXAMPLES: usize = 16;
 /// Import and export tables read by [`inspect`] are cut here.
@@ -304,7 +305,7 @@ struct Header {
 fn read_header(source: &mut (impl Read + Seek), length: u64) -> Result<Header> {
     ensure!(
         length <= MAX_INPUT_BYTES,
-        "Wii U RPX/RPL is {length} bytes; zword reads at most {} MiB",
+        "Wii U RPX/RPL is {length} bytes; zda reads at most {} MiB",
         MAX_INPUT_BYTES >> 20
     );
     ensure!(
@@ -327,7 +328,7 @@ fn read_header(source: &mut (impl Read + Seek), length: u64) -> Result<Header> {
     );
     ensure!(
         count > 1 && count <= MAX_SECTIONS,
-        "Wii U RPX/RPL has {count} section headers; zword reads 2 to {MAX_SECTIONS}"
+        "Wii U RPX/RPL has {count} section headers; zda reads 2 to {MAX_SECTIONS}"
     );
     let bytes = count * SECTION_HEADER_BYTES;
     ensure!(
@@ -395,7 +396,7 @@ fn contents(
     let mut spend = |bytes: u64| -> Result<()> {
         ensure!(
             bytes <= MAX_SECTION_BYTES,
-            "contents are {bytes} bytes; zword reads at most {MAX_SECTION_BYTES}"
+            "contents are {bytes} bytes; zda reads at most {MAX_SECTION_BYTES}"
         );
         *budget = budget.checked_sub(bytes).with_context(|| {
             format!("{bytes} more bytes of contents exceed the total for a file of this size")
@@ -456,7 +457,7 @@ fn contents(
     })
 }
 
-/// The fields of the `SHT_RPL_FILEINFO` section that zword reads.
+/// The fields of the `SHT_RPL_FILEINFO` section that zda reads.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]
 pub struct FileInfo {
     /// `0xcafe0402` and similar.
@@ -563,7 +564,7 @@ pub fn inspect(source: &mut (impl Read + Seek), length: u64) -> Result<Option<Rp
         status: "laid_out_on_analysis",
         message: "Wii U executable or library (Cafe OS): its sections are compressed and its \
                   imports are bound by the console's loader. When it is analyzed from a store \
-                  (sweep-prepare, decompile, the MCP tools), zword decompresses it, applies its \
+                  (sweep-prepare, decompile, the MCP tools), zda decompresses it, applies its \
                   relocations, adds stubs for its imports and analyzes that laid-out image; each \
                   analysis reports what the layout synthesized",
         architecture: crate::power::ESPRESSO_ARCHITECTURE,
@@ -681,7 +682,7 @@ impl Symbol {
     }
 }
 
-/// Address ranges in use, for the regions zword adds.
+/// Address ranges in use, for the regions zda adds.
 struct Occupied(Vec<(u64, u64)>);
 
 impl Occupied {
@@ -1733,7 +1734,7 @@ pub fn layout(
 
     // Most important first: a reader keeps the first eight.
     let mut warnings = vec![format!(
-        "Wii U {} (Cafe OS) laid out by zword: {} of its {} sections are mapped at their link \
+        "Wii U {} (Cafe OS) laid out by zda: {} of its {} sections are mapped at their link \
          addresses, {decompressed} sections were decompressed and {} relocations applied. The \
          image's bytes and file offsets are those of this derived image, not of the original file",
         match info.as_ref().ok().and_then(|info| info.is_rpx) {
@@ -1797,7 +1798,7 @@ pub fn layout(
             });
         }
         warnings.push(format!(
-            "{} imported functions are called through stubs zword synthesized in {STUB_SECTION} \
+            "{} imported functions are called through stubs zda synthesized in {STUB_SECTION} \
              at {}; they carry the import's name and their bytes are not in the file. Imported \
              from {} modules: {}",
             imports.len(),
@@ -1847,7 +1848,7 @@ pub fn layout(
     }
     if renamed.count != 0 {
         smaller.push(format!(
-            "{} names that zword reserves were changed: {}",
+            "{} names that zda reserves were changed: {}",
             renamed.count,
             renamed.text()
         ));
@@ -1877,7 +1878,7 @@ pub fn layout(
 }
 
 /// The name an import, export or symbol of the file gets in the image. The
-/// ones that start like zword's own are not the file's to give.
+/// ones that start like zda's own are not the file's to give.
 fn visible(name: &[u8]) -> Cow<'_, [u8]> {
     if name.starts_with(RESERVED_SYMBOL_PREFIX) {
         Cow::Owned([b"__object".as_slice(), name].concat())
@@ -2351,7 +2352,7 @@ impl LaidOut {
 }
 
 /// Read back the unapplied sites and stub ranges of a laid-out image. The
-/// file may not be one zword wrote: anything out of shape counts as sites
+/// file may not be one zda wrote: anything out of shape counts as sites
 /// that are not listed, which makes every function partial.
 pub(crate) fn read_laid_out(source: &mut (impl Read + Seek), length: u64) -> LaidOut {
     read_laid_out_sections(source, length).unwrap_or(LaidOut {

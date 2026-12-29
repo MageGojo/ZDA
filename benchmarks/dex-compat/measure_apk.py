@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# Modified by APIzero for ZDA. See NOTICE.
 """Measure an eight-member APK in fresh and completed stores on Linux."""
 import argparse
 import json
@@ -81,7 +82,7 @@ def trial(exe, workers, apk, method_count, directory, cached):
 
 
 def measure(versions, main, large, repetitions):
-    with TemporaryDirectory(prefix="zword-apk-measure-") as work:
+    with TemporaryDirectory(prefix="zda-apk-measure-") as work:
         apk = Path(work) / "fixture.apk"
         methods = sample(main, apk, large)
         report = {"bytes": apk.stat().st_size, "sha256": digest(apk), "dex_methods": methods,

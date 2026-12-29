@@ -1,4 +1,5 @@
 // theme-lint: 0
+// Modified by APIzero for ZDA. See NOTICE.
 //! Typed requests and replies for types, structs and signatures: the
 //! `types` listing, `define_types` (with `check` for a live layout),
 //! `apply_type` and `remove_types`; and the C text helpers the Set Type
@@ -173,7 +174,7 @@ impl TypeSource {
     /// What the mark means.
     pub fn tip(self) -> &'static str {
         match self {
-            TypeSource::Declared => "Stated by a user or an agent. Zword infers no stored types.",
+            TypeSource::Declared => "Stated by a user or an agent. ZDA infers no stored types.",
             TypeSource::DebugInfo => "Read from a debug file whose identity matches the binary.",
             TypeSource::DebugInfoForced => {
                 "Read from a debug file that did not match the binary; it was imported only because the import was forced."
@@ -181,7 +182,7 @@ impl TypeSource {
             TypeSource::Imported => "Stated by another tool and read by an import.",
             TypeSource::Builtin => "From the built-in library of the binary's platform.",
             TypeSource::Unverified => {
-                "The store names a source Zword could not verify; treat it as stated, not observed."
+                "The store names a source ZDA could not verify; treat it as stated, not observed."
             }
             TypeSource::Inferred => {
                 "The decompiler inferred this layout from the accesses in the code; it is not stored."

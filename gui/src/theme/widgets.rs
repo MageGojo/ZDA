@@ -1,3 +1,4 @@
+// Modified by APIzero for ZDA. See NOTICE.
 //! The widget kit: the only place chrome is built.
 //!
 //! - Headers: [`pane_header`], [`pane_header_with`], [`subheader`], [`rule`].
@@ -1086,7 +1087,7 @@ pub(super) struct FlashPlugin;
 
 impl egui::Plugin for FlashPlugin {
     fn debug_name(&self) -> &'static str {
-        "zword_flash"
+        "zda_flash"
     }
 
     fn on_end_pass(&mut self, ui: &mut Ui) {

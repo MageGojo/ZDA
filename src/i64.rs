@@ -1,3 +1,4 @@
+// Modified by APIzero for ZDA. See NOTICE.
 //! Read-only access to 64-bit IDA database format version 6.
 //!
 //! The ID0 records and ID1 flags are database data, not verified original
@@ -593,7 +594,7 @@ mod tests {
 
     fn with_database(bytes: &[u8], check: impl FnOnce(&Path)) {
         let path = std::env::temp_dir().join(format!(
-            "zword-i64-{}-{}",
+            "zda-i64-{}-{}",
             std::process::id(),
             NEXT.fetch_add(1, Ordering::Relaxed)
         ));

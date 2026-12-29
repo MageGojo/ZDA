@@ -1,4 +1,5 @@
 // theme-lint: 0
+// Modified by APIzero for ZDA. See NOTICE.
 //! Command dispatch: the menu state, this frame's commands from the menus
 //! and keyboard, and running them (tab commands go to the active tab).
 
@@ -6,7 +7,7 @@ use super::*;
 
 use crate::rails::{self, Rail};
 
-impl ZwordApp {
+impl ZdaApp {
     pub(super) fn menu_state(&self) -> MenuState {
         let ctx = &self.ctx;
         let mut state = MenuState {
@@ -309,7 +310,7 @@ mod tests {
         crate::theme::install(&ctx);
         assert_eq!(zoom_label(0.67), "Zoom 67%");
         assert_eq!(zoom_label(1.25), "Zoom 125%");
-        let mut app = ZwordApp::with_context(&ctx, Settings::default(), LaunchOptions::default());
+        let mut app = ZdaApp::with_context(&ctx, Settings::default(), LaunchOptions::default());
         // The zoom takes effect at the start of the next pass.
         let mut pass = |command: Option<Command>| {
             let mut out = ctx.run_ui(Default::default(), |ui| {
@@ -337,7 +338,7 @@ mod tests {
 
     /// One pass of `app`'s dialogs at 800 x 600, the pointer at the
     /// bottom left.
-    fn dialogs_pass(ctx: &egui::Context, app: &mut ZwordApp) {
+    fn dialogs_pass(ctx: &egui::Context, app: &mut ZdaApp) {
         let menus = menu::build(&app.menu_state());
         let input = egui::RawInput {
             screen_rect: Some(egui::Rect::from_min_size(
@@ -356,8 +357,7 @@ mod tests {
         for command in [Command::Settings, Command::Shortcuts, Command::About] {
             let ctx = egui::Context::default();
             crate::theme::install(&ctx);
-            let mut app =
-                ZwordApp::with_context(&ctx, Settings::default(), LaunchOptions::default());
+            let mut app = ZdaApp::with_context(&ctx, Settings::default(), LaunchOptions::default());
             dialogs_pass(&ctx, &mut app);
             assert!(
                 shortcuts::panes_have_keys(&ctx),
@@ -375,7 +375,7 @@ mod tests {
         // The Log is a tool window: the panes keep their keys.
         let ctx = egui::Context::default();
         crate::theme::install(&ctx);
-        let mut app = ZwordApp::with_context(&ctx, Settings::default(), LaunchOptions::default());
+        let mut app = ZdaApp::with_context(&ctx, Settings::default(), LaunchOptions::default());
         app.run_command(&ctx, Command::ShowLog);
         for _ in 0..3 {
             dialogs_pass(&ctx, &mut app);
@@ -386,7 +386,7 @@ mod tests {
     #[test]
     fn copy_and_undo_go_to_the_field_or_the_panes() {
         let ctx = egui::Context::default();
-        let mut app = ZwordApp::with_context(&ctx, Settings::default(), LaunchOptions::default());
+        let mut app = ZdaApp::with_context(&ctx, Settings::default(), LaunchOptions::default());
         // No code to copy: the copy goes to whatever has the selection.
         app.run_command(&ctx, Command::Copy);
         assert_eq!(app.injected, [egui::Event::Copy]);
@@ -416,7 +416,7 @@ mod tests {
     #[test]
     fn the_menu_state_reads_zoom_typing_and_rails() {
         let ctx = egui::Context::default();
-        let mut app = ZwordApp::with_context(&ctx, Settings::default(), LaunchOptions::default());
+        let mut app = ZdaApp::with_context(&ctx, Settings::default(), LaunchOptions::default());
         let state = app.menu_state();
         assert_eq!(state.zoom, 1.0);
         assert!(!state.typing);
@@ -430,7 +430,7 @@ mod tests {
     }
 
     /// A tab that looks loaded, without a server.
-    fn loaded(app: &ZwordApp, path: &str, id: char) -> Tab {
+    fn loaded(app: &ZdaApp, path: &str, id: char) -> Tab {
         let mut tab = Tab::new(&app.ctx, LaunchOptions::default());
         tab.state.begin_open(PathBuf::from(path), 1);
         let binary = tab.state.binary.as_mut().unwrap();
@@ -439,9 +439,9 @@ mod tests {
         tab
     }
 
-    /// One frame as `ZwordApp::ui` runs it, minus the panels: commands,
+    /// One frame as `ZdaApp::ui` runs it, minus the panels: commands,
     /// then the active tab's windows (the palette).
-    fn palette_frame(ctx: &egui::Context, app: &mut ZwordApp, events: Vec<egui::Event>) {
+    fn palette_frame(ctx: &egui::Context, app: &mut ZdaApp, events: Vec<egui::Event>) {
         let mut out = ctx.run_ui(
             egui::RawInput {
                 events,
@@ -470,7 +470,7 @@ mod tests {
     fn the_palette_runs_commands_and_shows_tabs() {
         let ctx = egui::Context::default();
         crate::theme::install(&ctx);
-        let mut app = ZwordApp::with_context(&ctx, Settings::default(), LaunchOptions::default());
+        let mut app = ZdaApp::with_context(&ctx, Settings::default(), LaunchOptions::default());
         app.tabs.push(loaded(&app, "/samples/ls", 'a'));
         app.tabs.push(loaded(&app, "/samples/cat", 'b'));
         app.active = 0;

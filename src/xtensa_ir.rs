@@ -1,4 +1,5 @@
-//! Xtensa semantics for zword IR, from the "Xtensa Instruction Set
+// Modified by APIzero for ZDA. See NOTICE.
+//! Xtensa semantics for zda IR, from the "Xtensa Instruction Set
 //! Architecture (ISA) Reference Manual" (core ISA, Code Density, Windowed
 //! Registers, MUL16/MUL32, DIV32, MINMAX, SEXT, NSA, conditional moves).
 //!

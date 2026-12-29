@@ -1,4 +1,5 @@
 // theme-lint: 0
+// Modified by APIzero for ZDA. See NOTICE.
 //! The macOS menu bar, built from the same [`crate::menu`] model the
 //! in-window menus use.
 //!
@@ -193,7 +194,7 @@ impl NativeMenu {
                 Entry::System(item) => {
                     let native = match item {
                         SystemItem::Services => PredefinedMenuItem::services(None),
-                        SystemItem::Hide => PredefinedMenuItem::hide(Some("Hide Zword")),
+                        SystemItem::Hide => PredefinedMenuItem::hide(Some("Hide ZDA")),
                         SystemItem::HideOthers => PredefinedMenuItem::hide_others(None),
                         SystemItem::ShowAll => PredefinedMenuItem::show_all(None),
                         SystemItem::Minimize => PredefinedMenuItem::minimize(None),

@@ -1,3 +1,4 @@
+# Modified by APIzero for ZDA. See NOTICE.
 """Check class, archive, CLI, MCP and saved JVM answers using local JDK tools."""
 import argparse
 from collections import Counter
@@ -31,7 +32,7 @@ class Answers:
     def __init__(self, root, store, args, server):
         self.root = root
         self.store = store
-        self.exe = args.bin_dir / ("zword" + SUFFIX)
+        self.exe = args.bin_dir / ("zda" + SUFFIX)
         self.old = args.before
         self.current_version = args.current_version
         self.server = server
@@ -179,12 +180,12 @@ class Answers:
 
 def verify(args):
     java, javap = (args.jdk_bin / (name + SUFFIX) for name in ("java", "javap"))
-    cli, mcp = (args.bin_dir / (name + SUFFIX) for name in ("zword", "zword-mcp"))
+    cli, mcp = (args.bin_dir / (name + SUFFIX) for name in ("zda", "zda-mcp"))
     report = {"system": platform.platform(), "architecture": platform.machine(),
               "logical_processors": os.cpu_count(), "javac": run(args.jdk_bin / ("javac" + SUFFIX),
               "-version").strip(), "javap": run(javap, "-version").strip(),
               "java": run(java, "--version").strip().splitlines()[0],
-              "zword": run(cli, "--version").strip(), "before_sha256": digest(args.before),
+              "zda": run(cli, "--version").strip(), "before_sha256": digest(args.before),
               "cli_sha256": digest(cli), "mcp_sha256": digest(mcp),
               "sources": {s: digest(HERE / (s + ".java")) for s in SOURCES},
               "classes": {}, "controls": {}, "execution": {}}

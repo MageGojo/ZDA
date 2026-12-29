@@ -1,6 +1,7 @@
+// Modified by APIzero for ZDA. See NOTICE.
 //! Kernelcache layers on synthetic collections whose bytes are written by
 //! `kernel_fixture.rs`. Every expected value comes from the fixture's own
-//! layout constants (the public formats), not from zword output.
+//! layout constants (the public formats), not from zda output.
 
 mod kernel_fixture;
 
@@ -8,17 +9,17 @@ use std::fs;
 use std::path::{Path, PathBuf};
 
 use kernel_fixture::*;
-use zword::kernel_query::{self, QueryOptions, View};
-use zword::kernel_symbols::{self, Confidence, NameSource};
-use zword::kernelcache::{Kernelcache, Layout, PointerProvenance, Status};
-use zword::store;
+use zda::kernel_query::{self, QueryOptions, View};
+use zda::kernel_symbols::{self, Confidence, NameSource};
+use zda::kernelcache::{Kernelcache, Layout, PointerProvenance, Status};
+use zda::store;
 
 struct Scratch(PathBuf);
 
 impl Scratch {
     fn new(name: &str) -> Self {
         let path = std::env::temp_dir().join(format!(
-            "zword-kernelcache-{name}-{}-{:?}",
+            "zda-kernelcache-{name}-{}-{:?}",
             std::process::id(),
             std::thread::current().id()
         ));
@@ -141,7 +142,7 @@ fn kernel_fixups_agree_with_the_loader_fixup_decoder() {
     let bytes = fileset_kernelcache();
     let path = scratch.write("kc", &bytes);
     let cache = open(&path);
-    let table = zword::macho_fixups::decode_bytes(&bytes);
+    let table = zda::macho_fixups::decode_bytes(&bytes);
     assert_eq!(table.pointer_formats, [8]);
     assert_eq!(Some(table.fixups.len()), cache.fixup_slot_count());
     for fixup in &table.fixups {
@@ -155,7 +156,7 @@ fn kernel_fixups_agree_with_the_loader_fixup_decoder() {
         );
         assert_eq!(
             read.auth,
-            fixup.auth.map(zword::thread_starts::AuthInfo::from),
+            fixup.auth.map(zda::thread_starts::AuthInfo::from),
             "slot 0x{:x}",
             fixup.location
         );
@@ -164,8 +165,8 @@ fn kernel_fixups_agree_with_the_loader_fixup_decoder() {
 
 mod standalone_page_tail {
     use super::*;
-    use zword::kernel_fixups;
-    use zword::kernelcache::{CPU_TYPE_X86_64, FixupSummary, MH_EXECUTE};
+    use zda::kernel_fixups;
+    use zda::kernelcache::{CPU_TYPE_X86_64, FixupSummary, MH_EXECUTE};
 
     const DATA_COMMAND: u64 = 32 + 72;
     const PRELINK_TEXT_COMMAND: u64 = DATA_COMMAND + 72;
@@ -253,8 +254,8 @@ mod standalone_page_tail {
             let walk = kernel_fixups::walk(&starts, BASE, 3, |at| cache.u64_va(at)).unwrap();
             assert_eq!(walk.locations, [(TAIL - 12) as u32, anchor as u32]);
             assert_eq!((walk.chains_cut, walk.auth_count), (1, usize::from(auth)));
-            let loader = zword::macho_fixups::decode_bytes(&bytes.0);
-            assert_eq!(loader.status, zword::macho_fixups::FixupStatus::Partial);
+            let loader = zda::macho_fixups::decode_bytes(&bytes.0);
+            assert_eq!(loader.status, zda::macho_fixups::FixupStatus::Partial);
             assert_eq!(loader.fixups.len(), 2);
             assert!(loader.at(va(TAIL)).is_none());
         }
@@ -411,7 +412,7 @@ mod standalone_page_tail {
 
 #[test]
 fn arm64_fileset_terminal_fixup_can_end_in_the_next_page() {
-    use zword::macho_fixups::{FixupStatus, decode_bytes};
+    use zda::macho_fixups::{FixupStatus, decode_bytes};
 
     let scratch = Scratch::new("fileset-page-tail");
     let slot = DATA_CONST + 0x3ffc;
@@ -463,7 +464,7 @@ fn arm64_fileset_terminal_fixup_can_end_in_the_next_page() {
     let fixup = table.at(va(slot)).unwrap();
     assert_eq!(
         fixup.target,
-        zword::macho_fixups::FixupTarget::OtherImage {
+        zda::macho_fixups::FixupTarget::OtherImage {
             level: 1,
             offset: KEXT_INIT
         }
@@ -475,7 +476,7 @@ fn arm64_fileset_terminal_fixup_can_end_in_the_next_page() {
     );
     assert_eq!(
         evidence,
-        zword::thread_starts::AuthInfo::from(fixup.auth.unwrap())
+        zda::thread_starts::AuthInfo::from(fixup.auth.unwrap())
     );
 
     let refused = |bytes: Bytes, at| {
@@ -484,7 +485,7 @@ fn arm64_fileset_terminal_fixup_can_end_in_the_next_page() {
         assert_eq!(cache.status, Status::Partial);
         assert!(matches!(
             cache.fixup_summary,
-            zword::kernelcache::FixupSummary::Chained { chains_cut: 1, .. }
+            zda::kernelcache::FixupSummary::Chained { chains_cut: 1, .. }
         ));
         assert_eq!(table.status, FixupStatus::Partial);
         assert!(!cache.is_fixup_slot(va(at)));
@@ -515,14 +516,14 @@ fn arm64_fileset_terminal_fixup_can_end_in_the_next_page() {
     refused(bytes, TEXT_EXEC - 4);
     // Ordinary executables must retain their strict page bounds.
     let mut bytes = fixture(4);
-    bytes.u32(12, zword::kernelcache::MH_EXECUTE);
+    bytes.u32(12, zda::kernelcache::MH_EXECUTE);
     refused(bytes, slot);
 }
 
 #[test]
 fn intel_fileset_terminal_fixup_uses_a_byte_stride_and_four_kib_pages() {
-    use zword::kernelcache::{CPU_TYPE_ARM64, CPU_TYPE_X86_64};
-    use zword::macho_fixups::{FixupStatus, decode_bytes};
+    use zda::kernelcache::{CPU_TYPE_ARM64, CPU_TYPE_X86_64};
+    use zda::macho_fixups::{FixupStatus, decode_bytes};
 
     let scratch = Scratch::new("intel-page-tail");
     for (cpu, offset, distance, next_start, delta, valid) in [
@@ -575,7 +576,7 @@ fn intel_fileset_terminal_fixup_uses_a_byte_stride_and_four_kib_pages() {
                 assert_eq!(read.external, Some((0, KEXT_INIT)));
                 assert_eq!(
                     table.at(va(slot)).unwrap().target,
-                    zword::macho_fixups::FixupTarget::OtherImage {
+                    zda::macho_fixups::FixupTarget::OtherImage {
                         level: 0,
                         offset: KEXT_INIT
                     }
@@ -612,7 +613,7 @@ fn intel_fileset_terminal_fixup_uses_a_byte_stride_and_four_kib_pages() {
 
 #[test]
 fn a_valid_page_tail_cannot_hide_an_earlier_overlapping_link() {
-    use zword::macho_fixups::{FixupStatus, decode_bytes};
+    use zda::macho_fixups::{FixupStatus, decode_bytes};
 
     let scratch = Scratch::new("overlapping-chain");
     let slot = DATA_CONST + 0x3ffc;
@@ -647,7 +648,7 @@ fn a_valid_page_tail_cannot_hide_an_earlier_overlapping_link() {
 
 #[test]
 fn arm64_fileset_multi_starts_require_a_complete_overflow_list() {
-    use zword::kernelcache::FixupSummary;
+    use zda::kernelcache::FixupSummary;
 
     let scratch = Scratch::new("arm-multi-starts");
     let fixture = |first, last| {
@@ -741,7 +742,7 @@ fn arm64_fileset_ordinary_slots_must_belong_to_the_named_segment() {
 
 #[test]
 fn arm64_fileset_incomplete_starts_metadata_cannot_prove_a_miss() {
-    use zword::kernelcache::FixupSummary;
+    use zda::kernelcache::FixupSummary;
 
     let scratch = Scratch::new("arm-starts-record");
     let directory = LINKEDIT + 32;
@@ -786,7 +787,7 @@ fn arm64_fileset_reads_only_the_declared_outer_linkedit_payload() {
 
 #[test]
 fn arm64_fileset_outer_fixup_command_requires_one_complete_descriptor() {
-    use zword::kernelcache::{MH_EXECUTE, MH_FILESET, Source, parse_macho};
+    use zda::kernelcache::{MH_EXECUTE, MH_FILESET, Source, parse_macho};
 
     let scratch = Scratch::new("arm-outer-command");
     let command = |size: u32| {
@@ -830,7 +831,7 @@ fn arm64_fileset_outer_fixup_command_requires_one_complete_descriptor() {
 
 #[test]
 fn declared_but_unreadable_fixups_do_not_turn_into_raw_pointers() {
-    use zword::kernelcache::FixupSummary;
+    use zda::kernelcache::FixupSummary;
 
     let scratch = Scratch::new("unreadable-fixups");
     let mut bytes = Bytes(fileset_kernelcache());
@@ -888,7 +889,7 @@ fn incomplete_threaded_rebases_distinguish_unknown_from_plain_data() {
     let unreadable = open(&scratch.write("unreadable", &bytes.0));
     assert!(matches!(
         unreadable.fixup_summary,
-        zword::kernelcache::FixupSummary::Unreadable
+        zda::kernelcache::FixupSummary::Unreadable
     ));
     let read = unreadable.read_pointer(start).unwrap();
     assert_eq!(read.provenance, PointerProvenance::IncompleteFixups);
@@ -897,7 +898,7 @@ fn incomplete_threaded_rebases_distinguish_unknown_from_plain_data() {
 
 #[test]
 fn repeated_threaded_rebases_keep_known_slots_but_leave_the_index_partial() {
-    use zword::kernelcache::FixupSummary;
+    use zda::kernelcache::FixupSummary;
 
     let scratch = Scratch::new("overlapping-threaded");
     let mut bytes = Bytes(prelinked_kernelcache());
@@ -930,7 +931,7 @@ fn repeated_threaded_rebases_keep_known_slots_but_leave_the_index_partial() {
 
 #[test]
 fn conflicting_threaded_slots_cannot_supply_observed_kmod_entry_points() {
-    use zword::kernelcache::FixupSummary;
+    use zda::kernelcache::FixupSummary;
 
     let scratch = Scratch::new("conflicting-threaded");
     let mut bytes = Bytes(prelinked_kernelcache());
@@ -1732,7 +1733,7 @@ fn merged_cache_with_id(first_id: &str) -> Vec<u8> {
 
 #[test]
 fn merged_prelink_uses_module_indices_and_resolved_half_open_ranges() {
-    use zword::kernelcache::Evidence;
+    use zda::kernelcache::Evidence;
     let scratch = Scratch::new("merged-prelink");
     let cache = open(&scratch.write("kc", &merged_cache()));
     assert_eq!(cache.status, Status::Complete, "{:?}", cache.warnings);
@@ -1946,7 +1947,7 @@ fn prelink_info_segment_offset_past_four_gib_is_not_truncated() {
 
 #[test]
 fn intel_prelinked_kexts_keep_the_lenient_command_reader() {
-    use zword::kernelcache::CPU_TYPE_X86_64;
+    use zda::kernelcache::CPU_TYPE_X86_64;
 
     let scratch = Scratch::new("intel-prelinked");
     let mut bytes = Bytes(prelinked_kernelcache());
@@ -2176,7 +2177,7 @@ fn wrapped_kext_reuses_the_verified_decoded_snapshot() -> anyhow::Result<()> {
     let decoded = kernel_query::kext_binary_id(&store, &input, KEXT_ID, max)?;
     assert_eq!(expected.0, decoded.0);
     let parent = decoded.1["collection_binary_id"].as_str().unwrap();
-    let saved = zword::store::open_snapshot(&store, parent)?;
+    let saved = zda::store::open_snapshot(&store, parent)?;
     assert_eq!(fs::read(&saved)?, raw);
     assert!(!store.join("objects").join(parent).is_file());
     let opened = kernel_query::open(&store, &input)?;
@@ -2245,15 +2246,15 @@ fn kernel_member_index_carries_inferred_names() {
     let store = scratch.store();
     let (binary_id, _) =
         kernel_query::kext_binary_id(&store, &path, "com.apple.kernel", 1 << 30).unwrap();
-    let snapshot = zword::store::open_snapshot(&store, &binary_id).unwrap();
-    let zword::lookup::OpenedImage::Image(image) = zword::lookup::open_image(&snapshot, |path| {
-        zword::native_view::ImageSource::resolve_in_store(&store, path)
+    let snapshot = zda::store::open_snapshot(&store, &binary_id).unwrap();
+    let zda::lookup::OpenedImage::Image(image) = zda::lookup::open_image(&snapshot, |path| {
+        zda::native_view::ImageSource::resolve_in_store(&store, path)
     })
     .unwrap() else {
         panic!("kernel member is a native image");
     };
     assert_eq!(image.info.entry, None);
-    let index = zword::function_index::build(&store, &binary_id, &snapshot, &image).unwrap();
+    let index = zda::function_index::build(&store, &binary_id, &snapshot, &image).unwrap();
     let names = index.names_exact("_mach_msg_trap");
     assert_eq!(names.len(), 1);
     let name = index.name(names.start);
@@ -2267,7 +2268,7 @@ fn kernel_member_index_carries_inferred_names() {
         (true, "; mach_trap_table"),
         (true, "inferred_high"),
     ] {
-        let query = zword::function_index::NameQuery {
+        let query = zda::function_index::NameQuery {
             text: text.to_owned(),
             contains,
             ignore_case: false,

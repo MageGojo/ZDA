@@ -1,4 +1,5 @@
 // theme-lint: 0
+// Modified by APIzero for ZDA. See NOTICE.
 // No console window for the GUI in release builds on Windows.
 #![cfg_attr(all(windows, not(debug_assertions)), windows_subsystem = "windows")]
 
@@ -6,9 +7,9 @@ mod crash;
 
 use std::path::PathBuf;
 
-use zword_gui::app::{DetailPanel, LaunchOptions, ZwordApp, parse_hex_address};
+use zda_gui::app::{DetailPanel, LaunchOptions, ZdaApp, parse_hex_address};
 
-const USAGE: &str = "usage: zword-gui [FILE... | --attach SESSION] [--select ADDRESS] [--line N] [--filter TEXT] \
+const USAGE: &str = "usage: zda-gui [FILE... | --attach SESSION] [--select ADDRESS] [--line N] [--filter TEXT] \
 [--panel disassembly|references|callers|callees|strings|hex|graph|ir|ssa|hir|annotations] [--string-query TEXT] \
 [--server PATH] [--store DIR] [--profile DIR] [--screenshot OUT.png]";
 
@@ -24,8 +25,8 @@ fn parse_args() -> Result<(LaunchOptions, Option<PathBuf>), String> {
         match arg.as_str() {
             "--attach" => {
                 let id = value("--attach")?;
-                if !zword_gui::mcp::session::valid_session_id(&id) {
-                    return Err("Invalid Zword session ID.".into());
+                if !zda_gui::mcp::session::valid_session_id(&id) {
+                    return Err("Invalid ZDA session ID.".into());
                 }
                 options.attach = Some(id);
             }
@@ -99,9 +100,9 @@ fn main() -> eframe::Result {
             std::process::exit(if message == USAGE { 0 } else { 2 });
         }
     };
-    let profile = match zword_gui::paths::init_profile(profile) {
+    let profile = match zda_gui::paths::init_profile(profile) {
         Ok(Some(profile)) => {
-            if let Err(error) = zword_gui::paths::create_private_dir_if_missing(&profile) {
+            if let Err(error) = zda_gui::paths::create_private_dir_if_missing(&profile) {
                 crash::message(&format!(
                     "Cannot create profile {}: {error}",
                     profile.display()
@@ -117,11 +118,11 @@ fn main() -> eframe::Result {
         }
     };
     let mut viewport = egui::ViewportBuilder::default()
-        .with_title(zword_gui::paths::TITLE)
+        .with_title(zda_gui::paths::TITLE)
         .with_inner_size([1440.0, 860.0])
         .with_min_inner_size([800.0, 480.0])
         .with_drag_and_drop(true);
-    let logo = include_bytes!("../assets/zword-window.png");
+    let logo = include_bytes!("../assets/zda-window.png");
     if let Ok(icon) = eframe::icon_data::from_png_bytes(logo) {
         viewport = viewport.with_icon(icon);
     }
@@ -130,13 +131,13 @@ fn main() -> eframe::Result {
         // A scripted screenshot run starts clean, ignoring saved window state.
         persist_window: options.screenshot.is_none(),
         // eframe takes the settings file itself, despite its field name.
-        persistence_path: profile.map(|profile| profile.join(zword_gui::paths::SETTINGS_FILE)),
+        persistence_path: profile.map(|profile| profile.join(zda_gui::paths::SETTINGS_FILE)),
         ..Default::default()
     };
     eframe::run_native(
-        zword_gui::paths::APP_ID,
+        zda_gui::paths::APP_ID,
         native,
-        Box::new(move |cc| Ok(Box::new(ZwordApp::new(cc, options)))),
+        Box::new(move |cc| Ok(Box::new(ZdaApp::new(cc, options)))),
     )
-    .inspect_err(|error| crash::message(&format!("Zword could not run. {error}")))
+    .inspect_err(|error| crash::message(&format!("ZDA could not run. {error}")))
 }

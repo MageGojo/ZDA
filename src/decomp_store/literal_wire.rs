@@ -1,3 +1,4 @@
+// Modified by APIzero for ZDA. See NOTICE.
 //! Sparse literal answers for Mach-O, ELF and PE. A mask selects nonempty
 //! tables, in bit order. Each starts with its count and resets the address
 //! delta to the function entry. The existing callee body follows directly.

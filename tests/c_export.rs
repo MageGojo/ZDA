@@ -1,3 +1,4 @@
+// Modified by APIzero for ZDA. See NOTICE.
 //! The opt-in C view through the executable. The fixtures are data only.
 //! These tests neither compile nor execute the emitted text.
 
@@ -26,7 +27,7 @@ impl Cli {
     }
 
     fn command(&self, args: &[&str]) -> Command {
-        let mut command = Command::new(env!("CARGO_BIN_EXE_zword"));
+        let mut command = Command::new(env!("CARGO_BIN_EXE_zda"));
         command
             .current_dir(&self.scratch.0)
             .arg(args[0])
@@ -37,7 +38,7 @@ impl Cli {
     }
 
     fn run(&self, args: &[&str]) -> Output {
-        self.command(args).answer().expect("running zword")
+        self.command(args).answer().expect("running zda")
     }
 
     fn stdout(&self, args: &[&str]) -> String {
@@ -58,7 +59,7 @@ impl Cli {
         } else {
             command.answer()
         }
-        .expect("running zword");
+        .expect("running zda");
         assert_eq!(output.status.code(), Some(code), "{args:?}: {output:?}");
         assert!(output.stdout.is_empty(), "{args:?}: {output:?}");
         let error = String::from_utf8(output.stderr).unwrap();
@@ -96,7 +97,7 @@ fn c_wraps_the_original_text_and_leaves_targeted_and_sweep_pins_alone() {
 
     let source = cli.stdout(&["decompile", "image", "0x1000", "--emit-c"]);
     let header = source.strip_suffix(body).expect("exact pseudocode suffix");
-    assert!(header.starts_with("/* Zword C export"), "{source}");
+    assert!(header.starts_with("/* ZDA C export"), "{source}");
     assert!(header.contains("inferred pseudocode"), "{source}");
     assert!(header.contains("architecture: x86_64"), "{source}");
     assert!(header.contains("analysis_status: complete"), "{source}");
@@ -341,7 +342,7 @@ fn startup_errors_respect_the_end_of_options() {
     let fail = |args: &[&str]| {
         let output = cli
             .command(args)
-            .env("ZWORD_TRUST_WINDOWS_SIDS", "invalid")
+            .env("ZDA_TRUST_WINDOWS_SIDS", "invalid")
             .output()
             .unwrap();
         assert_eq!(output.status.code(), Some(1), "{output:?}");
@@ -352,7 +353,7 @@ fn startup_errors_respect_the_end_of_options() {
     assert!(
         String::from_utf8(export.stderr)
             .unwrap()
-            .contains("ZWORD_TRUST_WINDOWS_SIDS")
+            .contains("ZDA_TRUST_WINDOWS_SIDS")
     );
     // A positional filename after -- does not opt in, even on error.
     let positional = fail(&["decompile", "--", "--emit-c", "main"]);
@@ -362,7 +363,7 @@ fn startup_errors_respect_the_end_of_options() {
         reply["message"]
             .as_str()
             .unwrap()
-            .contains("ZWORD_TRUST_WINDOWS_SIDS")
+            .contains("ZDA_TRUST_WINDOWS_SIDS")
     );
 }
 

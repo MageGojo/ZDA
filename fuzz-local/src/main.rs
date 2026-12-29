@@ -1,4 +1,5 @@
-//! zfuzz: a std-only mutational fuzzer for the zword parsers.
+// Modified by APIzero for ZDA. See NOTICE.
+//! zfuzz: a std-only mutational fuzzer for the zda parsers.
 //!
 //! One driver process per target mutates seeds and feeds them to worker
 //! subprocesses. A worker runs each input in-process (panic hook plus
@@ -247,14 +248,14 @@ fn unescape(text: &str) -> String {
 static PANICS: Mutex<Vec<(String, String)>> = Mutex::new(Vec::new());
 
 /// Frames of our own crates from a captured backtrace, innermost first.
-fn zword_frames(trace: &str, limit: usize) -> Vec<String> {
+fn zda_frames(trace: &str, limit: usize) -> Vec<String> {
     let mut frames = Vec::new();
     for line in trace.lines() {
         let line = line.trim();
         let Some((_, name)) = line.split_once(": ") else {
             continue;
         };
-        if (name.starts_with("zword::") || name.starts_with("<zword::"))
+        if (name.starts_with("zda::") || name.starts_with("<zda::"))
             && !frames.iter().any(|frame| frame == name)
         {
             frames.push(name.to_owned());
@@ -321,7 +322,7 @@ fn run_case(run: targets::Run, dir: &Path, bytes: Vec<u8>, options: &Options) ->
     }
     if largest >= options.single_mb << 20 || peak >= options.soft_mb << 20 {
         let trace = TRACED.lock().unwrap().take().unwrap_or_default();
-        let frames = zword_frames(&trace, 3);
+        let frames = zda_frames(&trace, 3);
         let key = if frames.is_empty() {
             "peak-live-heap".to_owned()
         } else {
@@ -364,7 +365,7 @@ fn install_hook() {
         // A panic raised inside the standard library (an overflow in
         // `next_multiple_of`, an `unwrap`) is located by its caller.
         let trace = std::backtrace::Backtrace::force_capture().to_string();
-        let frames = zword_frames(&trace, 4);
+        let frames = zda_frames(&trace, 4);
         let location = if location.starts_with("/rustc/") && !frames.is_empty() {
             format!("{location} in {}", frames[0])
         } else {
@@ -693,9 +694,9 @@ impl Drop for Worker {
     }
 }
 
-/// `function@file` of the innermost zword frames in gdb `bt` output. gdb
+/// `function@file` of the innermost zda frames in gdb `bt` output. gdb
 /// prints Rust frames as `#N [0x.. in] name<..> (..) at path:line`; a frame
-/// is zword's when its path is under the crate's `src/`.
+/// is zda's when its path is under the crate's `src/`.
 fn gdb_frames(trace: &str, limit: usize) -> Vec<String> {
     let mut frames: Vec<String> = Vec::new();
     for line in trace.lines() {

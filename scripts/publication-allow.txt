@@ -22,7 +22,7 @@ proprietary-content:benchmarks/**
 proprietary-content:tests/fixtures/**
 
 # Reviewed single files (one entry per file).
-# Line 59: zword output for the repository's own C++ fixture (hier.cpp, tests/fixtures/classes);
+# Line 59: zda output for the repository's own C++ fixture (hier.cpp, tests/fixtures/classes);
 # the proprietary name in the table above it is a different row.
 proprietary-listing:benchmarks/results/cpp-batch10/NOTES.md
 # Line 57: about eight llvm-objdump lines of an Apple dylib jump table, kept as de minimis

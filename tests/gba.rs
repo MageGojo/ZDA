@@ -1,8 +1,9 @@
+// Modified by APIzero for ZDA. See NOTICE.
 //! End-to-end checks of Game Boy Advance ROMs through the CLI and MCP.
 //!
 //! The ROMs are built from the sources in `tests/fixtures/gba`; expected
 //! addresses and instruction sets come from the symbols of the ELF files
-//! they were made from (`*.functions.txt`), never from zword's output.
+//! they were made from (`*.functions.txt`), never from zda's output.
 
 use std::{
     collections::BTreeMap,
@@ -30,7 +31,7 @@ const PATHS_MAP: &str = "0x8000334:0x3000000:0x48";
 const FRAMES_MAP: &str = "0x8002148:0x3000000:0x10";
 
 fn scratch(name: &str) -> PathBuf {
-    let path = std::env::temp_dir().join(format!("zword-gba-{name}-{}", std::process::id()));
+    let path = std::env::temp_dir().join(format!("zda-gba-{name}-{}", std::process::id()));
     let _ = fs::remove_dir_all(&path);
     fs::create_dir_all(&path).unwrap();
     path
@@ -45,10 +46,10 @@ fn fixture(name: &str) -> String {
 }
 
 fn run(args: &[&str]) -> (bool, String, String) {
-    let output = Command::new(env!("CARGO_BIN_EXE_zword"))
+    let output = Command::new(env!("CARGO_BIN_EXE_zda"))
         .args(args)
         .answer()
-        .expect("running zword");
+        .expect("running zda");
     (
         output.status.success(),
         String::from_utf8_lossy(&output.stdout).into_owned(),
@@ -56,20 +57,20 @@ fn run(args: &[&str]) -> (bool, String, String) {
     )
 }
 
-fn zword(args: &[&str]) -> Value {
+fn zda(args: &[&str]) -> Value {
     let (ok, stdout, stderr) = run(args);
-    assert!(ok, "zword {args:?} failed: {stdout}{stderr}");
+    assert!(ok, "zda {args:?} failed: {stdout}{stderr}");
     serde_json::from_str(stdout.trim()).unwrap_or_else(|error| panic!("{error}: {stdout}"))
 }
 
-fn zword_fails(args: &[&str]) -> String {
+fn zda_fails(args: &[&str]) -> String {
     let (ok, stdout, stderr) = run(args);
-    assert!(!ok, "zword {args:?} succeeded: {stdout}");
+    assert!(!ok, "zda {args:?} succeeded: {stdout}");
     stdout + &stderr
 }
 
 fn pseudocode(file: &str, address: &str, store: &str) -> (String, String) {
-    let result = zword(&["decompile", file, address, "--store", store]);
+    let result = zda(&["decompile", file, address, "--store", store]);
     (
         result["status"].as_str().unwrap().to_owned(),
         result["pseudocode"]
@@ -97,7 +98,7 @@ fn symbols(name: &str) -> BTreeMap<u64, (String, String)> {
 /// `(status, pseudocode)` by address, from a sweep of a new export.
 fn exported(id: &str, root: &Path, store: &str) -> BTreeMap<u64, (String, String)> {
     let output = root.join(format!("{id}.tsv"));
-    zword(&[
+    zda(&[
         "sweep-export",
         id,
         "--output",
@@ -136,11 +137,11 @@ fn code(text: &str) -> &str {
 
 /// `(instruction set, status)` by address, from a finished sweep.
 fn sweep(id: &str, store: &str) -> BTreeMap<u64, (String, String)> {
-    let prepared = zword(&["sweep-prepare", id, "--store", store]);
+    let prepared = zda(&["sweep-prepare", id, "--store", store]);
     let sweep_id = prepared["sweep_id"].as_str().unwrap();
-    let finished = zword(&["sweep-run", id, sweep_id, "--all", "--store", store]);
+    let finished = zda(&["sweep-run", id, sweep_id, "--all", "--store", store]);
     assert_eq!(finished["stop_reason"], "finished", "{finished}");
-    let page = zword(&[
+    let page = zda(&[
         "sweep-page",
         id,
         sweep_id,
@@ -172,7 +173,7 @@ fn a_rom_is_recognized_and_described() {
     let rom = fixture("mixed.gba");
     let store = root.join("store");
     let store = store.to_str().unwrap();
-    let inspected = zword(&["firmware", "inspect", &rom, "--store", store]);
+    let inspected = zda(&["firmware", "inspect", &rom, "--store", store]);
     let gba = &inspected["gba"];
     assert_eq!(gba["recognized_by"], "header_checks");
     let header = &gba["header"];
@@ -195,7 +196,7 @@ fn a_rom_is_recognized_and_described() {
     for name in ["ewram", "iwram", "io", "palette", "vram", "oam", "rom"] {
         assert!(names.contains(&name), "{names:?}");
     }
-    let assembled = zword(&["firmware", "inspect", &fixture("asm.gba"), "--store", store]);
+    let assembled = zda(&["firmware", "inspect", &fixture("asm.gba"), "--store", store]);
     assert_eq!(assembled["gba"]["save"]["save_type"], "flash");
     let _ = fs::remove_dir_all(root);
 }
@@ -215,7 +216,7 @@ fn a_sweep_finds_every_function_in_its_instruction_set() {
         ("paths", PATHS_MAP),
     ] {
         let rom = fixture(&format!("{name}.gba"));
-        let view = zword(&["firmware", "select", &rom, "--map", map, "--store", store]);
+        let view = zda(&["firmware", "select", &rom, "--map", map, "--store", store]);
         let id = view["binary_id"].as_str().unwrap();
         let found = sweep(id, store);
         let expected = symbols(name);
@@ -337,7 +338,7 @@ fn unmapped_memory_is_explained_and_never_read() {
     let store = root.join("store");
     let store = store.to_str().unwrap();
     let rom = fixture("mixed.gba");
-    let id = zword(&["import", &rom, "--store", store])["binary_id"]
+    let id = zda(&["import", &rom, "--store", store])["binary_id"]
         .as_str()
         .unwrap()
         .to_owned();
@@ -348,7 +349,7 @@ fn unmapped_memory_is_explained_and_never_read() {
         ("0xa000100", "read 0x8000100"),
         ("0x8100000", "past the end of the ROM image"),
     ] {
-        let error = zword_fails(&["read-native-bytes", &id, address, "--store", store]);
+        let error = zda_fails(&["read-native-bytes", &id, address, "--store", store]);
         assert!(error.contains(reason), "{address}: {error}");
     }
     let _ = fs::remove_dir_all(root);
@@ -360,22 +361,22 @@ fn a_mapped_copy_is_analysed_where_it_runs() {
     let store = root.join("store");
     let store = store.to_str().unwrap();
     let rom = fixture("mixed.gba");
-    let view = zword(&[
+    let view = zda(&[
         "firmware", "select", &rom, "--map", MIXED_MAP, "--store", store,
     ]);
     assert_eq!(view["ram_copies"][0]["state"], "user_supplied");
     let id = view["binary_id"].as_str().unwrap();
-    let blend = zword(&["decompile", id, "0x3000060", "--store", store]);
+    let blend = zda(&["decompile", id, "0x3000060", "--store", store]);
     assert_eq!(blend["status"], "complete", "{blend}");
     assert!(blend["pseudocode"].as_str().unwrap().contains("0x3ff"));
     // draw, in the ROM, loads its address and calls it through a register.
-    let callers = zword(&["callers", id, "0x3000060", "--store", store]);
+    let callers = zda(&["callers", id, "0x3000060", "--store", store]);
     assert!(callers.to_string().contains("0x80002e4"), "{callers}");
     // The linker's veneer jumps to the ARM function it stands for.
-    let callers = zword(&["callers", id, "0x80004c8", "--store", store]);
+    let callers = zda(&["callers", id, "0x80004c8", "--store", store]);
     assert!(callers.to_string().contains("0x80006a0"), "{callers}");
     // The bytes it was copied from are data there.
-    let source = zword(&["function-at", id, "0x8000798", "--store", store]);
+    let source = zda(&["function-at", id, "0x8000798", "--store", store]);
     assert_ne!(source["match"], "entry", "{source}");
 
     for (arguments, message) in [
@@ -391,7 +392,7 @@ fn a_mapped_copy_is_analysed_where_it_runs() {
         (["--entry", "0x8000001"], "in ARM state"),
         (["--entry", "0x8000002:thumb"], "in ARM state"),
     ] {
-        let error = zword_fails(&[
+        let error = zda_fails(&[
             "firmware",
             "select",
             &rom,
@@ -402,7 +403,7 @@ fn a_mapped_copy_is_analysed_where_it_runs() {
         ]);
         assert!(error.contains(message), "{arguments:?}: {error}");
     }
-    let error = zword_fails(&[
+    let error = zda_fails(&[
         "firmware",
         "select",
         &rom,
@@ -427,14 +428,14 @@ fn an_unrecognized_header_opens_only_on_request() {
     let path = root.join("homebrew.gba");
     fs::write(&path, &bytes).unwrap();
     let path = path.to_str().unwrap();
-    zword_fails(&["decompile", path, "0x8000000", "--store", store]);
-    let view = zword(&[
+    zda_fails(&["decompile", path, "0x8000000", "--store", store]);
+    let view = zda(&[
         "firmware", "select", path, "--arch", "gba", "--store", store,
     ]);
     assert_eq!(view["gba"]["recognized_by"], "user");
     assert_eq!(view["gba"]["header"]["fixed_byte_valid"], false);
     let id = view["binary_id"].as_str().unwrap();
-    let read_keys = zword(&["decompile", id, "0x80001ec", "--store", store]);
+    let read_keys = zda(&["decompile", id, "0x80001ec", "--store", store]);
     assert!(
         read_keys["pseudocode"]
             .as_str()
@@ -445,11 +446,11 @@ fn an_unrecognized_header_opens_only_on_request() {
     // Without a branch in the first word the user has to name an entry.
     bytes[3] = 0;
     fs::write(path, &bytes).unwrap();
-    let error = zword_fails(&[
+    let error = zda_fails(&[
         "firmware", "select", path, "--arch", "gba", "--store", store,
     ]);
     assert!(error.contains("--entry"), "{error}");
-    zword(&[
+    zda(&[
         "firmware",
         "select",
         path,
@@ -471,7 +472,7 @@ fn devices_resets_pools_and_far_calls_keep_what_they_do() {
     let store = root.join("store");
     let store = store.to_str().unwrap();
     let rom = fixture("cases.gba");
-    let view = zword(&[
+    let view = zda(&[
         "firmware", "select", &rom, "--map", CASES_MAP, "--store", store,
     ]);
     let texts = exported(view["binary_id"].as_str().unwrap(), &root, store);
@@ -605,7 +606,7 @@ fn devices_resets_pools_and_far_calls_keep_what_they_do() {
         "long_function",
         &["return arm_r0 << 1;", "g_2000400 = arm_r0 + 1;", "return "],
     );
-    let endless = zword(&[
+    let endless = zda(&[
         "decompile",
         view["binary_id"].as_str().unwrap(),
         "0x8000390",
@@ -642,7 +643,7 @@ fn a_second_way_a_transfer_or_a_mirror_changes_what_is_known() {
     let store = root.join("store");
     let store = store.to_str().unwrap();
     let rom = fixture("paths.gba");
-    let view = zword(&[
+    let view = zda(&[
         "firmware", "select", &rom, "--map", PATHS_MAP, "--store", store,
     ]);
     let id = view["binary_id"].as_str().unwrap();
@@ -670,8 +671,8 @@ fn a_second_way_a_transfer_or_a_mirror_changes_what_is_known() {
         assert_eq!(status, "partial", "{name}:\n{text}");
         assert!(text.contains("__jump_indirect("), "{name}:\n{text}");
         let address = format!("0x{:x}", addresses[name]);
-        let answer = zword(&["decompile", id, &address, "--store", store]);
-        let graph = zword(&[
+        let answer = zda(&["decompile", id, &address, "--store", store]);
+        let graph = zda(&[
             "read",
             id,
             &address,
@@ -753,7 +754,7 @@ fn large_frames_veneers_and_conditional_calls_keep_what_they_do() {
     let store = root.join("store");
     let store = store.to_str().unwrap();
     let rom = fixture("frames.gba");
-    let view = zword(&[
+    let view = zda(&[
         "firmware", "select", &rom, "--map", FRAMES_MAP, "--store", store,
     ]);
     let id = view["binary_id"].as_str().unwrap();
@@ -774,7 +775,7 @@ fn large_frames_veneers_and_conditional_calls_keep_what_they_do() {
         assert!(!code(&text)[10..].contains("sub_"), "{name}: {text}");
     }
     // A target that shows nothing is said, though B may reach it.
-    let near = zword(&["decompile", id, &at("calls_near_endless"), "--store", store]);
+    let near = zda(&["decompile", id, &at("calls_near_endless"), "--store", store]);
     assert_eq!(near["status"], "partial", "{near}");
     let calls = near["undecided_calls"].as_array().unwrap();
     assert_eq!(calls.len(), 1, "{near}");
@@ -797,7 +798,7 @@ fn large_frames_veneers_and_conditional_calls_keep_what_they_do() {
         assert_eq!(status, "complete", "{veneer}: {text}");
         let call = format!("sub_{:x}(", addresses[target]);
         assert!(text.contains(&call), "{veneer}: {text}");
-        let callers = zword(&["callers", id, &at(target), "--store", store]);
+        let callers = zda(&["callers", id, &at(target), "--store", store]);
         assert!(
             callers["callers"].to_string().contains(&at(veneer)),
             "{target}: {callers}"
@@ -826,7 +827,7 @@ fn the_end_of_a_function_alone_is_partial_and_says_why() {
     let rom = fixture("mixed.gba");
     // POP {r4, r5, r6, LR}; BX LR of arm_apply, and POP {r4, r5, r6};
     // POP {r0}; BX r0 of move_wander.
-    let view = zword(&[
+    let view = zda(&[
         "firmware",
         "select",
         &rom,
@@ -839,7 +840,7 @@ fn the_end_of_a_function_alone_is_partial_and_says_why() {
     ]);
     let id = view["binary_id"].as_str().unwrap();
     for address in ["0x8000548", "0x8000238"] {
-        let found = zword(&["decompile", id, address, "--store", store]);
+        let found = zda(&["decompile", id, address, "--store", store]);
         let text = found["pseudocode"].as_str().unwrap();
         assert_eq!(found["status"], "partial", "{address}: {found}");
         assert!(
@@ -862,7 +863,7 @@ fn advice_for_an_unmapped_function_works() {
         for entry in [&[][..], &["--assume-entry"]] {
             let mut arguments = vec!["decompile", &rom, address, "--store", store];
             arguments.extend(entry);
-            let error = zword_fails(&arguments);
+            let error = zda_fails(&arguments);
             assert!(
                 error.contains("--map ROM_ADDRESS:RAM_ADDRESS:SIZE"),
                 "{arguments:?}: {error}"
@@ -880,7 +881,7 @@ fn an_assumed_entry_takes_its_state_from_bit_0() {
     let store = store.to_str().unwrap();
     let rom = fixture("mixed.gba");
     // Inside load_palette, where no function starts.
-    let error = zword_fails(&[
+    let error = zda_fails(&[
         "decompile",
         &rom,
         "0x80001ae",
@@ -892,7 +893,7 @@ fn an_assumed_entry_takes_its_state_from_bit_0() {
         error.contains("0x80001af") && error.contains("firmware select FILE --entry"),
         "{error}"
     );
-    let thumb = zword(&[
+    let thumb = zda(&[
         "decompile",
         &rom,
         "0x80001af",
@@ -909,7 +910,7 @@ fn an_assumed_entry_takes_its_state_from_bit_0() {
         "{thumb}"
     );
     // The state of a function that was found is known.
-    let found = zword(&[
+    let found = zda(&[
         "decompile",
         &rom,
         "0x80001ac",
@@ -928,7 +929,7 @@ fn a_multiboot_program_is_noticed_and_mapped_where_it_runs() {
     let store = store.to_str().unwrap();
     let rom = fixture("multiboot.gba");
     let hint = "--base 0x2000000";
-    let inspected = zword(&["inspect", &rom]);
+    let inspected = zda(&["inspect", &rom]);
     let warning = inspected["gba"]["load_address_warning"].as_str().unwrap();
     assert!(warning.contains(hint), "{warning}");
     for arguments in [
@@ -942,7 +943,7 @@ fn a_multiboot_program_is_noticed_and_mapped_where_it_runs() {
             arguments.push("--store");
         }
         arguments.push(store);
-        let answer = zword(&arguments);
+        let answer = zda(&arguments);
         assert!(
             answer["load_address_warning"]
                 .as_str()
@@ -952,11 +953,11 @@ fn a_multiboot_program_is_noticed_and_mapped_where_it_runs() {
     }
     // No cartridge image says so.
     for name in ["mixed.gba", "asm.gba", "cases.gba", "frames.gba"] {
-        let inspected = zword(&["inspect", &fixture(name)]);
+        let inspected = zda(&["inspect", &fixture(name)]);
         assert!(inspected["gba"].get("load_address_warning").is_none());
     }
 
-    let view = zword(&[
+    let view = zda(&[
         "firmware",
         "select",
         &rom,
@@ -984,7 +985,7 @@ fn a_multiboot_program_is_noticed_and_mapped_where_it_runs() {
         .filter(|address| !expected.contains_key(address))
         .collect::<Vec<_>>();
     assert_eq!(others, [&0x0200_00c0], "{found:x?}");
-    let show = zword(&["decompile", id, "0x200010c", "--store", store]);
+    let show = zda(&["decompile", id, "0x200010c", "--store", store]);
     assert!(
         show["pseudocode"]
             .as_str()
@@ -993,7 +994,7 @@ fn a_multiboot_program_is_noticed_and_mapped_where_it_runs() {
         "{show}"
     );
     assert!(show.get("load_address_warning").is_none(), "{show}");
-    let error = zword_fails(&[
+    let error = zda_fails(&[
         "firmware",
         "select",
         &rom,
@@ -1014,7 +1015,7 @@ fn strings_of_a_rom_are_found_at_the_address_they_are_used_at() {
     let store = root.join("store");
     let store = store.to_str().unwrap();
     let rom = fixture("cases.gba");
-    let found = zword(&["find-string", &rom, "PRESS START", "--store", store]);
+    let found = zda(&["find-string", &rom, "PRESS START", "--store", store]);
     let row = &found["strings"][0];
     assert_eq!(row["text"], "PRESS START TO ZWORD", "{found}");
     assert_eq!(row["address"], "0x8000c8c", "{found}");
@@ -1025,7 +1026,7 @@ fn strings_of_a_rom_are_found_at_the_address_they_are_used_at() {
     bytes[0xc7a..0xc7c].copy_from_slice(&[0x04, 0xa0]);
     let made = root.join("adr.gba");
     fs::write(&made, bytes).unwrap();
-    let made = zword(&[
+    let made = zda(&[
         "find-string",
         made.to_str().unwrap(),
         "PRESS START",
@@ -1036,20 +1037,20 @@ fn strings_of_a_rom_are_found_at_the_address_they_are_used_at() {
     assert_eq!(row["address"], "0x8000c8c", "{made}");
     assert_eq!(row["references"], found["strings"][0]["references"]);
     assert!(row.to_string().contains("0x8000c78"), "{made}");
-    let prepared = zword(&["prepare", &rom, "--store", store]);
+    let prepared = zda(&["prepare", &rom, "--store", store]);
     assert_eq!(prepared["status"], "ready", "{prepared}");
     let id = prepared["binary_id"].as_str().unwrap();
-    let built = zword(&["strings-build", id, "--store", store]);
+    let built = zda(&["strings-build", id, "--store", store]);
     assert_eq!(built["status"], "complete", "{built}");
     assert_eq!(built["format"], "gba", "{built}");
     // In a view, and in a multiboot program at its own address.
-    let view = zword(&[
+    let view = zda(&[
         "firmware", "select", &rom, "--map", CASES_MAP, "--store", store,
     ]);
     let id = view["binary_id"].as_str().unwrap();
-    let found = zword(&["find-string", id, "PRESS START", "--store", store]);
+    let found = zda(&["find-string", id, "PRESS START", "--store", store]);
     assert_eq!(found["strings"][0]["address"], "0x8000c8c", "{found}");
-    let view = zword(&[
+    let view = zda(&[
         "firmware",
         "select",
         &rom,
@@ -1059,7 +1060,7 @@ fn strings_of_a_rom_are_found_at_the_address_they_are_used_at() {
         store,
     ]);
     let id = view["binary_id"].as_str().unwrap();
-    let found = zword(&["find-string", id, "PRESS START", "--store", store]);
+    let found = zda(&["find-string", id, "PRESS START", "--store", store]);
     assert_eq!(found["strings"][0]["address"], "0x2000c8c", "{found}");
     let _ = fs::remove_dir_all(root);
 }
@@ -1083,7 +1084,7 @@ fn a_rom_whose_entry_branch_looks_like_a_signature_is_still_a_rom() {
         let path = root.join(format!("{low:x}.gba"));
         fs::write(&path, bytes).unwrap();
         let path = path.to_str().unwrap();
-        let inspected = zword(&["inspect", path]);
+        let inspected = zda(&["inspect", path]);
         assert_eq!(inspected["kind"], "gba", "{low:x}: {inspected}");
         let (status, text) = pseudocode(path, "0x8000000", store);
         assert_eq!(status, "complete", "{low:x}: {text}");
@@ -1116,7 +1117,7 @@ fn a_map_is_refused_where_it_means_nothing() {
     let root = scratch("cortex");
     let store = root.join("store");
     let store = store.to_str().unwrap();
-    let error = zword_fails(&[
+    let error = zda_fails(&[
         "firmware",
         "select",
         &fixture("mixed.gba"),
@@ -1144,7 +1145,7 @@ struct Server {
 
 impl Server {
     fn start(store: &Path) -> Self {
-        let mut child = Command::new(env!("CARGO_BIN_EXE_zword-mcp"))
+        let mut child = Command::new(env!("CARGO_BIN_EXE_zda-mcp"))
             .arg("--store")
             .arg(store)
             .arg("--import-root")
@@ -1153,7 +1154,7 @@ impl Server {
             .stdout(Stdio::piped())
             .stderr(Stdio::null())
             .spawn()
-            .expect("starting zword-mcp");
+            .expect("starting zda-mcp");
         let reader = BufReader::new(child.stdout.take().unwrap());
         let mut server = Self {
             child,
@@ -1306,7 +1307,7 @@ fn mcp_and_the_command_line_give_the_same_answers() {
             "map": [FRAMES_MAP],
         }),
     );
-    let view = zword(&[
+    let view = zda(&[
         "firmware", "select", &rom, "--map", FRAMES_MAP, "--store", store,
     ]);
     let id = view["binary_id"].as_str().unwrap();
@@ -1357,7 +1358,7 @@ fn mcp_and_the_command_line_give_the_same_answers() {
 
     for address in by_mcp.keys() {
         let address = format!("0x{address:x}");
-        let ours = zword(&["decompile", id, &address, "--store", store]);
+        let ours = zda(&["decompile", id, &address, "--store", store]);
         let theirs = server.call(
             "decompile",
             json!({"binary_id": id, "address": address, "budget_ms": 60000}),
@@ -1367,11 +1368,11 @@ fn mcp_and_the_command_line_give_the_same_answers() {
         }
     }
     for address in ["0x3000000", "0x3000008", "0x8001fc8", "0x800010c"] {
-        let ours = zword(&["callers", id, address, "--store", store]);
+        let ours = zda(&["callers", id, address, "--store", store]);
         let theirs = server.call("callers", json!({"binary_id": id, "address": address}));
         assert_eq!(theirs["callers"], ours["callers"], "{address}");
     }
-    let ours = zword(&["find-string", id, "FUNCTION ENDS", "--store", store]);
+    let ours = zda(&["find-string", id, "FUNCTION ENDS", "--store", store]);
     let theirs = server.call(
         "find_string",
         json!({"binary_id": id, "text": "FUNCTION ENDS", "budget_ms": 60000}),

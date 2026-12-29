@@ -1,3 +1,4 @@
+// Modified by APIzero for ZDA. See NOTICE.
 //! Build a compact, image-local index from native pipeline results.
 //! Usage: native_behavior IMAGE HEX_ENTRIES_FILE NAME_PREFIX [DEPTH]
 use std::{
@@ -5,7 +6,7 @@ use std::{
     io::{self, Write},
     path::PathBuf,
 };
-use zword::{
+use zda::{
     analysis::{Limits, analyze_function},
     decompile::{
         behavior::{Program, Routine},

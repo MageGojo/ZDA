@@ -1,18 +1,19 @@
+// Modified by APIzero for ZDA. See NOTICE.
 //! Measurement harness, not a correctness test: for each binary named in
-//! `ZWORD_TEXT_PATHS` (separated by `;`), discover its functions with the
+//! `ZDA_TEXT_PATHS` (separated by `;`), discover its functions with the
 //! limits the Borer gate gives `sweep-prepare`, decompile a sample of them
 //! under the current semantic profile, and write one JSON line per function
 //! (address, instruction count, status, text) to
-//! `ZWORD_TEXT_OUT/<file name>.jsonl`, so that the gate's own m4 parser can
+//! `ZDA_TEXT_OUT/<file name>.jsonl`, so that the gate's own m4 parser can
 //! count lines and calls offline.
 //!
-//! With `ZWORD_TEXT_TRACE=1` every sampled function is also checked by
+//! With `ZDA_TEXT_TRACE=1` every sampled function is also checked by
 //! translation validation at three levels, on three seeds each: the HIR as
 //! built (with `calls::prepare`) against the IR, the stored (simplified)
 //! HIR against the HIR as built, and the emitted statement tree against the
 //! IR. Mismatches are counted and the first few are reported.
 //!
-//! `ZWORD_TEXT_EVERY=n` keeps every n-th candidate (default 1).
+//! `ZDA_TEXT_EVERY=n` keeps every n-th candidate (default 1).
 //!
 //! Run with `cargo test --release --test native_text_quality -- --ignored --nocapture`.
 
@@ -20,12 +21,12 @@ use std::collections::BTreeMap;
 use std::io::Write;
 use std::path::Path;
 
-use zword::analysis::{Limits, analyze_function};
-use zword::decompile::eval::{self, HirError};
-use zword::decompile::pipeline::{self, Context};
-use zword::decompile::ssa_build::{self, BuildOptions};
-use zword::discovery::{DiscoveryLimits, discover};
-use zword::image::Image;
+use zda::analysis::{Limits, analyze_function};
+use zda::decompile::eval::{self, HirError};
+use zda::decompile::pipeline::{self, Context};
+use zda::decompile::ssa_build::{self, BuildOptions};
+use zda::discovery::{DiscoveryLimits, discover};
+use zda::image::Image;
 
 const FUNCTION_LIMITS: Limits = Limits {
     max_instructions: 8192,
@@ -50,7 +51,7 @@ fn measure(path: &Path, out: &Path, every: usize, trace: bool) -> serde_json::Va
     let context = Context::current();
     // Names the image handle reads by itself: PE exports, imports and
     // thunks, Go's function table. ELF and Mach-O symbol tables need a store.
-    let names = zword::decompile::callees::CalleeNames::build(&image, None);
+    let names = zda::decompile::callees::CalleeNames::build(&image, None);
     let name = path.file_name().unwrap().to_string_lossy().to_string();
     let mut file = std::io::BufWriter::new(
         std::fs::File::create(out.join(format!("{name}.jsonl"))).expect("create output"),
@@ -58,7 +59,7 @@ fn measure(path: &Path, out: &Path, every: usize, trace: bool) -> serde_json::Va
     let mut checks = Checks::default();
     let mut skip_reasons = BTreeMap::new();
     let mut functions = 0;
-    let only: Vec<u64> = std::env::var("ZWORD_TEXT_ONLY")
+    let only: Vec<u64> = std::env::var("ZDA_TEXT_ONLY")
         .map(|list| {
             list.split(',')
                 .filter_map(|item| {
@@ -110,11 +111,7 @@ fn measure(path: &Path, out: &Path, every: usize, trace: bool) -> serde_json::Va
             continue;
         };
         let mut built = build.function;
-        zword::decompile::calls::prepare(
-            &mut built,
-            output.side.as_ref(),
-            output.ir.schema_version,
-        );
+        zda::decompile::calls::prepare(&mut built, output.side.as_ref(), output.ir.schema_version);
         let fail = |level: usize, seed: u64, error: String, checks: &mut Checks| {
             checks.mismatches[level] += 1;
             if checks.examples.len() < 40 {
@@ -182,19 +179,19 @@ fn measure(path: &Path, out: &Path, every: usize, trace: bool) -> serde_json::Va
 }
 
 #[test]
-#[ignore = "measurement over real binaries named in ZWORD_TEXT_PATHS"]
+#[ignore = "measurement over real binaries named in ZDA_TEXT_PATHS"]
 fn native_text_of_real_binaries() {
-    let Ok(paths) = std::env::var("ZWORD_TEXT_PATHS") else {
+    let Ok(paths) = std::env::var("ZDA_TEXT_PATHS") else {
         return;
     };
-    let out = std::env::var("ZWORD_TEXT_OUT").unwrap_or_else(|_| ".".to_owned());
+    let out = std::env::var("ZDA_TEXT_OUT").unwrap_or_else(|_| ".".to_owned());
     std::fs::create_dir_all(&out).unwrap();
-    let every = std::env::var("ZWORD_TEXT_EVERY")
+    let every = std::env::var("ZDA_TEXT_EVERY")
         .ok()
         .and_then(|value| value.parse().ok())
         .unwrap_or(1usize)
         .max(1);
-    let trace = std::env::var("ZWORD_TEXT_TRACE").is_ok_and(|value| value == "1");
+    let trace = std::env::var("ZDA_TEXT_TRACE").is_ok_and(|value| value == "1");
     let reports: Vec<_> = paths
         .split(';')
         .filter(|path| !path.is_empty())

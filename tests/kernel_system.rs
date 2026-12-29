@@ -1,13 +1,14 @@
+// Modified by APIzero for ZDA. See NOTICE.
 //! Independently authored Intel SystemKC headers and format-11 chains.
 
 mod kernel_fixture;
 
 use kernel_fixture::{Bytes, fileset_entry, mach_header, segment_command};
-use zword::kernelcache::{
+use zda::kernelcache::{
     CPU_TYPE_X86_64, FixupSummary, Kernelcache, MH_FILESET, MH_KEXT_BUNDLE, PointerProvenance,
     Status,
 };
-use zword::macho_fixups::{FixupStatus, FixupTarget, decode_bytes};
+use zda::macho_fixups::{FixupStatus, FixupTarget, decode_bytes};
 
 const BASE: u64 = 0xffff_ff80_0020_0000;
 const OUTER: u64 = 0x6000;
@@ -18,7 +19,7 @@ fn scratch_path() -> std::path::PathBuf {
     use std::sync::atomic::{AtomicUsize, Ordering};
     static NEXT: AtomicUsize = AtomicUsize::new(0);
     std::env::temp_dir().join(format!(
-        "zword-systemkc-{}-{}",
+        "zda-systemkc-{}-{}",
         std::process::id(),
         NEXT.fetch_add(1, Ordering::Relaxed)
     ))
@@ -139,7 +140,7 @@ fn boot_collection() -> Bytes {
         starts(&mut bytes, OUTER, &[0xff0, 8]),
     ];
     bytes.put(0, &mach_header(MH_FILESET, &commands));
-    bytes.put(0x4000, &mach_header(zword::kernelcache::MH_EXECUTE, &[]));
+    bytes.put(0x4000, &mach_header(zda::kernelcache::MH_EXECUTE, &[]));
     for at in [0, 0x4000] {
         bytes.u32(at + 4, CPU_TYPE_X86_64);
         bytes.u32(at + 8, 3);
@@ -247,7 +248,7 @@ fn generic_reader_cannot_exclude_fixups_with_only_member_chains() {
 #[test]
 fn mixed_member_cpu_contradicts_system_collection_ids() {
     let mut nested = collection(BOOT, true);
-    nested.u32(0x3004, zword::kernelcache::CPU_TYPE_ARM64);
+    nested.u32(0x3004, zda::kernelcache::CPU_TYPE_ARM64);
     let cache = open(nested);
     assert_eq!(cache.status, Status::Partial);
     assert_eq!(cache.pointer_target(BASE + 0x4ff0), None);
@@ -335,7 +336,7 @@ fn generic_reader_rejects_conflicting_boot_evidence() {
         bytes.put(32 + u64::from(size), &entry);
         bytes.u32(16, 8);
         bytes.u32(20, size + entry.len() as u32);
-        bytes.put(0x400, &mach_header(zword::kernelcache::MH_EXECUTE, &[]));
+        bytes.put(0x400, &mach_header(zda::kernelcache::MH_EXECUTE, &[]));
         bytes.u32(0x404, CPU_TYPE_X86_64);
         if keys == BOOT {
             // The dependent collection ID alone precludes a BootKC.
@@ -349,7 +350,7 @@ fn generic_reader_rejects_conflicting_boot_evidence() {
 
 #[test]
 fn pointer_results_distinguish_observed_slots_from_inferred_levels() {
-    use zword::kernel_query::{QueryOptions, View, query};
+    use zda::kernel_query::{QueryOptions, View, query};
 
     let dir = scratch_path();
     std::fs::create_dir(&dir).unwrap();
@@ -404,7 +405,7 @@ fn pointer_results_distinguish_observed_slots_from_inferred_levels() {
 
 #[test]
 fn only_the_kmod_names_requiring_the_inferred_level_are_inferred() {
-    use zword::kernel_symbols::{Confidence, NameSource, analyze};
+    use zda::kernel_symbols::{Confidence, NameSource, analyze};
     let mut bytes = collection(BOOT, true);
     let info = BASE + 0x4100;
     let plist = format!(
@@ -552,7 +553,7 @@ fn primary_header_cannot_mask_an_unreadable_member_table() {
         bytes.put(32 + u64::from(size), &entry);
         bytes.u32(16, 7 + u32::from(outer));
         bytes.u32(20, size + entry.len() as u32);
-        bytes.put(0x400, &mach_header(zword::kernelcache::MH_EXECUTE, &[]));
+        bytes.put(0x400, &mach_header(zda::kernelcache::MH_EXECUTE, &[]));
         bytes.u32(0x404, CPU_TYPE_X86_64);
         bytes.u32(0x408, 3);
         bytes.u32(0x3000 + 32 + 144 + 4, 8);

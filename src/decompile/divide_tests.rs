@@ -1,8 +1,9 @@
+// Modified by APIzero for ZDA. See NOTICE.
 //! ARM integer division from instruction bytes. `UDIV` and `SDIV` give zero
 //! for a zero divisor, and `SDIV` gives the most negative value for that
 //! value over minus one. The text is C's `/` where the function shows that
 //! neither can happen, and a call of the helper with the instruction's
-//! results (`include/zword.h`) everywhere else. Each expected text is worked
+//! results (`include/zda.h`) everywhere else. Each expected text is worked
 //! out from the instructions.
 
 use super::DecompilationStatus;

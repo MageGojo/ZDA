@@ -1,3 +1,4 @@
+// Modified by APIzero for ZDA. See NOTICE.
 //! The A32 extra loads and stores (Arm ARM A5.2.8 and A5.2.9: `LDRD`,
 //! `LDRH`, `LDRSB`, `LDRSH`, `STRD`, `STRH` and the unprivileged forms)
 //! that the instruction decoder refuses although they are valid.
@@ -102,9 +103,9 @@ mod tests {
     /// Write what the two decoders read of each word of a file (one hex word
     /// a line first) for a comparison with objdump.
     #[test]
-    #[ignore = "set ZWORD_EXTRA_WORDS to an objdump listing"]
+    #[ignore = "set ZDA_EXTRA_WORDS to an objdump listing"]
     fn list_words() {
-        let path = std::env::var("ZWORD_EXTRA_WORDS").unwrap();
+        let path = std::env::var("ZDA_EXTRA_WORDS").unwrap();
         let mut out = String::new();
         for line in std::fs::read_to_string(&path).unwrap().lines() {
             let word = u32::from_str_radix(line.split_whitespace().next().unwrap(), 16).unwrap();

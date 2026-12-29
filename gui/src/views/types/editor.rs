@@ -1,4 +1,5 @@
 // theme-lint: 0
+// Modified by APIzero for ZDA. See NOTICE.
 //! The declaration editor: C for structs, unions, enums and typedefs,
 //! laid out live for the binary's ABI with `define_types` and `check`
 //! (nothing stored), then stored with Save.
@@ -403,7 +404,7 @@ impl TypeEditor {
         let mut close = false;
         let mut start = false;
         widgets::dialog(title.clone())
-            .id(Id::unique("zword.type_editor"))
+            .id(Id::unique("zda.type_editor"))
             .resizable(true)
             .default_size(SIZE)
             .min_width(SIZE[0] * 0.75)

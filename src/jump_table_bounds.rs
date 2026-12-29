@@ -1,3 +1,4 @@
+// Modified by APIzero for ZDA. See NOTICE.
 //! Original-byte proof for the bounded selector of a PE x64 vector-tail switch.
 
 use std::{

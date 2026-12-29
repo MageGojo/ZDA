@@ -1,3 +1,4 @@
+// Modified by APIzero for ZDA. See NOTICE.
 //! An ELF PLT stub is named `<symbol>@plt` while the import slot it jumps
 //! through carries the bare `<symbol>`. The stub is the slot's import thunk,
 //! so a caller of the stub is a caller of the symbol: `callers`, `xrefs` and
@@ -25,13 +26,13 @@ fn fixture() -> PathBuf {
         .join("hier-gcc-O2")
 }
 
-fn zword(store: &Path, args: &[&str]) -> Value {
-    let output = Command::new(env!("CARGO_BIN_EXE_zword"))
+fn zda(store: &Path, args: &[&str]) -> Value {
+    let output = Command::new(env!("CARGO_BIN_EXE_zda"))
         .args(args)
         .arg("--store")
         .arg(store)
         .answer()
-        .expect("running zword");
+        .expect("running zda");
     let stdout = String::from_utf8_lossy(&output.stdout);
     assert!(
         output.status.success(),
@@ -56,8 +57,8 @@ fn bare_symbol_name_reaches_the_plt_stub_call_sites() {
     let path = path.to_str().expect("fixture path is UTF-8");
 
     // The import slot and the PLT stub are two names for one symbol.
-    let bare = zword(&store, &["callers", path, "_Znwm"]);
-    let suffixed = zword(&store, &["callers", path, "_Znwm@plt"]);
+    let bare = zda(&store, &["callers", path, "_Znwm"]);
+    let suffixed = zda(&store, &["callers", path, "_Znwm@plt"]);
     let sites = total(&bare);
     assert!(
         sites >= 1,
@@ -80,8 +81,8 @@ fn bare_symbol_name_reaches_the_plt_stub_call_sites() {
     }
 
     // The instruction pattern resolves a bare name to the stub too.
-    let bare_pattern = zword(&store, &["search-insns", path, "call ->_Znwm"]);
-    let suffixed_pattern = zword(&store, &["search-insns", path, "call ->_Znwm@plt"]);
+    let bare_pattern = zda(&store, &["search-insns", path, "call ->_Znwm"]);
+    let suffixed_pattern = zda(&store, &["search-insns", path, "call ->_Znwm@plt"]);
     assert!(
         total(&bare_pattern) >= 4,
         "`call ->_Znwm` finds the fixture's calls: {bare_pattern}"
@@ -141,8 +142,8 @@ fn an_imported_symbol_answers_with_its_plt_stub() {
     let store = scratch.0.join("store");
     let path = library();
 
-    let stub = address_of(&zword(&store, &["find-function", &path, "malloc@plt"]));
-    let found = zword(
+    let stub = address_of(&zda(&store, &["find-function", &path, "malloc@plt"]));
+    let found = zda(
         &store,
         &["find-function", &path, "malloc", "--detail", "full"],
     );
@@ -165,8 +166,8 @@ fn an_imported_symbol_answers_with_its_plt_stub() {
     assert!(kinds.iter().any(|(kind, _)| *kind == "import"), "{found}");
     assert_eq!(kinds.len(), 2, "the slot and the stub: {found}");
 
-    let bare = zword(&store, &["callers", &path, "malloc"]);
-    let suffixed = zword(&store, &["callers", &path, "malloc@plt"]);
+    let bare = zda(&store, &["callers", &path, "malloc"]);
+    let suffixed = zda(&store, &["callers", &path, "malloc@plt"]);
     assert!(total(&bare) >= 1, "malloc is called: {bare}");
     assert_eq!(
         caller_rows(&bare),
@@ -178,18 +179,15 @@ fn an_imported_symbol_answers_with_its_plt_stub() {
         assert!(matches!(via.as_str(), "call" | "tail_jump"), "{bare}");
     }
 
-    let pattern = zword(&store, &["search-insns", &path, "call ->malloc"]);
+    let pattern = zda(&store, &["search-insns", &path, "call ->malloc"]);
     assert!(total(&pattern) >= 1, "{pattern}");
     assert_eq!(
         total(&pattern),
-        total(&zword(
-            &store,
-            &["search-insns", &path, "call ->malloc@plt"]
-        ))
+        total(&zda(&store, &["search-insns", &path, "call ->malloc@plt"]))
     );
 
-    let xrefs = zword(&store, &["xrefs", &path, "malloc"]);
-    let at_stub = zword(&store, &["xrefs", &path, "malloc@plt"]);
+    let xrefs = zda(&store, &["xrefs", &path, "malloc"]);
+    let at_stub = zda(&store, &["xrefs", &path, "malloc@plt"]);
     assert_eq!(total(&xrefs), total(&at_stub) + 1, "{xrefs}\n{at_stub}");
 }
 
@@ -203,9 +201,9 @@ fn an_own_export_counts_each_plt_call_once() {
     let scratch = fixtures::Scratch::new("elf-plt-alias-export");
     let store = scratch.0.join("store");
     let path = library();
-    let stub = address_of(&zword(&store, &["find-function", &path, "obj_release@plt"]));
+    let stub = address_of(&zda(&store, &["find-function", &path, "obj_release@plt"]));
 
-    let bare = zword(&store, &["callers", &path, "obj_release"]);
+    let bare = zda(&store, &["callers", &path, "obj_release"]);
     let vias: Vec<(String, String)> = caller_rows(&bare)
         .into_iter()
         .map(|(address, via, sites)| {
@@ -226,7 +224,7 @@ fn an_own_export_counts_each_plt_call_once() {
         "{bare}"
     );
     for asked in ["obj_release@plt", stub.as_str()] {
-        let other = zword(&store, &["callers", &path, asked]);
+        let other = zda(&store, &["callers", &path, asked]);
         let sites: Vec<(String, Value)> = caller_rows(&other)
             .into_iter()
             .map(|(address, _, sites)| (address, sites))
@@ -238,15 +236,12 @@ fn an_own_export_counts_each_plt_call_once() {
         assert_eq!(sites, expected, "{asked}: {other}");
     }
 
-    let xrefs = zword(&store, &["xrefs", &path, "obj_release"]);
+    let xrefs = zda(&store, &["xrefs", &path, "obj_release"]);
     assert_eq!(total(&xrefs), 2, "one row per site: {xrefs}");
-    assert_eq!(
-        total(&zword(&store, &["xrefs", &path, "obj_release@plt"])),
-        2
-    );
+    assert_eq!(total(&zda(&store, &["xrefs", &path, "obj_release@plt"])), 2);
 
     for pattern in ["call ->obj_release", "call ->obj_release@plt"] {
-        let found = zword(&store, &["search-insns", &path, pattern]);
+        let found = zda(&store, &["search-insns", &path, pattern]);
         assert_eq!(total(&found), 1, "{pattern}: {found}");
     }
 }

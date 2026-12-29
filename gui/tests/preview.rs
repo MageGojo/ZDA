@@ -1,10 +1,11 @@
-use zword_gui::paths::TITLE;
+// Modified by APIzero for ZDA. See NOTICE.
+use zda_gui::paths::TITLE;
 
 #[test]
 fn preview_identity_and_user_instructions_match_the_release() {
-    assert_eq!(TITLE, "Zword 0.2.6 preview");
+    assert_eq!(TITLE, "ZDA · 零析 0.2.6 preview");
     let readme = include_str!("../README.md");
-    for term in ["Windows", "macOS", "Linux", "--bin zword-mcp", "0.2.6"] {
+    for term in ["Windows", "macOS", "Linux", "--bin zda-mcp", "0.2.6"] {
         assert!(readme.contains(term));
     }
     for text in [
@@ -19,17 +20,17 @@ fn preview_identity_and_user_instructions_match_the_release() {
 #[test]
 fn artwork_has_no_manifest_and_the_logo_pixels_are_unchanged() {
     use sha2::{Digest, Sha256};
-    let logo = include_bytes!("../assets/zword-logo.png");
+    let logo = include_bytes!("../assets/zda-logo.png");
     for bytes in [
         logo.as_slice(),
-        include_bytes!("../assets/zword-window.png").as_slice(),
-        include_bytes!("../assets/zword.ico").as_slice(),
+        include_bytes!("../assets/zda-window.png").as_slice(),
+        include_bytes!("../assets/zda.ico").as_slice(),
     ] {
         assert!(!bytes.windows(4).any(|w| matches!(w, b"caBX" | b"c2pa")));
     }
     let mut image = eframe::icon_data::from_png_bytes(logo).unwrap();
-    assert_eq!((image.width, image.height), (1254, 1254));
-    // Original Windows bitmap in BGRA byte order.
+    assert_eq!((image.width, image.height), (1024, 1024));
+    // ZDA mark, in Windows BGRA byte order.
     let (pixels, tail) = image.rgba.as_chunks_mut::<4>();
     assert!(tail.is_empty());
     for pixel in pixels {
@@ -37,7 +38,7 @@ fn artwork_has_no_manifest_and_the_logo_pixels_are_unchanged() {
     }
     assert_eq!(
         format!("{:X}", Sha256::digest(&image.rgba)),
-        "4D03B28F2E7E6A6FE7FC2C27EF2C5CB39E4C3693A4CA25C865A99113F9E7E9B0"
+        "A4B5C8DA279FE2AC7D704655AA6BAAD2FDC490A0BC01F5ABBC8E147FF03106EB"
     );
 }
 
@@ -46,7 +47,7 @@ mod verify_release;
 
 #[test]
 fn packaging_detects_the_actual_compiled_qa_hook() {
-    let bytes = std::fs::read(env!("CARGO_BIN_EXE_zword-gui")).unwrap();
+    let bytes = std::fs::read(env!("CARGO_BIN_EXE_zda-gui")).unwrap();
     assert_eq!(verify_release::check(&bytes).is_err(), cfg!(feature = "qa"));
     #[cfg(windows)]
     {

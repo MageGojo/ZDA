@@ -1,3 +1,4 @@
+// Modified by APIzero for ZDA. See NOTICE.
 //! One-call agent operations over Apple platform containers.
 //!
 //! Each operation is bounded (pages, byte limits) and returns JSON. Operations
@@ -261,7 +262,7 @@ fn aea_produce(
     let max_bytes = request.max_bytes.context("max_bytes is required")?;
     let staging = staging.context("AEA decryption needs a staging directory")?;
     let key = aea_key(request)?
-        .context("aea_key or aea_private_key is required; zword never fetches keys")?;
+        .context("aea_key or aea_private_key is required; zda never fetches keys")?;
     let (window, source) = aea_reader::open_source(path, request.member.as_deref())?;
     let mut archive = match AeaArchive::open(window, &key) {
         Ok(archive) => archive,

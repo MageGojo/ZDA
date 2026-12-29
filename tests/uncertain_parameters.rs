@@ -1,3 +1,4 @@
+// Modified by APIzero for ZDA. See NOTICE.
 //! A register a function only hands on to a call that may not take it stands
 //! in its header with the mark of the argument, `/*?*/`. Three functions that
 //! call each other: the guess stays a guess in each of them, `decompile` and a
@@ -46,12 +47,12 @@ impl Store {
     }
 
     fn run(&self, arguments: &[&str]) -> Value {
-        let output = Command::new(env!("CARGO_BIN_EXE_zword"))
+        let output = Command::new(env!("CARGO_BIN_EXE_zda"))
             .args(arguments)
             .arg("--store")
             .arg(self.0.0.join("store"))
             .answer()
-            .expect("running zword");
+            .expect("running zda");
         assert!(
             output.status.success(),
             "{arguments:?}: {}",

@@ -1,3 +1,4 @@
+// Modified by APIzero for ZDA. See NOTICE.
 //! Apple kernelcaches: MH_FILESET kernel collections (iOS 15+, macOS 11+
 //! Boot/System/Aux KCs), prelinked kernelcaches with `__PRELINK_INFO`
 //! (merged iOS 12-14 and older split layouts), and plain kernels.
@@ -2436,10 +2437,8 @@ mod tests {
     }
 
     fn open_bytes(name: &str, bytes: &[u8]) -> Result<Kernelcache> {
-        let path = std::env::temp_dir().join(format!(
-            "zword-kernelcache-{name}-{}.bin",
-            std::process::id()
-        ));
+        let path =
+            std::env::temp_dir().join(format!("zda-kernelcache-{name}-{}.bin", std::process::id()));
         std::fs::write(&path, bytes).unwrap();
         let cache = Kernelcache::open(&path);
         let _ = std::fs::remove_file(&path);
@@ -2462,7 +2461,7 @@ mod tests {
             bytes[at..at + 4].copy_from_slice(&value.to_le_bytes());
         }
         let path = std::env::temp_dir().join(format!(
-            "zword-kernelcache-intel-member-{}.bin",
+            "zda-kernelcache-intel-member-{}.bin",
             std::process::id()
         ));
         std::fs::write(&path, &bytes).unwrap();

@@ -1,4 +1,5 @@
 // theme-lint: 0
+// Modified by APIzero for ZDA. See NOTICE.
 //! Data-flow questions and Create Function Here, from the item menus.
 //!
 //! A right-click on a variable or parameter in the pseudocode asks the
@@ -438,9 +439,8 @@ pub(super) fn flow_request(
     let role = role(shown, name);
     match (action, role) {
         (ItemAction::ValueOrigin, Role::Argument { call, calls, arg }) => {
-            let at = call_site(line, call, calls).ok_or_else(|| {
-                format!("Zword cannot tell which call on this line passes {name}.")
-            })?;
+            let at = call_site(line, call, calls)
+                .ok_or_else(|| format!("ZDA cannot tell which call on this line passes {name}."))?;
             Ok(request(
                 FlowQuestion::Origin {
                     at,
@@ -470,11 +470,11 @@ pub(super) fn flow_request(
             "{name} is the result of the call on this line. Where Does It Go follows it."
         )),
         (ItemAction::ValueOrigin, _) => Err(format!(
-            "Zword traces {name} where it is passed to a call, stored or returned. Right-click it on such a line."
+            "ZDA traces {name} where it is passed to a call, stored or returned. Right-click it on such a line."
         )),
         (ItemAction::ValueUses, Role::CallResult { call, calls }) => {
             let at = call_site(line, call, calls)
-                .ok_or_else(|| format!("Zword cannot tell which call on this line sets {name}."))?;
+                .ok_or_else(|| format!("ZDA cannot tell which call on this line sets {name}."))?;
             Ok(request(
                 FlowQuestion::Uses {
                     at,
@@ -484,7 +484,7 @@ pub(super) fn flow_request(
             ))
         }
         (_, _) => Err(format!(
-            "Zword follows a parameter or a call's result. Right-click {name} where a call sets it."
+            "ZDA follows a parameter or a call's result. Right-click {name} where a call sets it."
         )),
     }
 }

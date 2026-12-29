@@ -1,3 +1,4 @@
+// Modified by APIzero for ZDA. See NOTICE.
 //! Linked i386 ELF images with a named leaf separate from the process entry.
 //! The fixtures and the CLI's C output are data only.
 
@@ -9,7 +10,7 @@ use std::{
 use base64::{Engine, engine::general_purpose::STANDARD};
 use serde_json::Value;
 use sha2::{Digest, Sha256};
-use zword::decompile::{
+use zda::decompile::{
     SourceLine, confidence::Confidence, origin::Basis, provenance::Provenance, summary::ParamPlace,
     tokens::TokenKind,
 };
@@ -54,12 +55,12 @@ impl Cli {
     }
 
     fn run(&self, args: &[&str]) -> Output {
-        Command::new(env!("CARGO_BIN_EXE_zword"))
+        Command::new(env!("CARGO_BIN_EXE_zda"))
             .current_dir(&self.scratch.0)
             .args(args)
             .args(["--store", "store"])
             .answer()
-            .expect("running zword")
+            .expect("running zda")
     }
 
     fn stdout(&self, args: &[&str]) -> String {
@@ -265,7 +266,7 @@ fn the_same_words_survive_sweep_resume_c_export_and_detached_reads() {
     assert_eq!(again["pseudocode"], before["pseudocode"]);
     assert_eq!(cli.json(&["sweep-page", id, sweep]), saved);
 
-    let snapshot = zword::store::open_snapshot(&cli.scratch.0.join("store"), id).unwrap();
+    let snapshot = zda::store::open_snapshot(&cli.scratch.0.join("store"), id).unwrap();
     fs::rename(snapshot, cli.scratch.0.join("detached")).unwrap();
     assert_eq!(cli.json(&["sweep-prepare", id])["sweep_id"], sweep);
     assert_eq!(cli.page(id, pin), page);
@@ -286,7 +287,7 @@ fn a_detached_graph_cannot_pin_a_fallback_over_a_future_word_summary() {
     let graph = analyze(TWO);
     let id = graph["binary_id"].as_str().unwrap();
     let graph_pin = graph["artifact_id"].as_str().unwrap();
-    let snapshot = zword::store::open_snapshot(&store, id).unwrap();
+    let snapshot = zda::store::open_snapshot(&store, id).unwrap();
     let pinned = [
         "decompile-id",
         id,
@@ -353,7 +354,7 @@ fn a_detached_graph_cannot_pin_a_fallback_over_a_future_word_summary() {
         let graph = analyze(&code);
         let id = graph["binary_id"].as_str().unwrap();
         let graph_pin = graph["artifact_id"].as_str().unwrap();
-        let snapshot = zword::store::open_snapshot(&store, id).unwrap();
+        let snapshot = zda::store::open_snapshot(&store, id).unwrap();
         fs::rename(&snapshot, &detached).unwrap();
         let plain = cli.json(&[
             "decompile-id",

@@ -1,3 +1,4 @@
+// Modified by APIzero for ZDA. See NOTICE.
 //! Objective-C message sends recovered from synthetic IR (System V AMD64
 //! and AAPCS64): `objc_msgSend(id self, SEL op, ...)` (objc/message.h)
 //! takes the receiver in rdi / x0 and the selector in rsi / x1;

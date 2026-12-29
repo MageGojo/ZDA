@@ -1,6 +1,7 @@
+<!-- Modified by APIzero for ZDA. See NOTICE. -->
 # Fuzz targets
 
-Coverage-guided fuzzing for the zword parsers with
+Coverage-guided fuzzing for the zda parsers with
 [cargo-fuzz](https://github.com/rust-fuzz/cargo-fuzz) and libFuzzer.
 
 These targets are for Linux (or macOS). libFuzzer does not link with the
@@ -13,7 +14,7 @@ cargo test --release --test hostile_inputs --test store_corruption
 ```
 
 Both harnesses run the same code. Each fuzz target is one line that calls
-`zword_fuzz::run("<family>", data)`, and `run` calls the invariant check that
+`zda_fuzz::run("<family>", data)`, and `run` calls the invariant check that
 `tests/hostile_inputs.rs` uses for that family (`tests/common/checks.rs`).
 `tests/fuzz_targets.rs` compiles `fuzz/src/lib.rs` and runs every target's
 entry point over its seed corpus under plain `cargo test`, so the entry points
@@ -66,7 +67,7 @@ cargo install cargo-fuzz
 cp Cargo.lock fuzz/Cargo.lock
 
 # Seed each target's corpus with the valid inputs the in-tree harness uses.
-ZWORD_FUZZ_CORPUS_DIR=fuzz/corpus cargo test --test fuzz_targets write_seed_corpus
+ZDA_FUZZ_CORPUS_DIR=fuzz/corpus cargo test --test fuzz_targets write_seed_corpus
 
 cargo +nightly fuzz list
 cargo +nightly fuzz run elf -- -max_len=65536 -timeout=20 -rss_limit_mb=3072

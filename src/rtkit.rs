@@ -1,3 +1,4 @@
+// Modified by APIzero for ZDA. See NOTICE.
 //! Coprocessor firmware identification: RTKit images and non-CPU payloads.
 //!
 //! Apple coprocessors (AOP, DCP, ANE, ISP, SIO, PMP, AVE, AGX, MTP, ANS and
@@ -234,7 +235,7 @@ pub fn inspect_path(path: &Path) -> Result<FirmwareReport> {
             report.status = "unsupported";
             report.format = "IM4P with a keybag: payload is encrypted".into();
             report.reason =
-                Some("payload is encrypted; zword does not decrypt it or recover keys".into());
+                Some("payload is encrypted; zda does not decrypt it or recover keys".into());
             report.component = guess(Some(&payload.component_type), name.as_deref(), &[]);
             report.container = Some(container);
             report.how_to_open = "not analysable without a user-supplied key".into();

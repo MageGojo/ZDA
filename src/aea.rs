@@ -1,3 +1,4 @@
+// Modified by APIzero for ZDA. See NOTICE.
 //! Apple Encrypted Archive (`AEA1`) identification.
 //!
 //! The prologue is `AEA1`, a u32 whose low 24 bits are the profile and high
@@ -54,7 +55,7 @@ pub struct AeaKeySources {
     /// `com.apple.wkms.fcs-response` is present: the archive key is HPKE-wrapped
     /// (P-256, AES-256-GCM) and opens with `--aea-private-key` / `aea_private_key`.
     pub fcs_response: &'static str,
-    /// Observed key URL; zword never contacts it.
+    /// Observed key URL; zda never contacts it.
     pub fcs_key_url: Option<String>,
 }
 
@@ -115,7 +116,7 @@ pub fn inspect(source: &mut (impl Read + Seek)) -> Result<AeaReport> {
         source_bytes,
         reason: None,
         key_sources: None,
-        note: "profile 1 decrypts with a user-supplied key (aea_key, or aea_private_key for the fcs-response key wrap); zword never fetches or guesses keys",
+        note: "profile 1 decrypts with a user-supplied key (aea_key, or aea_private_key for the fcs-response key wrap); zda never fetches or guesses keys",
     };
     let mut prologue = [0u8; 12];
     if source_bytes < 12 {

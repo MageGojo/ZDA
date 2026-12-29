@@ -1,3 +1,4 @@
+// Modified by APIzero for ZDA. See NOTICE.
 //! Legacy SSE, SSE2, SSSE3 and SSE4.1 lane rearrangements of the low 128
 //! bits of XMM registers, from IR schema 33: unpacks, shuffles, half moves,
 //! byte shifts, immediate lane shifts, inserts, extracts and sign masks.

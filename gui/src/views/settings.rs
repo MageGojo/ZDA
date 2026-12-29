@@ -1,4 +1,5 @@
 // theme-lint: 0
+// Modified by APIzero for ZDA. See NOTICE.
 //! The Settings window: the engine, the store, analysis and agents, and
 //! appearance.
 //!
@@ -79,7 +80,7 @@ impl Effective {
         if self.found {
             format!("Using {path} ({})", self.source.note())
         } else if matches!(self.source, Source::Search(_)) {
-            format!("{path} not found next to zword-gui or on PATH")
+            format!("{path} not found next to zda-gui or on PATH")
         } else {
             format!("{what} not found at {path} ({})", self.source.note())
         }
@@ -119,7 +120,7 @@ pub fn effective_server(saved: &str, overrides: Overrides<'_>) -> Effective {
         },
         (Some(found), _) => {
             let place = match &found {
-                Found::BesideGui(_) => "found next to zword-gui",
+                Found::BesideGui(_) => "found next to zda-gui",
                 Found::OnPath(_) => "found on PATH",
                 Found::Configured(_) => "configured",
                 #[cfg(debug_assertions)]
@@ -373,16 +374,16 @@ fn contents(ui: &mut Ui, draft: &mut Settings, overrides: Overrides<'_>) {
     path_row(
         ui,
         &mut draft.server_path,
-        "Empty: search next to zword-gui, then PATH",
-        "The zword-mcp executable. Empty searches next to zword-gui, then absolute PATH entries.",
+        "Empty: search next to zda-gui, then PATH",
+        "The zda-mcp executable. Empty searches next to zda-gui, then absolute PATH entries.",
         || {
             crate::file_dialog::new()
-                .set_title("zword-mcp executable")
+                .set_title("zda-mcp executable")
                 .pick_file()
         },
     );
     let server = effective_server(&draft.server_path, overrides);
-    path_note(ui, &server, "zword-mcp");
+    path_note(ui, &server, "zda-mcp");
     ui.add_space(tokens::S4);
 
     section(ui, "Store");
@@ -390,10 +391,10 @@ fn contents(ui: &mut Ui, draft: &mut Settings, overrides: Overrides<'_>) {
         ui,
         &mut draft.store,
         "A private folder",
-        "Where analysis results are saved and shared with other Zword clients.",
+        "Where analysis results are saved and shared with other ZDA clients.",
         || {
             crate::file_dialog::new()
-                .set_title("Zword store")
+                .set_title("ZDA store")
                 .pick_folder()
         },
     );
@@ -405,7 +406,7 @@ fn contents(ui: &mut Ui, draft: &mut Settings, overrides: Overrides<'_>) {
     }
     note(
         ui,
-        "It must be a private folder (Zword checks its access list); a new empty folder \
+        "It must be a private folder (ZDA checks its access list); a new empty folder \
          under your profile works.",
         false,
     );
@@ -551,12 +552,12 @@ mod tests {
         let engine = Path::new("/bin/ls");
         #[cfg(windows)]
         let engine = Path::new(r"C:\Windows\System32\cmd.exe");
-        let store = Path::new("/tmp/zword-cli-store");
+        let store = Path::new("/tmp/zda-cli-store");
         let overrides = Overrides {
             server: Some(engine),
             store: Some(store),
         };
-        let server = effective_server("/saved/zword-mcp", overrides);
+        let server = effective_server("/saved/zda-mcp", overrides);
         assert_eq!(server.path, engine);
         assert_eq!(server.source, Source::CommandLine);
         assert!(server.found);
@@ -568,7 +569,7 @@ mod tests {
 
         let ctx = ctx();
         let mut settings = Settings {
-            server_path: "/saved/zword-mcp".into(),
+            server_path: "/saved/zda-mcp".into(),
             store: "/saved/store".into(),
             ..Default::default()
         };
@@ -578,14 +579,14 @@ mod tests {
             (texts, _) = frame(&ctx, &mut settings, overrides, &mut open, vec![]);
         }
         let want_server = format!("Using {} ({OVERRIDE_NOTE})", engine.display());
-        let want_store = format!("Using /tmp/zword-cli-store ({OVERRIDE_NOTE})");
+        let want_store = format!("Using /tmp/zda-cli-store ({OVERRIDE_NOTE})");
         assert!(texts.contains(&want_server), "{texts:?}");
         assert!(texts.contains(&want_store), "{texts:?}");
         // The saved values stay in the fields.
-        assert!(texts.iter().any(|t| t == "/saved/zword-mcp"), "{texts:?}");
+        assert!(texts.iter().any(|t| t == "/saved/zda-mcp"), "{texts:?}");
 
         // A long path is cut in the middle; the note stays whole.
-        let long = format!("/Users/someone/{}/zword-mcp", "deep/".repeat(40));
+        let long = format!("/Users/someone/{}/zda-mcp", "deep/".repeat(40));
         let overrides = Overrides {
             server: Some(Path::new(&long)),
             store: Some(store),
@@ -595,29 +596,26 @@ mod tests {
         }
         let line = texts
             .iter()
-            .find(|t| t.starts_with("zword-mcp not found at"))
+            .find(|t| t.starts_with("zda-mcp not found at"))
             .expect("the engine line");
-        assert!(
-            line.contains('…') && line.contains("/zword-mcp ("),
-            "{line}"
-        );
+        assert!(line.contains('…') && line.contains("/zda-mcp ("), "{line}");
         assert!(line.ends_with(&format!("({OVERRIDE_NOTE})")), "{line}");
     }
 
     #[test]
     fn middle_elide_keeps_both_ends() {
         assert_eq!(middle_elide("/a/b", 10), "/a/b");
-        assert_eq!(middle_elide("/abcdefghij/zword-mcp", 12), "/abc…ord-mcp");
+        assert_eq!(middle_elide("/abcdefghij/zda-mcp", 12), "/abc…zda-mcp");
     }
 
     #[test]
     fn saved_paths_name_their_source() {
         let none = Overrides::default();
-        let missing = effective_server("/nonexistent/zword-mcp", none);
+        let missing = effective_server("/nonexistent/zda-mcp", none);
         assert!(!missing.found);
         assert_eq!(
-            missing.line("zword-mcp"),
-            "zword-mcp not found at /nonexistent/zword-mcp (this setting)"
+            missing.line("zda-mcp"),
+            "zda-mcp not found at /nonexistent/zda-mcp (this setting)"
         );
         let default = locate::default_store().display().to_string();
         assert_eq!(effective_store(&default, none).source, Source::Default);

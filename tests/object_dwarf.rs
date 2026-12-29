@@ -1,5 +1,6 @@
+// Modified by APIzero for ZDA. See NOTICE.
 //! Debug information of relocatable objects (`.o`, the output of `ld -r`,
-//! kernel modules) through the `zword` CLI: names, prototypes and members
+//! kernel modules) through the `zda` CLI: names, prototypes and members
 //! are those `readelf` lists, at the addresses of the object's layout, and
 //! a store that holds what 0.2.4 read from such an object is put right. The
 //! objects are described in `tests/fixtures/object_dwarf/README.md`.
@@ -10,7 +11,7 @@ use std::{
 };
 
 use serde_json::{Value, json};
-use zword::{
+use zda::{
     annotations::{self, Edit, Source, WriteOptions},
     types::{embedded, store as types},
 };
@@ -24,12 +25,12 @@ mod fixtures;
 
 /// The answer to a call, whatever its exit status says.
 fn ask(store: &Path, args: &[&str]) -> Value {
-    let output = Command::new(env!("CARGO_BIN_EXE_zword"))
+    let output = Command::new(env!("CARGO_BIN_EXE_zda"))
         .args(args)
         .arg("--store")
         .arg(store)
         .answer()
-        .expect("running zword");
+        .expect("running zda");
     let stdout = String::from_utf8_lossy(&output.stdout);
     serde_json::from_str(stdout.trim()).unwrap_or_else(|error| {
         panic!(
@@ -172,7 +173,7 @@ fn a_debug_file_beside_its_module_is_relocated_to_the_modules_layout() {
     assert_eq!(refused["status"], "unsupported", "{refused}");
 }
 
-/// Objects zword does not lay out, or whose debug information it does not
+/// Objects zda does not lay out, or whose debug information it does not
 /// read, say so and get no name.
 #[test]
 fn i386_and_coff_objects_stay_unsupported() {

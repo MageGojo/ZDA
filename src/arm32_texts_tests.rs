@@ -1,3 +1,4 @@
+// Modified by APIzero for ZDA. See NOTICE.
 //! The printed immediates of the instruction decoder, corrected.
 
 use super::*;
@@ -10,12 +11,12 @@ fn text(mode: ArmMode, bytes: &[u8], corrected: bool) -> String {
 /// `<prefix>.a32` (raw little-endian code) is printed before and after the
 /// corrections, for a comparison with objdump.
 #[test]
-#[ignore = "set ZWORD_ARM_CODE to the prefix of the code files"]
+#[ignore = "set ZDA_ARM_CODE to the prefix of the code files"]
 fn list_texts() {
     use std::fmt::Write as _;
 
-    let prefix = std::env::var("ZWORD_ARM_CODE").unwrap();
-    let profile = match std::env::var("ZWORD_ARM_PROFILE").as_deref() {
+    let prefix = std::env::var("ZDA_ARM_CODE").unwrap();
+    let profile = match std::env::var("ZDA_ARM_PROFILE").as_deref() {
         Ok("parallel") => DecodeProfile::Parallel,
         _ => DecodeProfile::Hints,
     };

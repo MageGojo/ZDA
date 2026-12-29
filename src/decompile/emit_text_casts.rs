@@ -1,3 +1,4 @@
+// Modified by APIzero for ZDA. See NOTICE.
 //! The printing half of the cast-types layer (`PassSet::CAST_TYPES`,
 //! profile bit 34, over the array-types layer; docs/pseudocode-semantics.md
 //! "Cast types"). The typing half is `inferred_types` (`Decl::Int64`).

@@ -1,3 +1,4 @@
+// Modified by APIzero for ZDA. See NOTICE.
 //! Compact binary encoding of one function graph for batch containers.
 //!
 //! A graph's artifact ID is the SHA-256 of its JSON manifest, which records
@@ -37,7 +38,7 @@
 //! instruction unless the instruction's flags say the field is stored. The
 //! mapping from a decoded instruction to a flow label is this module's own
 //! copy, fixed with the model. The writer stores every field the model does not reproduce
-//! exactly, so the model only ever saves bytes; zword's own decoders are
+//! exactly, so the model only ever saves bytes; zda's own decoders are
 //! never used, so a change to them cannot change what a stored graph
 //! decodes to. Every graph encodes; the writer still decodes what it
 //! encoded and checks that it reproduces the graph's ID before relying on

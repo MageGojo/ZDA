@@ -1,8 +1,9 @@
+// Modified by APIzero for ZDA. See NOTICE.
 //! A function with two statements of its prototype: its own Itanium symbol
 //! (`classes.signature`, basis `mangled_symbol`) and a prototype imported
 //! from another tool's export (`types.signature`, source `imported`).
 //!
-//! Through the `zword` CLI on `tests/fixtures/classes/hier-gcc-O2`: one
+//! Through the `zda` CLI on `tests/fixtures/classes/hier-gcc-O2`: one
 //! precedence decides the declaration line, both sources are reported with
 //! their basis, and a disagreement is stated (`saved_signature.conflict`).
 //! The XML is hand-written in the shape Ghidra's XML exporter writes.
@@ -28,13 +29,13 @@ const DROP: &str = "_Z4dropP5Shape";
 const PLAIN: &str = "zw_entry";
 const LEFT: &str = "left_to_saved_types_and_annotations";
 
-fn zword(store: &Path, args: &[&str]) -> Value {
-    let output = Command::new(env!("CARGO_BIN_EXE_zword"))
+fn zda(store: &Path, args: &[&str]) -> Value {
+    let output = Command::new(env!("CARGO_BIN_EXE_zda"))
         .args(args)
         .arg("--store")
         .arg(store)
         .answer()
-        .expect("running zword");
+        .expect("running zda");
     let stdout = String::from_utf8_lossy(&output.stdout);
     assert!(
         output.status.success(),
@@ -103,7 +104,7 @@ fn entries(scratch: &Path, names: &[&str]) -> (String, Vec<String>) {
     let entries = names
         .iter()
         .map(|name| {
-            let answer = zword(&store, &["decompile", &path, name]);
+            let answer = zda(&store, &["decompile", &path, name]);
             id = answer["binary_id"].as_str().unwrap().to_owned();
             answer["address"].as_str().unwrap().to_owned()
         })
@@ -125,12 +126,12 @@ fn import(
     let path = fixture();
     if decompile_first {
         for symbol in &symbols {
-            zword(store, &["decompile", &path, symbol]);
+            zda(store, &["decompile", &path, symbol]);
         }
     } else if !symbols.contains(&PLAIN) {
-        zword(store, &["decompile", &path, PLAIN]);
+        zda(store, &["decompile", &path, PLAIN]);
     } else {
-        zword(store, &["inspect", &path]);
+        zda(store, &["inspect", &path]);
     }
     let rows: Vec<(&str, &str, &str)> = prototypes
         .iter()
@@ -139,7 +140,7 @@ fn import(
         .collect();
     let xml = scratch.join("export.xml");
     std::fs::write(&xml, ghidra_xml(&id, &rows)).unwrap();
-    let imported = zword(store, &["interop-import", &id, xml.to_str().unwrap()]);
+    let imported = zda(store, &["interop-import", &id, xml.to_str().unwrap()]);
     assert_eq!(imported["status"], "applied", "{imported:#}");
     assert_eq!(
         imported["written"]["type.function_signature"],
@@ -197,7 +198,7 @@ fn agreeing_prototypes_show_the_import_and_report_the_symbol_without_a_conflict(
         true,
     );
 
-    let dog = zword(&store, &["decompile", &id, MAKE_DOG]);
+    let dog = zda(&store, &["decompile", &id, MAKE_DOG]);
     // The saved signature has the line; the symbol is reported beside it.
     assert_eq!(header(&dog), "int make_and_use_dog(int k) {", "{dog:#}");
     assert_eq!(dog["types"]["signature"]["header_rewritten"], true);
@@ -225,7 +226,7 @@ fn agreeing_prototypes_show_the_import_and_report_the_symbol_without_a_conflict(
         json!([{"parameter": 1, "location": "rdi", "type": "int"}])
     );
 
-    let animal = zword(&store, &["decompile", &id, USE_ANIMAL]);
+    let animal = zda(&store, &["decompile", &id, USE_ANIMAL]);
     assert_eq!(header(&animal), "int use_animal(Animal *a) {", "{animal:#}");
     assert_both_sources(&animal);
     let compared = &animal["classes"]["signature"]["saved_signature"];
@@ -266,7 +267,7 @@ fn conflicting_prototypes_are_marked_and_neither_source_is_dropped() {
         true,
     );
 
-    let animal = zword(&store, &["decompile", &id, USE_ANIMAL]);
+    let animal = zda(&store, &["decompile", &id, USE_ANIMAL]);
     // One precedence: the saved signature has the line.
     assert_eq!(header(&animal), "int use_animal(char *a) {", "{animal:#}");
     assert_eq!(animal["types"]["signature"]["header_rewritten"], true);
@@ -295,14 +296,14 @@ fn conflicting_prototypes_are_marked_and_neither_source_is_dropped() {
         "{animal:#}"
     );
     // The text is not counted as a substitution of the class layer.
-    let without = zword(&store, &["decompile", &id, USE_ANIMAL, "--no-classes"]);
+    let without = zda(&store, &["decompile", &id, USE_ANIMAL, "--no-classes"]);
     assert_eq!(header(&without), header(&animal));
     assert!(without.get("classes").is_none(), "{without:#}");
     assert_eq!(without["types"]["signature"]["source"], "imported");
 
     // Without the saved types the symbol's types have the line, and the
     // answer still says a saved signature disagrees.
-    let bare = zword(
+    let bare = zda(
         &store,
         &[
             "decompile",
@@ -324,7 +325,7 @@ fn conflicting_prototypes_are_marked_and_neither_source_is_dropped() {
 
     // A parameter count the pseudocode does not have: the import's
     // prototype is not written, its parameter name is.
-    let dog = zword(&store, &["decompile", &id, MAKE_DOG]);
+    let dog = zda(&store, &["decompile", &id, MAKE_DOG]);
     assert_eq!(dog["types"]["signature"]["header_rewritten"], false);
     assert_eq!(
         header(&dog),
@@ -349,7 +350,7 @@ fn conflicting_prototypes_are_marked_and_neither_source_is_dropped() {
 
     // Nothing of the import rewrote the line: the symbol's types have it,
     // and the conflict is stated all the same.
-    let drop = zword(&store, &["decompile", &id, DROP]);
+    let drop = zda(&store, &["decompile", &id, DROP]);
     assert_eq!(drop["types"]["signature"]["header_rewritten"], false);
     assert_eq!(header(&drop), "void drop(Shape* rdi) {", "{drop:#}");
     assert_both_sources(&drop);
@@ -367,7 +368,7 @@ fn an_import_for_a_symbol_that_is_not_mangled_reports_the_import_alone() {
     let scratch = fixtures::Scratch::new("typed-imported-plain");
     let store = scratch.0.join("store");
     let path = fixture();
-    let before = zword(&store, &["decompile", &path, PLAIN]);
+    let before = zda(&store, &["decompile", &path, PLAIN]);
     assert_eq!(header(&before), "uint64_t zw_entry() {", "{before:#}");
     assert!(before.get("classes").is_none(), "{before:#}");
     let id = import(
@@ -376,7 +377,7 @@ fn an_import_for_a_symbol_that_is_not_mangled_reports_the_import_alone() {
         &[(PLAIN, "zw_entry", "int zw_entry(void)")],
         true,
     );
-    let after = zword(&store, &["decompile", &id, PLAIN]);
+    let after = zda(&store, &["decompile", &id, PLAIN]);
     assert_eq!(header(&after), "int zw_entry(void) {", "{after:#}");
     assert_eq!(after["types"]["signature"]["source"], "imported");
     assert_eq!(after["types"]["signature"]["header_rewritten"], true);
@@ -397,15 +398,15 @@ fn the_answer_is_the_same_whether_the_import_came_before_or_after_the_first_deco
     let id = import(&scratch.0, &first, &prototypes, true);
     assert_eq!(import(&scratch.0, &second, &prototypes, false), id);
     for symbol in [USE_ANIMAL, MAKE_DOG] {
-        let after = zword(&first, &["decompile", &id, symbol]);
-        let before = zword(&second, &["decompile", &id, symbol]);
+        let after = zda(&first, &["decompile", &id, symbol]);
+        let before = zda(&second, &["decompile", &id, symbol]);
         assert_both_sources(&after);
         for key in ["pseudocode", "classes", "types", "annotations", "function"] {
             assert_eq!(after[key], before[key], "{symbol} {key}");
         }
         // And the same again from each store.
         for (store, answer) in [(&first, &after), (&second, &before)] {
-            assert_eq!(&zword(store, &["decompile", &id, symbol]), answer);
+            assert_eq!(&zda(store, &["decompile", &id, symbol]), answer);
         }
     }
 }

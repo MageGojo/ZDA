@@ -1,4 +1,5 @@
-//! The Changes view's reads and reverts against a real zword-mcp,
+// Modified by APIzero for ZDA. See NOTICE.
+//! The Changes view's reads and reverts against a real zda-mcp,
 //! headless, as the view runs them: an agent renames ten functions and
 //! comments one address, the feed lists them by that agent with the old
 //! values, "Revert All by birch" takes every one back in one batch (a name
@@ -6,19 +7,19 @@
 //! revert after another agent changed an entry writes nothing and names
 //! that agent.
 //!
-//! Requires ZWORD_GUI_MCP and ZWORD_GUI_SAMPLE (as for
+//! Requires ZDA_GUI_MCP and ZDA_GUI_SAMPLE (as for
 //! `live_server`). The store is a fresh private directory beside
-//! ZWORD_GUI_STORE (or in the system temp directory), removed afterwards.
+//! ZDA_GUI_STORE (or in the system temp directory), removed afterwards.
 
 use std::path::PathBuf;
 use std::time::Duration;
 
 use serde_json::{Value, json};
-use zword_gui::model::AppState;
-use zword_gui::worker::annotate::{
+use zda_gui::model::AppState;
+use zda_gui::worker::annotate::{
     Author, ChangedEntry, EditBase, RevertScope, Reverted, keyed_edit,
 };
-use zword_gui::worker::{Event, ServerSettings, Worker};
+use zda_gui::worker::{Event, ServerSettings, Worker};
 
 fn env(name: &str) -> Option<String> {
     std::env::var(name).ok().filter(|v| !v.is_empty())
@@ -40,10 +41,10 @@ fn writes(planned: &[(ChangedEntry, Option<Value>)]) -> (Vec<Value>, Vec<EditBas
 #[test]
 #[ignore = "requires live fixtures, run scripts/live.rs"]
 fn an_agents_renames_are_listed_and_reverted_together() {
-    let (Some(mcp), Some(sample)) = (env("ZWORD_GUI_MCP"), env("ZWORD_GUI_SAMPLE")) else {
-        panic!("live fixture required: set ZWORD_GUI_MCP and ZWORD_GUI_SAMPLE");
+    let (Some(mcp), Some(sample)) = (env("ZDA_GUI_MCP"), env("ZDA_GUI_SAMPLE")) else {
+        panic!("live fixture required: set ZDA_GUI_MCP and ZDA_GUI_SAMPLE");
     };
-    let parent = env("ZWORD_GUI_STORE")
+    let parent = env("ZDA_GUI_STORE")
         .map(PathBuf::from)
         .and_then(|store| store.parent().map(PathBuf::from))
         .unwrap_or_else(std::env::temp_dir);

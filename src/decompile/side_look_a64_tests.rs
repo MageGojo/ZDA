@@ -1,3 +1,4 @@
+// Modified by APIzero for ZDA. See NOTICE.
 use super::*;
 use crate::analysis::AnalysisProfile;
 use crate::decompile::callee_reads::StoredReads;
@@ -72,11 +73,11 @@ fn no_register_that_the_bodies_tell_of_is_ruled_out() {
     assert!(without > 100 && with > 0, "{without} {with}");
 }
 
-/// The same of the files in the directory `ZWORD_LOOK_FILES`.
+/// The same of the files in the directory `ZDA_LOOK_FILES`.
 #[test]
-#[ignore = "needs ZWORD_LOOK_FILES, a directory of AArch64 and x86 programs"]
+#[ignore = "needs ZDA_LOOK_FILES, a directory of AArch64 and x86 programs"]
 fn no_register_of_a_real_program_is_ruled_out() {
-    let directory = std::env::var_os("ZWORD_LOOK_FILES").expect("ZWORD_LOOK_FILES");
+    let directory = std::env::var_os("ZDA_LOOK_FILES").expect("ZDA_LOOK_FILES");
     let mut against = 0;
     for file in std::fs::read_dir(directory).unwrap() {
         let file = file.unwrap();

@@ -1,3 +1,4 @@
+// Modified by APIzero for ZDA. See NOTICE.
 //! The memory image of a Vita module and the tables in it: module
 //! information, exports and imports (specification 1.21, section 2.3; field
 //! names and the rest from `sce-elf-defs.h` of the VitaSDK toolchain).
@@ -218,7 +219,7 @@ pub struct Linked {
     /// variable.
     pub address: u32,
     /// Where the laid-out image has it, once that is settled: `address`, or
-    /// for an imported variable one zword gives it. `None` for what the
+    /// for an imported variable one zda gives it. `None` for what the
     /// image leaves out.
     pub placed: Option<u32>,
 }
@@ -318,7 +319,7 @@ impl Library {
         self.direction == Direction::Export && (self.flags & 0x8000 != 0 || self.nid == 0)
     }
 
-    /// The name zword gives symbol `nid` of this library without a
+    /// The name zda gives symbol `nid` of this library without a
     /// database: `SceLibKernel_0x12345678`.
     pub fn symbol_name(&self, nid: u32) -> String {
         if self.is_main()
@@ -515,7 +516,7 @@ impl Tables {
         }
         if shared != 0 {
             self.gap(format!(
-                "{shared} libraries share a name with another one, as zword writes names: their \
+                "{shared} libraries share a name with another one, as zda writes names: their \
                  symbols are named with the library's NID too"
             ));
         }
@@ -567,7 +568,7 @@ impl Tables {
                 self.unread(
                     direction,
                     format!(
-                        "the {what} row at 0x{at:x} is {size} bytes long, a form zword does not \
+                        "the {what} row at 0x{at:x} is {size} bytes long, a form zda does not \
                      read (it reads {forms:?}): its library is not listed"
                     ),
                 );

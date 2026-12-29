@@ -1,3 +1,4 @@
+// Modified by APIzero for ZDA. See NOTICE.
 //! Bounded parsing of original MSVC x64 FH4 exception metadata.
 //!
 //! The caller identifies the language handler and authenticates the pointer to

@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""Regenerate assets/zword.ico from docs/assets/zword-logo.png.
+# Modified by APIzero for ZDA. See NOTICE.
+"""Regenerate assets/zda.ico from docs/assets/zda-logo.png.
 
     python assets/make-icon.py
 
@@ -17,8 +18,8 @@ import struct
 from PIL import Image
 
 ROOT = Path(__file__).resolve().parents[1]
-SOURCE = ROOT / "docs" / "assets" / "zword-logo.png"
-OUTPUT = ROOT / "assets" / "zword.ico"
+SOURCE = ROOT / "docs" / "assets" / "zda-logo.png"
+OUTPUT = ROOT / "assets" / "zda.ico"
 SIZES = (16, 24, 32, 48, 64, 128, 256)
 # Transparent margin on each side, as a fraction of the square.
 MARGIN = 0.02

@@ -1,3 +1,4 @@
+// Modified by APIzero for ZDA. See NOTICE.
 //! The in-engine run-to-completion sweep against the sequential slice loop.
 
 use std::{
@@ -13,7 +14,7 @@ use std::{
 };
 
 use anyhow::{Context, Result};
-use zword::{
+use zda::{
     discovery::DiscoveryLimits,
     store,
     sweep::{
@@ -37,10 +38,10 @@ fn create_store_root(root: &Path, recursive: bool) -> Result<()> {
     builder.create(root)?;
     #[cfg(windows)]
     {
-        zword::windows_path_trust::windows_profile::admit_or_protect_empty_confidential_directory(
+        zda::windows_path_trust::windows_profile::admit_or_protect_empty_confidential_directory(
             root,
         )?;
-        zword::windows_path_trust::windows_profile::verify_confidential_directory(root)?;
+        zda::windows_path_trust::windows_profile::verify_confidential_directory(root)?;
     }
     Ok(())
 }
@@ -104,7 +105,7 @@ impl Plan {
             .canonicalize()
             .context("resolving the scratch parent")?
             .join(format!(
-                "zword-complete-{}-{now}-{serial}",
+                "zda-complete-{}-{now}-{serial}",
                 std::process::id()
             ));
         create_store_root(&root, false)?;
@@ -189,7 +190,7 @@ impl Plan {
                 let bytes = store::export_function_pack(root, binary, pack.address, id, 1 << 24)?;
                 ("manifest", bytes)
             } else {
-                let bytes = zword::decomp_store::export_decompilation_pack(
+                let bytes = zda::decomp_store::export_decompilation_pack(
                     root,
                     binary,
                     pack.address,
@@ -584,13 +585,13 @@ fn a_run_shares_one_sweep_with_concurrent_slice_callers() -> Result<()> {
 
 /// A harness for timing one real artifact in its own process, so an outside
 /// tool can read the process's CPU time and peak memory. It does nothing
-/// unless `ZWORD_SWEEP_BENCH_STORE` names a store directory.
+/// unless `ZDA_SWEEP_BENCH_STORE` names a store directory.
 ///
-/// `ZWORD_SWEEP_BENCH_MODE` selects one step:
-/// - `prepare`: snapshot `ZWORD_SWEEP_BENCH_INPUT` into a fresh store and
+/// `ZDA_SWEEP_BENCH_MODE` selects one step:
+/// - `prepare`: snapshot `ZDA_SWEEP_BENCH_INPUT` into a fresh store and
 ///   discover candidates. Prints the binary and sweep IDs.
 /// - `slices`: the sequential loop of 32-candidate slices.
-/// - `run`: run to completion with `ZWORD_SWEEP_BENCH_WORKERS` workers
+/// - `run`: run to completion with `ZDA_SWEEP_BENCH_WORKERS` workers
 ///   (unset selects the default).
 /// - `rows`: only digest the stored result rows.
 ///
@@ -602,13 +603,13 @@ fn real_artifact_sweep_harness() -> Result<()> {
     use sha2::{Digest, Sha256};
     use std::time::Instant;
 
-    let Some(root) = env::var_os("ZWORD_SWEEP_BENCH_STORE").map(PathBuf::from) else {
+    let Some(root) = env::var_os("ZDA_SWEEP_BENCH_STORE").map(PathBuf::from) else {
         return Ok(());
     };
-    let mode = env::var("ZWORD_SWEEP_BENCH_MODE")?;
+    let mode = env::var("ZDA_SWEEP_BENCH_MODE")?;
     let ids = root.join("bench-ids.txt");
     if mode == "prepare" {
-        let input = PathBuf::from(env::var_os("ZWORD_SWEEP_BENCH_INPUT").context("input")?);
+        let input = PathBuf::from(env::var_os("ZDA_SWEEP_BENCH_INPUT").context("input")?);
         create_store_root(&root, true)?;
         let started = Instant::now();
         let snapshot = store::snapshot_input(&input, &root, store::default_max_input_bytes())?;
@@ -649,7 +650,7 @@ fn real_artifact_sweep_harness() -> Result<()> {
             (calls, 1, "finished".to_owned())
         }
         "run" => {
-            let workers = env::var("ZWORD_SWEEP_BENCH_WORKERS")
+            let workers = env::var("ZDA_SWEEP_BENCH_WORKERS")
                 .ok()
                 .map(|workers| workers.parse())
                 .transpose()?;

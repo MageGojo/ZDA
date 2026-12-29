@@ -1,3 +1,4 @@
+// Modified by APIzero for ZDA. See NOTICE.
 //! The theme-lint ratchet: sizes, colours, separators and shortcut text
 //! belong to `crate::theme`, so every other file in `src/` keeps a budget
 //! of the old patterns on its first line, `// theme-lint: N`, and may only
@@ -12,7 +13,7 @@
 //!
 //! After lowering a file's count, set its budget to match. To rewrite every
 //! budget to the current counts (only to seed new files), run
-//! `ZWORD_THEME_LINT_SEED=1 cargo test --lib theme::lint`.
+//! `ZDA_THEME_LINT_SEED=1 cargo test --lib theme::lint`.
 
 use std::path::{Path, PathBuf};
 
@@ -141,7 +142,7 @@ mod tests {
         sources(&root, &mut files);
         files.sort();
         assert!(files.len() > 20, "{root:?}");
-        let seed = std::env::var_os("ZWORD_THEME_LINT_SEED").is_some();
+        let seed = std::env::var_os("ZDA_THEME_LINT_SEED").is_some();
         let mut failures = Vec::new();
         for path in files {
             let source = std::fs::read_to_string(&path).unwrap();

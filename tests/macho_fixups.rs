@@ -1,10 +1,11 @@
+// Modified by APIzero for ZDA. See NOTICE.
 //! Mach-O loader fixups decoded from synthetic images.
 //!
 //! Every image is assembled byte by byte (tests/fixtures/macho_fixups/
 //! builder.rs) and every pointer is packed here from the bit layouts of
 //! Apple's `<mach-o/fixup-chains.h>` and the opcode encodings of
 //! `<mach-o/loader.h>`. The expected rows are the values that were packed,
-//! never values read back from zword.
+//! never values read back from zda.
 
 #[path = "fixtures/macho_fixups/builder.rs"]
 mod builder;
@@ -15,7 +16,7 @@ use builder::{
     ARM64E_PAC00, CODE, CPU_TYPE_ARM64, DATA, Fixups, Import, LIBRARIES, SegmentStarts, TEXT_CONST,
     chained, image, slot32, slot64,
 };
-use zword::{
+use zda::{
     dyld_cache,
     image::Image,
     macho_fixups::{
@@ -928,7 +929,7 @@ fn opened_images_report_arm64e_and_fixed_pointers() {
         Fixups::Chained(blob),
         &slots,
     );
-    let directory = std::env::temp_dir().join(format!("zword-macho-fixups-{}", std::process::id()));
+    let directory = std::env::temp_dir().join(format!("zda-macho-fixups-{}", std::process::id()));
     std::fs::create_dir_all(&directory).unwrap();
     let path = directory.join("arm64e.dylib");
     std::fs::write(&path, &bytes).unwrap();
@@ -1466,7 +1467,7 @@ fn fileset_with_starts(cpu: u32, format: u16, words: Vec<u16>) -> Vec<u8> {
             slot64(second, CODE + 8),
         ],
     );
-    bytes[12..16].copy_from_slice(&zword::kernelcache::MH_FILESET.to_le_bytes());
+    bytes[12..16].copy_from_slice(&zda::kernelcache::MH_FILESET.to_le_bytes());
     bytes
 }
 

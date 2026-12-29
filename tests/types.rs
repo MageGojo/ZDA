@@ -1,4 +1,5 @@
-//! Types and debug info through the `zword` CLI: load DWARF from an ELF and
+// Modified by APIzero for ZDA. See NOTICE.
+//! Types and debug info through the `zda` CLI: load DWARF from an ELF and
 //! a PDB for a PE (the fixtures of `tests/fixtures/types`), refuse a debug
 //! file of another build, define and apply C types, and see them in
 //! `decompile`, with `--no-types` giving the text without them.
@@ -18,12 +19,12 @@ use ask_again::Answer as _;
 mod fixtures;
 
 fn run(store: &Path, args: &[&str]) -> Value {
-    let output = Command::new(env!("CARGO_BIN_EXE_zword"))
+    let output = Command::new(env!("CARGO_BIN_EXE_zda"))
         .args(args)
         .arg("--store")
         .arg(store)
         .answer()
-        .expect("running zword");
+        .expect("running zda");
     let stdout = String::from_utf8_lossy(&output.stdout);
     assert!(
         output.status.success(),
@@ -751,7 +752,7 @@ fn a_result_of_two_registers_is_whole_or_the_answer_says_so() {
 /// was removed once: it is not loaded by itself, and nothing else is lost.
 #[test]
 fn a_damaged_log_costs_the_pdb_and_not_the_answer() {
-    use zword::annotations::{self, Edit, NOTE, WriteOptions};
+    use zda::annotations::{self, Edit, NOTE, WriteOptions};
     let scratch = fixtures::Scratch::new("types-pdb-damaged-log");
     let store = scratch.0.join("store");
     let input = scratch.0.join("in");
@@ -784,13 +785,13 @@ fn a_damaged_log_costs_the_pdb_and_not_the_answer() {
 }
 
 /// The PDB beside the input is found with a relative --store (the default
-/// `.zword` under the working directory is relative).
+/// `.zda` under the working directory is relative).
 #[test]
 fn a_pdb_beside_the_input_is_found_with_a_relative_store() {
     let scratch = fixtures::Scratch::new("types-pdb-relative-store");
     fixture("pdb/t64.exe", &scratch.0.join("in"));
     fixture("pdb/t64.pdb", &scratch.0.join("in"));
-    let output = Command::new(env!("CARGO_BIN_EXE_zword"))
+    let output = Command::new(env!("CARGO_BIN_EXE_zda"))
         .current_dir(&scratch.0)
         .args([
             "decompile",
@@ -800,7 +801,7 @@ fn a_pdb_beside_the_input_is_found_with_a_relative_store() {
             "relative-store",
         ])
         .answer()
-        .expect("running zword");
+        .expect("running zda");
     let stdout = String::from_utf8_lossy(&output.stdout);
     assert!(
         output.status.success(),

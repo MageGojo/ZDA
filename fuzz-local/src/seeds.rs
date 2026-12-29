@@ -1,3 +1,4 @@
+// Modified by APIzero for ZDA. See NOTICE.
 //! Seed corpora per target: the repository's fixtures, the synthetic
 //! builders of `tests/common/corpus.rs`, optional real files from a corpus
 //! directory, and the crafted inputs of `crafted.rs`.
@@ -317,7 +318,7 @@ pub fn for_target(target: &str, corpus_dirs: &[PathBuf]) -> Vec<Seed> {
             seeds
         }
         "lzfse" => {
-            let text = b"zword lzfse seed: the quick brown fox jumps over the lazy dog. ".repeat(64);
+            let text = b"zda lzfse seed: the quick brown fox jumps over the lazy dog. ".repeat(64);
             let mut encoded = Vec::new();
             lzfse_rust::encode_bytes(&text, &mut encoded).expect("encoding the lzfse seed");
             let mut seeds = vec![

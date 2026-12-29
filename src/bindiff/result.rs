@@ -1,3 +1,4 @@
+// Modified by APIzero for ZDA. See NOTICE.
 //! The durable result of one diff: a [`nav_file`] container under
 //! `diffs/<aa>/<diff_id>.zwd`, written once by temporary file and rename,
 //! and read by every later call and every client.
@@ -320,7 +321,7 @@ mod tests {
         }
     }
 
-    /// A unique scratch root `%TEMP%/zword-test-<name>-<pid>-<n>` made with
+    /// A unique scratch root `%TEMP%/zda-test-<name>-<pid>-<n>` made with
     /// `create_dir` (never an existing directory), the work under
     /// `<root>/work`; dropping it removes that root alone.
     struct Scratch {
@@ -336,7 +337,7 @@ mod tests {
             #[cfg(not(windows))]
             let base = std::env::temp_dir();
             let root = base.join(format!(
-                "zword-test-{name}-{}-{}",
+                "zda-test-{name}-{}-{}",
                 std::process::id(),
                 NEXT.fetch_add(1, std::sync::atomic::Ordering::Relaxed)
             ));

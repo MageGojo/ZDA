@@ -1,4 +1,5 @@
 // theme-lint: 0
+// Modified by APIzero for ZDA. See NOTICE.
 //! The Diff view: this tab's build compared with another open tab's
 //! (`diff_binaries`).
 //!
@@ -2120,7 +2121,7 @@ mod tests {
         }
         assert_eq!(
             pane.pages[0].error,
-            Some((0, "zword-mcp is not running".into()))
+            Some((0, "zda-mcp is not running".into()))
         );
         assert_eq!(pane.pages[0].pending, None);
         assert!(pane.first_reply_ready());

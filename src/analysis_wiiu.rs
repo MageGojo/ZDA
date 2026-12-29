@@ -1,3 +1,4 @@
+// Modified by APIzero for ZDA. See NOTICE.
 //! What the layout of a Wii U RPX or RPL (`wiiu_rpx`) adds to a function
 //! graph: relocation sites that were not applied, and import stubs that are
 //! not in the file.
@@ -11,7 +12,7 @@ use crate::image::Image;
 use crate::wiiu_rpx::{LaidOut, relocation_name};
 
 /// Make `graph` partial when it holds, or reads at a constant address, a
-/// relocation site that was not applied, and say so when it is a stub zword
+/// relocation site that was not applied, and say so when it is a stub zda
 /// synthesized. No other image has a layout to read this from.
 pub(super) fn annotate(image: &Image, graph: &mut FunctionGraph) {
     let Some(layout) = image.wiiu_layout() else {
@@ -24,7 +25,7 @@ pub(super) fn annotate(image: &Image, graph: &mut FunctionGraph) {
     {
         push_kept(
             &mut graph.warnings,
-            "synthesized import stub: zword wrote this code to stand for a function the \
+            "synthesized import stub: zda wrote this code to stand for a function the \
              console's loader binds; its bytes are not in the RPX/RPL"
                 .to_owned(),
         );

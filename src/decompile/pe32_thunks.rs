@@ -1,3 +1,4 @@
+// Modified by APIzero for ZDA. See NOTICE.
 //! Names of PE32 i386 import thunks (semantic row 84, tester report H6).
 //!
 //! A 32-bit Windows linker (MinGW's `ld`, and MSVC for a function declared

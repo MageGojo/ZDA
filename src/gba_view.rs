@@ -1,3 +1,4 @@
+// Modified by APIzero for ZDA. See NOTICE.
 //! `firmware inspect` and `firmware select` for Game Boy Advance ROMs.
 //!
 //! A ROM opens on its own (`crate::gba`). A view adds what the file cannot
@@ -196,7 +197,7 @@ fn segments(length: u64, copies: &[RamCopy]) -> Vec<ViewSegment> {
 }
 
 /// Whether `path` is recognized as a cartridge image.
-#[cfg(zword_commands)]
+#[cfg(zda_commands)]
 pub(crate) fn file_is_rom(path: &Path) -> bool {
     gba::is_rom_file(path)
 }

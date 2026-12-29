@@ -1,3 +1,4 @@
+<!-- Modified by APIzero for ZDA. See NOTICE. -->
 # DOS and 8-bit programs
 
 These are static analysis targets. The loader reads bytes and records an
@@ -13,10 +14,10 @@ executable header. Read a plain MZ program with the usual commands. COM
 has no identifying header and requires explicit selection.
 
 ```sh
-zword decompile program.exe --entry
-zword firmware inspect program.com --arch dos-com
-zword firmware select program.com --arch dos-com --store work
-zword decompile BINARY_ID 0x100 --store work
+zda decompile program.exe --entry
+zda firmware inspect program.com --arch dos-com
+zda firmware select program.com --arch dos-com --store work
+zda decompile BINARY_ID 0x100 --store work
 ```
 
 Use the `binary_id` from selection. Each command must point at the same
@@ -89,10 +90,10 @@ convention described in [Ralf Brown's interrupt list, interrupts 34h–3Fh](http
 An interrupt number alone cannot establish which handler is installed.
 
 ```sh
-zword firmware select program.exe --arch dos-mz-x87 --store work
-zword decompile BINARY_ID --entry --store work
-zword firmware select program.com --arch dos-com-x87 --store work
-zword decompile BINARY_ID 0x100 --store work
+zda firmware select program.exe --arch dos-mz-x87 --store work
+zda decompile BINARY_ID --entry --store work
+zda firmware select program.com --arch dos-com-x87 --store work
+zda decompile BINARY_ID 0x100 --store work
 ```
 
 The MCP `apple_firmware` tool accepts the same `arch` strings with
@@ -111,8 +112,8 @@ overlapping relocation words stop the path at the interrupt.
 ### Optional frame interpretation
 
 ```sh
-zword decompile program.exe 0x10020 --abi cdecl
-zword decompile BINARY_ID 0x180 --abi pascal --store work
+zda decompile program.exe 0x10020 --abi cdecl
+zda decompile BINARY_ID 0x180 --abi pascal --store work
 ```
 
 Use `abi` on the MCP `decompile` tool. The saved graph, text and artifact ID
@@ -150,8 +151,8 @@ and [Intel instruction reference](https://www.intel.com/content/www/us/en/develo
 ## MOS 6502 and WDC 65C02
 
 ```sh
-zword firmware select rom.bin --arch 6502 --base 0x8000 --vectors
-zword firmware select part.bin --arch 65c02 --base 0xc000 --entry 0xc020
+zda firmware select rom.bin --arch 6502 --base 0x8000 --vectors
+zda firmware select part.bin --arch 65c02 --base 0xc000 --entry 0xc020
 ```
 
 The first example assumes a 32 KiB ROM mapped through 0xffff. With
@@ -178,8 +179,8 @@ and [W65C02S data sheet](https://www.wdc65xx.com/wdc/documentation/w65c02s.pdf#p
 ## Intel MCS-51 and Keil C51
 
 ```sh
-zword firmware select mcu.bin --arch 8051 --base 0 --vectors --store work
-zword xrefs BINARY_ID 0x11234 --store work
+zda firmware select mcu.bin --arch 8051 --base 0 --vectors --store work
+zda xrefs BINARY_ID 0x11234 --store work
 ```
 
 The numeric address identifies both the address space and the offset.
@@ -203,7 +204,7 @@ is the **known common CODE address** of that bank's `?B_BANKn` routine.
 The following offsets describe a synthetic 192-byte example.
 
 ```sh
-zword firmware select banked.bin --arch 8051 --map 0:0:64 \
+zda firmware select banked.bin --arch 8051 --map 0:0:64 \
   --map bank:1:64:64:64:0x38 --map bank:2:128:64:64:0x30 --store work
 ```
 

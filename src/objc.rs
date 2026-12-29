@@ -1,3 +1,4 @@
+// Modified by APIzero for ZDA. See NOTICE.
 //! Objective-C runtime metadata of a 64-bit Mach-O image (arm64, arm64e,
 //! x86-64), read as observed data.
 //!
@@ -1717,15 +1718,15 @@ mod selector_thunks {
 
 #[cfg(test)]
 mod real_artifact {
-    //! Real-artifact measurement: `ZWORD_OBJC_REAL=<thin Mach-O>` and
-    //! `ZWORD_OBJC_OUT=<json>`, run with `--ignored`. Pointers are read
+    //! Real-artifact measurement: `ZDA_OBJC_REAL=<thin Mach-O>` and
+    //! `ZDA_OBJC_OUT=<json>`, run with `--ignored`. Pointers are read
     //! through the decoded loader fixups, as the product reads them.
     use super::*;
 
     #[test]
-    #[ignore = "needs ZWORD_OBJC_REAL"]
+    #[ignore = "needs ZDA_OBJC_REAL"]
     fn dump_real_artifact() {
-        let Ok(path) = std::env::var("ZWORD_OBJC_REAL") else {
+        let Ok(path) = std::env::var("ZDA_OBJC_REAL") else {
             return;
         };
         let bytes = std::fs::read(&path).unwrap();
@@ -1763,7 +1764,7 @@ mod real_artifact {
             "superrefs": objc.superrefs,
             "selrefs": objc.selrefs.iter().map(|(a, s)| format!("{a:x} {s}")).collect::<Vec<_>>(),
         });
-        if let Ok(out) = std::env::var("ZWORD_OBJC_OUT") {
+        if let Ok(out) = std::env::var("ZDA_OBJC_OUT") {
             std::fs::write(out, serde_json::to_vec_pretty(&full).unwrap()).unwrap();
         }
         println!("{summary}");

@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# Modified by APIzero for ZDA. See NOTICE.
 """Stage release guides and validate the links kept inside binary archives."""
 
 import argparse
@@ -12,6 +13,10 @@ from urllib.parse import quote, unquote, urlsplit
 
 GUIDES = (
     "README.md",
+    "README.en.md",
+    "docs/rust-library.md",
+    "docs/native-behavior.md",
+    "docs/retro-analysis.md",
     "CHANGELOG.md",
     "SECURITY.md",
     "benchmarks/README.md",
@@ -41,13 +46,15 @@ GUIDES = (
     "docs/release-0.2.6.md",
     "docs/wiiu.md",
     "examples/mcp/README.md",
-    "skills/zword/SKILL.md",
-    "skills/zword/references/cli.md",
-    "skills/zword/references/containers.md",
-    "skills/zword/references/results.md",
-    "skills/zword/references/tools.md",
+    "skills/zda/SKILL.md",
+    "skills/zda/references/cli.md",
+    "skills/zda/references/containers.md",
+    "skills/zda/references/results.md",
+    "skills/zda/references/tools.md",
 )
 GUIDE_SUPPORT_FILES = (
+    "NOTICE",
+    "docs/assets/zda-logo.png",
     "scripts/verify-arm64e-call-coverage.py",
     "scripts/benchmark-macos-sweeps.py",
     "docs/macos-sweeps-acd8fe7.json",

@@ -1,8 +1,9 @@
+// Modified by APIzero for ZDA. See NOTICE.
 //! APCS frames and profiling calls of ARM32 ELF code (semantic profile bit
 //! 97, `AnalysisProfile::Current`'s APCS analyzer) through the pipeline,
 //! over the GCC output in `tests/fixtures/arm32_apcs` (see its README).
 //! Expected expressions come from `apcs.c`, `stubs.S` and the reference
-//! disassembly next to them, never from zword's output.
+//! disassembly next to them, never from zda's output.
 
 use crate::analysis::{
     AnalysisProfile, AnalysisStatus, FunctionGraph, Limits, PROFILING_CALL_WARNING_PREFIX,

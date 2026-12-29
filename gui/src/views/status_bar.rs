@@ -1,16 +1,17 @@
 // theme-lint: 0
+// Modified by APIzero for ZDA. See NOTICE.
 //! The status bar and the Log window.
 //!
 //! - Status bar: one CAPTION row. On the left the server state in sentence
 //!   case ("Server stopped"), the open file, the analysis, the agents on the
-//!   file and the running task. An engine that ended reads "zword-mcp
+//!   file and the running task. An engine that ended reads "zda-mcp
 //!   stopped (signal 9)" in `bad` with a Restart action; a window with no
 //!   agent session has a `warn` mark. On the right the Log action, the tab count,
 //!   the [`widgets::flash`] notice and the last error (one plain sentence,
 //!   cut with "…", the full text on hover). Clicking the error opens the
 //!   Log; right-clicking dismisses it.
 //! - Log: a table of time, level and message in CODE. Lines never wrap
-//!   (the table scrolls sideways), a repeated `zword-mcp:` prefix is shown
+//!   (the table scrolls sideways), a repeated `zda-mcp:` prefix is shown
 //!   once, and the footer has Copy and Clear.
 
 use std::borrow::Cow;
@@ -165,7 +166,7 @@ fn server(ui: &mut Ui, server: &ServerState, health: &EngineHealth) {
         label.widget_info(|| WidgetInfo::labeled(Role::Status, true, message));
         label.on_hover_text(tip);
         let restart = text_action(ui, "Restart")
-            .on_hover_text("Start zword-mcp again at the same place in this file");
+            .on_hover_text("Start zda-mcp again at the same place in this file");
         if restart.clicked() {
             request(ui.ctx(), HealthAction::Restart);
         }
@@ -178,11 +179,8 @@ fn server(ui: &mut Ui, server: &ServerState, health: &EngineHealth) {
         }
         ServerState::Starting(exe) => {
             ui.add(egui::Spinner::new().size(tokens::CAPTION));
-            ui.label(text::caption(format!(
-                "Starting zword-mcp{}",
-                text::ELLIPSIS
-            )))
-            .on_hover_text(exe.display().to_string());
+            ui.label(text::caption(format!("Starting zda-mcp{}", text::ELLIPSIS)))
+                .on_hover_text(exe.display().to_string());
         }
         ServerState::Ready {
             info,
@@ -237,7 +235,7 @@ fn server(ui: &mut Ui, server: &ServerState, health: &EngineHealth) {
 /// Restart, Retry or Log comes back through [`take_request`].
 #[derive(Clone, Debug, Default, PartialEq)]
 pub struct EngineHealth {
-    /// The tab's own engine ended: "zword-mcp stopped (signal 9)".
+    /// The tab's own engine ended: "zda-mcp stopped (signal 9)".
     pub stopped: Option<String>,
     /// A request is slow or an edit timed out. The engine may still respond.
     pub overdue: bool,
@@ -270,7 +268,7 @@ pub fn no_session_title() -> &'static str {
 }
 
 fn health_id() -> Id {
-    Id::unique("zword_engine_health")
+    Id::unique("zda_engine_health")
 }
 
 /// Publish the active tab's engine health for this pass.
@@ -291,13 +289,13 @@ pub fn health(ctx: &Context) -> EngineHealth {
 /// Ask for `action`; the active tab (or the status bar, for the Log) takes
 /// it on the next pass.
 pub fn request(ctx: &Context, action: HealthAction) {
-    ctx.data_mut(|data| data.insert_temp(Id::unique(("zword_engine_request", action)), true));
+    ctx.data_mut(|data| data.insert_temp(Id::unique(("zda_engine_request", action)), true));
     ctx.request_repaint();
 }
 
 /// Whether `action` was asked for since the last call.
 pub fn take_request(ctx: &Context, action: HealthAction) -> bool {
-    ctx.data_mut(|data| data.remove_temp::<bool>(Id::unique(("zword_engine_request", action))))
+    ctx.data_mut(|data| data.remove_temp::<bool>(Id::unique(("zda_engine_request", action))))
         .unwrap_or(false)
 }
 
@@ -508,8 +506,8 @@ fn error_label(ui: &mut Ui, raw: &str) -> Option<ErrorClick> {
     }
 }
 
-/// Sentence case must not change a leading name: "zword-mcp not found"
-/// stays as it is, not "Zword-mcp".
+/// Sentence case must not change a leading name: "zda-mcp not found"
+/// stays as it is, not "ZDA-mcp".
 fn keep_identifier_case(message: String) -> String {
     let first = message.split_whitespace().next().unwrap_or_default();
     let identifier = first.contains(['-', '_', '/', '.', ':'])
@@ -566,8 +564,8 @@ pub struct LogLine<'a> {
 }
 
 /// Drop a source prefix that is repeated by its own text:
-/// "zword-mcp: zword-mcp: up to 4 workers" -> "zword-mcp: up to 4 workers",
-/// "zword-mcp: zword-mcp worker 1: …" -> "zword-mcp worker 1: …".
+/// "zda-mcp: zda-mcp: up to 4 workers" -> "zda-mcp: up to 4 workers",
+/// "zda-mcp: zda-mcp worker 1: …" -> "zda-mcp worker 1: …".
 pub fn collapse_prefixes(line: &str) -> &str {
     let mut line = line;
     while let Some((head, rest)) = line.split_once(": ") {
@@ -601,7 +599,7 @@ pub fn parse_line(raw: &str) -> LogLine<'_> {
             };
         }
     }
-    // Engine stderr: "zword-mcp: …" or "zword-mcp worker 2: …".
+    // Engine stderr: "zda-mcp: …" or "zda-mcp worker 2: …".
     let body = source_body(line);
     let level = if strip_prefix_ignore_case(body, "error: ").is_some()
         || strip_prefix_ignore_case(body, "fatal: ").is_some()
@@ -637,9 +635,9 @@ pub fn parse_line(raw: &str) -> LogLine<'_> {
     }
 }
 
-/// The text after a `zword-mcp:` or `zword-mcp worker N:` source.
+/// The text after a `zda-mcp:` or `zda-mcp worker N:` source.
 fn source_body(line: &str) -> &str {
-    let Some(rest) = line.strip_prefix("zword-mcp") else {
+    let Some(rest) = line.strip_prefix("zda-mcp") else {
         return line;
     };
     match rest.split_once(": ") {
@@ -1056,29 +1054,29 @@ mod tests {
     #[test]
     fn repeated_prefixes_collapse() {
         assert_eq!(
-            collapse_prefixes("zword-mcp: zword-mcp: up to 4 analysis worker processes"),
-            "zword-mcp: up to 4 analysis worker processes"
+            collapse_prefixes("zda-mcp: zda-mcp: up to 4 analysis worker processes"),
+            "zda-mcp: up to 4 analysis worker processes"
         );
         assert_eq!(
-            collapse_prefixes("zword-mcp: zword-mcp worker 1: started"),
-            "zword-mcp worker 1: started"
+            collapse_prefixes("zda-mcp: zda-mcp worker 1: started"),
+            "zda-mcp worker 1: started"
         );
         assert_eq!(
-            collapse_prefixes("zword-mcp: zword-mcp: zword-mcp: deep"),
-            "zword-mcp: deep"
+            collapse_prefixes("zda-mcp: zda-mcp: zda-mcp: deep"),
+            "zda-mcp: deep"
         );
         // A different source, or a name inside the text, stays.
         assert_eq!(
-            collapse_prefixes("zword-mcp: zword: note"),
-            "zword-mcp: zword: note"
+            collapse_prefixes("zda-mcp: zda: note"),
+            "zda-mcp: zda: note"
         );
         assert_eq!(
-            collapse_prefixes("starting /tmp/zword-mcp"),
-            "starting /tmp/zword-mcp"
+            collapse_prefixes("starting /tmp/zda-mcp"),
+            "starting /tmp/zda-mcp"
         );
         assert_eq!(
-            collapse_prefixes("zword-mcp: zword-mcpx is not this"),
-            "zword-mcp: zword-mcpx is not this"
+            collapse_prefixes("zda-mcp: zda-mcpx is not this"),
+            "zda-mcp: zda-mcpx is not this"
         );
         assert_eq!(collapse_prefixes(""), "");
     }
@@ -1092,28 +1090,28 @@ mod tests {
             "list_functions: image segment extends beyond the file"
         );
 
-        let line = parse_line("zword-mcp: zword-mcp: up to 4 analysis worker processes");
+        let line = parse_line("zda-mcp: zda-mcp: up to 4 analysis worker processes");
         assert_eq!(line.level, Level::Info);
-        assert_eq!(line.message, "zword-mcp: up to 4 analysis worker processes");
+        assert_eq!(line.message, "zda-mcp: up to 4 analysis worker processes");
 
         let line = parse_line("Warning: the store is shared");
         assert_eq!(line.level, Level::Warn);
         assert_eq!(line.message, "the store is shared");
 
         assert_eq!(
-            parse_line("zword-mcp: zword-mcp: analysis worker 2 did not start: no memory").level,
+            parse_line("zda-mcp: zda-mcp: analysis worker 2 did not start: no memory").level,
             Level::Warn
         );
         assert_eq!(
-            parse_line("zword-mcp: zword-mcp worker 3: error: lost").level,
+            parse_line("zda-mcp: zda-mcp worker 3: error: lost").level,
             Level::Error
         );
         assert_eq!(
-            parse_line("zword-mcp: warning: deadline raised").level,
+            parse_line("zda-mcp: warning: deadline raised").level,
             Level::Warn
         );
         assert_eq!(
-            parse_line("could not stop zword-mcp (broken pipe)").level,
+            parse_line("could not stop zda-mcp (broken pipe)").level,
             Level::Warn
         );
         assert_eq!(
@@ -1121,12 +1119,12 @@ mod tests {
             Level::Warn
         );
         assert_eq!(
-            parse_line("zword-mcp: thread 'main' panicked at src/lib.rs").level,
+            parse_line("zda-mcp: thread 'main' panicked at src/lib.rs").level,
             Level::Error
         );
         for info in [
-            "starting /Users/x/zword-mcp",
-            "zword-mcp 0.2.1 ready (protocol 2025-06-18), import root /tmp/i",
+            "starting /Users/x/zda-mcp",
+            "zda-mcp 0.2.1 ready (protocol 2025-06-18), import root /tmp/i",
             "listed 223 functions of /tmp/ls in 0.42 s",
             "Saved annotations at 0x1000007f4",
             "Agent opened artifact 0123abcd in a new tab",
@@ -1315,11 +1313,11 @@ mod tests {
     fn ready() -> ServerState {
         ServerState::Ready {
             info: crate::mcp::client::ServerInfo {
-                name: "zword-mcp".into(),
+                name: "zda-mcp".into(),
                 version: "0.2.2".into(),
                 protocol_version: "2025-06-18".into(),
             },
-            executable: "/x/zword-mcp".into(),
+            executable: "/x/zda-mcp".into(),
             import_root: "/x/import".into(),
         }
     }
@@ -1347,7 +1345,7 @@ mod tests {
     fn an_ended_engine_reads_bad_with_restart() {
         let ctx = Context::default();
         crate::theme::install(&ctx);
-        let stopped = "zword-mcp stopped (signal 9)".to_owned();
+        let stopped = "zda-mcp stopped (signal 9)".to_owned();
         let mut state = AppState::default();
         state.server = ServerState::Failed {
             message: stopped.clone(),
@@ -1433,7 +1431,7 @@ mod tests {
     fn restart_and_log_are_flat_text_even_when_hovered() {
         let ctx = Context::default();
         crate::theme::install(&ctx);
-        let stopped = "zword-mcp stopped (signal 9)".to_owned();
+        let stopped = "zda-mcp stopped (signal 9)".to_owned();
         let mut state = AppState::default();
         let health = EngineHealth {
             stopped: Some(stopped),
@@ -1472,7 +1470,7 @@ mod tests {
         let (texts, fills) = bar(&ctx, &mut state, health);
         assert!(fills.contains(&DARK.warn) && !fills.contains(&DARK.ok));
         assert!(
-            texts.iter().any(|text| text == "zword-mcp 0.2.2"),
+            texts.iter().any(|text| text == "zda-mcp 0.2.2"),
             "{texts:?}"
         );
     }
@@ -1481,7 +1479,7 @@ mod tests {
     fn health_lasts_one_pass_and_requests_are_taken_once() {
         let ctx = Context::default();
         let health = EngineHealth {
-            stopped: Some("zword-mcp exited (code 1)".into()),
+            stopped: Some("zda-mcp exited (code 1)".into()),
             overdue: false,
             no_session: None,
         };
@@ -1517,8 +1515,8 @@ mod tests {
     fn errors_keep_a_leading_name() {
         let shown = |raw: &str| keep_identifier_case(text::error_text(raw).message);
         assert_eq!(
-            shown("zword-mcp not found at /x (from --server)"),
-            "zword-mcp not found at /x (from --server)"
+            shown("zda-mcp not found at /x (from --server)"),
+            "zda-mcp not found at /x (from --server)"
         );
         assert_eq!(
             shown("list_functions: image segment extends beyond the file"),

@@ -1,3 +1,4 @@
+// Modified by APIzero for ZDA. See NOTICE.
 use std::fs::File;
 use std::io::{Read, Seek, SeekFrom};
 use std::path::Path;
@@ -228,7 +229,7 @@ fn slice_name(slice: &FatSlice) -> String {
 fn choose_another(container_binary_id: &str) -> String {
     format!(
         "To analyze another slice, add --image <architecture or index> to a one-call command \
-         (decompile, function-at, find-function, ...; MCP: image), or run zword \
+         (decompile, function-at, find-function, ...; MCP: image), or run zda \
          macho-slice-select {container_binary_id} <index> (MCP: select_macho_slice) and pass the \
          returned binary_id to sweep and navigation commands"
     )
@@ -294,7 +295,7 @@ fn entry(slice: &FatSlice, analyzable: &'static str, reason: Option<String>) -> 
 /// Select the slice of the verified universal binary `parent` that a
 /// command analyzes: the slice `request` names, or with none the first in
 /// [`DEFAULT_SLICE_ORDER`] that opens as a thin image. The slice view is
-/// published as [`select`] publishes it. A named slice zword does not
+/// published as [`select`] publishes it. A named slice zda does not
 /// analyze is an [`crate::image::UnsupportedMachoArchitecture`] error that
 /// names it, its reason and the slices that can be analyzed instead.
 pub fn select_for_analysis(
@@ -316,7 +317,7 @@ pub fn select_for_analysis(
             .zip(entries)
             .take(MAX_LISTED_SLICES)
             .map(|(slice, entry_found)| {
-                // A subtype zword never analyzes is reported as such
+                // A subtype zda never analyzes is reported as such
                 // without opening the slice.
                 entry_found.unwrap_or_else(|| {
                     match crate::image::unsupported_macho_subtype(slice.cpu_type, slice.cpu_subtype)

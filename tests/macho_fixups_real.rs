@@ -1,9 +1,10 @@
+// Modified by APIzero for ZDA. See NOTICE.
 //! Real-artifact check of the Mach-O fixup decoder. Ignored by default:
 //! it needs a real image. Run with
 //!
 //! ```text
-//! ZWORD_FIXUPS_IMAGE=<path to a thin Mach-O> \
-//! ZWORD_FIXUPS_DUMP=<output path> \
+//! ZDA_FIXUPS_IMAGE=<path to a thin Mach-O> \
+//! ZDA_FIXUPS_DUMP=<output path> \
 //! cargo test --release --test macho_fixups_real -- --ignored
 //! ```
 //!
@@ -13,13 +14,13 @@
 
 use std::{fmt::Write as _, fs};
 
-use zword::macho_fixups::{self, FixupTarget};
+use zda::macho_fixups::{self, FixupTarget};
 
 #[test]
-#[ignore = "needs ZWORD_FIXUPS_IMAGE"]
+#[ignore = "needs ZDA_FIXUPS_IMAGE"]
 fn dump_real_image_fixups() {
-    let Ok(path) = std::env::var("ZWORD_FIXUPS_IMAGE") else {
-        eprintln!("ZWORD_FIXUPS_IMAGE is not set");
+    let Ok(path) = std::env::var("ZDA_FIXUPS_IMAGE") else {
+        eprintln!("ZDA_FIXUPS_IMAGE is not set");
         return;
     };
     let bytes = fs::read(&path).expect("read image");
@@ -88,7 +89,7 @@ fn dump_real_image_fixups() {
         .unwrap();
     }
     eprintln!("rebase targets below the image base: {outside}");
-    if let Ok(dump) = std::env::var("ZWORD_FIXUPS_DUMP") {
+    if let Ok(dump) = std::env::var("ZDA_FIXUPS_DUMP") {
         fs::write(dump, out).expect("write dump");
     }
 }

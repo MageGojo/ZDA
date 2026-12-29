@@ -1,3 +1,4 @@
+// Modified by APIzero for ZDA. See NOTICE.
 //! Qualified names of Microsoft Visual C++ decorated symbols.
 //!
 //! A decorated name such as `?Release@CFoo@@UEAAKXZ` spells the qualified
@@ -281,7 +282,7 @@ thread_local! {
     static LAST_NODES: std::cell::Cell<usize> = const { std::cell::Cell::new(0) };
 }
 
-/// The prototype a decorated function name states, as zword's type model
+/// The prototype a decorated function name states, as zda's type model
 /// spells it: the parameter types (with `this` first for a non-static
 /// member, typed as a pointer to its class), the return type and the
 /// calling convention. Parameter names other than `this` are empty: the
@@ -620,7 +621,7 @@ impl<'a> Reader<'a> {
                 }
             }
             b'A' => self.pointer(true)?,
-            // `$$Q` and `$$R` are rvalue references, which zword's type
+            // `$$Q` and `$$R` are rvalue references, which zda's type
             // model does not tell from `&`, so a prototype with one is not
             // read rather than read as taking a `&`. The other `$` codes
             // (nullptr_t, template parameters, function types) are not read

@@ -1,4 +1,5 @@
-//! Universal Mach-O files through the `zword` binary: the default slice,
+// Modified by APIzero for ZDA. See NOTICE.
+//! Universal Mach-O files through the `zda` binary: the default slice,
 //! an explicitly named slice, the arm64e.x1 slice (analyzed with the arm64e
 //! rules since sweep v147), and the exit status of a command that produced
 //! nothing.
@@ -24,13 +25,13 @@ const UNIVERSAL: &[u8] = include_bytes!("fixtures/universal/x1-universal.macho")
 
 /// Run one command against `store`: its exit success and the last JSON
 /// document it printed (sweep commands print progress lines first).
-fn zword(store: &Path, args: &[&str]) -> (bool, Value) {
-    let output = Command::new(env!("CARGO_BIN_EXE_zword"))
+fn zda(store: &Path, args: &[&str]) -> (bool, Value) {
+    let output = Command::new(env!("CARGO_BIN_EXE_zda"))
         .args(args)
         .arg("--store")
         .arg(store)
         .answer()
-        .expect("running zword");
+        .expect("running zda");
     let stdout = String::from_utf8_lossy(&output.stdout);
     let last = stdout.lines().last().unwrap_or_default();
     let value = serde_json::from_str(last).unwrap_or_else(|error| {
@@ -43,14 +44,14 @@ fn zword(store: &Path, args: &[&str]) -> (bool, Value) {
 }
 
 fn ok(store: &Path, args: &[&str]) -> Value {
-    let (success, value) = zword(store, args);
+    let (success, value) = zda(store, args);
     assert!(success, "{args:?} failed: {value}");
     value
 }
 
 /// A command that must exit non-zero; returns what it printed.
 fn refused(store: &Path, args: &[&str]) -> Value {
-    let (success, value) = zword(store, args);
+    let (success, value) = zda(store, args);
     assert!(!success, "{args:?} succeeded: {value}");
     value
 }

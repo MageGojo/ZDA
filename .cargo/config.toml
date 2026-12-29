@@ -1,5 +1,6 @@
+# Modified by APIzero for ZDA. See NOTICE.
 # Build settings for work inside this checkout. Cargo does not apply this
-# file to `cargo install zword` from a registry, and RUSTFLAGS or
+# file to `cargo install zda` from a registry, and RUSTFLAGS or
 # CARGO_ENCODED_RUSTFLAGS in the environment replace the flags below
 # (scripts/pgo-build.sh sets its own; release binaries are checked by
 # scripts/release_hardening.py whatever flags built them).

@@ -1,3 +1,4 @@
+// Modified by APIzero for ZDA. See NOTICE.
 //! Issue #4: `sweep-run --all` on a large arm64 Mach-O aborted the whole
 //! process with a stack overflow, and so did a one-call decompilation of the
 //! function it stopped on.
@@ -78,13 +79,13 @@ fn image() -> Vec<u8> {
     fixtures::elf64_code(&code)
 }
 
-fn zword(store: &Path, arguments: &[&str]) -> Output {
-    Command::new(env!("CARGO_BIN_EXE_zword"))
+fn zda(store: &Path, arguments: &[&str]) -> Output {
+    Command::new(env!("CARGO_BIN_EXE_zda"))
         .args(arguments)
         .arg("--store")
         .arg(store)
         .answer()
-        .expect("running zword")
+        .expect("running zda")
 }
 
 fn assert_success(output: &Output, what: &str) {
@@ -103,7 +104,7 @@ fn a_region_copy_that_returns_to_its_own_blocks_does_not_abort_decompile() {
     std::fs::write(&path, image()).unwrap();
     let path = path.to_str().unwrap();
     let store = scratch.0.join("store");
-    let output = zword(&store, &["decompile", path, "0x1000"]);
+    let output = zda(&store, &["decompile", path, "0x1000"]);
     assert_success(&output, "decompile");
     let answer: serde_json::Value = serde_json::from_slice(&output.stdout).expect("JSON output");
     // The layout is made without the readable-structure layer's join there:
@@ -119,7 +120,7 @@ fn a_region_copy_that_returns_to_its_own_blocks_does_not_abort_a_sweep() {
     let path = scratch.0.join("region-copy-cycle");
     std::fs::write(&path, image()).unwrap();
     let store = scratch.0.join("store");
-    let prepared = zword(&store, &["sweep-prepare", path.to_str().unwrap()]);
+    let prepared = zda(&store, &["sweep-prepare", path.to_str().unwrap()]);
     assert_success(&prepared, "sweep-prepare");
     let plan: serde_json::Value = serde_json::from_slice(&prepared.stdout).unwrap();
     let (binary, sweep) = (
@@ -130,10 +131,10 @@ fn a_region_copy_that_returns_to_its_own_blocks_does_not_abort_a_sweep() {
         vec!["sweep-run", binary, sweep, "--max-candidates", "1"],
         vec!["sweep-run", binary, sweep, "--all"],
     ] {
-        let run = zword(&store, &arguments);
+        let run = zda(&store, &arguments);
         assert_success(&run, &arguments.join(" "));
     }
-    let page = zword(&store, &["sweep-page", binary, sweep]);
+    let page = zda(&store, &["sweep-page", binary, sweep]);
     assert_success(&page, "sweep-page");
     let page: serde_json::Value = serde_json::from_slice(&page.stdout).unwrap();
     let entry = page["entries"]

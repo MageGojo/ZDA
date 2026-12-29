@@ -1,6 +1,7 @@
-# 在 Rust 程序里使用 Zword
+<!-- Modified by APIzero for ZDA. See NOTICE. -->
+# 在 Rust 程序里使用 ZDA
 
-Zword 在调用方进程内运行。宿主指定存储目录、输入和要分析的函数，可以直接拿到结构化结果、伪代码和证据，无需启动服务。使用 Rust 1.98 或更高版本。
+ZDA 在调用方进程内运行。宿主指定存储目录、输入和要分析的函数，可以直接拿到结构化结果、伪代码和证据，无需启动服务。使用 Rust 1.98 或更高版本。
 
 如果要把同一镜像内的调用链、对象生存期、字段状态和 Qt 注册关系交给 AI 分析，见[跨函数行为索引](native-behavior.md)。
 
@@ -10,10 +11,10 @@ Zword 在调用方进程内运行。宿主指定存储目录、输入和要分�
 
 ```toml
 [dependencies]
-zword = { path = "../zword-main", default-features = false, features = ["native"] }
+zda = { path = "../ZDA", default-features = false, features = ["native"] }
 ```
 
-**保留 `default-features = false`。** 默认配置启用 `cli` 和 `mcp`，用来兼容现有命令。Cargo 会合并同一依赖的 feature。如果其他依赖也打开了默认功能，可以在宿主项目里用 `cargo tree -e features -i zword` 找到来源。桌面应用独立于这个 crate，库构建和源代码包都排除了 GUI。
+**保留 `default-features = false`。** 默认配置启用 `cli` 和 `mcp`，用来兼容现有命令。Cargo 会合并同一依赖的 feature。如果其他依赖也打开了默认功能，可以在宿主项目里用 `cargo tree -e features -i zda` 找到来源。桌面应用独立于这个 crate，库构建和源代码包都排除了 GUI。
 
 | 需要处理的输入或任务 | `features` | 编译范围 |
 | --- | --- | --- |
@@ -35,8 +36,8 @@ zword = { path = "../zword-main", default-features = false, features = ["native"
 ## 从一个函数开始
 
 ```rust
-fn main() -> zword::Result<()> {
-    let engine = zword::Engine::new(".zword")?;
+fn main() -> zda::Result<()> {
+    let engine = zda::Engine::new(".zda")?;
     let binary = engine.open("sample.elf")?;
     let page = binary.decompile_entry()?;
     eprintln!("status = {}", page.status());
@@ -61,9 +62,9 @@ fn main() -> zword::Result<()> {
 ## 给 AI 宿主返回有限结果
 
 ```rust
-use zword::{Engine, Function, Page, Result};
+use zda::{Engine, Function, Page, Result};
 
-fn preview(engine: &Engine, bytes: &[u8]) -> Result<zword::CodeId> {
+fn preview(engine: &Engine, bytes: &[u8]) -> Result<zda::CodeId> {
     let input = engine.open_bytes(bytes)?;
     let function = Function::Wasm { index: 0 };
     let page = input.decompile_page(function, Page::new(0, 8))?;
@@ -78,8 +79,8 @@ fn preview(engine: &Engine, bytes: &[u8]) -> Result<zword::CodeId> {
 ```
 
 - `Engine::new` 接收宿主控制的私有目录。`Engine::with_limit(root, max_input_bytes)` 可额外限制输入大小。复用或克隆 `Engine` 可以共享缓存。
-- `open` 读路径，`open_bytes` 读内存，`open_reader` 读实现 `Read` 的流，`open_id` 重开同一存储中的快照。对外部请求指定的路径，用 `open_under` 和 `zword::ImportRootAnchor` 限定导入根目录。
-- `binary.inspect()?` 读取元数据。启用任一分析器后，`Engine::analyzers()` 列出已编译的后端，`binary.analyzer()?` 给出自动选择。对可识别但缺少相应 feature 的输入，可以用 `error.downcast_ref::<zword::MissingFeature>()` 读取 `kind` 和 `feature`。混合模式 PE 在启用 CIL 时优先识别托管部分，也可用 `sweep_as` 明确选择后端。
+- `open` 读路径，`open_bytes` 读内存，`open_reader` 读实现 `Read` 的流，`open_id` 重开同一存储中的快照。对外部请求指定的路径，用 `open_under` 和 `zda::ImportRootAnchor` 限定导入根目录。
+- `binary.inspect()?` 读取元数据。启用任一分析器后，`Engine::analyzers()` 列出已编译的后端，`binary.analyzer()?` 给出自动选择。对可识别但缺少相应 feature 的输入，可以用 `error.downcast_ref::<zda::MissingFeature>()` 读取 `kind` 和 `feature`。混合模式 PE 在启用 CIL 时优先识别托管部分，也可用 `sweep_as` 明确选择后端。
 - `Function` 使用带 `kind` 的 JSON 对象，例如 `{"kind":"wasm","index":0}`。`CodePage`、`EvidencePage`、`Progress` 等支持 Serde 序列化。宿主若要调用 `serde_json`，需自行声明 `serde_json = "1"`。
 - 保存完整的 `CodeId`，包括子文件 ID、函数选择器和产物 ID。`engine.code_pages(&pin, Page::default())` 可遍历同一份结果。`binary.evidence(function, page)` 可按页读取依据。
 
@@ -91,7 +92,7 @@ fn preview(engine: &Engine, bytes: &[u8]) -> Result<zword::CodeId> {
 也能保持引用一致。请把文件路径当作输入数据处理，无需运行目标程序。
 
 ```rust
-use zword::{CodeId, Engine, Page, Result};
+use zda::{CodeId, Engine, Page, Result};
 
 fn inspect_function(engine: &Engine, pin: &CodeId) -> Result<()> {
     let mut offset = 0;
@@ -134,7 +135,7 @@ fn inspect_function(engine: &Engine, pin: &CodeId) -> Result<()> {
 读取错误会结束迭代。分开查询单页时仍可用 `read_native_annotations`。
 
 ```rust
-use zword::{CodeId, Engine, Page, Result};
+use zda::{CodeId, Engine, Page, Result};
 
 fn show(engine: &Engine, pin: &CodeId) -> Result<()> {
     for item in engine.annotated_native_pages(pin, Page::new(0, 128)) {
@@ -260,7 +261,7 @@ FH4 记录经原始字节复核后会带有 `handlers[].search`。
 ```powershell
 cargo build --locked --no-default-features --features native --example native_agent
 $build = if ($env:CARGO_TARGET_DIR) { $env:CARGO_TARGET_DIR } else { 'target' }
-& "$build/debug/examples/native_agent.exe" .zword-example sample.exe 0x140001000 1> function.c 2> evidence.jsonl
+& "$build/debug/examples/native_agent.exe" .zda-example sample.exe 0x140001000 1> function.c 2> evidence.jsonl
 ```
 
 ## 整文件分析与断点续跑
@@ -269,7 +270,7 @@ $build = if ($env:CARGO_TARGET_DIR) { $env:CARGO_TARGET_DIR } else { 'target' }
 
 ```rust
 use std::ops::ControlFlow;
-use zword::{Binary, Engine, Page, Result};
+use zda::{Binary, Engine, Page, Result};
 
 fn analyze(engine: &Engine, binary: &Binary) -> Result<()> {
     let plan = binary.sweep()?;
@@ -324,8 +325,8 @@ fn analyze(engine: &Engine, binary: &Binary) -> Result<()> {
 下面两个示例自带小型测试输入。存储目录参数可自行指定。原生示例还接受第二个参数作为输入文件路径。
 
 ```sh
-cargo run --locked --no-default-features --features wasm --example wasm_agent -- .zword-example
-cargo run --locked --no-default-features --features native --example native_agent -- .zword-example
+cargo run --locked --no-default-features --features wasm --example wasm_agent -- .zda-example
+cargo run --locked --no-default-features --features native --example native_agent -- .zda-example
 python scripts/check-library-features.py
 python scripts/check-library-features.py --check --test wasm native decompile
 cargo doc --no-deps --lib --no-default-features --features decompile

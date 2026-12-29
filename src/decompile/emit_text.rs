@@ -1,3 +1,4 @@
+// Modified by APIzero for ZDA. See NOTICE.
 //! Text of the C-like emitter: the statement tree printed as bounded
 //! pseudocode lines whose tokens carry provenance.
 //!
@@ -118,7 +119,7 @@ pub(crate) const FUNCTION_END_NOTE: &str =
     "(); /* the call does not return here, or control continues outside this function */";
 /// The statement the source-expressions layer prints for the System V
 /// x86-64 variadic prologue's save of the vector registers
-/// (`Printer::vector_save_line`, `include/zword.h`).
+/// (`Printer::vector_save_line`, `include/zda.h`).
 pub(crate) const VECTOR_SAVE_INTRINSIC: &str = "__x86_save_vector_arguments";
 
 const TOP: u8 = 0;
@@ -833,7 +834,7 @@ struct Printer<'a> {
     /// The width of those pointers.
     slot_pointer_bits: u16,
     /// AArch64 and ARM32 UDIV and SDIV as C's `/` where it computes the
-    /// same quotient, and as a helper of `include/zword.h` elsewhere.
+    /// same quotient, and as a helper of `include/zda.h` elsewhere.
     exact_division: bool,
     /// The block of each division, found when the first one prints.
     division_blocks: Option<super::id_hash::IdMap<ValueId, BlockId>>,
@@ -2658,7 +2659,7 @@ impl Printer<'_> {
         // An arithmetic right shift by a constant below the width is C's
         // `>>` of the signed type, read back as the unsigned value of the
         // same bits: `(uint32_t)((int32_t)x >> 1)` (the shift of a negative
-        // value is arithmetic on every target zword decompiles).
+        // value is arithmetic on every target zda decompiles).
         let arithmetic = match op {
             BinaryOp::ShiftArithmeticRight => count,
             BinaryOp::X86ShiftArithmeticRight => x86_count,
@@ -5608,7 +5609,7 @@ impl Printer<'_> {
     /// upper bits the instruction keeps. A source whose address cannot be
     /// printed as a plain memory read (a segment override, a 16- or 32-bit
     /// address) prints no `src=`: the operation's input is then not in the
-    /// text, and `include/zword.h` stops there. Returns whether nothing was
+    /// text, and `include/zda.h` stops there. Returns whether nothing was
     /// printed after the parenthesis.
     #[allow(clippy::too_many_arguments)]
     fn x86_bit_count(
@@ -6638,7 +6639,7 @@ impl Printer<'_> {
                     self.operand(line, low, UNARY);
                 } else if let Some((low, high)) = emit::shown_pair(function, values) {
                     // The pair-results layer: both halves of a 16-byte
-                    // result, low first (`zw_pair` in include/zword.h).
+                    // result, low first (`zw_pair` in include/zda.h).
                     line.text
                         .push_str(if target.is_some() { ", " } else { " " });
                     self.token(
@@ -8037,7 +8038,7 @@ impl Printer<'_> {
     /// that stores xmm0 to xmm7, as they were at entry, into 16-byte slots
     /// one after the other when `al` (the vector registers a caller passed)
     /// is not zero is one statement, `__x86_save_vector_arguments(p,
-    /// (uint8_t)rax != 0);` (`include/zword.h`): when the condition holds,
+    /// (uint8_t)rax != 0);` (`include/zda.h`): when the condition holds,
     /// the eight registers are stored from `p` on, in order. False, with
     /// nothing printed, for any other `if`.
     #[allow(clippy::too_many_arguments)]
@@ -11854,7 +11855,7 @@ fn emit_with(
             .and_then(|rendered| rendered.argument_type(value, bytes).map(str::to_owned))
     };
     // Only an untyped parameter the header declares can take a type.
-    // Other registers are the entry values declared in include/zword.h.
+    // Other registers are the entry values declared in include/zda.h.
     let infer_param = |register| {
         if summary.convention.is_none()
             && summary.inputs.iter().any(|input| {

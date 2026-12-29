@@ -1,3 +1,4 @@
+// Modified by APIzero for ZDA. See NOTICE.
 //! Byte transports to a debug server: the standard input and output of a
 //! command the user gives (`gdbserver - ./prog` style), or a Unix-domain
 //! socket path the user's debug server listens on. Never a network socket.
@@ -88,7 +89,7 @@ impl Endpoint {
         }
     }
 
-    /// Whether zword starts the debug server (and with it, usually, the
+    /// Whether zda starts the debug server (and with it, usually, the
     /// program): closing such a connection kills the program by default.
     pub fn launched(&self) -> bool {
         !matches!(self, Self::Socket(_))
@@ -123,7 +124,7 @@ impl Endpoint {
                 );
                 ensure!(
                     !path.contains("://") && !looks_like_host_port(path),
-                    "socket takes a Unix-domain socket path; zword makes no network connections"
+                    "socket takes a Unix-domain socket path; zda makes no network connections"
                 );
             }
         }
@@ -131,7 +132,7 @@ impl Endpoint {
     }
 }
 
-/// `host:port` or `:port`: refused, zword makes no network connection.
+/// `host:port` or `:port`: refused, zda makes no network connection.
 fn looks_like_host_port(text: &str) -> bool {
     match text.rsplit_once(':') {
         Some((host, port)) => {
@@ -155,7 +156,7 @@ pub struct Link {
 fn spawn_reader(mut reader: impl Read + Send + 'static) -> Result<mpsc::Receiver<Vec<u8>>> {
     let (sender, receiver) = mpsc::sync_channel(QUEUE);
     thread::Builder::new()
-        .name("zword-debug-reader".to_owned())
+        .name("zda-debug-reader".to_owned())
         .spawn(move || {
             let mut buffer = vec![0_u8; CHUNK];
             loop {
@@ -210,7 +211,7 @@ impl Link {
         if let Some(mut pipe) = child.stderr.take() {
             let tail = stderr.clone();
             let _ = thread::Builder::new()
-                .name("zword-debug-stderr".to_owned())
+                .name("zda-debug-stderr".to_owned())
                 .spawn(move || {
                     let mut buffer = [0_u8; 1024];
                     while let Ok(count) = pipe.read(&mut buffer) {
@@ -259,7 +260,7 @@ impl Link {
     #[cfg(not(unix))]
     fn socket(_path: &str) -> Result<Self> {
         bail!(Unsupported(
-            "Unix-domain sockets are not available to zword on this host; use a pipe command \
+            "Unix-domain sockets are not available to zda on this host; use a pipe command \
              instead (for example wsl socat - UNIX-CONNECT:/path, or wsl gdbserver - ./prog)"
                 .to_owned()
         ))
@@ -438,7 +439,7 @@ mod tests {
         // it while other tests run is unsound on Unix, where C code may read
         // the environment at any time. Run this test again in a process that
         // starts with it.
-        let secret = "ZWORD_TEST_SECRET_FOR_PROFILE_ENVIRONMENT";
+        let secret = "ZDA_TEST_SECRET_FOR_PROFILE_ENVIRONMENT";
         if std::env::var_os(secret).is_none() {
             let output = std::process::Command::new(std::env::current_exe().unwrap())
                 .arg("--exact")
@@ -496,7 +497,7 @@ mod tests {
 
     #[test]
     fn a_missing_pipe_command_is_an_error() {
-        let endpoint = Endpoint::Pipe(vec!["zword-no-such-debug-server-command".into()]);
+        let endpoint = Endpoint::Pipe(vec!["zda-no-such-debug-server-command".into()]);
         assert!(Link::connect(&endpoint).is_err());
     }
 }

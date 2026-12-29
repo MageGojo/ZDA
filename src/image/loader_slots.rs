@@ -1,3 +1,4 @@
+// Modified by APIzero for ZDA. See NOTICE.
 //! The import slots of ELF images, from the dynamic table: of the machines
 //! [`Kinds::of`] lists. Another one needs its relocation types there and, if
 //! it has 32 bits, its dynamic segment kept (`parse_elf`).
@@ -909,7 +910,7 @@ mod tests {
         let mut bytes = include_bytes!("../../tests/fixtures/arm32_plt/arm-ld.so").to_vec();
         bytes[0x20..0x24].fill(0);
         bytes[0x2e..0x34].fill(0);
-        let root = std::env::temp_dir().join(format!("zword-arm32-imports-{}", std::process::id()));
+        let root = std::env::temp_dir().join(format!("zda-arm32-imports-{}", std::process::id()));
         std::fs::create_dir_all(&root).unwrap();
         let path = root.join("bare.so");
         std::fs::write(&path, &bytes).unwrap();
@@ -1030,7 +1031,7 @@ mod tests {
             max_instructions: 64,
             max_blocks: 16,
         };
-        let root = std::env::temp_dir().join(format!("zword-i386-imports-{}", std::process::id()));
+        let root = std::env::temp_dir().join(format!("zda-i386-imports-{}", std::process::id()));
         std::fs::create_dir_all(&root).unwrap();
         for linkage in [Linkage::Fixed, Linkage::Independent] {
             let path = root.join(format!("{linkage:?}"));

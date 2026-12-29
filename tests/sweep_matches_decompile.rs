@@ -1,3 +1,4 @@
+// Modified by APIzero for ZDA. See NOTICE.
 //! A new sweep's rows and one-function commands give the same answer.
 //!
 //! For every candidate of a freshly planned sweep, the status and the
@@ -20,16 +21,16 @@ use serde_json::Value;
 
 const FIXTURES: &str = concat!(env!("CARGO_MANIFEST_DIR"), "/tests/fixtures");
 
-fn zword(state: &Path, args: &[&str]) -> Value {
-    let output = Command::new(env!("CARGO_BIN_EXE_zword"))
+fn zda(state: &Path, args: &[&str]) -> Value {
+    let output = Command::new(env!("CARGO_BIN_EXE_zda"))
         .args(args)
-        .env("ZWORD_STATE_DIR", state)
+        .env("ZDA_STATE_DIR", state)
         .output()
-        .expect("running zword");
+        .expect("running zda");
     let stdout = String::from_utf8_lossy(&output.stdout);
     serde_json::from_str(stdout.trim()).unwrap_or_else(|error| {
         panic!(
-            "zword {args:?}: {error}: {stdout}{}",
+            "zda {args:?}: {error}: {stdout}{}",
             String::from_utf8_lossy(&output.stderr)
         )
     })
@@ -43,7 +44,7 @@ struct Store {
 impl Store {
     fn new(name: &str) -> Self {
         let root =
-            std::env::temp_dir().join(format!("zword-sweep-matches-{name}-{}", std::process::id()));
+            std::env::temp_dir().join(format!("zda-sweep-matches-{name}-{}", std::process::id()));
         let _ = fs::remove_dir_all(&root);
         fs::create_dir_all(root.join("state")).unwrap();
         let store = root.join("store").to_str().unwrap().to_owned();
@@ -53,7 +54,7 @@ impl Store {
     fn run(&self, args: &[&str]) -> Value {
         let mut args = args.to_vec();
         args.extend(["--store", &self.store]);
-        zword(&self.root.join("state"), &args)
+        zda(&self.root.join("state"), &args)
     }
 
     /// The whole text of a pinned decompilation.

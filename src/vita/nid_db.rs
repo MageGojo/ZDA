@@ -1,6 +1,7 @@
+// Modified by APIzero for ZDA. See NOTICE.
 //! Function and variable names from a NID database the user supplies.
 //!
-//! zword brings no database. A file in the YAML form the VitaSDK tools use
+//! zda brings no database. A file in the YAML form the VitaSDK tools use
 //! is read here, and the names it gives the imports and exports of one
 //! module are saved as annotations of that binary: they are the user's
 //! statement, shown as such, and change no plan or observed name.
@@ -30,7 +31,7 @@
 //! at all.
 //!
 //! A NID with two names in the database gets neither, and the reply lists
-//! them. A name that reads as one zword makes, or as a word of the
+//! them. A name that reads as one zda makes, or as a word of the
 //! pseudocode, is refused.
 
 use std::collections::HashMap;
@@ -333,7 +334,7 @@ pub fn read_directory(directory: &Path) -> Result<String> {
     Ok(all)
 }
 
-/// Whether a name has the form `Library_0xNID` zword gives what has none.
+/// Whether a name has the form `Library_0xNID` zda gives what has none.
 fn is_layout_name(name: &str) -> bool {
     name.rsplit_once("_0x").is_some_and(|(_, digits)| {
         digits.len() == 8 && digits.bytes().all(|byte| byte.is_ascii_hexdigit())

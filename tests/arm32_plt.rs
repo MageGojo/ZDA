@@ -1,3 +1,4 @@
+// Modified by APIzero for ZDA. See NOTICE.
 //! Calls of imported functions in ARM32 ELF images, through the CLI.
 //!
 //! The images in `tests/fixtures/arm32_plt` are GCC, GNU ld and LLD output
@@ -35,17 +36,17 @@ const IMAGES: [(&str, &[u8]); 6] = [
 const FUNCTIONS: [&str; 5] = ["ends", "length", "unknown", "last", "conditional"];
 
 fn scratch(name: &str) -> PathBuf {
-    let path = std::env::temp_dir().join(format!("zword-arm32-plt-{name}-{}", std::process::id()));
+    let path = std::env::temp_dir().join(format!("zda-arm32-plt-{name}-{}", std::process::id()));
     let _ = fs::remove_dir_all(&path);
     fs::create_dir_all(&path).unwrap();
     path
 }
 
-fn zword(args: &[&str]) -> Value {
-    let output = Command::new(env!("CARGO_BIN_EXE_zword"))
+fn zda(args: &[&str]) -> Value {
+    let output = Command::new(env!("CARGO_BIN_EXE_zda"))
         .args(args)
         .output()
-        .expect("running zword");
+        .expect("running zda");
     let stdout = String::from_utf8_lossy(&output.stdout);
     serde_json::from_str(stdout.trim()).unwrap_or_else(|error| {
         panic!(
@@ -63,7 +64,7 @@ fn write(root: &Path, name: &str, bytes: &[u8]) -> String {
 
 fn decompile(root: &Path, input: &str, function: &str) -> Value {
     let store = root.join("store");
-    zword(&[
+    zda(&[
         "decompile",
         input,
         function,
@@ -84,7 +85,7 @@ fn text(reply: &Value) -> &str {
 /// give. The reply itself names none.
 fn reasons(root: &Path, reply: &Value) -> Vec<String> {
     let store = root.join("store");
-    let diagnostics = zword(&[
+    let diagnostics = zda(&[
         "read-decompilation-diagnostics",
         reply["binary_id"].as_str().unwrap(),
         reply["address"].as_str().unwrap(),
@@ -103,7 +104,7 @@ fn reasons(root: &Path, reply: &Value) -> Vec<String> {
 /// The texts of all functions, as a sweep stores them.
 fn exported(root: &Path, input: &str, name: &str) -> Vec<String> {
     let export = root.join(format!("{name}.c"));
-    let output = Command::new(env!("CARGO_BIN_EXE_zword"))
+    let output = Command::new(env!("CARGO_BIN_EXE_zda"))
         .args(["sweep-export", input, "--store"])
         .arg(root.join("sweeps"))
         .arg("--output")
@@ -712,7 +713,7 @@ fn the_index_and_the_sweep_have_the_names() {
         let input = write(&root, name, bytes);
         let store = root.join("sweeps");
         let store = store.to_str().unwrap();
-        let callers = zword(&["callers", &input, "strlen", "--store", store]);
+        let callers = zda(&["callers", &input, "strlen", "--store", store]);
         assert!(callers.to_string().contains("\"length\""), "{callers}");
         let swept = exported(&root, &input, name);
         for function in FUNCTIONS {

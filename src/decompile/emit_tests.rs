@@ -1,3 +1,4 @@
+// Modified by APIzero for ZDA. See NOTICE.
 //! Tests of the C-like emitter: the statement tree against the IR trace,
 //! the shape of the text on hand-written control flow, and the citation of
 //! every instruction.
@@ -204,7 +205,7 @@ pub(crate) fn check_citations(name: &str, output: &Output) {
 
 #[test]
 fn emitted_tree_keeps_the_ir_trace_on_every_fixture() {
-    let print = std::env::var("ZWORD_EMIT_PRINT").is_ok();
+    let print = std::env::var("ZDA_EMIT_PRINT").is_ok();
     let mut compared = 0;
     let mut functions = 0;
     for (name, ir) in legacy_fixtures().iter().chain(&shaped_fixtures()) {

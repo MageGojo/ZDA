@@ -1,4 +1,5 @@
 // theme-lint: 0
+// Modified by APIzero for ZDA. See NOTICE.
 //! The command catalogue and the menu bar: one definition, two renderers.
 //!
 //! Every [`Command`] has one label ([`Command::label`]) and one shortcut
@@ -37,7 +38,7 @@ pub enum Command {
     DetachSession,
     /// Names, comments and types from an IDA or Ghidra export.
     ImportInterop,
-    /// A Zword annotations export, merged into the saved annotations.
+    /// A ZDA annotations export, merged into the saved annotations.
     ImportAnnotations,
     /// A PDB or DWARF file of the open binary.
     LoadDebugInfo,
@@ -162,9 +163,9 @@ impl Command {
     /// their own entry, and this names the command itself.
     pub const fn label(self) -> &'static str {
         match self {
-            Command::About => "About Zword",
+            Command::About => "About ZDA",
             Command::Settings => "Settings…",
-            Command::Quit => "Quit Zword",
+            Command::Quit => "Quit ZDA",
             Command::Open => "Open…",
             Command::OpenRecent(_) => "Open Recent",
             Command::CloseTab => "Close Tab",
@@ -239,7 +240,7 @@ impl Command {
             Command::ToggleGroupCollapsed => "Collapse Group",
             Command::CloseGroup => "Close Group",
             Command::Shortcuts => "Keyboard Shortcuts",
-            Command::Help => "Zword Help",
+            Command::Help => "ZDA Help",
         }
     }
 
@@ -783,7 +784,7 @@ pub fn build(state: &MenuState) -> Vec<Menu> {
             .separator()
             .item(Command::Quit, true);
         menus.push(Menu {
-            title: "Zword".into(),
+            title: "ZDA".into(),
             entries: app.done(),
         });
     }
@@ -1344,7 +1345,7 @@ mod tests {
         assert_eq!(
             titles(true),
             [
-                "Zword", "File", "Edit", "View", "Go", "Analysis", "Window", "Help"
+                "ZDA", "File", "Edit", "View", "Go", "Analysis", "Window", "Help"
             ]
         );
         assert_eq!(
@@ -1683,7 +1684,7 @@ mod tests {
 
     #[test]
     fn analyze_follows_the_tab_not_the_old_progress_check() {
-        // A file Zword cannot analyze (`Tab::can_analyze` false) has a
+        // A file ZDA cannot analyze (`Tab::can_analyze` false) has a
         // disabled Analyze although a document is open.
         let menus = build(&MenuState {
             can_analyze: false,
@@ -1872,7 +1873,7 @@ mod tests {
     #[test]
     fn the_windows_own_session_is_not_attachable() {
         let menus = build(&MenuState {
-            sessions: vec![(7, "Alpine".into()), (8, "Zword (this window: ls)".into())],
+            sessions: vec![(7, "Alpine".into()), (8, "ZDA (this window: ls)".into())],
             own_sessions: vec![8],
             ..state(true)
         });

@@ -1,3 +1,4 @@
+// Modified by APIzero for ZDA. See NOTICE.
 use std::{collections::VecDeque, fmt::Write};
 
 use serde::{Deserialize, Serialize};

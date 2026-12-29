@@ -1,3 +1,4 @@
+// Modified by APIzero for ZDA. See NOTICE.
 //! What a store holds about a PE image with large import tables
 //! (`large_pe_imports`) from before they were read is not taken for current;
 //! every other image keeps what it has.
@@ -14,7 +15,7 @@ struct Scratch(PathBuf);
 impl Scratch {
     fn new(name: &str) -> Self {
         let root =
-            std::env::temp_dir().join(format!("zword-large-imports-{name}-{}", std::process::id()));
+            std::env::temp_dir().join(format!("zda-large-imports-{name}-{}", std::process::id()));
         let _ = fs::remove_dir_all(&root);
         fs::create_dir_all(&root).unwrap();
         Self(root)

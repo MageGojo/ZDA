@@ -1,4 +1,5 @@
-# cargo-deny policy for zword. CI and the release workflow run
+# Modified by APIzero for ZDA. See NOTICE.
+# cargo-deny policy for zda. CI and the release workflow run
 #   cargo deny --locked check advisories bans sources licenses
 # and a release cannot be built while any check fails.
 
@@ -28,16 +29,16 @@ ignore = []
 # ra_ap_* crates) and the two RustCrypto generations keep some for now.
 multiple-versions = "warn"
 wildcards = "deny"
-# A wildcard is allowed only for the fuzz crate's path dependency on zword.
+# A wildcard is allowed only for the fuzz crate's path dependency on zda.
 allow-wildcard-paths = true
 deny = [
     # Removed with rmcp 3.12 (RUSTSEC-2026-0543, unmaintained). Do not let a
     # default feature bring it back.
     { crate = "chrono", reason = "unmaintained (RUSTSEC-2026-0543); rmcp is built without its chrono feature" },
-    # zword parses hostile input with the system allocator and no C code in
+    # zda parses hostile input with the system allocator and no C code in
     # the default build. These would add C or a TLS/HTTP client stack.
-    { crate = "openssl-sys", reason = "no C TLS stack; zword makes no outbound connections" },
-    { crate = "reqwest", reason = "zword makes no outbound connections" },
+    { crate = "openssl-sys", reason = "no C TLS stack; zda makes no outbound connections" },
+    { crate = "reqwest", reason = "zda makes no outbound connections" },
     { crate = "zopfli", reason = "unused compressor; zip is built with deflate-flate2-zlib-rs only" },
 ]
 

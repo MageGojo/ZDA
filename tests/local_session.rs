@@ -1,4 +1,5 @@
-//! The private local session of a stdio `zword-mcp` as `session_info`
+// Modified by APIzero for ZDA. See NOTICE.
+//! The private local session of a stdio `zda-mcp` as `session_info`
 //! reports it: why it could not start, and the file it was opened from.
 
 #![cfg(unix)]
@@ -30,19 +31,19 @@ impl Server {
     }
 
     fn with_args(store: &Path, import_root: &Path, state: &Path, args: &[&str]) -> Self {
-        let mut child = Command::new(env!("CARGO_BIN_EXE_zword-mcp"))
+        let mut child = Command::new(env!("CARGO_BIN_EXE_zda-mcp"))
             .arg("--store")
             .arg(store)
             .arg("--import-root")
             .arg(import_root)
             .args(args)
-            .env("ZWORD_STATE_DIR", state)
-            .env_remove("ZWORD_MCP_NO_LOCAL_SESSION")
+            .env("ZDA_STATE_DIR", state)
+            .env_remove("ZDA_MCP_NO_LOCAL_SESSION")
             .stdin(Stdio::piped())
             .stdout(Stdio::piped())
             .stderr(Stdio::null())
             .spawn()
-            .expect("starting zword-mcp");
+            .expect("starting zda-mcp");
         let reader = BufReader::new(child.stdout.take().unwrap());
         let mut server = Self {
             child,

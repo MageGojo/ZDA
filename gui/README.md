@@ -1,22 +1,17 @@
-# Zword desktop 0.2.6 preview
+<!-- Modified by APIzero for ZDA. See NOTICE. -->
+# ZDA desktop 0.2.6 preview
 
-Zword's desktop preview is an optional egui client for static analysis.
-On Windows, download the unsigned desktop preview and the matching
-0.2.6 engine from the release. Keep `zword-gui.exe`, `zword-mcp.exe` and
-their notices together. Double-click `zword-gui.exe` to start. SmartScreen
-will warn you. If you trust the download, select **More info** and then
-**Run anyway**.
+ZDA's desktop preview is an optional egui client for static analysis.
+Build the GUI and the matching MCP server from this checkout as described in the [ZDA build guide](../README.en.md#desktop). Keep their notices with any redistributed binaries.
 
-For an isolated workspace, run this command from the unpacked folder.
+For an isolated workspace, run this command from the build output folder.
 
 ```powershell
-$trial = Join-Path $env:LOCALAPPDATA 'ZwordTrial'
-.\zword-gui.exe --profile "$trial\profile" --store "$trial\store"
+$trial = Join-Path $env:LOCALAPPDATA 'ZDATrial'
+.\zda-gui.exe --profile "$trial\profile" --store "$trial\store"
 ```
 
-The engine is the **zword-mcp** executable from the Zword engine release
-or its source build. Use the matching 0.2.6 release. Versions before 0.2.2 lack
-the required session support. The desktop starts it over stdio or attaches
+Use the **zda-mcp** executable from the same revision of ZDA. The desktop starts it over stdio or attaches
 to an existing session under the same user account. Choose an absolute path
 in **File → Settings** to override discovery. Otherwise the desktop looks
 beside itself, then in absolute directories on `PATH`.
@@ -129,7 +124,7 @@ with the same store.
 
 When a local session is available, select it on the start screen or use `--attach SESSION`. **Ask Agent** copies a prompt to the clipboard. It sends no message. A connected agent can follow the selection and request navigation. Agent edits are marked. Closing an attached window leaves the owning server running.
 
-Without a store override, Windows uses `%LOCALAPPDATA%\zword\store`. Other clients using that folder share stored analysis and annotations. Choose a different folder under **File → Settings** to separate them. The session visibility setting controls discovery of the live connection. It leaves the store unchanged.
+Without a store override, Windows uses `%LOCALAPPDATA%\zda\store`. Other clients using that folder share stored analysis and annotations. Choose a different folder under **File → Settings** to separate them. The session visibility setting controls discovery of the live connection. It leaves the store unchanged.
 
 ## Build from source
 
@@ -143,9 +138,9 @@ Install the Windows GNU Rust toolchain and put the MinGW-w64 bin directory
 on PATH. In PowerShell, run
 
 ```powershell
-cargo +stable-x86_64-pc-windows-gnu build --locked --release --bin zword-mcp --target-dir gui/target
+cargo +stable-x86_64-pc-windows-gnu build --locked --release --bin zda-mcp --target-dir gui/target
 cargo +stable-x86_64-pc-windows-gnu build --locked --release --manifest-path gui/Cargo.toml --target-dir gui/target
-.\gui\target\release\zword-gui.exe
+.\gui\target\release\zda-gui.exe
 ```
 
 ### macOS and Linux
@@ -155,9 +150,9 @@ On macOS install the Xcode command line tools. On Linux install a C linker
 and the [desktop runtime libraries and file portal](DEVELOPMENT.md).
 
 ```sh
-cargo build --locked --release --bin zword-mcp --target-dir gui/target
+cargo build --locked --release --bin zda-mcp --target-dir gui/target
 cargo build --locked --release --manifest-path gui/Cargo.toml --target-dir gui/target
-./gui/target/release/zword-gui
+./gui/target/release/zda-gui
 ```
 
 See [development and platform setup](DEVELOPMENT.md), [live checks](scripts/README.md)

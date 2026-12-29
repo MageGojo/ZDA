@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# Modified by APIzero for ZDA. See NOTICE.
 """Publish one large synthetic DEX method concurrently from separate CLI processes."""
 import argparse
 import json
@@ -90,5 +91,5 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("binary", type=Path)
     args = parser.parse_args()
-    with tempfile.TemporaryDirectory(prefix="zword-race-") as d:
+    with tempfile.TemporaryDirectory(prefix="zda-race-") as d:
         print(json.dumps(measure(args.binary.resolve(), Path(d)), sort_keys=True, indent=2))

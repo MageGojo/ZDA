@@ -1,3 +1,4 @@
+// Modified by APIzero for ZDA. See NOTICE.
 //! NE modules built from bytes: the parser, the relocation pass, hostile
 //! headers and tables, and the analysis path from the image to pseudocode.
 
@@ -324,7 +325,7 @@ fn hostile_headers_are_refused() {
         assert_eq!(probe(&mut Cursor::new(&file[..])).unwrap(), None);
     }
     // The sweep refuses an NE module whose tables do not map.
-    let scratch = std::env::temp_dir().join(format!("zword-ne-{}", std::process::id()));
+    let scratch = std::env::temp_dir().join(format!("zda-ne-{}", std::process::id()));
     std::fs::create_dir_all(&scratch).unwrap();
     let mut file = base.clone();
     put16(&mut file, NE + 0x40, 0xfff0);

@@ -1,7 +1,8 @@
+// Modified by APIzero for ZDA. See NOTICE.
 //! Structures a known prototype names that a function keeps in its own
 //! frame (semantic bit 115, `PassSet::NAMED_OBJECTS`; used by
 //! `named_objects`): their sizes and members, for the targets whose C
-//! libraries zword models.
+//! libraries zda models.
 //!
 //! The members follow from the documented member lists (the Linux manual
 //! pages and the POSIX headers they name, the System V AMD64 psABI for
@@ -1483,7 +1484,7 @@ mod tests {
             .collect();
         assert_eq!(parts, [SIGSET]);
         // The text of every definition, for a compiler to check.
-        if let Some(path) = std::env::var_os("ZWORD_WRITE_OBJECT_DEFINITIONS") {
+        if let Some(path) = std::env::var_os("ZDA_WRITE_OBJECT_DEFINITIONS") {
             let mut text = String::new();
             for target in TARGETS {
                 text.push_str(&format!("// {target:?}\n"));

@@ -1,3 +1,4 @@
+// Modified by APIzero for ZDA. See NOTICE.
 //! Constant addresses printed as strings and data names (`literals`).
 //!
 //! The image fixtures are real machine code (Mach-O arm64 `adrp`+`add`,
@@ -858,25 +859,25 @@ fn rendered(output: &pipeline::Output) -> (u64, u64) {
 /// constant literals and under `current()`, on the stored graphs, with the
 /// binary's callee answers: the constants printed as strings and names,
 /// the status of each function under both, and the time of each run and
-/// of the literal pass alone. `ZWORD_LITERALS_SHOW` lists function
+/// of the literal pass alone. `ZDA_LITERALS_SHOW` lists function
 /// addresses (hex, comma-separated) whose changed lines are printed.
 #[test]
-#[ignore = "measures a real stored sweep: set ZWORD_LITERALS_STORE, _BINARY and _SWEEP"]
+#[ignore = "measures a real stored sweep: set ZDA_LITERALS_STORE, _BINARY and _SWEEP"]
 fn literals_of_a_stored_sweep() {
     use std::collections::BTreeMap;
     use std::time::{Duration, Instant};
     let variable = |name: &str| {
         std::env::var(name).unwrap_or_else(|_| panic!("set {name} to run this measurement"))
     };
-    let store = variable("ZWORD_LITERALS_STORE");
-    let binary = variable("ZWORD_LITERALS_BINARY");
-    let sweep = variable("ZWORD_LITERALS_SWEEP");
-    let show: Vec<u64> = std::env::var("ZWORD_LITERALS_SHOW")
+    let store = variable("ZDA_LITERALS_STORE");
+    let binary = variable("ZDA_LITERALS_BINARY");
+    let sweep = variable("ZDA_LITERALS_SWEEP");
+    let show: Vec<u64> = std::env::var("ZDA_LITERALS_SHOW")
         .unwrap_or_default()
         .split(',')
         .filter_map(|text| u64::from_str_radix(text.trim().trim_start_matches("0x"), 16).ok())
         .collect();
-    let compare_stored = std::env::var_os("ZWORD_LITERALS_COMPARE_STORED").is_some();
+    let compare_stored = std::env::var_os("ZDA_LITERALS_COMPARE_STORED").is_some();
     let root = std::path::Path::new(&store);
     let callees = crate::decompile::callees::for_binary(root, &binary, None);
     let before = Context::for_profile(profile::before_constant_literals());

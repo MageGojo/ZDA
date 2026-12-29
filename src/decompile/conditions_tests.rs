@@ -1,3 +1,4 @@
+// Modified by APIzero for ZDA. See NOTICE.
 //! Every recipe against the flag formulas of the reference evaluator.
 //!
 //! The expected value of a condition is never taken from the recipe table:

@@ -1,14 +1,15 @@
+<!-- Modified by APIzero for ZDA. See NOTICE. -->
 # AArch64 native checks
 
 The corpus is built locally from the C and C++ in this directory. The CLI tests use the same ELF files for both runs. They check every named function against the corresponding sweep result, including the content ID, and reject incomplete text or unreported gaps. They do not execute the ELF files.
 
 ## Function coverage
 
-Use Clang with the AArch64 target, Python 3 and a Rust toolchain containing `rust-lld`. These commands assume a Linux host. To compare an earlier checkout, append `--before /path/to/older/zword`.
+Use Clang with the AArch64 target, Python 3 and a Rust toolchain containing `rust-lld`. These commands assume a Linux host. To compare an earlier checkout, append `--before /path/to/older/zda`.
 
 ```sh
-cargo build --locked --release --bin zword
-python3 benchmarks/output-revision-2/quality.py target/release/zword
+cargo build --locked --release --bin zda
+python3 benchmarks/output-revision-2/quality.py target/release/zda
 ```
 
 The loop set builds 15 functions with six compiler configurations. The shift set builds 10 C kernels using freestanding NEON intrinsics in Clang, with a normal loop and a separately unrolled variant. The half set builds 10 binary16 kernels with and without unrolling, including indexed inputs, fused products and conversion of the upper half of a vector. It requires Clang with the AArch64 FP16 intrinsics. The cleanup set builds 10 C++ functions at two optimization levels and includes unwind paths. The report separates pseudocode completion from completion of every intermediate stage. A routine using an inferred calling convention can have complete pseudocode with an incomplete intermediate stage. A matching ID establishes reproducibility between entry points. It does not prove source equivalence.
@@ -23,7 +24,7 @@ Use `qemu-aarch64` or `qemu-aarch64-static` for the independent observations. Th
 work=$(mktemp -d)
 python3 benchmarks/output-revision-2/lanes.py --output "$work/lanes.bin"
 python3 benchmarks/output-revision-2/lanes.py --half-stress --output "$work/half.bin"
-ZWORD_A64_LANE_CASES="$work/lanes.bin" ZWORD_A64_HALF_CASES="$work/half.bin" \
+ZDA_A64_LANE_CASES="$work/lanes.bin" ZDA_A64_HALF_CASES="$work/half.bin" \
   cargo test --locked --lib \
   compare_qemu_lane_observations -- --ignored
 ```
@@ -37,7 +38,7 @@ The generator covers lane widths, lane selection, destination aliasing, signed a
 Run the separate ABI check with the same tools.
 
 ```sh
-python3 benchmarks/output-revision-2/abi.py target/release/zword
+python3 benchmarks/output-revision-2/abi.py target/release/zda
 ```
 
 The check builds three libraries at each of two optimization levels without debug information. The exported names are fixed. One alternative moves an integer parameter ahead of a floating-point parameter and updates its caller. Another changes a void loop and its caller to return the final pointer. The script compares the complete linked libraries byte for byte. The equality observations depend on the compiler. When two libraries match, instructions alone cannot decide between the two source declarations.

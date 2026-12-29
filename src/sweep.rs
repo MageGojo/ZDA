@@ -1,3 +1,4 @@
+// Modified by APIzero for ZDA. See NOTICE.
 mod records;
 #[cfg(test)]
 use records::NEXT_TEMP;
@@ -7593,7 +7594,7 @@ fn pe_has_cli_header(path: &Path) -> Result<bool> {
 
 /// For an input the native sweep cannot open because it is another kind of
 /// artifact, an explicit unsupported state naming what it is and which
-/// zword command and MCP tool analyze it. `None` for an input that looks
+/// zda command and MCP tool analyze it. `None` for an input that looks
 /// like a native image (whose open failure is a failure) and on I/O errors.
 pub fn unsupported_input(path: &Path) -> Option<String> {
     use crate::artifact::ArtifactKind;
@@ -7608,7 +7609,7 @@ pub fn unsupported_input(path: &Path) -> Option<String> {
     // The JDK runtime image (lib/modules) starts with 0xCAFEDADA.
     if head.starts_with(&[0xda, 0xda, 0xfe, 0xca]) || head.starts_with(&[0xca, 0xfe, 0xda, 0xda]) {
         return Some(
-            "this is a JDK runtime image (jimage, lib/modules): zword does not read the jimage \
+            "this is a JDK runtime image (jimage, lib/modules): zda does not read the jimage \
              container. Analyze Java classes from .class files, JAR or JMOD archives with the \
              JVM tools: CLI jvm-sweep-prepare and jvm-decompile; MCP prepare_jvm_sweep and \
              read_jvm_sweep"
@@ -7720,7 +7721,7 @@ pub fn unsupported_input(path: &Path) -> Option<String> {
                 .and_then(|mut file| crate::ne::probe(&mut file).ok().flatten())
                 .is_none() =>
         {
-            "this 16-bit NE module's header or segment table is truncated or malformed: zword \
+            "this 16-bit NE module's header or segment table is truncated or malformed: zda \
              maps an NE module only when its segment table and every segment fit in the file"
         }
         ArtifactKind::Le => crate::pe_header::legacy::LegacyFormat::Le.reason(),
@@ -7757,7 +7758,7 @@ pub fn unsupported_input(path: &Path) -> Option<String> {
         | ArtifactKind::RawFirmwareView => return None,
         ArtifactKind::Unknown => {
             "unrecognized input format: it has no ELF, PE, Mach-O, COFF, WebAssembly, JVM, DEX \
-             or container header zword reads, so there is no code layout to sweep. If it is raw \
+             or container header zda reads, so there is no code layout to sweep. If it is raw \
              firmware, map it at a load address with CLI firmware select (MCP apple_firmware \
              with operation select); CLI firmware inspect (MCP apple_firmware inspect) \
              identifies Apple firmware payloads"
@@ -9248,7 +9249,7 @@ impl SweepRunner {
             // Sweeps that publish one result file per candidate keep one
             // pack file per artifact, as the releases that wrote them did.
             containers: batched
-                && std::env::var_os("ZWORD_SWEEP_LAYOUT").is_none_or(|layout| layout != "files"),
+                && std::env::var_os("ZDA_SWEEP_LAYOUT").is_none_or(|layout| layout != "files"),
         })
     }
 
@@ -9257,7 +9258,7 @@ impl SweepRunner {
     /// releases, instead of one container per result batch. Artifact IDs and
     /// result rows are the same in both layouts, and a store may hold both.
     /// Releases that predate batch containers can read only this layout.
-    /// Setting `ZWORD_SWEEP_LAYOUT=files` selects it for every runner.
+    /// Setting `ZDA_SWEEP_LAYOUT=files` selects it for every runner.
     pub fn use_function_files(&mut self) {
         self.containers = false;
     }
@@ -10182,7 +10183,7 @@ fn read_sweep_entries(
 }
 
 #[derive(Clone, Copy, Debug)]
-#[cfg_attr(zword_commands, derive(clap::ValueEnum))]
+#[cfg_attr(zda_commands, derive(clap::ValueEnum))]
 pub enum SweepKind {
     Native,
     #[cfg(feature = "cil")]
@@ -11114,7 +11115,7 @@ fn sweep_dir(root: &Path, binary_id: &str, sweep_id: &str) -> Result<PathBuf> {
 }
 
 /// Whether a stored plan was made under the ARM32 ELF profile, whichever
-/// version of zword wrote it.
+/// version of zda wrote it.
 pub(crate) fn plan_has_arm32_elf_profile(root: &Path, binary_id: &str, sweep_id: &str) -> bool {
     plan_has_profile(root, binary_id, sweep_id, ARM32_ELF_CORE_SWEEP_PROFILE)
 }
@@ -11564,7 +11565,7 @@ fn valid_macho_data(entries: &[MachoInlineDataEntry]) -> bool {
         })
 }
 
-/// A sweep plan another Zword version made, which this build neither reads
+/// A sweep plan another ZDA version made, which this build neither reads
 /// nor resumes.
 ///
 /// A sweep profile's name, and every identity a plan's rows name (graph
@@ -11593,8 +11594,8 @@ impl std::fmt::Display for SweepFromOtherVersion {
         };
         write!(
             formatter,
-            "this sweep was made by {which} Zword version ({}) than this one ({current}), which \
-             does not read or resume it; run prepare_sweep (`zword sweep-prepare`) for a new \
+            "this sweep was made by {which} ZDA version ({}) than this one ({current}), which \
+             does not read or resume it; run prepare_sweep (`zda sweep-prepare`) for a new \
              sweep of this binary. The old sweep is left as it is",
             self.made_by
         )
@@ -11603,14 +11604,14 @@ impl std::fmt::Display for SweepFromOtherVersion {
 
 impl std::error::Error for SweepFromOtherVersion {}
 
-/// The plan of another Zword version an error reports, if it reports one.
+/// The plan of another ZDA version an error reports, if it reports one.
 pub fn other_version_sweep(error: &anyhow::Error) -> Option<&SweepFromOtherVersion> {
     error
         .chain()
         .find_map(|cause| cause.downcast_ref::<SweepFromOtherVersion>())
 }
 
-/// The version in a sweep profile name of another Zword version
+/// The version in a sweep profile name of another ZDA version
 /// (`<version>+image-sweep-v<N>`), or `None` for a name of this version or
 /// one of another form.
 fn other_version_of(name: &str) -> Option<&str> {
@@ -13373,7 +13374,7 @@ user-definitions
             let base = PathBuf::from(std::env::var_os("LOCALAPPDATA").unwrap());
             #[cfg(not(windows))]
             let base = std::env::temp_dir();
-            let root = base.join(format!("zword-sweep-{}-{now}-{serial}", std::process::id()));
+            let root = base.join(format!("zda-sweep-{}-{now}-{serial}", std::process::id()));
             #[cfg(unix)]
             {
                 use std::os::unix::fs::DirBuilderExt;
@@ -16476,7 +16477,7 @@ user-definitions
         #[cfg(not(windows))]
         let base = std::env::temp_dir();
         let root = base.join(format!(
-            "zword-sweep-pin-{}-{now}-{serial}",
+            "zda-sweep-pin-{}-{now}-{serial}",
             std::process::id()
         ));
         #[cfg(windows)]
@@ -16879,13 +16880,13 @@ user-definitions
         Ok(())
     }
 
-    /// `ZWORD_SWEEP_DUMP=<file>` writes, for the profiles whose sweep IDs
+    /// `ZDA_SWEEP_DUMP=<file>` writes, for the profiles whose sweep IDs
     /// the tests above pin (v67, v68, v71, v72) and the default, the
     /// profile key, the sweep ID and every row and artifact of a finished
     /// sweep of the fixture, for `scripts/prototypes/compare_artifacts.py`.
     #[test]
     fn dump_pinned_sweep_profiles() -> Result<()> {
-        let Some(dump) = std::env::var_os("ZWORD_SWEEP_DUMP") else {
+        let Some(dump) = std::env::var_os("ZDA_SWEEP_DUMP") else {
             return Ok(());
         };
         let fixture = Fixture::build(62);
@@ -17048,7 +17049,7 @@ user-definitions
     #[test]
     fn v139_is_planned_for_every_pe_x64_image_and_v129_keeps_its_key() -> Result<()> {
         let root = std::env::temp_dir().join(format!(
-            "zword-sweep-v129-{}-{}",
+            "zda-sweep-v129-{}-{}",
             std::process::id(),
             NEXT_TEMP.fetch_add(1, Ordering::Relaxed)
         ));
@@ -19467,7 +19468,7 @@ user-definitions
         Ok(())
     }
 
-    /// A plan another Zword version made (its profile name, and so its sweep
+    /// A plan another ZDA version made (its profile name, and so its sweep
     /// id, carry that version) is answered unsupported, with the version and
     /// what to do, instead of being read or resumed; a new plan is prepared
     /// beside it and the old one is left as it is. A plan whose key does not
@@ -19518,14 +19519,14 @@ user-definitions
         );
         let message = error.to_string();
         assert!(
-            message.contains("made by an older Zword version (0.0.9) than this one (0.1.0)")
-                && message.contains("prepare_sweep (`zword sweep-prepare`)")
+            message.contains("made by an older ZDA version (0.0.9) than this one (0.1.0)")
+                && message.contains("prepare_sweep (`zda sweep-prepare`)")
                 && message.contains("left as it is"),
             "{message}"
         );
         let (newer_id, newer) = sealed_as("1.0.0", &plan)?;
         let error = decode_sweep_manifest(&newer, path, &fixture.binary_id, &newer_id).unwrap_err();
-        assert!(error.to_string().contains("a newer Zword version (1.0.0)"));
+        assert!(error.to_string().contains("a newer ZDA version (1.0.0)"));
         // Under another sweep id, or with a key that does not give its own,
         // it is an invalid manifest, as a damaged plan of this version is.
         let error =
@@ -20234,7 +20235,7 @@ user-definitions
     #[test]
     fn v134_is_the_default_for_arm32_elf_and_v70_plans_keep_their_graphs() -> Result<()> {
         let root = std::env::temp_dir().join(format!(
-            "zword-sweep-v134-{}-{}",
+            "zda-sweep-v134-{}-{}",
             std::process::id(),
             NEXT_TEMP.fetch_add(1, Ordering::Relaxed)
         ));
@@ -20404,7 +20405,7 @@ user-definitions
     #[test]
     fn v188_is_the_pe32_i386_default_and_earlier_plans_keep_their_keys() -> Result<()> {
         let root = std::env::temp_dir().join(format!(
-            "zword-sweep-v188-{}-{}",
+            "zda-sweep-v188-{}-{}",
             std::process::id(),
             NEXT_TEMP.fetch_add(1, Ordering::Relaxed)
         ));
@@ -20853,7 +20854,7 @@ user-definitions
     #[test]
     fn v116_is_the_default_for_pe_x64_and_earlier_profiles_keep_their_keys() -> Result<()> {
         let root = std::env::temp_dir().join(format!(
-            "zword-sweep-v112-{}-{}",
+            "zda-sweep-v112-{}-{}",
             std::process::id(),
             NEXT_TEMP.fetch_add(1, Ordering::Relaxed)
         ));
@@ -21039,7 +21040,7 @@ user-definitions
     #[test]
     fn v121_is_the_default_for_pe_arm64_and_v70_keeps_its_key() -> Result<()> {
         let root = std::env::temp_dir().join(format!(
-            "zword-sweep-v121-{}-{}",
+            "zda-sweep-v121-{}-{}",
             std::process::id(),
             NEXT_TEMP.fetch_add(1, Ordering::Relaxed)
         ));
@@ -21093,14 +21094,14 @@ user-definitions
     /// it, so the rows an earlier build stored under v112 can be compared
     /// with the rows this build gives the same profile.
     #[test]
-    #[ignore = "prepares a v112 plan in a real store: set ZWORD_V112_STORE, _BINARY and _OUT"]
+    #[ignore = "prepares a v112 plan in a real store: set ZDA_V112_STORE, _BINARY and _OUT"]
     fn prepare_the_v112_plan_of_a_stored_pe_x64_input() {
         let variable = |name: &str| {
             std::env::var(name).unwrap_or_else(|_| panic!("set {name} to run this replay"))
         };
-        let store = variable("ZWORD_V112_STORE");
-        let binary = variable("ZWORD_V112_BINARY");
-        let out = variable("ZWORD_V112_OUT");
+        let store = variable("ZDA_V112_STORE");
+        let binary = variable("ZDA_V112_BINARY");
+        let out = variable("ZDA_V112_OUT");
         let root = Path::new(&store);
         let snapshot = open_snapshot(root, &binary).unwrap();
         let prepared = prepare_sweep_profile(
@@ -21118,14 +21119,14 @@ user-definitions
     /// As the v112 replay above, for the plan sweep profile v113 made
     /// before v114 became the default.
     #[test]
-    #[ignore = "prepares a v113 plan in a real store: set ZWORD_V113_STORE, _BINARY and _OUT"]
+    #[ignore = "prepares a v113 plan in a real store: set ZDA_V113_STORE, _BINARY and _OUT"]
     fn prepare_the_v113_plan_of_a_stored_pe_x64_input() {
         let variable = |name: &str| {
             std::env::var(name).unwrap_or_else(|_| panic!("set {name} to run this replay"))
         };
-        let store = variable("ZWORD_V113_STORE");
-        let binary = variable("ZWORD_V113_BINARY");
-        let out = variable("ZWORD_V113_OUT");
+        let store = variable("ZDA_V113_STORE");
+        let binary = variable("ZDA_V113_BINARY");
+        let out = variable("ZDA_V113_OUT");
         let root = Path::new(&store);
         let snapshot = open_snapshot(root, &binary).unwrap();
         let prepared = prepare_sweep_profile(
@@ -21141,18 +21142,18 @@ user-definitions
     }
 
     /// As the v112 replay above, for the plan of a thin Mach-O arm64 input
-    /// that sweep profile v111 (or, with ZWORD_V110_PLAN set, v110) made
+    /// that sweep profile v111 (or, with ZDA_V110_PLAN set, v110) made
     /// before v117 became the default.
     #[test]
-    #[ignore = "prepares a v111 plan in a real store: set ZWORD_V111_STORE, _BINARY and _OUT"]
+    #[ignore = "prepares a v111 plan in a real store: set ZDA_V111_STORE, _BINARY and _OUT"]
     fn prepare_the_v111_plan_of_a_stored_macho_arm64_input() {
         let variable = |name: &str| {
             std::env::var(name).unwrap_or_else(|_| panic!("set {name} to run this replay"))
         };
-        let store = variable("ZWORD_V111_STORE");
-        let binary = variable("ZWORD_V111_BINARY");
-        let out = variable("ZWORD_V111_OUT");
-        let name = if std::env::var_os("ZWORD_V110_PLAN").is_some() {
+        let store = variable("ZDA_V111_STORE");
+        let binary = variable("ZDA_V111_BINARY");
+        let out = variable("ZDA_V111_OUT");
+        let name = if std::env::var_os("ZDA_V110_PLAN").is_some() {
             MACHO_AARCH64_CALLEE_WRITES_SWEEP_PROFILE
         } else {
             THIN_MACHO_AARCH64_CALLEE_WRITES_SWEEP_PROFILE
@@ -21174,14 +21175,14 @@ user-definitions
     /// As the v113 replay above, for the plan sweep profile v114 made
     /// before v116 became the default.
     #[test]
-    #[ignore = "prepares a v114 plan in a real store: set ZWORD_V114_STORE, _BINARY and _OUT"]
+    #[ignore = "prepares a v114 plan in a real store: set ZDA_V114_STORE, _BINARY and _OUT"]
     fn prepare_the_v114_plan_of_a_stored_pe_x64_input() {
         let variable = |name: &str| {
             std::env::var(name).unwrap_or_else(|_| panic!("set {name} to run this replay"))
         };
-        let store = variable("ZWORD_V114_STORE");
-        let binary = variable("ZWORD_V114_BINARY");
-        let out = variable("ZWORD_V114_OUT");
+        let store = variable("ZDA_V114_STORE");
+        let binary = variable("ZDA_V114_BINARY");
+        let out = variable("ZDA_V114_OUT");
         let root = Path::new(&store);
         let snapshot = open_snapshot(root, &binary).unwrap();
         let prepared = prepare_sweep_profile(
@@ -21199,14 +21200,14 @@ user-definitions
     /// As above, for the plan sweep profile v116 made before row 74 was
     /// layered under its row 75 (run it on the build that made the rows).
     #[test]
-    #[ignore = "prepares a v116 plan in a real store: set ZWORD_V116_STORE, _BINARY and _OUT"]
+    #[ignore = "prepares a v116 plan in a real store: set ZDA_V116_STORE, _BINARY and _OUT"]
     fn prepare_the_v116_plan_of_a_stored_pe_x64_input() {
         let variable = |name: &str| {
             std::env::var(name).unwrap_or_else(|_| panic!("set {name} to run this replay"))
         };
-        let store = variable("ZWORD_V116_STORE");
-        let binary = variable("ZWORD_V116_BINARY");
-        let out = variable("ZWORD_V116_OUT");
+        let store = variable("ZDA_V116_STORE");
+        let binary = variable("ZDA_V116_BINARY");
+        let out = variable("ZDA_V116_OUT");
         let root = Path::new(&store);
         let snapshot = open_snapshot(root, &binary).unwrap();
         let prepared = prepare_sweep_profile(
@@ -21227,14 +21228,14 @@ user-definitions
     /// replays it, so the rows an earlier build stored can be compared byte
     /// for byte with the rows this build gives the same key.
     #[test]
-    #[ignore = "prepares a pre-library-types plan: set ZWORD_PREVIOUS_STORE, _BINARY and _OUT"]
+    #[ignore = "prepares a pre-library-types plan: set ZDA_PREVIOUS_STORE, _BINARY and _OUT"]
     fn prepare_the_plan_before_library_types_of_a_stored_input() {
         let variable = |name: &str| {
             std::env::var(name).unwrap_or_else(|_| panic!("set {name} to run this replay"))
         };
-        let store = variable("ZWORD_PREVIOUS_STORE");
-        let binary = variable("ZWORD_PREVIOUS_BINARY");
-        let out = variable("ZWORD_PREVIOUS_OUT");
+        let store = variable("ZDA_PREVIOUS_STORE");
+        let binary = variable("ZDA_PREVIOUS_BINARY");
+        let out = variable("ZDA_PREVIOUS_OUT");
         let root = Path::new(&store);
         let snapshot = open_snapshot(root, &binary).unwrap();
         let (key, _) = verified_snapshot_sweep_profile(root, &snapshot, &binary).unwrap();
@@ -25209,7 +25210,7 @@ user-definitions
 
     #[test]
     fn preserves_unsupported_coverage_and_checks_bounds() {
-        // EM_S390: an architecture zword does not decode (RISC-V, e_machine
+        // EM_S390: an architecture zda does not decode (RISC-V, e_machine
         // 243, is decoded from sweep profile v95 on, SPARC from v107).
         let fixture = Fixture::build(22);
         let initial = fixture.prepare();

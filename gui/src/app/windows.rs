@@ -1,4 +1,5 @@
 // theme-lint: 0
+// Modified by APIzero for ZDA. See NOTICE.
 //! Detached windows: the Agents sidebar, the Log and the graph, each in its
 //! own OS window (Window > Agents, Log or Graph in Separate Window).
 //!
@@ -52,7 +53,7 @@ impl Detachable {
     }
 
     pub(super) fn viewport_id(self) -> ViewportId {
-        ViewportId::from_hash_of(("zword.window", self.title()))
+        ViewportId::from_hash_of(("zda.window", self.title()))
     }
 
     /// Content size of a window opened for the first time.
@@ -306,7 +307,7 @@ impl Placements {
 }
 
 fn placements_id() -> egui::Id {
-    egui::Id::unique("zword.windows.placements")
+    egui::Id::unique("zda.windows.placements")
 }
 
 /// The placements, from egui's persisted memory.
@@ -402,7 +403,7 @@ struct Runtime {
 
 fn runtime(ctx: &egui::Context) -> Arc<Mutex<Runtime>> {
     ctx.data_mut(|data| {
-        data.get_temp_mut_or_default::<Arc<Mutex<Runtime>>>(egui::Id::unique("zword.windows"))
+        data.get_temp_mut_or_default::<Arc<Mutex<Runtime>>>(egui::Id::unique("zda.windows"))
             .clone()
     })
 }
@@ -502,7 +503,7 @@ fn window_panel(ui: &mut Ui, inset: bool, contents: impl FnOnce(&mut Ui)) {
         .show(ui, contents);
 }
 
-impl ZwordApp {
+impl ZdaApp {
     /// Whether `window` is in its own window now.
     pub(super) fn window_shown(&self, window: Detachable) -> bool {
         let placement = placements(&self.ctx);
@@ -815,7 +816,7 @@ impl ZwordApp {
     }
 }
 
-/// `ZWORD_GUI_QA_MOVE_WINDOW=Agents=X,Y`: once that window has opened, move
+/// `ZDA_GUI_QA_MOVE_WINDOW=Agents=X,Y`: once that window has opened, move
 /// it to X,Y (logical points) through the window system, as a drag of its
 /// title bar would, so a QA run can check that the place is kept.
 #[cfg(feature = "qa")]
@@ -823,7 +824,7 @@ fn qa_move(ctx: &egui::Context, runtime: &mut Runtime) {
     if runtime.qa_moved {
         return;
     }
-    let Some(value) = std::env::var_os("ZWORD_GUI_QA_MOVE_WINDOW") else {
+    let Some(value) = std::env::var_os("ZDA_GUI_QA_MOVE_WINDOW") else {
         return;
     };
     let value = value.to_string_lossy();
@@ -1129,13 +1130,13 @@ mod tests {
         assert_eq!(old.chrome, [0.0, 0.0]);
     }
 
-    fn app() -> (egui::Context, ZwordApp) {
+    fn app() -> (egui::Context, ZdaApp) {
         let ctx = egui::Context::default();
-        let app = ZwordApp::with_context(&ctx, Settings::default(), LaunchOptions::default());
+        let app = ZdaApp::with_context(&ctx, Settings::default(), LaunchOptions::default());
         (ctx, app)
     }
 
-    fn checked(app: &ZwordApp, command: Command) -> Option<bool> {
+    fn checked(app: &ZdaApp, command: Command) -> Option<bool> {
         let mut state = app.menu_state();
         app.fill_window_menu_state(&mut state);
         menu::items(&menu::build(&state))

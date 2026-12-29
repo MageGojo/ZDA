@@ -1,3 +1,4 @@
+<!-- Modified by APIzero for ZDA. See NOTICE. -->
 # Mach-O runtime metadata
 
 ## Independent address checks
@@ -25,7 +26,7 @@ for toolchain signature verification. The development tools are separate
 from the core Rust dependencies.
 
 ```sh
-cargo build --locked --bin zword --bin zword-mcp
+cargo build --locked --bin zda --bin zda-mcp
 suite=benchmarks/macho-runtime
 ld="$(rustc --print sysroot)/lib/rustlib/x86_64-unknown-linux-gnu/bin/gcc-ld/ld64.lld"
 python3 "$suite/build_samples.py" /tmp/zw-fixtures --linker "$ld"
@@ -51,7 +52,7 @@ samples=/tmp/zw-fixtures
 python3 benchmarks/macho-runtime/check_package.py "$samples" target/debug /tmp/zw-package.json \
   --save-reference /tmp/zw-package-llvm.json
 cargo test --locked --test apple_bundle --test objc_metadata --test swift_metadata
-ZWORD_GUI_MCP="$PWD/target/debug/zword-mcp" ZWORD_GUI_APPLE_SAMPLES="$samples" \
+ZDA_GUI_MCP="$PWD/target/debug/zda-mcp" ZDA_GUI_APPLE_SAMPLES="$samples" \
   cargo test --locked --manifest-path gui/Cargo.toml --lib -- live_apple --ignored
 ```
 
@@ -110,7 +111,7 @@ Use debug binaries built with Rust 1.98.1 and `CARGO_PROFILE_DEV_DEBUG=0`.
 The baseline is the same workspace before enabling finite selectors.
 The commands below exercise both ARM64 and Intel with the current checker.
 
-`bin_dir` must contain both `zword` and `zword-mcp`. Use a fresh output
+`bin_dir` must contain both `zda` and `zda-mcp`. Use a fresh output
 directory. The `--execute` option is for the local trusted fixtures only.
 
 ```sh
