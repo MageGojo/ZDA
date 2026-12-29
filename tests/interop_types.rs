@@ -607,7 +607,12 @@ fn imported_receiver_fields_need_a_matching_applied_layout() {
         assert_eq!(types["signature"]["header_rewritten"], true);
         assert_eq!(types["fields_unresolved"]["count"], 2, "{answer}");
         let text = answer["pseudocode"].as_str().unwrap();
-        assert_eq!(text.matches("((uint32_t *)item)[6]").count(), 2, "{text}");
+        // Both loads keep the inferred read-only view until a layout matches.
+        assert_eq!(
+            text.matches("((const uint32_t *)item)[6]").count(),
+            2,
+            "{text}"
+        );
         assert!(!text.contains("item->"), "{text}");
     };
     unresolved(read());

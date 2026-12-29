@@ -439,7 +439,7 @@ fn a_pdb_names_the_registers_a_member_function_is_entered_with() {
                 ("Box::area", area),
                 (
                     "Box::area",
-                    "    return (uint64_t)factor * (uint64_t)this->side;",
+                    "    return (uint64_t)factor * (const uint64_t)this->side;",
                 ),
                 (
                     "Box::kept",
@@ -447,7 +447,7 @@ fn a_pdb_names_the_registers_a_member_function_is_entered_with() {
                 ),
                 (
                     "Box::kept",
-                    "    return (uint64_t)factor + (uint64_t)this->side;",
+                    "    return (uint64_t)factor + (const uint64_t)this->side;",
                 ),
                 (
                     "Box::lost",
@@ -472,7 +472,7 @@ fn a_pdb_names_the_registers_a_member_function_is_entered_with() {
                 // it keeps the type of the text.
                 (
                     "Both::second",
-                    "Both::second(struct s_140001110_1 *this, long long n) {",
+                    "Both::second(const struct s_140001110_1 *this, long long n) {",
                 ),
                 ("ns::scale", "ns::scale(long long value, long long bonus) {"),
                 (
