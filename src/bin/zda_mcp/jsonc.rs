@@ -1,4 +1,4 @@
-// Modified by APIzero for ZDA. See NOTICE.
+// Modified by apizero for ZDA. See NOTICE.
 //! JSON with comments, as OpenCode reads its `opencode.json` and
 //! `opencode.jsonc`: `//` and `/* */` comments and trailing commas in objects
 //! and arrays. `zda-mcp setup` parses a file into a tree of byte spans and

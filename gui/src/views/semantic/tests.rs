@@ -1,5 +1,5 @@
 // theme-lint: 0
-// Modified by APIzero for ZDA. See NOTICE.
+// Modified by apizero for ZDA. See NOTICE.
 //! Listings of recorded semantic documents: `ls` (macOS arm64e) through
 //! zda-mcp 0.2.2 (`tests/fixtures/semantic/`), `sub_100000700` and
 //! `sub_10000317c`. Each fixture is the list of `tools/call` results of

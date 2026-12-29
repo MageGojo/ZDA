@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# Modified by APIzero for ZDA. See NOTICE.
+# Modified by apizero for ZDA. See NOTICE.
 """Verify the versioned-store contract between two native release archives.
 
 The package version is part of every identity a store keeps: each sweep

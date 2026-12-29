@@ -1,4 +1,4 @@
-// Modified by APIzero for ZDA. See NOTICE.
+// Modified by apizero for ZDA. See NOTICE.
 //! Names and declared prototypes of call targets, read from the tables of
 //! the pinned binary.
 //!

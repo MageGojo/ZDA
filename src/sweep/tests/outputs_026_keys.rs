@@ -1,4 +1,4 @@
-// Modified by APIzero for ZDA. See NOTICE.
+// Modified by apizero for ZDA. See NOTICE.
 //! Which sweep keys carry the 0.2.6 output generation (semantic bit 89), and
 //! that a plan 0.2.5 made is found under its own key and keeps its graphs.
 

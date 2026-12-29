@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# Modified by APIzero for ZDA. See NOTICE.
+# Modified by apizero for ZDA. See NOTICE.
 """Check the downstream dependency boundary of ZDA's Rust feature sets.
 
 Run from any directory. The default check inspects Cargo's selected graph.

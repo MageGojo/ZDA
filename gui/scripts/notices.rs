@@ -1,4 +1,4 @@
-// Modified by APIzero for ZDA. See NOTICE.
+// Modified by apizero for ZDA. See NOTICE.
 //! Windows preview packaging. This example runs only when explicitly requested.
 //! See NOTICES.md for the command and scope. Never reads the engine's Cargo graph.
 

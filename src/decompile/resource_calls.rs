@@ -1,4 +1,4 @@
-// Modified by APIzero for ZDA. See NOTICE.
+// Modified by apizero for ZDA. See NOTICE.
 //! PE resources named by the calls that load them (semantic row 82).
 //!
 //! A call to `LoadStringW`, `FormatMessageW` (from a module), `FindResource`

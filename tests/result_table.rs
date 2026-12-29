@@ -1,4 +1,4 @@
-// Modified by APIzero for ZDA. See NOTICE.
+// Modified by apizero for ZDA. See NOTICE.
 //! What the pseudocode shows of the results of twenty small functions on every
 //! CPU (`tests/fixtures/result_table`), as one letter per function and file:
 //!

@@ -1,4 +1,4 @@
-// Modified by APIzero for ZDA. See NOTICE.
+// Modified by apizero for ZDA. See NOTICE.
 //! Operating system limits for analysis and optional MCP worker isolation.
 //!
 //! The library runs in the caller's process. The MCP server can run input

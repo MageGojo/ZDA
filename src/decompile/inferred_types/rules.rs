@@ -1,4 +1,4 @@
-// Modified by APIzero for ZDA. See NOTICE.
+// Modified by apizero for ZDA. See NOTICE.
 //! The rules of the layer: narrow integers, booleans, signed variables
 //! and pointers.
 

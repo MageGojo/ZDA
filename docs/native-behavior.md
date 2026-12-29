@@ -1,4 +1,4 @@
-<!-- Modified by APIzero for ZDA. See NOTICE. -->
+<!-- Modified by apizero for ZDA. See NOTICE. -->
 # 从原生反编译结果建立行为索引
 
 `zda::decompile::behavior` 在一份镜像内关联多个原生函数。它消费 `pipeline::Output` 中的简化 SSA、调用表和来源注释，不重新读取镜像，不运行目标程序。原始伪代码、版本、函数状态和现有存储格式保持不变。仅保存了伪代码字符串的旧结果缺少必要的结构化信息，需要重新生成输出。

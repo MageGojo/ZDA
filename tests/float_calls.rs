@@ -1,4 +1,4 @@
-// Modified by APIzero for ZDA. See NOTICE.
+// Modified by apizero for ZDA. See NOTICE.
 //! The floats-and-saves layer on compiled code (`tests/fixtures/float_calls`,
 //! built from the sources beside them; see their README).
 //!

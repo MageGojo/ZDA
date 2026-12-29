@@ -1,4 +1,4 @@
-// Modified by APIzero for ZDA. See NOTICE.
+// Modified by apizero for ZDA. See NOTICE.
 //! Compact binary encoding of one function graph for batch containers.
 //!
 //! A graph's artifact ID is the SHA-256 of its JSON manifest, which records

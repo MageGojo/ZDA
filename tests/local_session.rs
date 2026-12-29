@@ -1,4 +1,4 @@
-// Modified by APIzero for ZDA. See NOTICE.
+// Modified by apizero for ZDA. See NOTICE.
 //! The private local session of a stdio `zda-mcp` as `session_info`
 //! reports it: why it could not start, and the file it was opened from.
 

@@ -1,5 +1,5 @@
 // theme-lint: 0
-// Modified by APIzero for ZDA. See NOTICE.
+// Modified by apizero for ZDA. See NOTICE.
 //! Interop, debug info and signature calls on a tab's engine.
 //!
 //! [`write`] stages the chosen file beside the open binary (or reads it

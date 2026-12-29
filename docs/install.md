@@ -1,4 +1,4 @@
-<!-- Modified by APIzero for ZDA. See NOTICE. -->
+<!-- Modified by apizero for ZDA. See NOTICE. -->
 # Installing ZDA
 
 **Quick install** (any platform with Rust 1.98+ and a C linker):

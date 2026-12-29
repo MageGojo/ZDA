@@ -1,4 +1,4 @@
-// Modified by APIzero for ZDA. See NOTICE.
+// Modified by apizero for ZDA. See NOTICE.
 //! Function lookup over a prepared or running native sweep, and a one-call
 //! decompilation that composes the analyze, decompile, and read steps.
 //!

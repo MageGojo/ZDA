@@ -1,4 +1,4 @@
-// Modified by APIzero for ZDA. See NOTICE.
+// Modified by apizero for ZDA. See NOTICE.
 //! Load debug info for a binary from a file the caller names: DWARF from
 //! the ELF itself or from a separate debug file, PDB for a PE. Nothing is
 //! fetched. The file's identity (build ID, PDB GUID and age) must match the

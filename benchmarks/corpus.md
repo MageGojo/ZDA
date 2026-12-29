@@ -1,4 +1,4 @@
-<!-- Modified by APIzero for ZDA. See NOTICE. -->
+<!-- Modified by apizero for ZDA. See NOTICE. -->
 # Benchmark corpus v0.1
 
 This index pins inputs and records the checks already run on them. It supports both time to first correct answer and time to completed, stored whole-artifact coverage. Historical runs have their own scopes and tool versions. The [benchmark protocol](README.md) and [harness](harness.md) describe how to run comparisons.

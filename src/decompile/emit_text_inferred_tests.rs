@@ -1,4 +1,4 @@
-// Modified by APIzero for ZDA. See NOTICE.
+// Modified by apizero for ZDA. See NOTICE.
 //! The inferred-types layer (semantic profiles with
 //! `PassSet::INFERRED_TYPES`): each case is a PE32+ x86-64 function given by
 //! its instruction bytes, printed under the dispatcher before the

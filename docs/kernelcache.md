@@ -1,4 +1,4 @@
-<!-- Modified by APIzero for ZDA. See NOTICE. -->
+<!-- Modified by apizero for ZDA. See NOTICE. -->
 # Apple kernelcaches
 
 zda reads Apple kernelcaches directly from an IM4P wrapper (LZFSE or

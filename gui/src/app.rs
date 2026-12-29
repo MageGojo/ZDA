@@ -1,5 +1,5 @@
 // theme-lint: 0
-// Modified by APIzero for ZDA. See NOTICE.
+// Modified by apizero for ZDA. See NOTICE.
 //! The eframe application: the menus, the open tabs and the panes of the
 //! active tab. Each [`Tab`] owns one document (its own worker and
 //! `zda-mcp`); the app owns what they share: settings, the per-file

@@ -1,5 +1,5 @@
 #!/bin/bash
-# Modified by APIzero for ZDA. See NOTICE.
+# Modified by apizero for ZDA. See NOTICE.
 # Rerun every libFuzzer artifact once and print its class and location:
 # the panic message, or the first frames inside the zda sources.
 #   lf-triage.sh [bin-dir] [target...]

@@ -1,4 +1,4 @@
-// Modified by APIzero for ZDA. See NOTICE.
+// Modified by apizero for ZDA. See NOTICE.
 //! A one-function request and a sweep of one image print one text.
 //!
 //! The explicit-returns layer (semantic profile bit 99) is carried by the

@@ -1,4 +1,4 @@
-// Modified by APIzero for ZDA. See NOTICE.
+// Modified by apizero for ZDA. See NOTICE.
 //! The annotation tools shared by the CLI and the MCP server: `annotate`,
 //! `annotations` (list, search, history), `export_annotations` and
 //! `import_annotations`. Requests arrive as JSON values so both front ends

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# Modified by APIzero for ZDA. See NOTICE.
+# Modified by apizero for ZDA. See NOTICE.
 """Build local AArch64 ELFs and check targeted and batch output without executing them."""
 import argparse
 import json

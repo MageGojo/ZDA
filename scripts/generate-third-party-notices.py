@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# Modified by APIzero for ZDA. See NOTICE.
+# Modified by apizero for ZDA. See NOTICE.
 """Collect distribution notices for the locked ZDA build and Rust toolchain."""
 
 import argparse

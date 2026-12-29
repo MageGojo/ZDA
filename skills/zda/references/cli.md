@@ -1,4 +1,4 @@
-<!-- Modified by APIzero for ZDA. See NOTICE. -->
+<!-- Modified by apizero for ZDA. See NOTICE. -->
 # The zda command line
 
 Use the CLI when no MCP server is connected, or for whole-binary export. It runs the same operations as the MCP tools on the same kind of store. Pass `--store DIR` to every command (default `.zda` in the working directory); use the server's store path to share its results. `zda --help` and `zda <command> --help` list every option.

@@ -1,4 +1,4 @@
-// Modified by APIzero for ZDA. See NOTICE.
+// Modified by apizero for ZDA. See NOTICE.
 //! The neutral type model shared by the C declaration parser, the DWARF and
 //! PDB readers and the store.
 //!

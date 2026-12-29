@@ -1,4 +1,4 @@
-// Modified by APIzero for ZDA. See NOTICE.
+// Modified by apizero for ZDA. See NOTICE.
 //! What the operator of a server allows, and the checks of the HTTP
 //! transport. Everything here is decided when the server starts, from its
 //! command line, its environment and files the operator names. No request

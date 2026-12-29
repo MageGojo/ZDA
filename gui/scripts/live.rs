@@ -1,4 +1,4 @@
-// Modified by APIzero for ZDA. See NOTICE.
+// Modified by apizero for ZDA. See NOTICE.
 //! Run the ignored desktop integrations on two source builds of both
 //! PE and ELF. Only the test binaries and MCP run. Fixtures are data.
 //!

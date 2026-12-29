@@ -1,4 +1,4 @@
-// Modified by APIzero for ZDA. See NOTICE.
+// Modified by apizero for ZDA. See NOTICE.
 //! Synthetic Apple kernelcaches built byte by byte from the public formats
 //! (mach-o/loader.h, mach-o/fixup-chains.h, xnu sysent/syscall_sw/mig.h,
 //! libkern kmod.h, the Arm A64 encodings). Expected values in the tests are

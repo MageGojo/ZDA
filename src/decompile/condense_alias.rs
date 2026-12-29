@@ -1,4 +1,4 @@
-// Modified by APIzero for ZDA. See NOTICE.
+// Modified by apizero for ZDA. See NOTICE.
 //! Stores that cannot change what a load reads.
 //!
 //! A folded expression (`emit`) is printed where its reader is, so a load

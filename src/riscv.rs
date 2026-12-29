@@ -1,4 +1,4 @@
-// Modified by APIzero for ZDA. See NOTICE.
+// Modified by apizero for ZDA. See NOTICE.
 //! RISC-V instruction decoding: RV32I and RV64I with the M, A, F, D and C
 //! extensions, Zicsr and Zifencei, as the RISC-V Unprivileged ISA
 //! (version 20191213) and Privileged Architecture (version 20211203)

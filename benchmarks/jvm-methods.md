@@ -1,4 +1,4 @@
-<!-- Modified by APIzero for ZDA. See NOTICE. -->
+<!-- Modified by apizero for ZDA. See NOTICE. -->
 # Durable JVM method decompilation
 
 For later profiles and historical replay, see [JVM locals, record methods, switches and whole-module checks](jvm-locals/README.md). The historical measurements below retain their original inputs and scope.

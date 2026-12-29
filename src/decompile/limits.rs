@@ -1,4 +1,4 @@
-// Modified by APIzero for ZDA. See NOTICE.
+// Modified by apizero for ZDA. See NOTICE.
 //! Resource envelope of the native pipeline.
 //!
 //! Every loop whose length depends on the input spends from one per-function

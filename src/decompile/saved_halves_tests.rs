@@ -1,4 +1,4 @@
-// Modified by APIzero for ZDA. See NOTICE.
+// Modified by apizero for ZDA. See NOTICE.
 //! The saves of D8 to D15 (`saved_halves`). Every body is written here as
 //! instruction words; what it does is read from those words, never from
 //! zda's output.

@@ -1,4 +1,4 @@
-// Modified by APIzero for ZDA. See NOTICE.
+// Modified by apizero for ZDA. See NOTICE.
 //! Compare all pinned methods with the existing local .NET PEReader oracle.
 //! No assembly is loaded or executed by this reader.
 use serde_json::{Value, json};

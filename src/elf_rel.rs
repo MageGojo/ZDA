@@ -1,4 +1,4 @@
-// Modified by APIzero for ZDA. See NOTICE.
+// Modified by apizero for ZDA. See NOTICE.
 //! Relocatable ELF objects (`ET_REL`: compiler `.o` files and Linux kernel
 //! modules `.ko`) laid out as a linked image.
 //!

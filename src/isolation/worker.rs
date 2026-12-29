@@ -1,4 +1,4 @@
-// Modified by APIzero for ZDA. See NOTICE.
+// Modified by apizero for ZDA. See NOTICE.
 //! The worker side: read calls from stdin, run them through the server's
 //! own tool dispatch, write replies to stdout.
 //!

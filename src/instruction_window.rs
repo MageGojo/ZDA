@@ -1,4 +1,4 @@
-// Modified by APIzero for ZDA. See NOTICE.
+// Modified by apizero for ZDA. See NOTICE.
 //! Bounded, linear inspection of an executable byte range. The caller supplies
 //! the instruction boundary. Decoding neither follows branches nor proves that
 //! an executable mapping contains code at every address.

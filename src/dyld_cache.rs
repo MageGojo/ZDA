@@ -1,4 +1,4 @@
-// Modified by APIzero for ZDA. See NOTICE.
+// Modified by apizero for ZDA. See NOTICE.
 //! Read-only metadata inspection for Apple's dyld shared cache files.
 //!
 //! Layouts follow Apple's [dyld cache format] and [cache reader].

@@ -1,4 +1,4 @@
-// Modified by APIzero for ZDA. See NOTICE.
+// Modified by apizero for ZDA. See NOTICE.
 //! The names the printer writes of its own accord.
 //!
 //! Pseudocode names what no table names: a function `sub_401000`, a global

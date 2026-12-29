@@ -1,4 +1,4 @@
-// Modified by APIzero for ZDA. See NOTICE.
+// Modified by apizero for ZDA. See NOTICE.
 //! Tests of the class model helpers. The RTTI readers are tested on real
 //! compiler output in `tests/classes.rs`.
 

@@ -1,4 +1,4 @@
-// Modified by APIzero for ZDA. See NOTICE.
+// Modified by apizero for ZDA. See NOTICE.
 //! Operands of AArch64, ARM32 and EE operations printed by their role.
 //!
 //! An effect intrinsic's inputs are the registers its instruction reads,

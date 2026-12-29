@@ -1,4 +1,4 @@
-// Modified by APIzero for ZDA. See NOTICE.
+// Modified by apizero for ZDA. See NOTICE.
 //! Small, non-recursive scanner for the shapes the native printer emits.
 //! Only the fixed vocabulary in state.rs can contribute declarations.
 //! Every token, even a field or a label, can veto an address macro.

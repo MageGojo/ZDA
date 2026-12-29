@@ -1,4 +1,4 @@
-// Modified by APIzero for ZDA. See NOTICE.
+// Modified by apizero for ZDA. See NOTICE.
 //! Fuzz targets: each takes untrusted bytes and drives the library entry
 //! points the CLI and the MCP server call on them. A target returns
 //! `Err(text)` only for a violated invariant; an error the parser reports

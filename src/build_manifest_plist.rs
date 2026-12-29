@@ -1,4 +1,4 @@
-// Modified by APIzero for ZDA. See NOTICE.
+// Modified by apizero for ZDA. See NOTICE.
 //! Bounded XML property list reader for BuildManifest.plist, Restore.plist,
 //! per-component `.im4p.plist` digests and SHSH blobs.
 //!

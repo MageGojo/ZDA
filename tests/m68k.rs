@@ -1,4 +1,4 @@
-// Modified by APIzero for ZDA. See NOTICE.
+// Modified by apizero for ZDA. See NOTICE.
 //! End-to-end checks of raw 68000-family images through the CLI.
 //!
 //! The fixtures are `tests/fixtures/m68k/rom.bin` (assembled from `rom.s`)

@@ -1,4 +1,4 @@
-// Modified by APIzero for ZDA. See NOTICE.
+// Modified by apizero for ZDA. See NOTICE.
 //! What a hostile function can cost the host, and what it cannot do to it:
 //! kept memory, time, and guest values that would be faults on a processor
 //! (zero divisors, quotient overflow, any shift count, addresses at either

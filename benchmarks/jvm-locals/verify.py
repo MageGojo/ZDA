@@ -1,4 +1,4 @@
-# Modified by APIzero for ZDA. See NOTICE.
+# Modified by apizero for ZDA. See NOTICE.
 """Check class, archive, CLI, MCP and saved JVM answers using local JDK tools."""
 import argparse
 from collections import Counter

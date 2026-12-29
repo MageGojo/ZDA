@@ -1,4 +1,4 @@
-// Modified by APIzero for ZDA. See NOTICE.
+// Modified by apizero for ZDA. See NOTICE.
 #![allow(unsafe_code)]
 
 // What the SAFETY comments of this module leave out because it holds for all

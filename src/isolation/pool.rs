@@ -1,4 +1,4 @@
-// Modified by APIzero for ZDA. See NOTICE.
+// Modified by apizero for ZDA. See NOTICE.
 //! The parent side: a pool of worker processes, a fair queue in front of
 //! them, per-request deadlines, failure classification and the memory of
 //! inputs that keep killing workers.

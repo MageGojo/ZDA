@@ -1,5 +1,5 @@
 // theme-lint: 0
-// Modified by APIzero for ZDA. See NOTICE.
+// Modified by apizero for ZDA. See NOTICE.
 //! The Changes view: the binary's annotations by their newest change, an
 //! audit trail of what agents and users named, commented and noted.
 //!

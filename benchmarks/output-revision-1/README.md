@@ -1,4 +1,4 @@
-<!-- Modified by APIzero for ZDA. See NOTICE. -->
+<!-- Modified by apizero for ZDA. See NOTICE. -->
 # 原生代码与反编译输出回归测试
 
 使用 [0.2.6 源码快照](https://github.com/MageGojo/ZDA/tree/9c99967111a889da95b594ac0f092c4118b0bfb3) 构建基线。基线和候选版本使用独立的输出目录。以下命令从候选项目根目录运行，需要 Linux 和启用断言的 Python 3.10 或更高版本。

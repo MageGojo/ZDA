@@ -1,4 +1,4 @@
-<!-- Modified by APIzero for ZDA. See NOTICE. -->
+<!-- Modified by apizero for ZDA. See NOTICE. -->
 # Paged DEX checks
 
 These checks construct DEX 039 files and a small synthetic ZIP. They need Python 3.10 or later, the CLI and optionally the MCP server. They never install a package. Run from the repository root. Keep Python assertions enabled.

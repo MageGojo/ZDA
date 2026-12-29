@@ -1,4 +1,4 @@
-// Modified by APIzero for ZDA. See NOTICE.
+// Modified by apizero for ZDA. See NOTICE.
 use std::ffi::OsString;
 use std::path::{Path, PathBuf};
 

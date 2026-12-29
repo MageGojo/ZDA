@@ -1,5 +1,5 @@
 // theme-lint: 0
-// Modified by APIzero for ZDA. See NOTICE.
+// Modified by apizero for ZDA. See NOTICE.
 //! The Agents sidebar (Window > Agents), docked on the right like the Files
 //! sidebar on the left: every local ZDA session, who is connected to it,
 //! which files it has open, and when it last changed.

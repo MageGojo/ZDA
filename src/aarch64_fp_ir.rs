@@ -1,4 +1,4 @@
-// Modified by APIzero for ZDA. See NOTICE.
+// Modified by apizero for ZDA. See NOTICE.
 //! Scalar single- and double-precision encodings from Arm DDI 0602.
 //! https://developer.arm.com/documentation/ddi0602/latest/
 

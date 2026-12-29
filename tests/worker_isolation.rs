@@ -1,4 +1,4 @@
-// Modified by APIzero for ZDA. See NOTICE.
+// Modified by apizero for ZDA. See NOTICE.
 //! Containment by analysis worker processes (`zda::isolation`), through
 //! the `zda-mcp` binary over Streamable HTTP with two client sessions.
 //!

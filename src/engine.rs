@@ -1,4 +1,4 @@
-// Modified by APIzero for ZDA. See NOTICE.
+// Modified by apizero for ZDA. See NOTICE.
 //! High-level Rust entry points over the existing analysis and storage APIs.
 //!
 //! Keep one [`Engine`] per store. Clones share verified indexes and input

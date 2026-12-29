@@ -1,4 +1,4 @@
-// Modified by APIzero for ZDA. See NOTICE.
+// Modified by apizero for ZDA. See NOTICE.
 //! A panic hook that keeps text a file chose off the terminal as control
 //! sequences (E1). A panic message can quote bytes of an analysed file (a
 //! name, a path in an archive); printed raw to standard error, an escape

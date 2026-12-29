@@ -1,4 +1,4 @@
-// Modified by APIzero for ZDA. See NOTICE.
+// Modified by apizero for ZDA. See NOTICE.
 //! A PE image with more import slots than releases up to 0.2.4 read (8,192)
 //! keeps the names of its imports (PR #65): a call through a slot is named,
 //! a function ends at an import that does not return, and a sweep and a

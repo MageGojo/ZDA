@@ -1,5 +1,5 @@
 // theme-lint: 0
-// Modified by APIzero for ZDA. See NOTICE.
+// Modified by apizero for ZDA. See NOTICE.
 //! Owner-local session discovery and authenticated MCP transport.
 
 use std::fs::{self, File};

@@ -1,4 +1,4 @@
-// Modified by APIzero for ZDA. See NOTICE.
+// Modified by apizero for ZDA. See NOTICE.
 //! Tests of the library typing pass on synthetic functions of each image
 //! kind. The prototypes are the embedded database's rows (looked up by
 //! name as the name source does) and the built-in rows of `known`.

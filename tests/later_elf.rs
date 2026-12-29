@@ -1,4 +1,4 @@
-// Modified by APIzero for ZDA. See NOTICE.
+// Modified by apizero for ZDA. See NOTICE.
 //! Calls of imported functions, and calls that do not return, in RISC-V and
 //! PowerPC ELF images, through the CLI. `common/later_elf.rs` writes
 //! the images; their bytes and the CLI's C output are data only.

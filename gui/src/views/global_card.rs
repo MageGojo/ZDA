@@ -1,5 +1,5 @@
 // theme-lint: 0
-// Modified by APIzero for ZDA. See NOTICE.
+// Modified by apizero for ZDA. See NOTICE.
 //! The facts card of a global: what the engine says of it (`resolve_data`)
 //! and how many references the index has (`xrefs`), each fact marked
 //! observed or inferred.

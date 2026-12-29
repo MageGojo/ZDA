@@ -1,4 +1,4 @@
-// Modified by APIzero for ZDA. See NOTICE.
+// Modified by apizero for ZDA. See NOTICE.
 //! ARM integer division from instruction bytes. `UDIV` and `SDIV` give zero
 //! for a zero divisor, and `SDIV` gives the most negative value for that
 //! value over minus one. The text is C's `/` where the function shows that

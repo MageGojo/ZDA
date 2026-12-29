@@ -1,5 +1,5 @@
 // theme-lint: 0
-// Modified by APIzero for ZDA. See NOTICE.
+// Modified by apizero for ZDA. See NOTICE.
 //! Binary overview: entry point, segments, imports and exports.
 //!
 //! Everything here is observed metadata read from the file's own tables:

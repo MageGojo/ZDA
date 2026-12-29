@@ -1,4 +1,4 @@
-# Modified by APIzero for ZDA. See NOTICE.
+# Modified by apizero for ZDA. See NOTICE.
 """Compile local record and long-method fixtures and compare v3 with v4 or newer."""
 
 import argparse

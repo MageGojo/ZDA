@@ -1,5 +1,5 @@
 // theme-lint: 0
-// Modified by APIzero for ZDA. See NOTICE.
+// Modified by apizero for ZDA. See NOTICE.
 //! The panes of a tab: the function rail, the centre (pseudocode, or the
 //! graph when it is in the main view) with its header, note and selection
 //! summary, the inspector panel and the Details window. Also which pane has

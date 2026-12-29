@@ -1,4 +1,4 @@
-// Modified by APIzero for ZDA. See NOTICE.
+// Modified by apizero for ZDA. See NOTICE.
 //! Universal Mach-O files through the `zda` binary: the default slice,
 //! an explicitly named slice, the arm64e.x1 slice (analyzed with the arm64e
 //! rules since sweep v147), and the exit status of a command that produced

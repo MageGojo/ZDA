@@ -1,4 +1,4 @@
-// Modified by APIzero for ZDA. See NOTICE.
+// Modified by apizero for ZDA. See NOTICE.
 //! Bounded inventory of an IPSW's outer ZIP directory.
 //!
 //! Names are classified as candidates only. This module does not mount disk

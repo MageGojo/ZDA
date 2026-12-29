@@ -1,4 +1,4 @@
-// Modified by APIzero for ZDA. See NOTICE.
+// Modified by apizero for ZDA. See NOTICE.
 //! The signature set file: format `zword-libsig`, version 1.
 //!
 //! A set is UTF-8 text, one record per line, fields separated by a tab.

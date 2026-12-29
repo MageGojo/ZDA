@@ -1,5 +1,5 @@
 // theme-lint: 0
-// Modified by APIzero for ZDA. See NOTICE.
+// Modified by apizero for ZDA. See NOTICE.
 //! Report UI failures even on Windows builds without a console.
 use std::io::{self, Write};
 use std::path::{Path, PathBuf};

@@ -1,4 +1,4 @@
-// Modified by APIzero for ZDA. See NOTICE.
+// Modified by apizero for ZDA. See NOTICE.
 //! Cheap re-verification of stored input snapshots.
 //!
 //! A snapshot is named by the SHA-256 of its bytes. Hashing the whole file

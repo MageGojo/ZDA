@@ -1,5 +1,5 @@
 // theme-lint: 0
-// Modified by APIzero for ZDA. See NOTICE.
+// Modified by apizero for ZDA. See NOTICE.
 //! Keyboard-first navigation over the current binary and its MCP indexes:
 //! Quick Open (names, addresses, strings), Go to (an address expression,
 //! checked against the segments) and the command palette (`>`).

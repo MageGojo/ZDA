@@ -1,4 +1,4 @@
-# Modified by APIzero for ZDA. See NOTICE.
+# Modified by apizero for ZDA. See NOTICE.
 """Rebuild small PE probes and check the native Rust API through its example.
 
 Run in a VS x64 developer shell. The only processes launched are the trusted

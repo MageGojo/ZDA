@@ -1,4 +1,4 @@
-// Modified by APIzero for ZDA. See NOTICE.
+// Modified by apizero for ZDA. See NOTICE.
 //! Text helpers: the type scale as `RichText`, and formatters for
 //! addresses, counts, progress, key hints, statuses and errors.
 //!

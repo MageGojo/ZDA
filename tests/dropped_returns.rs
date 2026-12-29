@@ -1,4 +1,4 @@
-// Modified by APIzero for ZDA. See NOTICE.
+// Modified by apizero for ZDA. See NOTICE.
 //! The return-types layer drops a result every caller ignores; the reply and
 //! the pseudocode must say so (tester report H2).
 //!

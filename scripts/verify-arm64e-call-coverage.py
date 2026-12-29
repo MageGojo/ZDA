@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# Modified by APIzero for ZDA. See NOTICE.
+# Modified by apizero for ZDA. See NOTICE.
 """Check coverage of a store guarded by an ARM64 call's x21 result."""
 
 import argparse

@@ -1,4 +1,4 @@
-// Modified by APIzero for ZDA. See NOTICE.
+// Modified by apizero for ZDA. See NOTICE.
 //! The one-call agent tools through the `zda` binary, each from an empty
 //! store and given only a file path, and the run-to-completion sweep.
 //!

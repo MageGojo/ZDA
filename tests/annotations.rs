@@ -1,4 +1,4 @@
-// Modified by APIzero for ZDA. See NOTICE.
+// Modified by apizero for ZDA. See NOTICE.
 //! Saved annotations through the `zda` CLI and the `zda-mcp` server:
 //! set, show at read time, list, export and import, and concurrent writers
 //! in separate processes on one store.

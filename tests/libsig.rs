@@ -1,4 +1,4 @@
-// Modified by APIzero for ZDA. See NOTICE.
+// Modified by apizero for ZDA. See NOTICE.
 //! Library signatures through the `zda` CLI and the `zda-mcp` server:
 //! a set is applied to a binary without symbols, its names show at read
 //! time in other answers and resolve as names, and clearing removes them.

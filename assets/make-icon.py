@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# Modified by APIzero for ZDA. See NOTICE.
+# Modified by apizero for ZDA. See NOTICE.
 """Regenerate assets/zda.ico from docs/assets/zda-logo.png.
 
     python assets/make-icon.py

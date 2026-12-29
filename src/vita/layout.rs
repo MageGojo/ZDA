@@ -1,4 +1,4 @@
-// Modified by APIzero for ZDA. See NOTICE.
+// Modified by apizero for ZDA. See NOTICE.
 //! The derived image of a Vita module: a linked ELF32 ARM file (`ET_EXEC`)
 //! with the segments at their addresses, their relocations applied, an
 //! import stub and slot per imported function, and symbols for what the

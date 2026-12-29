@@ -1,4 +1,4 @@
-// Modified by APIzero for ZDA. See NOTICE.
+// Modified by apizero for ZDA. See NOTICE.
 //! COFF object files (`.obj` from MSVC and Clang, `.o` from MinGW GCC) laid
 //! out as a linked PE32+ image.
 //!

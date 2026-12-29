@@ -1,5 +1,5 @@
 // theme-lint: 0
-// Modified by APIzero for ZDA. See NOTICE.
+// Modified by apizero for ZDA. See NOTICE.
 //! The engine's pinned IR, SSA and HIR documents as listings.
 //!
 //! - IR: one row per effect, under a label row for each block, with a

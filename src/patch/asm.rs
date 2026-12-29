@@ -1,4 +1,4 @@
-// Modified by APIzero for ZDA. See NOTICE.
+// Modified by apizero for ZDA. See NOTICE.
 //! A small assembler for patches: x86-64 and AArch64.
 //!
 //! One instruction per item. Every encoding is decoded again by zda's own

@@ -1,4 +1,4 @@
-// Modified by APIzero for ZDA. See NOTICE.
+// Modified by apizero for ZDA. See NOTICE.
 //! Bounded experiment for a sealed, detached native sweep capsule.
 
 pub(crate) use crate::store::{AUTHORITY, ensure_native_write_root};

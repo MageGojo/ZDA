@@ -1,4 +1,4 @@
-// Modified by APIzero for ZDA. See NOTICE.
+// Modified by apizero for ZDA. See NOTICE.
 //! End-to-end checks of firmware operations through the CLI.
 //!
 //! Fixtures are built here byte by byte. Expected values come from the

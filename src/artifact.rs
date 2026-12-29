@@ -1,4 +1,4 @@
-// Modified by APIzero for ZDA. See NOTICE.
+// Modified by apizero for ZDA. See NOTICE.
 #[cfg(feature = "archive")]
 use std::collections::BTreeMap;
 #[cfg(any(

@@ -1,4 +1,4 @@
-// Modified by APIzero for ZDA. See NOTICE.
+// Modified by apizero for ZDA. See NOTICE.
 //! Concrete evaluation of zda's lifted effects (`crate::ir`).
 //!
 //! Every expression of an instruction reads the state before the

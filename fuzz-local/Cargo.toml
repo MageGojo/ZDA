@@ -1,4 +1,4 @@
-# Modified by APIzero for ZDA. See NOTICE.
+# Modified by apizero for ZDA. See NOTICE.
 # Local mutational fuzzer for the zda parsers (std-only engine, no
 # libFuzzer/AFL). Deliberately not a member of the root workspace: the root
 # Cargo.toml and Cargo.lock are untouched. See README.md.

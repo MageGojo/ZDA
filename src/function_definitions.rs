@@ -1,4 +1,4 @@
-// Modified by APIzero for ZDA. See NOTICE.
+// Modified by apizero for ZDA. See NOTICE.
 //! Function starts a user defined for one binary: `zda define-function`
 //! and the MCP `define_function` tool (issue #22).
 //!

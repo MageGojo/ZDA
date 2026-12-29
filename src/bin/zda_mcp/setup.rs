@@ -1,4 +1,4 @@
-// Modified by APIzero for ZDA. See NOTICE.
+// Modified by apizero for ZDA. See NOTICE.
 //! `zda-mcp setup`: add zda-mcp to the MCP configuration of Claude Code,
 //! Claude Desktop, Cursor, Pi, OpenCode and Antigravity in one step.
 //!

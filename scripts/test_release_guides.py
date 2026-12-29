@@ -1,4 +1,4 @@
-# Modified by APIzero for ZDA. See NOTICE.
+# Modified by apizero for ZDA. See NOTICE.
 import sys
 import tempfile
 import unittest

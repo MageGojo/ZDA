@@ -1,4 +1,4 @@
-// Modified by APIzero for ZDA. See NOTICE.
+// Modified by apizero for ZDA. See NOTICE.
 //! One invariant check per parser family. Each check takes the raw input
 //! bytes, drives every public entry point that accepts them, and returns
 //! whether the input was accepted or explicitly rejected. `Err` is an

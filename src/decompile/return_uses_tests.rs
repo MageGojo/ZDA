@@ -1,4 +1,4 @@
-// Modified by APIzero for ZDA. See NOTICE.
+// Modified by apizero for ZDA. See NOTICE.
 //! Tests of the return-types layer: the caller index on hand-assembled
 //! x86-64 bytes, and the layer's change to synthetic functions.
 

@@ -1,4 +1,4 @@
-// Modified by APIzero for ZDA. See NOTICE.
+// Modified by apizero for ZDA. See NOTICE.
 //! Register layouts: read from the server's target description
 //! (`qXfer:features:read:target.xml`, with its `xi:include` files), or a
 //! built-in default for x86-64 and AArch64 when the server offers none. The

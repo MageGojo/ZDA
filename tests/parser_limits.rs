@@ -1,4 +1,4 @@
-// Modified by APIzero for ZDA. See NOTICE.
+// Modified by apizero for ZDA. See NOTICE.
 //! Crafted inputs for the parser security review of 2026-12-02 (findings
 //! H2, H3 and others reachable through public functions). Each input is a
 //! scaled-down form of the review's trigger: small enough that the unfixed

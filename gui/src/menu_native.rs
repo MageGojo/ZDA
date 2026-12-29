@@ -1,5 +1,5 @@
 // theme-lint: 0
-// Modified by APIzero for ZDA. See NOTICE.
+// Modified by apizero for ZDA. See NOTICE.
 //! The macOS menu bar, built from the same [`crate::menu`] model the
 //! in-window menus use.
 //!

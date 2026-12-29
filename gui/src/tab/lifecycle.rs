@@ -1,5 +1,5 @@
 // theme-lint: 0
-// Modified by APIzero for ZDA. See NOTICE.
+// Modified by apizero for ZDA. See NOTICE.
 //! Opening, attaching, restoring and releasing a tab's documents, the
 //! analysis job, the changed-file prompt and the scripted `--screenshot` run.
 

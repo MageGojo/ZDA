@@ -1,4 +1,4 @@
-// Modified by APIzero for ZDA. See NOTICE.
+// Modified by apizero for ZDA. See NOTICE.
 /// The ordinary executable mentions the QA environment variable to warn
 /// that it has no effect. Only the input hook carries this marker.
 pub fn check(bytes: &[u8]) -> Result<(), &'static str> {

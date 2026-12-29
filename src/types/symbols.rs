@@ -1,4 +1,4 @@
-// Modified by APIzero for ZDA. See NOTICE.
+// Modified by apizero for ZDA. See NOTICE.
 //! Find the PDB of a PE on local disk, match it, and load it.
 //!
 //! The image's CodeView (RSDS) record names a PDB and its identity (GUID,

@@ -1,4 +1,4 @@
-// Modified by APIzero for ZDA. See NOTICE.
+// Modified by apizero for ZDA. See NOTICE.
 //! Swift demangler productions. Every expected text is derived by hand
 //! from `docs/ABI/Mangling.rst` (grammar) and the reference demangler's
 //! printing conventions (`module.Type`, `name(labels: types) -> result`,

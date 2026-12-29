@@ -1,4 +1,4 @@
-// Modified by APIzero for ZDA. See NOTICE.
+// Modified by apizero for ZDA. See NOTICE.
 //! An ELF PLT stub is named `<symbol>@plt` while the import slot it jumps
 //! through carries the bare `<symbol>`. The stub is the slot's import thunk,
 //! so a caller of the stub is a caller of the symbol: `callers`, `xrefs` and

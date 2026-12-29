@@ -1,4 +1,4 @@
-// Modified by APIzero for ZDA. See NOTICE.
+// Modified by apizero for ZDA. See NOTICE.
 //! Reference evaluator for translation validation.
 //!
 //! A concrete interpreter for the scalar-integer and memory subset of

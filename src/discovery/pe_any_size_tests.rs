@@ -1,4 +1,4 @@
-// Modified by APIzero for ZDA. See NOTICE.
+// Modified by apizero for ZDA. See NOTICE.
 //! Discovery of a PE32+ x64 exception directory larger than the readers of
 //! sweep v124 read in full (sweep v129,
 //! [`DiscoveryPolicy::pe_any_size_runtime_table`]).

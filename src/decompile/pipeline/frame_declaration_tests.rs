@@ -1,4 +1,4 @@
-// Modified by APIzero for ZDA. See NOTICE.
+// Modified by apizero for ZDA. See NOTICE.
 //! Bit 106 and the shared output limits of an ELF body and landing pad.
 
 use super::*;

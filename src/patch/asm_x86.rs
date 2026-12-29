@@ -1,4 +1,4 @@
-// Modified by APIzero for ZDA. See NOTICE.
+// Modified by apizero for ZDA. See NOTICE.
 //! x86-64 assembly for patches, on iced-x86's encoder.
 //!
 //! The text is parsed into operands; every iced-x86 `Code` of the mnemonic

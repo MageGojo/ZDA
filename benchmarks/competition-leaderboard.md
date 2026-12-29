@@ -1,4 +1,4 @@
-<!-- Modified by APIzero for ZDA. See NOTICE. -->
+<!-- Modified by apizero for ZDA. See NOTICE. -->
 # Historical reverse-engineering comparisons
 
 These are historical, workload-scoped comparisons, not a ranking of a current downloadable release. A separate qualified peer result at prior source `4b096eae` covers one cold Apple arm64e known-entry window, described in [scoped peer evidence](public-peer-evidence.md#apple-arm64e-known-entry-window-against-stock-ghidra-at-4b096eae). Final-source and six-host package qualification remain open. IDA Pro 9.5, Binary Ninja 6.0, and Hopper have no matched run in this record, so their speed, memory, and recall remain unranked. There is no verified overall winner across all formats or workflows.

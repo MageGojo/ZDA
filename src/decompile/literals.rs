@@ -1,4 +1,4 @@
-// Modified by APIzero for ZDA. See NOTICE.
+// Modified by apizero for ZDA. See NOTICE.
 //! Constant addresses printed as what they point at (semantic profiles with
 //! `PassSet::CONSTANT_LITERALS`, docs/pseudocode-semantics.md "Constant
 //! addresses").

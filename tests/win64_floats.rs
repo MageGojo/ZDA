@@ -1,4 +1,4 @@
-// Modified by APIzero for ZDA. See NOTICE.
+// Modified by apizero for ZDA. See NOTICE.
 //! Floating-point arguments and results of Microsoft x64 calls on compiled
 //! code (`tests/fixtures/win64_floats`, built from the source beside them;
 //! see their README).

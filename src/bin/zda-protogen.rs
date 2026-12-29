@@ -1,4 +1,4 @@
-// Modified by APIzero for ZDA. See NOTICE.
+// Modified by apizero for ZDA. See NOTICE.
 //! Generator and inspection tool for the embedded prototype database
 //! (`src/decompile/protos`).
 //!

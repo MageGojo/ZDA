@@ -1,5 +1,5 @@
 // theme-lint: 0
-// Modified by APIzero for ZDA. See NOTICE.
+// Modified by apizero for ZDA. See NOTICE.
 //! Keyboard shortcuts, their labels on each platform, and who has the keys.
 //!
 //! The command modifier is Cmd on macOS and Ctrl elsewhere (egui's

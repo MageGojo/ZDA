@@ -1,4 +1,4 @@
-// Modified by APIzero for ZDA. See NOTICE.
+// Modified by apizero for ZDA. See NOTICE.
 //! File-backed Windows exception continuations are reachable with a different
 //! entry state. Keep their blocks detached from the ordinary function CFG.
 

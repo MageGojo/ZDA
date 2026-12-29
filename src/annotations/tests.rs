@@ -1,4 +1,4 @@
-// Modified by APIzero for ZDA. See NOTICE.
+// Modified by apizero for ZDA. See NOTICE.
 use super::*;
 use crate::strings::{fixtures, import_fixture};
 use std::fs::OpenOptions;

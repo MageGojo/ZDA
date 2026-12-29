@@ -1,4 +1,4 @@
-// Modified by APIzero for ZDA. See NOTICE.
+// Modified by apizero for ZDA. See NOTICE.
 // theme-lint: 0
 //! Types against a real zda-mcp on PE, ELF or macOS arm64e `ls`,
 //! as the Types view, the declaration editor and Set Type write

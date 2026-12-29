@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# Modified by APIzero for ZDA. See NOTICE.
+# Modified by apizero for ZDA. See NOTICE.
 """Prepare the permissively licensed header inputs of the `posix` prototype table.
 
     python3 -I posix_sources.py prepare --musl TARBALL --freebsd DIR --work DIR

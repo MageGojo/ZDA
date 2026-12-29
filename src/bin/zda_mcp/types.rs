@@ -1,4 +1,4 @@
-// Modified by APIzero for ZDA. See NOTICE.
+// Modified by apizero for ZDA. See NOTICE.
 //! Requests of the type tools (batch 10, types track). The logic is in
 //! `zda::types`.
 

@@ -1,4 +1,4 @@
-// Modified by APIzero for ZDA. See NOTICE.
+// Modified by apizero for ZDA. See NOTICE.
 //! Virtual call resolution in one function.
 //!
 //! The decompiler's SSA values of the function are read (the same pipeline

@@ -1,4 +1,4 @@
-// Modified by APIzero for ZDA. See NOTICE.
+// Modified by apizero for ZDA. See NOTICE.
 //! A small verified container for derived navigation indexes.
 //!
 //! Layout, all integers little-endian:

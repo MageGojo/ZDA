@@ -1,4 +1,4 @@
-// Modified by APIzero for ZDA. See NOTICE.
+// Modified by apizero for ZDA. See NOTICE.
 //! Tests of the source-structure layer (`PassSet::SOURCE_STRUCTURE`):
 //! rotated loops printed as `while`, error paths nested under their test,
 //! and a loop left through blocks that only jump on left by `break`.

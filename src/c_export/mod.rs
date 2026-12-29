@@ -1,4 +1,4 @@
-// Modified by APIzero for ZDA. See NOTICE.
+// Modified by apizero for ZDA. See NOTICE.
 //! Opt-in C presentation of one finished native decompilation. The text
 //! has already gone through the usual names, types and classes layers.
 

@@ -1,4 +1,4 @@
-// Modified by APIzero for ZDA. See NOTICE.
+// Modified by apizero for ZDA. See NOTICE.
 //! The explicit-returns layer (semantic profile bit 99, `explicit_returns`)
 //! through the pipeline, over compiler output: the APCS fixtures of
 //! `tests/fixtures/arm32_apcs` (ARM32) and `tests/fixtures/explicit_returns`

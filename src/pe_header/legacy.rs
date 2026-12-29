@@ -1,4 +1,4 @@
-// Modified by APIzero for ZDA. See NOTICE.
+// Modified by apizero for ZDA. See NOTICE.
 //! Recognition of the pre-PE executable formats an MZ stub can lead to: NE
 //! (16-bit Windows 3.x and OS/2 1.x), LE (Windows 3.x/9x virtual device
 //! drivers, OS/2 2.x) and LX (32-bit OS/2). zda decodes none of them; it

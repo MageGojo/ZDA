@@ -1,4 +1,4 @@
-// Modified by APIzero for ZDA. See NOTICE.
+// Modified by apizero for ZDA. See NOTICE.
 //! A write that a later write of the same block covers is left out only for
 //! a slot of the function's own frame that nothing outside the function can
 //! reach. Each case is given by its instruction bytes; the expected text is

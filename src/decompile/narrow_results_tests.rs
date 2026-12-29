@@ -1,4 +1,4 @@
-// Modified by APIzero for ZDA. See NOTICE.
+// Modified by apizero for ZDA. See NOTICE.
 //! Results of one or two bytes on x86 (`narrow_results`). Every body is
 //! written here as instruction bytes; what it returns is read from them and
 //! from the calling conventions, never from zda's output.

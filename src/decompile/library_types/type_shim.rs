@@ -1,4 +1,4 @@
-// Modified by APIzero for ZDA. See NOTICE.
+// Modified by apizero for ZDA. See NOTICE.
 //! Generator and check of the native replay harness's type shim,
 //! `benchmarks/replay/native-replay/shims/zda_types.h`.
 //!

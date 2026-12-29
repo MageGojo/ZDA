@@ -1,4 +1,4 @@
-// Modified by APIzero for ZDA. See NOTICE.
+// Modified by apizero for ZDA. See NOTICE.
 //! SPARC semantics for zda IR, from "The SPARC Architecture Manual,
 //! Version 8" and "Version 9" (chapters 5 and 6 and appendix A).
 //!

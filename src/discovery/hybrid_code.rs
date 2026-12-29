@@ -1,4 +1,4 @@
-// Modified by APIzero for ZDA. See NOTICE.
+// Modified by apizero for ZDA. See NOTICE.
 //! Discovery in an ARM64X image: the AArch64 traversal stays inside the
 //! ARM64 and ARM64EC rows of the image's code map, and the x64 rows are
 //! traversed separately with the x86-64 decoder, seeded from the hybrid

@@ -1,4 +1,4 @@
-// Modified by APIzero for ZDA. See NOTICE.
+// Modified by apizero for ZDA. See NOTICE.
 //! Checked Emotion Engine effects. Scalar destinations update only the low
 //! 64 bits of the 128-bit GPR; quadword transfers use all 128 bits.
 //! The IR makes no EABI call assumption. A separate SSA check handles a

@@ -1,4 +1,4 @@
-// Modified by APIzero for ZDA. See NOTICE.
+// Modified by apizero for ZDA. See NOTICE.
 //! ARM32 decompilation of clang-built Cortex-M3 code (semantic row 85, IR
 //! schema 61), through the CLI.
 //!

@@ -1,4 +1,4 @@
-// Modified by APIzero for ZDA. See NOTICE.
+// Modified by apizero for ZDA. See NOTICE.
 //! Calls of a library's own exports through their import stubs, in ELF images
 //! for i386, RISC-V and PowerPC, through the CLI. `common/later_elf.rs` and
 //! `common/i386_elf.rs` write the images; their bytes and the CLI's C output

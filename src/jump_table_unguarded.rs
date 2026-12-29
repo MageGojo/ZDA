@@ -1,4 +1,4 @@
-// Modified by APIzero for ZDA. See NOTICE.
+// Modified by apizero for ZDA. See NOTICE.
 //! ELF and Mach-O x86-64 dispatch tables with no guard before the jump, whose
 //! selector a mask bounds, as compilers emit them for a `match` on a value whose
 //! range the language guarantees (a Rust enum discriminant, `x & 3`):

@@ -1,4 +1,4 @@
-// Modified by APIzero for ZDA. See NOTICE.
+// Modified by apizero for ZDA. See NOTICE.
 //! Swift reflection and runtime metadata of a Mach-O image, read as
 //! observed data.
 //!

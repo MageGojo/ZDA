@@ -1,4 +1,4 @@
-// Modified by APIzero for ZDA. See NOTICE.
+// Modified by apizero for ZDA. See NOTICE.
 //! The durable result of one diff: a [`nav_file`] container under
 //! `diffs/<aa>/<diff_id>.zwd`, written once by temporary file and rename,
 //! and read by every later call and every client.

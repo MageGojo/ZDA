@@ -1,5 +1,5 @@
 // theme-lint: 0
-// Modified by APIzero for ZDA. See NOTICE.
+// Modified by apizero for ZDA. See NOTICE.
 //! Which side panes the window shows: the functions sidebar and the
 //! inspector (View > Functions Sidebar, ⇧⌘L; View > Inspector, ⇧⌘I).
 //!

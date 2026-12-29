@@ -1,4 +1,4 @@
-// Modified by APIzero for ZDA. See NOTICE.
+// Modified by apizero for ZDA. See NOTICE.
 //! Memory whose accesses are events, on platforms that map devices into
 //! the address space.
 //!

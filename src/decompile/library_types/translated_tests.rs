@@ -1,4 +1,4 @@
-// Modified by APIzero for ZDA. See NOTICE.
+// Modified by apizero for ZDA. See NOTICE.
 //! One SysV integer argument held in RBX across a translation call.
 use crate::decomp_store::{CalleeLog, Recording};
 use crate::decompile::calls::{Callee, CalleeSource, Prototype, Source};

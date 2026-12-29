@@ -1,4 +1,4 @@
-// Modified by APIzero for ZDA. See NOTICE.
+// Modified by apizero for ZDA. See NOTICE.
 //! One entry point for agent and CLI questions about a dyld shared cache
 //! named by path: `zda dyld-cache <cache> <action>` and the MCP
 //! `dyld_cache` tool share [`DyldQuery`] and [`answer`].

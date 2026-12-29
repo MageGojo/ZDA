@@ -1,4 +1,4 @@
-<!-- Modified by APIzero for ZDA. See NOTICE. -->
+<!-- Modified by apizero for ZDA. See NOTICE. -->
 # Objective-C and Swift metadata
 
 zda reads the Objective-C runtime metadata and the Swift reflection metadata of 64-bit Mach-O images (arm64, arm64e, x86-64) as observed data, names functions from it, prints Objective-C message sends with their selectors, and answers agents through one bounded query.

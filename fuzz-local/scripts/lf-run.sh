@@ -1,5 +1,5 @@
 #!/bin/bash
-# Modified by APIzero for ZDA. See NOTICE.
+# Modified by apizero for ZDA. See NOTICE.
 # Run the libFuzzer (AddressSanitizer) targets built by lf-build.sh, LANES at
 # a time (default 2) with two fork-mode jobs each, pinned to CPUs 8-11 at
 # nice 19 (ZFUZZ_LANES, ZFUZZ_CPUS, ZFUZZ_NICE override).

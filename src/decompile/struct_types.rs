@@ -1,4 +1,4 @@
-// Modified by APIzero for ZDA. See NOTICE.
+// Modified by apizero for ZDA. See NOTICE.
 //! Structures recovered from use (semantic profiles with
 //! `PassSet::STRUCT_TYPES`, the twin at id offset 0x40000000 applied last;
 //! docs/pseudocode-semantics.md "Struct types").

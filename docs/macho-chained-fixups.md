@@ -1,4 +1,4 @@
-<!-- Modified by APIzero for ZDA. See NOTICE. -->
+<!-- Modified by apizero for ZDA. See NOTICE. -->
 # Mach-O loader fixups and arm64e pointer authentication
 
 zda decodes the writes dyld makes to a standalone Mach-O image when it

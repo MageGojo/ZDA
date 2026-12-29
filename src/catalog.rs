@@ -1,4 +1,4 @@
-// Modified by APIzero for ZDA. See NOTICE.
+// Modified by apizero for ZDA. See NOTICE.
 //! Read-only listing of what a store already holds, so a new session can
 //! rediscover binaries, views, sweeps, and indexes without prior IDs.
 //!

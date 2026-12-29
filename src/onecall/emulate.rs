@@ -1,4 +1,4 @@
-// Modified by APIzero for ZDA. See NOTICE.
+// Modified by apizero for ZDA. See NOTICE.
 //! The one-call emulator tools: run a function with arguments
 //! (`emulate_function`), or run until an address and show registers and
 //! memory there (`emulate_until`). The engine is `crate::emulate`; this

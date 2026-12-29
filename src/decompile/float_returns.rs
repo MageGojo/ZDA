@@ -1,4 +1,4 @@
-// Modified by APIzero for ZDA. See NOTICE.
+// Modified by apizero for ZDA. See NOTICE.
 //! The returns of a function whose result is in the floating-point return
 //! register, read from the code alone (semantic profile bit 60).
 //!

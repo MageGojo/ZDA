@@ -1,4 +1,4 @@
-// Modified by APIzero for ZDA. See NOTICE.
+// Modified by apizero for ZDA. See NOTICE.
 //! The shared-results layer (`PassSet::SHARED_RESULTS`, semantic profile
 //! bit 60): a result that meets the incoming return register before the
 //! return, on the CPUs whose first argument register is the return register:

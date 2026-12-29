@@ -1,4 +1,4 @@
-// Modified by APIzero for ZDA. See NOTICE.
+// Modified by apizero for ZDA. See NOTICE.
 //! Byte transports to a debug server: the standard input and output of a
 //! command the user gives (`gdbserver - ./prog` style), or a Unix-domain
 //! socket path the user's debug server listens on. Never a network socket.

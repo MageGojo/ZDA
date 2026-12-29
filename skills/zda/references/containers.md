@@ -1,4 +1,4 @@
-<!-- Modified by APIzero for ZDA. See NOTICE. -->
+<!-- Modified by apizero for ZDA. See NOTICE. -->
 # Containers, firmware, apps and bytecode
 
 Most container work needs no separate steps: add `image` to an analysis tool (see the table in SKILL.md). This page covers listing members, the Apple table tools, and formats with their own tools. On the compact catalog, every tool named here except `inspect_artifact` and the one-call tools is called through `invoke_tool` or `invoke_read_tool`. A tool whose schema names only `binary_id` also accepts `path` and `image`, resolves them to that ID first, and reports `resolved_input`.

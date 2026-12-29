@@ -1,5 +1,5 @@
 // theme-lint: 0
-// Modified by APIzero for ZDA. See NOTICE.
+// Modified by apizero for ZDA. See NOTICE.
 //! Starting and stopping: launch and restore of the saved tabs, polling
 //! every tab each frame, saving state and shutting down.
 

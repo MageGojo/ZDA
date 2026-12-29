@@ -1,6 +1,6 @@
 # ZDA GUI notices
 
-Modified by APIzero for ZDA. This desktop client derives from the Zword GUI by Patrick Saif and contributors. See NOTICE and LICENSE.
+Modified by apizero for ZDA. This desktop client derives from the Zword GUI by Patrick Saif and contributors. See NOTICE and LICENSE.
 
 Keep the executable and all files in this directory together. These notices cover the Windows desktop preview. The matching zda-mcp engine has its own notices.
 

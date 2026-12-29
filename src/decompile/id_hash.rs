@@ -1,4 +1,4 @@
-// Modified by APIzero for ZDA. See NOTICE.
+// Modified by apizero for ZDA. See NOTICE.
 //! A fast hasher for the maps the pipeline keys by its own identifiers.
 //!
 //! Values, blocks, instructions, origins, variables and tree nodes are

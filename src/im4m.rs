@@ -1,4 +1,4 @@
-// Modified by APIzero for ZDA. See NOTICE.
+// Modified by apizero for ZDA. See NOTICE.
 //! Image4 manifest (IM4M) decoding and digest matching.
 //!
 //! Accepts a bare IM4M, an IMG4 that carries one, or an SHSH plist whose

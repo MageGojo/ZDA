@@ -1,4 +1,4 @@
-// Modified by APIzero for ZDA. See NOTICE.
+// Modified by apizero for ZDA. See NOTICE.
 //! A function with two statements of its prototype: its own Itanium symbol
 //! (`classes.signature`, basis `mangled_symbol`) and a prototype imported
 //! from another tool's export (`types.signature`, source `imported`).

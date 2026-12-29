@@ -1,4 +1,4 @@
-// Modified by APIzero for ZDA. See NOTICE.
+// Modified by apizero for ZDA. See NOTICE.
 //! The sweep profiles that give new plans the dispatcher of a one-function
 //! command, and the plans made before them: Mach-O arm64 (v201, v202), raw
 //! ARM32 (v203), PE AArch64 and AArch64 COFF objects (v204), x86-64 COFF

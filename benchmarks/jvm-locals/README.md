@@ -1,4 +1,4 @@
-<!-- Modified by APIzero for ZDA. See NOTICE. -->
+<!-- Modified by apizero for ZDA. See NOTICE. -->
 # JVM locals, archives and durable results
 
 The v3 renderer rejects three invalid local-slot uses that v2 called

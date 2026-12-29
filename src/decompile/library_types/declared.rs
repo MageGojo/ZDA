@@ -1,4 +1,4 @@
-// Modified by APIzero for ZDA. See NOTICE.
+// Modified by apizero for ZDA. See NOTICE.
 //! Documented declarations of system library functions the prototype
 //! database has no row for, read by the use-types layer
 //! (`PassSet::USE_TYPES`) only: their parameter count fixes a call's

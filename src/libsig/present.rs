@@ -1,4 +1,4 @@
-// Modified by APIzero for ZDA. See NOTICE.
+// Modified by apizero for ZDA. See NOTICE.
 //! Library names in other answers, applied at read time.
 //!
 //! `annotations::present` calls these helpers while it shapes a one-call

@@ -1,4 +1,4 @@
-// Modified by APIzero for ZDA. See NOTICE.
+// Modified by apizero for ZDA. See NOTICE.
 //! Qualified names of Microsoft Visual C++ decorated symbols.
 //!
 //! A decorated name such as `?Release@CFoo@@UEAAKXZ` spells the qualified

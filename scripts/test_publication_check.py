@@ -1,4 +1,4 @@
-# Modified by APIzero for ZDA. See NOTICE.
+# Modified by apizero for ZDA. See NOTICE.
 """Unit tests for the detectors of scripts/publication_check.py (synthetic inputs only)."""
 
 import gzip

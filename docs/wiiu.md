@@ -1,4 +1,4 @@
-<!-- Modified by APIzero for ZDA. See NOTICE. -->
+<!-- Modified by apizero for ZDA. See NOTICE. -->
 # Wii U executables and libraries
 
 ZDA reads the executables (`.rpx`) and libraries (`.rpl`) of the Wii U's operating system, Cafe OS. They are big-endian ELF32 PowerPC files with their own type number (`e_type` 0xFE01, ABI bytes `CA FE`), compressed sections, no program headers, and import and export tables that only the console's loader reads.

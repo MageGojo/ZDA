@@ -1,4 +1,4 @@
-// Modified by APIzero for ZDA. See NOTICE.
+// Modified by apizero for ZDA. See NOTICE.
 //! NE modules built from bytes: the parser, the relocation pass, hostile
 //! headers and tables, and the analysis path from the image to pseudocode.
 

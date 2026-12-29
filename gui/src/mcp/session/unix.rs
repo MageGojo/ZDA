@@ -1,5 +1,5 @@
 // theme-lint: 0
-// Modified by APIzero for ZDA. See NOTICE.
+// Modified by apizero for ZDA. See NOTICE.
 use std::fs::{self, File, Metadata, OpenOptions};
 use std::io;
 use std::net::Shutdown;

@@ -1,4 +1,4 @@
-// Modified by APIzero for ZDA. See NOTICE.
+// Modified by apizero for ZDA. See NOTICE.
 //! Built-in declarations the library typing pass knows besides the
 //! prototype database: the entry signatures of Windows kernel drivers and
 //! UEFI images, the layouts of the structures they receive (64-bit images

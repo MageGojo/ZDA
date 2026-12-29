@@ -1,4 +1,4 @@
-// Modified by APIzero for ZDA. See NOTICE.
+// Modified by apizero for ZDA. See NOTICE.
 //! AVR semantics for zda IR, from the "AVR Instruction Set Manual"
 //! (Microchip DS40002198).
 //!

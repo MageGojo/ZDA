@@ -1,4 +1,4 @@
-// Modified by APIzero for ZDA. See NOTICE.
+// Modified by apizero for ZDA. See NOTICE.
 //! Requests of the IDA and Ghidra interchange tools (batch 10, track
 //! interop). The logic is in `zda::interop`.
 

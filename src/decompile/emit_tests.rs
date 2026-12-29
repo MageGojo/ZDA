@@ -1,4 +1,4 @@
-// Modified by APIzero for ZDA. See NOTICE.
+// Modified by apizero for ZDA. See NOTICE.
 //! Tests of the C-like emitter: the statement tree against the IR trace,
 //! the shape of the text on hand-written control flow, and the citation of
 //! every instruction.

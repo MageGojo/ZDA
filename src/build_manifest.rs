@@ -1,4 +1,4 @@
-// Modified by APIzero for ZDA. See NOTICE.
+// Modified by apizero for ZDA. See NOTICE.
 //! BuildManifest.plist / Restore.plist identity mapping for IPSWs and
 //! unpacked firmware trees: which iBoot, SEP, kernelcache, DeviceTree and
 //! other components a device or board uses, with the manifest digests

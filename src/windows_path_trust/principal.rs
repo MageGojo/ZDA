@@ -1,4 +1,4 @@
-// Modified by APIzero for ZDA. See NOTICE.
+// Modified by apizero for ZDA. See NOTICE.
 //! Windows security identifiers, access rights and the wording of a trust
 //! refusal. Nothing here calls the operating system, so the rules are
 //! tested on every platform.

@@ -1,4 +1,4 @@
-// Modified by APIzero for ZDA. See NOTICE.
+// Modified by apizero for ZDA. See NOTICE.
 //! Data flow and Create Function Here against a real zda-mcp, headless:
 //! a callee's parameter comes from its callers' argument setup, its uses
 //! are listed, a store traces back to the parameter, and a function

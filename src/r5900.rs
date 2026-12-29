@@ -1,4 +1,4 @@
-// Modified by APIzero for ZDA. See NOTICE.
+// Modified by apizero for ZDA. See NOTICE.
 //! Strict little-endian Emotion Engine disassembly for ELF32 code addresses.
 //!
 //! The encodings here follow the R5900 and VU0 instruction formats used by

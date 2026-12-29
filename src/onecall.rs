@@ -1,4 +1,4 @@
-// Modified by APIzero for ZDA. See NOTICE.
+// Modified by apizero for ZDA. See NOTICE.
 //! One-call agent tools: each answers from a file path or a binary ID alone,
 //! on a cold store, and prepares what it needs inside the call.
 //!

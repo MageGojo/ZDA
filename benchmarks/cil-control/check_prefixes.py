@@ -1,4 +1,4 @@
-# Modified by APIzero for ZDA. See NOTICE.
+# Modified by apizero for ZDA. See NOTICE.
 """Cross-check CIL v6/v7 prefixes, transfer v2/v3, and executed .NET results."""
 import argparse
 from collections import Counter

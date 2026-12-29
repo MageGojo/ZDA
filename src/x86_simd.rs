@@ -1,4 +1,4 @@
-// Modified by APIzero for ZDA. See NOTICE.
+// Modified by apizero for ZDA. See NOTICE.
 //! Legacy SSE operations on the low 128 bits of XMM registers.
 //! Memory effects describe successful accesses, including for aligned forms.
 

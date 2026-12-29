@@ -1,4 +1,4 @@
-// Modified by APIzero for ZDA. See NOTICE.
+// Modified by apizero for ZDA. See NOTICE.
 //! The emitter uses literal evidence both before and after simplification.
 //! A fresh sweep must reproduce its recorded documents offline in either case.
 

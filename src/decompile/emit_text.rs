@@ -1,4 +1,4 @@
-// Modified by APIzero for ZDA. See NOTICE.
+// Modified by apizero for ZDA. See NOTICE.
 //! Text of the C-like emitter: the statement tree printed as bounded
 //! pseudocode lines whose tokens carry provenance.
 //!

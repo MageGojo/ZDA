@@ -1,4 +1,4 @@
-// Modified by APIzero for ZDA. See NOTICE.
+// Modified by apizero for ZDA. See NOTICE.
 //! Semantic profile table.
 //!
 //! A semantic profile freezes everything that decides the bytes of a saved

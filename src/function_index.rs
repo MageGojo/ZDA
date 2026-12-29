@@ -1,4 +1,4 @@
-// Modified by APIzero for ZDA. See NOTICE.
+// Modified by apizero for ZDA. See NOTICE.
 //! A persisted function and name index for one native image.
 //!
 //! The index is built once per binary from function discovery and from the

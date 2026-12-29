@@ -1,4 +1,4 @@
-// Modified by APIzero for ZDA. See NOTICE.
+// Modified by apizero for ZDA. See NOTICE.
 //! Undo and redo of an annotation edit against a real zda-mcp, headless,
 //! as Edit > Undo and Redo write them: a rename is taken back (the engine
 //! name returns) and made again, an unrelated edit in between does not

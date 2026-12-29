@@ -1,4 +1,4 @@
-<!-- Modified by APIzero for ZDA. See NOTICE. -->
+<!-- Modified by apizero for ZDA. See NOTICE. -->
 # Library function signatures
 
 A stripped or statically linked binary keeps the code of the library functions it links, but not their names. zda names them from signatures built out of the libraries themselves: `zda libsig-build` reads static libraries and object files, `apply_signatures` (CLI `zda libsig-apply`) matches the binary's function starts against them, and later answers show the names found as `library_match`.

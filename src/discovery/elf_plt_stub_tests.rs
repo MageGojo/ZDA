@@ -1,4 +1,4 @@
-// Modified by APIzero for ZDA. See NOTICE.
+// Modified by apizero for ZDA. See NOTICE.
 //! Import stubs of the `.plt`, `.plt.sec` and `.plt.got` sections of an
 //! x86-64 ELF image (sweep v125 discovery).
 

@@ -1,14 +1,14 @@
-<!-- Modified by APIzero for ZDA. See NOTICE. -->
+<!-- Modified by apizero for ZDA. See NOTICE. -->
 <p align="center"><img src="docs/assets/zda-logo.png" width="108" alt="ZDA"></p>
 
 <h1 align="center">ZDA · 零析</h1>
 
-<p align="center"><strong>Zero Disassembler &amp; Analyzer</strong> · APIzero</p>
+<p align="center"><strong>Zero Disassembler &amp; Analyzer</strong> · apizero</p>
 <p align="center"><a href="README.md">简体中文</a> · <a href="docs/cli-reference.md">CLI reference</a> · <a href="#desktop">Desktop</a> · <a href="#disclaimer">Disclaimer</a></p>
 
 ZDA is an open-source binary analysis engine and decompiler written in Rust. Start with a string, a symbol or an address, follow the references and check the resulting pseudocode against the original instructions. The command line, Rust API, optional desktop and MCP server can share a local analysis store.
 
-APIzero maintains ZDA independently. The project derives from [Zword by Patrick Saif and contributors](https://github.com/sai2fast/zword).
+apizero maintains ZDA independently. The project derives from [Zword by Patrick Saif and contributors](https://github.com/sai2fast/zword).
 
 ## Build from source
 

@@ -1,4 +1,4 @@
-// Modified by APIzero for ZDA. See NOTICE.
+// Modified by apizero for ZDA. See NOTICE.
 //! Deterministic structured-mutation harness shared by the hostile-input and
 //! store-corruption integration tests.
 //!

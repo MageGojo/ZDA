@@ -1,4 +1,4 @@
-// Modified by APIzero for ZDA. See NOTICE.
+// Modified by apizero for ZDA. See NOTICE.
 //! APCS frames and profiling calls of ARM32 ELF code (semantic profile bit
 //! 97, `AnalysisProfile::Current`'s APCS analyzer) through the pipeline,
 //! over the GCC output in `tests/fixtures/arm32_apcs` (see its README).

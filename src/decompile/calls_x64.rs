@@ -1,4 +1,4 @@
-// Modified by APIzero for ZDA. See NOTICE.
+// Modified by apizero for ZDA. See NOTICE.
 //! Calls on x86-64 of library functions whose declaration has a
 //! floating-point parameter (semantic profile bit 60:
 //! `PassSet::WIN64_DECLARED_FLOATS` for Microsoft x64, the 0.2.5 outputs

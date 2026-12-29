@@ -1,5 +1,5 @@
 // theme-lint: 0
-// Modified by APIzero for ZDA. See NOTICE.
+// Modified by apizero for ZDA. See NOTICE.
 //! Static stepping: Step Into (F7) and Step Over (F8). ZDA never runs
 //! the binary, so these move through the code, not through a process.
 //!

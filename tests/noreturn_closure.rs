@@ -1,4 +1,4 @@
-// Modified by APIzero for ZDA. See NOTICE.
+// Modified by apizero for ZDA. See NOTICE.
 //! Calls that do not return, and calls that end a function (issue #24).
 //!
 //! The fixtures under `tests/fixtures/noreturn` are built from the issue's

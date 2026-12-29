@@ -1,5 +1,5 @@
 // theme-lint: 0
-// Modified by APIzero for ZDA. See NOTICE.
+// Modified by apizero for ZDA. See NOTICE.
 //! JSON-RPC 2.0 messages and the MCP stdio framing.
 //!
 //! The MCP stdio transport (and zda-mcp, which uses rmcp) frames every

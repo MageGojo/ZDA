@@ -1,5 +1,5 @@
 // theme-lint: 0
-// Modified by APIzero for ZDA. See NOTICE.
+// Modified by apizero for ZDA. See NOTICE.
 //! How a tab's width is shared between the code pane and the two side
 //! panes: the function rail on the left and the inspector on the right.
 //!

@@ -1,4 +1,4 @@
-// Modified by APIzero for ZDA. See NOTICE.
+// Modified by apizero for ZDA. See NOTICE.
 //! Entry point shared by every cargo-fuzz target.
 //!
 //! The targets run the same invariant checks as the in-tree mutation harness

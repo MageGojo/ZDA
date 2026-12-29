@@ -1,4 +1,4 @@
-// Modified by APIzero for ZDA. See NOTICE.
+// Modified by apizero for ZDA. See NOTICE.
 //! Emulator runs on hand-encoded code. Every expected value below is worked
 //! out from the instruction listing beside it, not taken from the tool.
 

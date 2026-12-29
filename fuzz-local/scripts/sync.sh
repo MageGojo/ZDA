@@ -1,5 +1,5 @@
 #!/bin/bash
-# Modified by APIzero for ZDA. See NOTICE.
+# Modified by apizero for ZDA. See NOTICE.
 # Copy the worktree to a Linux-native directory (builds on /mnt/c are slow)
 # and build the fuzzer there.
 #   sync.sh            copy and build

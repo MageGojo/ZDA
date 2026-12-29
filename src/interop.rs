@@ -1,4 +1,4 @@
-// Modified by APIzero for ZDA. See NOTICE.
+// Modified by apizero for ZDA. See NOTICE.
 //! Moving work between zda and IDA or Ghidra (batch 10, item 8).
 //!
 //! Import reads the documented text interchange formats of the other tools

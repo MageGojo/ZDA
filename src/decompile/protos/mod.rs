@@ -1,4 +1,4 @@
-// Modified by APIzero for ZDA. See NOTICE.
+// Modified by apizero for ZDA. See NOTICE.
 //! Embedded database of known function prototypes.
 //!
 //! The rows are *declarations*, extracted from C headers by

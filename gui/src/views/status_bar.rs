@@ -1,5 +1,5 @@
 // theme-lint: 0
-// Modified by APIzero for ZDA. See NOTICE.
+// Modified by apizero for ZDA. See NOTICE.
 //! The status bar and the Log window.
 //!
 //! - Status bar: one CAPTION row. On the left the server state in sentence

@@ -1,4 +1,4 @@
-// Modified by APIzero for ZDA. See NOTICE.
+// Modified by apizero for ZDA. See NOTICE.
 //! Function sources and transfer attributions of PE x86-64 code, against a
 //! hand-assembled image.
 //!

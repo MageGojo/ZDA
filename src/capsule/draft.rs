@@ -1,4 +1,4 @@
-// Modified by APIzero for ZDA. See NOTICE.
+// Modified by apizero for ZDA. See NOTICE.
 //! Exclusive process-local staging for the direct capsule producer.
 
 use std::ffi::{OsStr, OsString};

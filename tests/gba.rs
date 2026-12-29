@@ -1,4 +1,4 @@
-// Modified by APIzero for ZDA. See NOTICE.
+// Modified by apizero for ZDA. See NOTICE.
 //! End-to-end checks of Game Boy Advance ROMs through the CLI and MCP.
 //!
 //! The ROMs are built from the sources in `tests/fixtures/gba`; expected

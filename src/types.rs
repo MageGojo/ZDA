@@ -1,4 +1,4 @@
-// Modified by APIzero for ZDA. See NOTICE.
+// Modified by apizero for ZDA. See NOTICE.
 //! Types and debug info (batch 10, track 2).
 //!
 //! Types are saved annotations of their own kinds (`type.struct`,

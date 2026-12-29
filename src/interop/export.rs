@@ -1,4 +1,4 @@
-// Modified by APIzero for ZDA. See NOTICE.
+// Modified by apizero for ZDA. See NOTICE.
 //! Render a binary's saved annotations for another tool: an IDAPython
 //! script, a Ghidra Java script, a MAP file, a symbol list or CSV.
 //!

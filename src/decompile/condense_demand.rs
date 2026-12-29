@@ -1,4 +1,4 @@
-// Modified by APIzero for ZDA. See NOTICE.
+// Modified by apizero for ZDA. See NOTICE.
 //! Unknown bits nothing observes.
 //!
 //! A register a call left unknown is often written in part afterwards and

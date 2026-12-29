@@ -1,5 +1,5 @@
 // theme-lint: 0
-// Modified by APIzero for ZDA. See NOTICE.
+// Modified by apizero for ZDA. See NOTICE.
 //! Keeping names in step with agent edits.
 //!
 //! `notifications/zda/annotation_changed` names the binary and the new

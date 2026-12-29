@@ -1,4 +1,4 @@
-// Modified by APIzero for ZDA. See NOTICE.
+// Modified by apizero for ZDA. See NOTICE.
 //! `zda-mcp` as the stdio MCP server of a host application: trusted
 //! local path opens (`--allow-path-open`), the launch options a host sets
 //! (`--call-budget-ms`, `--max-output-bytes`, `--idle-shutdown-secs`)

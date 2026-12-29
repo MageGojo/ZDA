@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# Modified by APIzero for ZDA. See NOTICE.
+# Modified by apizero for ZDA. See NOTICE.
 """Does the C that Zword prints with declared types compute what the program computes?
 
 Usage: check.py ZWORD [--gcc GCC] [--work DIR] [GCC FLAG...]

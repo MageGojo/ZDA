@@ -1,4 +1,4 @@
-// Modified by APIzero for ZDA. See NOTICE.
+// Modified by apizero for ZDA. See NOTICE.
 /* glibc ABI type definitions for the `posix` prototype table.
  *
  * zda-protogen prepends this file to the musl translation unit. The rows

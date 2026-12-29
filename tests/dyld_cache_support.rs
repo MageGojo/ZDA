@@ -1,4 +1,4 @@
-// Modified by APIzero for ZDA. See NOTICE.
+// Modified by apizero for ZDA. See NOTICE.
 //! dyld shared cache support on synthetic caches written from Apple's
 //! published layouts (see `tests/dyld_builder`). Expected values are the
 //! builder's layout constants and hand-encoded pointers, never zda output.

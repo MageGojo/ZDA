@@ -1,4 +1,4 @@
-// Modified by APIzero for ZDA. See NOTICE.
+// Modified by apizero for ZDA. See NOTICE.
 //! Survey the Swift demangler on real dyld shared cache images.
 //!
 //! `cargo run --release --example swift_demangle_survey -- <cache> <image>...`

@@ -1,4 +1,4 @@
-// Modified by APIzero for ZDA. See NOTICE.
+// Modified by apizero for ZDA. See NOTICE.
 //! Metadata ceilings that used to cut discovery short of a large binary.
 //!
 //! The images are generated here, so every expected count follows from

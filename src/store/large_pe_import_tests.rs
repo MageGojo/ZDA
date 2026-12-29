@@ -1,4 +1,4 @@
-// Modified by APIzero for ZDA. See NOTICE.
+// Modified by apizero for ZDA. See NOTICE.
 //! What a store holds about a PE image with large import tables
 //! (`large_pe_imports`) from before they were read is not taken for current;
 //! every other image keeps what it has.

@@ -1,5 +1,5 @@
 // theme-lint: 0
-// Modified by APIzero for ZDA. See NOTICE.
+// Modified by apizero for ZDA. See NOTICE.
 //! One application-owned import root per open file, and the files staged
 //! beside an open file for one engine call (a PDB, an IDA script).
 //!

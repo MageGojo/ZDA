@@ -1,4 +1,4 @@
-// Modified by APIzero for ZDA. See NOTICE.
+// Modified by apizero for ZDA. See NOTICE.
 //! The live-debugger tools: `debug_open`, `debug_read`, `debug_breakpoint`,
 //! `debug_run`, `debug_close` over MCP, and `zda debug` on the command
 //! line. The protocol and the connections are `crate::debugger`; this module

@@ -1,4 +1,4 @@
-// Modified by APIzero for ZDA. See NOTICE.
+// Modified by apizero for ZDA. See NOTICE.
 //! Names that zda did not choose, made safe to print as code.
 //!
 //! Names from a sample's own debug information (DWARF, PDB), from imports

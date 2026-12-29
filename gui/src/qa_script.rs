@@ -1,5 +1,5 @@
 // theme-lint: 0
-// Modified by APIzero for ZDA. See NOTICE.
+// Modified by apizero for ZDA. See NOTICE.
 //! Scripted input for desktop QA runs (`ZDA_GUI_QA_SCRIPT=FILE`).
 //!
 //! Each line of the script is one step; blank lines and `#` comments are

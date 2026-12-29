@@ -1,4 +1,4 @@
-// Modified by APIzero for ZDA. See NOTICE.
+// Modified by apizero for ZDA. See NOTICE.
 //! Pinned, target-sorted references derived from stored sweep graphs.
 
 use std::{

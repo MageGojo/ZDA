@@ -1,4 +1,4 @@
-// Modified by APIzero for ZDA. See NOTICE.
+// Modified by apizero for ZDA. See NOTICE.
 //! Component discovery inside IPSW and OTA archives.
 //!
 //! One bounded call answers "what is in this firmware archive and how do I

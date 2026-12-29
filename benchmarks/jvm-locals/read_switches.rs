@@ -1,4 +1,4 @@
-// Modified by APIzero for ZDA. See NOTICE.
+// Modified by apizero for ZDA. See NOTICE.
 //! Check every JDK switch against both public Rust views of the same class.
 use std::collections::BTreeSet;
 use std::fs::File;

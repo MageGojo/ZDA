@@ -1,4 +1,4 @@
-// Modified by APIzero for ZDA. See NOTICE.
+// Modified by apizero for ZDA. See NOTICE.
 //! End-to-end check of the worker against a real zda-mcp, headless.
 //!
 //! Required settings:

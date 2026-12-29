@@ -1,4 +1,4 @@
-<!-- Modified by APIzero for ZDA. See NOTICE. -->
+<!-- Modified by apizero for ZDA. See NOTICE. -->
 # Android DEX compatibility and behavioral checks
 
 This directory exercises ZDA's own reader, decoder, pseudocode, persistent

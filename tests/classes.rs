@@ -1,4 +1,4 @@
-// Modified by APIzero for ZDA. See NOTICE.
+// Modified by apizero for ZDA. See NOTICE.
 //! C++ class recovery through the `zda` CLI on real compiler output:
 //! `tests/fixtures/classes/hier.cpp` built by GCC (ELF), clang with the
 //! MSVC ABI (PE), clang for arm64 macOS (Mach-O) and MinGW GCC (PE with

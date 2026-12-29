@@ -1,4 +1,4 @@
-// Modified by APIzero for ZDA. See NOTICE.
+// Modified by apizero for ZDA. See NOTICE.
 //! Structural decoding of the instruction array in a standard DEX code_item.
 //! https://source.android.com/docs/core/runtime/dalvik-bytecode
 //! https://source.android.com/docs/core/runtime/instruction-formats

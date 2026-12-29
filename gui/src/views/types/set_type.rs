@@ -1,5 +1,5 @@
 // theme-lint: 0
-// Modified by APIzero for ZDA. See NOTICE.
+// Modified by apizero for ZDA. See NOTICE.
 //! Set Type… (Y): a C type for a pseudocode variable or parameter, a
 //! prototype for a function, a type (and name) for a global, written with
 //! `apply_type`. And a struct field's rename, written through the type

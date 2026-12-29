@@ -1,4 +1,4 @@
-// Modified by APIzero for ZDA. See NOTICE.
+// Modified by apizero for ZDA. See NOTICE.
 //! Key material that is cleared when it is dropped.
 //!
 //! The crate has no `zeroize` dependency, so this module provides the small

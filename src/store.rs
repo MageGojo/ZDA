@@ -1,4 +1,4 @@
-// Modified by APIzero for ZDA. See NOTICE.
+// Modified by apizero for ZDA. See NOTICE.
 use std::{
     fs::{self, File},
     io::{BufReader, BufWriter, ErrorKind, Read, Seek, SeekFrom, Write},

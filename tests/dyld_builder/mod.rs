@@ -1,4 +1,4 @@
-// Modified by APIzero for ZDA. See NOTICE.
+// Modified by apizero for ZDA. See NOTICE.
 //! Synthetic dyld shared caches written from Apple's published layouts
 //! (`dyld_cache_format.h`, `loader.h`, `nlist.h`, objc4's
 //! `objc-shared-cache.h` and `objc-runtime-new.h`), for tests.

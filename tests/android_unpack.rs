@@ -1,4 +1,4 @@
-// Modified by APIzero for ZDA. See NOTICE.
+// Modified by apizero for ZDA. See NOTICE.
 //! End-to-end comparison on the repository's Java fixtures only. D8/R8
 //! build the controls. All test wrappers are ordinary data archives, with
 //! no executable loader. No Android application is run.

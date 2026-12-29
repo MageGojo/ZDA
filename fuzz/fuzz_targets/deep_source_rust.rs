@@ -1,4 +1,4 @@
-// Modified by APIzero for ZDA. See NOTICE.
+// Modified by apizero for ZDA. See NOTICE.
 //! libFuzzer entry for the `source_rust` target of `fuzz-local/src/targets.rs`.
 #![no_main]
 

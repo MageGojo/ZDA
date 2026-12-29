@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# Modified by APIzero for ZDA. See NOTICE.
+# Modified by apizero for ZDA. See NOTICE.
 """Verify native ZDA packages with snapshot-free replay and sweep resumption."""
 
 import argparse

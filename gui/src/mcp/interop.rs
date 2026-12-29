@@ -1,5 +1,5 @@
 // theme-lint: 0
-// Modified by APIzero for ZDA. See NOTICE.
+// Modified by apizero for ZDA. See NOTICE.
 //! Typed requests and replies for interop, debug info and signatures.
 //!
 //! The writes are File > Import from IDA/Ghidra… (`interop_import`),

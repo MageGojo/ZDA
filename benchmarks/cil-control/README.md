@@ -1,4 +1,4 @@
-<!-- Modified by APIzero for ZDA. See NOTICE. -->
+<!-- Modified by apizero for ZDA. See NOTICE. -->
 # CIL method, transfer and sweep checks
 
 These checks use the public CLI, MCP server and Rust readers. The test

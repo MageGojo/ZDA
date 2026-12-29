@@ -1,4 +1,4 @@
-// Modified by APIzero for ZDA. See NOTICE.
+// Modified by apizero for ZDA. See NOTICE.
 //! Bounded, resumable pseudocode sweeps of the managed PE MethodDef table.
 
 use std::fs;

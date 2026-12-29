@@ -1,4 +1,4 @@
-// Modified by APIzero for ZDA. See NOTICE.
+// Modified by apizero for ZDA. See NOTICE.
 //! ELF AArch64 system calls (issue #69).
 //!
 //! A stripped Android library's syscall wrapper stopped at its first `svc`:

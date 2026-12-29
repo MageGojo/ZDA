@@ -1,4 +1,4 @@
-// Modified by APIzero for ZDA. See NOTICE.
+// Modified by apizero for ZDA. See NOTICE.
 //! macOS: the commands that write a file where the caller says
 //! (`patch-write --out`, `interop-export --out`, `libsig-build --output`)
 //! refuse an output directory that an access-control entry opens to another

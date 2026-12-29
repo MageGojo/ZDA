@@ -1,4 +1,4 @@
-# Modified by APIzero for ZDA. See NOTICE.
+# Modified by apizero for ZDA. See NOTICE.
 """Check all available CIL rows and pins against .NET's local metadata reader."""
 import argparse
 from collections import Counter

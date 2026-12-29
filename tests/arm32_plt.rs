@@ -1,4 +1,4 @@
-// Modified by APIzero for ZDA. See NOTICE.
+// Modified by apizero for ZDA. See NOTICE.
 //! Calls of imported functions in ARM32 ELF images, through the CLI.
 //!
 //! The images in `tests/fixtures/arm32_plt` are GCC, GNU ld and LLD output

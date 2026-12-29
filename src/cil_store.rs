@@ -1,4 +1,4 @@
-// Modified by APIzero for ZDA. See NOTICE.
+// Modified by apizero for ZDA. See NOTICE.
 //! Content-addressed, paged CIL control-flow transfers for one MethodDef.
 
 use std::{

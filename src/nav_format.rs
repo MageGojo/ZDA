@@ -1,4 +1,4 @@
-// Modified by APIzero for ZDA. See NOTICE.
+// Modified by apizero for ZDA. See NOTICE.
 //! Bounded header and table readers shared by the string and symbol
 //! navigation indexes. Every value returned here is read from the input at a
 //! recorded file offset. No function boundary, type, or reference is inferred.

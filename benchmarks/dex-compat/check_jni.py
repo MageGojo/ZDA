@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# Modified by APIzero for ZDA. See NOTICE.
+# Modified by apizero for ZDA. See NOTICE.
 """Compare selected bindings with javac -h and readelf on a local test APK."""
 import argparse
 from collections import Counter

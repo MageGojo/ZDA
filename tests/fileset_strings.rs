@@ -1,4 +1,4 @@
-// Modified by APIzero for ZDA. See NOTICE.
+// Modified by apizero for ZDA. See NOTICE.
 //! find_string on a member of a kernel collection. The member's string
 //! index is built from the whole collection, so the answer must say so
 //! (`string_scope`) rather than present another member's strings as the

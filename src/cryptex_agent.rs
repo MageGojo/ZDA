@@ -1,4 +1,4 @@
-// Modified by APIzero for ZDA. See NOTICE.
+// Modified by apizero for ZDA. See NOTICE.
 //! One-call agent operations over Apple platform containers.
 //!
 //! Each operation is bounded (pages, byte limits) and returns JSON. Operations

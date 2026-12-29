@@ -1,4 +1,4 @@
-// Modified by APIzero for ZDA. See NOTICE.
+// Modified by apizero for ZDA. See NOTICE.
 #![no_main]
 
 use libfuzzer_sys::fuzz_target;

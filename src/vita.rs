@@ -1,4 +1,4 @@
-// Modified by APIzero for ZDA. See NOTICE.
+// Modified by apizero for ZDA. See NOTICE.
 //! PlayStation Vita executables: SCE ELF modules (`.velf`, a decrypted
 //! `eboot.bin`) and the SELF files that wrap them (`eboot.bin`, `.self`,
 //! `.suprx`, `.skprx`), recognized by content.

@@ -1,4 +1,4 @@
-// Modified by APIzero for ZDA. See NOTICE.
+// Modified by apizero for ZDA. See NOTICE.
 //! The class model and each function's virtual calls, kept in the store
 //! (batch 11, track `readtime`).
 //!

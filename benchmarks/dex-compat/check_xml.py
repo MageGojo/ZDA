@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# Modified by APIzero for ZDA. See NOTICE.
+# Modified by apizero for ZDA. See NOTICE.
 """Compare binary XML typed rows with official AAPT2 listings of local SDK members."""
 import argparse
 from collections import Counter

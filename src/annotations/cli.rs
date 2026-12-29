@@ -1,4 +1,4 @@
-// Modified by APIzero for ZDA. See NOTICE.
+// Modified by apizero for ZDA. See NOTICE.
 //! Arguments and handlers of the CLI's annotation commands: `annotate`,
 //! `annotations`, `annotations-export` and `annotations-import`. The target
 //! (binary ID or path, store) is the CLI's one-call target.

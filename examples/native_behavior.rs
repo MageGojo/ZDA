@@ -1,4 +1,4 @@
-// Modified by APIzero for ZDA. See NOTICE.
+// Modified by apizero for ZDA. See NOTICE.
 //! Build a compact, image-local index from native pipeline results.
 //! Usage: native_behavior IMAGE HEX_ENTRIES_FILE NAME_PREFIX [DEPTH]
 use std::{

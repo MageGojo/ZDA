@@ -1,4 +1,4 @@
-// Modified by APIzero for ZDA. See NOTICE.
+// Modified by apizero for ZDA. See NOTICE.
 //! Objective-C and Swift metadata of an opened image, and the bounded,
 //! paged answers of the `metadata` agent query (CLI `zda metadata`, MCP
 //! tool `metadata`).

@@ -1,4 +1,4 @@
-<!-- Modified by APIzero for ZDA. See NOTICE. -->
+<!-- Modified by apizero for ZDA. See NOTICE. -->
 # zda pseudocode semantics
 
 zda's native decompiler renders a function as C-like pseudocode (semantic profile 36 and later, `src/decompile/emit_text.rs`). The text uses C notation with explicit fixed-width operations. The native replay harness (`benchmarks/replay/native-replay`) uses a translator, `include/zda.h` and a runtime to compare supported cases with the original machine code.

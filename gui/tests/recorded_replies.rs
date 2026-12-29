@@ -1,4 +1,4 @@
-// Modified by APIzero for ZDA. See NOTICE.
+// Modified by apizero for ZDA. See NOTICE.
 //! Synthetic replies in the wire format recorded by `examples/capture.rs`.
 //! The example PE function builds a six-field record and passes it to a
 //! helper. Its instruction bytes and pseudocode are hand-written.

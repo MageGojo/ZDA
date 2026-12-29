@@ -1,4 +1,4 @@
-// Modified by APIzero for ZDA. See NOTICE.
+// Modified by apizero for ZDA. See NOTICE.
 //! Real-artifact check of the Mach-O fixup decoder. Ignored by default:
 //! it needs a real image. Run with
 //!

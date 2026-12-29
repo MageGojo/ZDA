@@ -1,4 +1,4 @@
-// Modified by APIzero for ZDA. See NOTICE.
+// Modified by apizero for ZDA. See NOTICE.
 //! Xtensa ELF images (little-endian, as Espressif's ESP8266 and ESP32
 //! build them): architecture `xtensa` for code of the windowed ABI and
 //! `xtensa_call0` for the call0 ABI.

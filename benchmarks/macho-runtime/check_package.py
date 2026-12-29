@@ -1,4 +1,4 @@
-# Modified by APIzero for ZDA. See NOTICE.
+# Modified by apizero for ZDA. See NOTICE.
 """Verify Apple package evidence, native sweep replay, CLI and MCP agreement."""
 
 import argparse

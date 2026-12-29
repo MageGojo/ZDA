@@ -1,4 +1,4 @@
-# Modified by APIzero for ZDA. See NOTICE.
+# Modified by apizero for ZDA. See NOTICE.
 [package]
 name = "zda"
 version = "0.2.6"
@@ -7,7 +7,7 @@ edition = "2024"
 # (ra_ap_* 0.0.360 declare 1.98); checked with `cargo +1.98.1 check --all-targets`.
 rust-version = "1.98"
 default-run = "zda"
-description = "ZDA (零析) by APIzero — Rust library, CLI and MCP server for binary analysis and decompilation"
+description = "ZDA (零析) by apizero — Rust library, CLI and MCP server for binary analysis and decompilation"
 readme = "README.md"
 keywords = ["reverse-engineering", "decompiler", "disassembler", "mcp", "binary-analysis"]
 categories = ["command-line-utilities", "development-tools", "parser-implementations"]

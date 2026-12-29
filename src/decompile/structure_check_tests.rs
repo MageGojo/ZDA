@@ -1,4 +1,4 @@
-// Modified by APIzero for ZDA. See NOTICE.
+// Modified by apizero for ZDA. See NOTICE.
 //! Tests of the check of the printed text: it passes the emitter's output
 //! on fixtures and random programs, and it fails text whose control
 //! structure is changed by hand.

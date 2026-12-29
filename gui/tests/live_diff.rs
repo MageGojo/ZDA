@@ -1,4 +1,4 @@
-// Modified by APIzero for ZDA. See NOTICE.
+// Modified by apizero for ZDA. See NOTICE.
 // theme-lint: 0
 //! The binary diff reads against a real zda-mcp, headless.
 //!

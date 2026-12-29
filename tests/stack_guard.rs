@@ -1,4 +1,4 @@
-// Modified by APIzero for ZDA. See NOTICE.
+// Modified by apizero for ZDA. See NOTICE.
 //! The registers the stack protector uses are no arguments
 //! (`tests/fixtures/stack_guard`, built from the source beside them; see
 //! their README). What each callee takes is what `guard.c` declares.

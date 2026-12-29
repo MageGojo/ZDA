@@ -1,4 +1,4 @@
-// Modified by APIzero for ZDA. See NOTICE.
+// Modified by apizero for ZDA. See NOTICE.
 //! Read-time presentation of classes in the one-call answers of
 //! `decompile`, `callees` and `callers`.
 //!

@@ -1,5 +1,5 @@
 // theme-lint: 0
-// Modified by APIzero for ZDA. See NOTICE.
+// Modified by apizero for ZDA. See NOTICE.
 //! A bounded bytecode and package browser. The existing MCP server owns the
 //! input, results and sweep. Navigation stores selectors, never whole pages.
 

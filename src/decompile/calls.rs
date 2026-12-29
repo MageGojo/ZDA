@@ -1,4 +1,4 @@
-// Modified by APIzero for ZDA. See NOTICE.
+// Modified by apizero for ZDA. See NOTICE.
 //! Call-site recovery over HIR.
 //!
 //! Two steps bracket simplification. `prepare` runs on the HIR as built: a

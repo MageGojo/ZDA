@@ -1,5 +1,5 @@
 #!/bin/bash
-# Modified by APIzero for ZDA. See NOTICE.
+# Modified by apizero for ZDA. See NOTICE.
 # Run every target in parallel on CPUs 8-19 for a time budget.
 #   campaign.sh <seed> <seconds> [findings-dir]
 # Each target gets its own driver; the in-tree families take turns on two

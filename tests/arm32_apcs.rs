@@ -1,4 +1,4 @@
-// Modified by APIzero for ZDA. See NOTICE.
+// Modified by apizero for ZDA. See NOTICE.
 //! APCS frames and `-pg` profiling calls of ARM32 ELF code through the CLI.
 //!
 //! The fixtures in `tests/fixtures/arm32_apcs` are GCC output in the frame

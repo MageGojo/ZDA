@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# Modified by APIzero for ZDA. See NOTICE.
+# Modified by apizero for ZDA. See NOTICE.
 """End-to-end check using exclusively self-generated DEX files and a ZIP."""
 import argparse
 import json

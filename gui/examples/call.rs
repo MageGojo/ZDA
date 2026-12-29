@@ -1,4 +1,4 @@
-// Modified by APIzero for ZDA. See NOTICE.
+// Modified by apizero for ZDA. See NOTICE.
 //! Call one zda-mcp tool and print its JSON answer: a developer aid for
 //! looking at reply shapes.
 //!

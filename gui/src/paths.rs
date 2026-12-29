@@ -1,5 +1,5 @@
 // theme-lint: 0
-// Modified by APIzero for ZDA. See NOTICE.
+// Modified by apizero for ZDA. See NOTICE.
 //! Per-user directories of the desktop application on each platform.
 //!
 //! The GUI keeps two kinds of private state of its own: eframe's saved

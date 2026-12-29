@@ -1,4 +1,4 @@
-// Modified by APIzero for ZDA. See NOTICE.
+// Modified by apizero for ZDA. See NOTICE.
 //! Run with ZDA_GUI_MCP, ZDA_GUI_STORE, ZDA_GUI_SAMPLE and ZDA_GUI_SELECT.
 //! Set ZDA_GUI_TEST_HIR=1 to require archived HIR on a compatible engine.
 

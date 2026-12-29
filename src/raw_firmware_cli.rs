@@ -1,4 +1,4 @@
-// Modified by APIzero for ZDA. See NOTICE.
+// Modified by apizero for ZDA. See NOTICE.
 //! One-call firmware operations shared by the CLI (`zda firmware ...`)
 //! and the MCP `apple_firmware` tool.
 

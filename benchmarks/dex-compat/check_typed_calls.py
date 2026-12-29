@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# Modified by APIzero for ZDA. See NOTICE.
+# Modified by apizero for ZDA. See NOTICE.
 """Cross-check MethodHandle calls emitted by D8 against the SDK disassembler."""
 import argparse
 from collections import Counter

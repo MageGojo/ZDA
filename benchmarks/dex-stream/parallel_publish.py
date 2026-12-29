@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# Modified by APIzero for ZDA. See NOTICE.
+# Modified by apizero for ZDA. See NOTICE.
 """Publish one large synthetic DEX method concurrently from separate CLI processes."""
 import argparse
 import json

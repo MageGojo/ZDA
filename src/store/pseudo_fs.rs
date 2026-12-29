@@ -1,4 +1,4 @@
-// Modified by APIzero for ZDA. See NOTICE.
+// Modified by apizero for ZDA. See NOTICE.
 //! Kernel pseudo file systems and device file systems, which a path open
 //! of the MCP server (`--allow-path-open`) neither enters nor reads: their
 //! "regular files" are views of kernel and process state, the server's

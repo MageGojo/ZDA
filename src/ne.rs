@@ -1,4 +1,4 @@
-// Modified by APIzero for ZDA. See NOTICE.
+// Modified by apizero for ZDA. See NOTICE.
 //! Decoding of 16-bit NE (New Executable) format binaries.
 //!
 //! NE is the 16-bit executable format used by Windows 3.x and OS/2 1.x.

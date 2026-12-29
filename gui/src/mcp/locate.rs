@@ -1,5 +1,5 @@
 // theme-lint: 0
-// Modified by APIzero for ZDA. See NOTICE.
+// Modified by apizero for ZDA. See NOTICE.
 //! Finding the `zda-mcp` executable and choosing default directories.
 
 use std::path::{Path, PathBuf};

@@ -1,4 +1,4 @@
-# Modified by APIzero for ZDA. See NOTICE.
+# Modified by apizero for ZDA. See NOTICE.
 """Compare CIL v5 with later readers, lexical transfers, two independent stores and .NET evidence."""
 import argparse
 from collections import Counter

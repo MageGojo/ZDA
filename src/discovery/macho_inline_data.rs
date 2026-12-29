@@ -1,4 +1,4 @@
-// Modified by APIzero for ZDA. See NOTICE.
+// Modified by apizero for ZDA. See NOTICE.
 //! Conflicts between raw Mach-O function-start rows and inline data use.
 
 use std::{collections::BTreeMap, ops::Range};

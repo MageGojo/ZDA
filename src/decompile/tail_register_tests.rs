@@ -1,4 +1,4 @@
-// Modified by APIzero for ZDA. See NOTICE.
+// Modified by apizero for ZDA. See NOTICE.
 //! Tests of a jump through a register in a function no instruction of
 //! which reads or writes memory, from the instruction bytes of compiled
 //! functions: clang's `int dispatch(cb f, int x) { return f ? f(x) : -1; }`

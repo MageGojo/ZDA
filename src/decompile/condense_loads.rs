@@ -1,4 +1,4 @@
-// Modified by APIzero for ZDA. See NOTICE.
+// Modified by apizero for ZDA. See NOTICE.
 //! Loads printed at each reader instead of through a variable.
 //!
 //! `uint32_t v1 = *(uint32_t*)(rcx + 8); if (v1 == 0x5c || v1 == 0x2f)`

@@ -1,4 +1,4 @@
-// Modified by APIzero for ZDA. See NOTICE.
+// Modified by apizero for ZDA. See NOTICE.
 //! Calls of the next instruction in x86-64 images (`call $+5; pop rax`),
 //! through the CLI. They only read their own address: no function starts
 //! behind one. `fixtures/own_address/README.md` lists the code.

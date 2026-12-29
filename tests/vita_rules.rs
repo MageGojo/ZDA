@@ -1,4 +1,4 @@
-// Modified by APIzero for ZDA. See NOTICE.
+// Modified by apizero for ZDA. See NOTICE.
 //! Rules a PlayStation Vita module (src/vita.rs) is read by, through the
 //! command line: what `vita-elf-create` of the VitaSDK writes, and modules
 //! whose tables are wrong or say less than one could think. `tool.velf` and

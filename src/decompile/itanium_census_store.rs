@@ -1,4 +1,4 @@
-// Modified by APIzero for ZDA. See NOTICE.
+// Modified by apizero for ZDA. See NOTICE.
 //! The census of an image's C++ names, kept in the store.
 //!
 //! The census (`ItaniumCensus`) is a function of the image's name tables

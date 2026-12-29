@@ -1,4 +1,4 @@
-<!-- Modified by APIzero for ZDA. See NOTICE. -->
+<!-- Modified by apizero for ZDA. See NOTICE. -->
 # Security policy
 
 zda reads files that are, by the nature of reverse engineering, untrusted: malware samples, firmware images, archives from unknown sources. A bug in a parser is therefore a security bug. This page says what zda promises, what it does not, and how to report a problem.

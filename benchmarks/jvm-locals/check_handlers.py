@@ -1,4 +1,4 @@
-# Modified by APIzero for ZDA. See NOTICE.
+# Modified by apizero for ZDA. See NOTICE.
 """Compare ordered JVM exception evidence to javap and executable source."""
 import argparse
 import json

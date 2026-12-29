@@ -1,4 +1,4 @@
-<!-- Modified by APIzero for ZDA. See NOTICE. -->
+<!-- Modified by apizero for ZDA. See NOTICE. -->
 # AArch64 native checks
 
 The corpus is built locally from the C and C++ in this directory. The CLI tests use the same ELF files for both runs. They check every named function against the corresponding sweep result, including the content ID, and reject incomplete text or unreported gaps. They do not execute the ELF files.

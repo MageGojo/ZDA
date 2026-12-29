@@ -1,4 +1,4 @@
-// Modified by APIzero for ZDA. See NOTICE.
+// Modified by apizero for ZDA. See NOTICE.
 //! Floating-point return values and call arguments of the System V AMD64
 //! and AAPCS64 conventions in the pseudocode (semantic row 83).
 //!

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Modified by APIzero for ZDA. See NOTICE.
+# Modified by apizero for ZDA. See NOTICE.
 # Profile-guided build of zda and zda-mcp.
 #
 #   scripts/pgo-build.sh                    # dist profile for the host target

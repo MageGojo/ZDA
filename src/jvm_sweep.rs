@@ -1,4 +1,4 @@
-// Modified by APIzero for ZDA. See NOTICE.
+// Modified by apizero for ZDA. See NOTICE.
 //! Resumable JVM method sweeps for a class file or a class archive.
 
 use std::{

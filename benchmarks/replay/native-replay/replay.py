@@ -1,4 +1,4 @@
-# Modified by APIzero for ZDA. See NOTICE.
+# Modified by apizero for ZDA. See NOTICE.
 """Native behaviour replay of decompiled C on the real corpus binaries.
 
 For a seeded sample of functions of each binary (sample.py), the original

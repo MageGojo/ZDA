@@ -1,5 +1,5 @@
 // theme-lint: 0
-// Modified by APIzero for ZDA. See NOTICE.
+// Modified by apizero for ZDA. See NOTICE.
 //! Background execution of MCP calls.
 //!
 //! The UI thread never calls the server. It sends requests through

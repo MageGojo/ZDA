@@ -1,4 +1,4 @@
-// Modified by APIzero for ZDA. See NOTICE.
+// Modified by apizero for ZDA. See NOTICE.
 //! Stored descriptors that pin one dyld cache image for native analysis.
 //!
 //! `ZWDYV001` descriptors pin the main cache, an image index, and companion

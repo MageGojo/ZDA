@@ -1,4 +1,4 @@
-// Modified by APIzero for ZDA. See NOTICE.
+// Modified by apizero for ZDA. See NOTICE.
 //! Function graphs under sweep profile v46: calls that do not return, dispatch
 //! tables whose guard is not the entry block, several tables in one function,
 //! and boundary confidence taken from the image's own tables.

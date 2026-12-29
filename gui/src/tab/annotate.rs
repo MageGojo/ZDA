@@ -1,5 +1,5 @@
 // theme-lint: 0
-// Modified by APIzero for ZDA. See NOTICE.
+// Modified by apizero for ZDA. See NOTICE.
 //! Annotations: the editor popup for any item (a function, a local, a
 //! global or label, an address comment), the names and comments the code
 //! views show, and keeping them current.

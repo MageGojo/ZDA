@@ -1,5 +1,5 @@
 // theme-lint: 0
-// Modified by APIzero for ZDA. See NOTICE.
+// Modified by apizero for ZDA. See NOTICE.
 //! Following a first-pass `decompile` answer to the better one, and asking
 //! the engine which functions a name printed in pseudocode belongs to.
 //!

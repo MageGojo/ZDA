@@ -1,4 +1,4 @@
-// Modified by APIzero for ZDA. See NOTICE.
+// Modified by apizero for ZDA. See NOTICE.
 //! Floating-point results the pseudocode of a function under a C convention
 //! does not show.
 //!

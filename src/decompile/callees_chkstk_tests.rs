@@ -1,4 +1,4 @@
-// Modified by APIzero for ZDA. See NOTICE.
+// Modified by apizero for ZDA. See NOTICE.
 // Authored positive and negative Mach-O import proof fixtures.
 use crate::macho_fixups::{decode_bytes, format};
 

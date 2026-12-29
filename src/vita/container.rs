@@ -1,4 +1,4 @@
-// Modified by APIzero for ZDA. See NOTICE.
+// Modified by apizero for ZDA. See NOTICE.
 //! The SELF wrapper and the ELF headers of a Vita module: headers and
 //! segment bytes, before any relocation.
 //!

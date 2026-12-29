@@ -1,4 +1,4 @@
-// Modified by APIzero for ZDA. See NOTICE.
+// Modified by apizero for ZDA. See NOTICE.
 //! Simplification rules.
 //!
 //! A rule looks at one value and either says it equals a value that already

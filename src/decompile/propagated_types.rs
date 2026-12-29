@@ -1,4 +1,4 @@
-// Modified by APIzero for ZDA. See NOTICE.
+// Modified by apizero for ZDA. See NOTICE.
 //! The propagated-types layer (semantic profiles with
 //! `PassSet::PROPAGATED_TYPES`, the twin at id offset 0x80000000 applied
 //! last; docs/pseudocode-semantics.md "Propagated types"): the analysis

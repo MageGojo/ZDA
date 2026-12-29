@@ -1,4 +1,4 @@
-// Modified by APIzero for ZDA. See NOTICE.
+// Modified by apizero for ZDA. See NOTICE.
 pub(crate) use crate::store::open_checked;
 use crate::store::open_checked_with_write_sharing;
 use crate::store::{ImportExclusions, ImportRootAnchor, Materialization};

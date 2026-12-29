@@ -1,4 +1,4 @@
-// Modified by APIzero for ZDA. See NOTICE.
+// Modified by apizero for ZDA. See NOTICE.
 //! A PE x64 exception directory at the scale of a large program, and the
 //! hostile directories next to it, with time and memory observed.
 //!

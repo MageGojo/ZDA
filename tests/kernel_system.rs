@@ -1,4 +1,4 @@
-// Modified by APIzero for ZDA. See NOTICE.
+// Modified by apizero for ZDA. See NOTICE.
 //! Independently authored Intel SystemKC headers and format-11 chains.
 
 mod kernel_fixture;

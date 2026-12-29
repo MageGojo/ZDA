@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# Modified by APIzero for ZDA. See NOTICE.
+# Modified by apizero for ZDA. See NOTICE.
 """Check real stdio calls against independently generated CLI pins on Linux."""
 import argparse
 from pathlib import Path

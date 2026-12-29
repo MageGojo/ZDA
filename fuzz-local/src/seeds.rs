@@ -1,4 +1,4 @@
-// Modified by APIzero for ZDA. See NOTICE.
+// Modified by apizero for ZDA. See NOTICE.
 //! Seed corpora per target: the repository's fixtures, the synthetic
 //! builders of `tests/common/corpus.rs`, optional real files from a corpus
 //! directory, and the crafted inputs of `crafted.rs`.

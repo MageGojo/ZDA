@@ -1,4 +1,4 @@
-// Modified by APIzero for ZDA. See NOTICE.
+// Modified by apizero for ZDA. See NOTICE.
 //! Patching a binary (batch 10b, track patch).
 //!
 //! Named, versioned patch sets per binary, kept in the annotation layer

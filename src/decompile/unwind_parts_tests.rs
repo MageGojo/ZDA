@@ -1,4 +1,4 @@
-// Modified by APIzero for ZDA. See NOTICE.
+// Modified by apizero for ZDA. See NOTICE.
 //! The unwind-parts layer on an x86-64 ELF image built here from the
 //! published layouts (ELF gABI, LSB "Exception Frames", the Itanium C++ ABI
 //! exception tables), in the shapes the review found:

@@ -1,4 +1,4 @@
-// Modified by APIzero for ZDA. See NOTICE.
+// Modified by apizero for ZDA. See NOTICE.
 //! The printed form of the x86 one-operand multiplies and divides (MUL,
 //! IMUL, DIV, IDIV; IR `X86WideMultiply`, `X86Divide`) under the
 //! explicit-operands layer (`PassSet::EXPLICIT_OPERANDS`, issue #15). The

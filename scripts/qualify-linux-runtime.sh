@@ -1,5 +1,5 @@
 #!/bin/bash
-# Modified by APIzero for ZDA. See NOTICE.
+# Modified by apizero for ZDA. See NOTICE.
 # Stage the verifier and its inputs, then run it in clean distro userspace.
 set -euo pipefail
 

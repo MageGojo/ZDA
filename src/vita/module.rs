@@ -1,4 +1,4 @@
-// Modified by APIzero for ZDA. See NOTICE.
+// Modified by apizero for ZDA. See NOTICE.
 //! The memory image of a Vita module and the tables in it: module
 //! information, exports and imports (specification 1.21, section 2.3; field
 //! names and the rest from `sce-elf-defs.h` of the VitaSDK toolchain).

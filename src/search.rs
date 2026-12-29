@@ -1,4 +1,4 @@
-// Modified by APIzero for ZDA. See NOTICE.
+// Modified by apizero for ZDA. See NOTICE.
 //! Code and data search: byte patterns with wildcards and nibble masks,
 //! instruction sequences with operand constraints, and constants (immediates,
 //! addresses and values code builds, data words, and a table of well-known

@@ -1,4 +1,4 @@
-<!-- Modified by APIzero for ZDA. See NOTICE. -->
+<!-- Modified by apizero for ZDA. See NOTICE. -->
 # ZDA quickstart
 
 [Build from source](install.md#build-from-source) to try ZDA. The [desktop preview](#desktop-preview) uses the same engine. Use the [archive instructions](install.md#prebuilt-binaries) only for a published ZDA build.

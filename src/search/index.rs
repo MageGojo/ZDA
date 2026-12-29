@@ -1,4 +1,4 @@
-// Modified by APIzero for ZDA. See NOTICE.
+// Modified by apizero for ZDA. See NOTICE.
 //! A persistent, versioned per-binary search index of the linear decode, so
 //! instruction and constant searches of a large image read candidates
 //! instead of decoding every instruction.

@@ -1,4 +1,4 @@
-// Modified by APIzero for ZDA. See NOTICE.
+// Modified by apizero for ZDA. See NOTICE.
 //! Apple Encrypted Archive (`AEA1`) identification.
 //!
 //! The prologue is `AEA1`, a u32 whose low 24 bits are the profile and high

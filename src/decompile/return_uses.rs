@@ -1,4 +1,4 @@
-// Modified by APIzero for ZDA. See NOTICE.
+// Modified by apizero for ZDA. See NOTICE.
 //! The return-types layer (`PassSet::RETURN_TYPES`, docs/pseudocode-semantics.md
 //! "Return types"): a function whose every caller in the image ignores what
 //! it leaves in the return registers is declared `void`.

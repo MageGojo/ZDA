@@ -1,5 +1,5 @@
 // theme-lint: 0
-// Modified by APIzero for ZDA. See NOTICE.
+// Modified by apizero for ZDA. See NOTICE.
 //! Bookmarks and address notes, stored as the binary's annotations.
 //!
 //! A bookmark is a `note` annotation with the key `bookmark.0x<address>`

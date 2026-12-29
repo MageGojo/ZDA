@@ -1,4 +1,4 @@
-// Modified by APIzero for ZDA. See NOTICE.
+// Modified by apizero for ZDA. See NOTICE.
 //! Function and variable names from a NID database the user supplies.
 //!
 //! zda brings no database. A file in the YAML form the VitaSDK tools use

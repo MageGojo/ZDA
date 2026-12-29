@@ -1,4 +1,4 @@
-// Modified by APIzero for ZDA. See NOTICE.
+// Modified by apizero for ZDA. See NOTICE.
 //! Data symbols: where a named or addressed piece of data lies, whether it
 //! is code, and what its bytes hold.
 //!

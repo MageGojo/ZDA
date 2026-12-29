@@ -1,4 +1,4 @@
-// Modified by APIzero for ZDA. See NOTICE.
+// Modified by apizero for ZDA. See NOTICE.
 //! PlayStation Vita modules (src/vita.rs): SCE ELF and unencrypted SELF.
 //!
 //! The modules in tests/fixtures/vita are built from its sources by its

@@ -1,5 +1,5 @@
 // theme-lint: 0
-// Modified by APIzero for ZDA. See NOTICE.
+// Modified by apizero for ZDA. See NOTICE.
 //! Agent sessions: discovery, the Agents sidebar, per-tab agent counts,
 //! and agent navigation to files that open in tabs following a session.
 

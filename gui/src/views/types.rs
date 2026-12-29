@@ -1,5 +1,5 @@
 // theme-lint: 0
-// Modified by APIzero for ZDA. See NOTICE.
+// Modified by apizero for ZDA. See NOTICE.
 //! The Types view: the binary's stored types (`types`) as one searchable,
 //! paged list of structs, unions, enums, typedefs, function signatures,
 //! variable and global types, and the platform's built-in library. The

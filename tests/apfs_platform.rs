@@ -1,4 +1,4 @@
-// Modified by APIzero for ZDA. See NOTICE.
+// Modified by apizero for ZDA. See NOTICE.
 //! APFS operating-system image access against a synthetic container built
 //! here from the Apple File System Reference layouts (object headers,
 //! Fletcher-64, checkpoints, object maps, B-tree nodes, inode/xattr/extent/

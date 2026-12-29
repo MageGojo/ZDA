@@ -1,4 +1,4 @@
-// Modified by APIzero for ZDA. See NOTICE.
+// Modified by apizero for ZDA. See NOTICE.
 //! Opt-in counters for the storage operations of the durable write path.
 //!
 //! Set `ZDA_IO_STATS` to a file path to enable them. Each call to

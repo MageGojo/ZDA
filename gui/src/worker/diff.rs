@@ -1,5 +1,5 @@
 // theme-lint: 0
-// Modified by APIzero for ZDA. See NOTICE.
+// Modified by apizero for ZDA. See NOTICE.
 //! Binary diff reads. Each runs on a pane's [`crate::remote::Remote`]:
 //! its `current` check stops the repeats once a newer request, another
 //! pair of builds or a closed tab made the answer stale.

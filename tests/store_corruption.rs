@@ -1,4 +1,4 @@
-// Modified by APIzero for ZDA. See NOTICE.
+// Modified by apizero for ZDA. See NOTICE.
 //! Corruption evidence for every persisted artifact kind.
 //!
 //! One store is populated through the public interface with a native sweep

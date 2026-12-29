@@ -1,4 +1,4 @@
-// Modified by APIzero for ZDA. See NOTICE.
+// Modified by apizero for ZDA. See NOTICE.
 //! Round-trip tests of the patch assembler against zda's decoders.
 
 use super::asm::{self, Arch, AsmError, Symbol};

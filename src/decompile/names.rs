@@ -1,4 +1,4 @@
-// Modified by APIzero for ZDA. See NOTICE.
+// Modified by apizero for ZDA. See NOTICE.
 //! Names for constant addresses (semantic profiles with `PassSet::NAMES`,
 //! docs/pseudocode-semantics.md "Names for addresses").
 //!

@@ -1,4 +1,4 @@
-// Modified by APIzero for ZDA. See NOTICE.
+// Modified by apizero for ZDA. See NOTICE.
 //! Measurement of why functions of a stored sweep do not come out
 //! structured (a control keyword, no `goto`, no raw fallback: metric 4 of
 //! `benchmarks/replay/borer-compare/m4_quality.py`).

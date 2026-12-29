@@ -1,4 +1,4 @@
-// Modified by APIzero for ZDA. See NOTICE.
+// Modified by apizero for ZDA. See NOTICE.
 //! Prototypes of a Ghidra export reach `decompile` through the `zda` CLI,
 //! labelled as imported; saved types a user or a debug file stated are never
 //! replaced; prototypes with unknown types stay text; and a binary without

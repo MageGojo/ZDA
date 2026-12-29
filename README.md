@@ -1,15 +1,15 @@
-<!-- Modified by APIzero for ZDA. See NOTICE. -->
+<!-- Modified by apizero for ZDA. See NOTICE. -->
 <p align="center"><img src="docs/assets/zda-logo.png" width="108" alt="ZDA 标志"></p>
 
 <h1 align="center">ZDA · 零析</h1>
 
-<p align="center"><strong>Zero Disassembler &amp; Analyzer</strong> · APIzero</p>
+<p align="center"><strong>Zero Disassembler &amp; Analyzer</strong> · apizero</p>
 <p align="center">用 Rust 构建的开源二进制分析与反编译工具</p>
 <p align="center"><a href="README.en.md">English</a> · <a href="docs/rust-library.md">Rust 接口</a> · <a href="docs/cli-reference.md">命令参考</a> · <a href="#桌面端">桌面端</a> · <a href="#免责声明">免责声明</a></p>
 
 ZDA 可以从一条字符串、一个地址或一个函数名开始，找出引用它的代码，再把伪代码对应到原始指令。你可以在本地终端查看结果，在桌面端沿调用链追踪，也可以把 Rust 库嵌入自己的程序，或让支持 MCP 的客户端读取同一份分析结果。
 
-本项目由 **APIzero** 独立维护，源自 [Patrick Saif 和贡献者的 Zword](https://github.com/sai2fast/zword)。上游项目与本项目各自发布，互不代表。
+本项目由 **apizero** 独立维护，源自 [Patrick Saif 和贡献者的 Zword](https://github.com/sai2fast/zword)。上游项目与本项目各自发布，互不代表。
 
 ## 快速开始
 

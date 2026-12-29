@@ -1,4 +1,4 @@
-// Modified by APIzero for ZDA. See NOTICE.
+// Modified by apizero for ZDA. See NOTICE.
 //! Installation trust: which stores and capsules this installation produced.
 //!
 //! Every integrity check inside a store or a capsule is a hash kept in or

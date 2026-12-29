@@ -1,4 +1,4 @@
-// Modified by APIzero for ZDA. See NOTICE.
+// Modified by apizero for ZDA. See NOTICE.
 //! A decode-only reference index: who calls, jumps to, or addresses what.
 //!
 //! This is the fast path behind the one-call `xrefs`, `callers`, `callees`,

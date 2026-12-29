@@ -1,4 +1,4 @@
-// Modified by APIzero for ZDA. See NOTICE.
+// Modified by apizero for ZDA. See NOTICE.
 //! Code search over hand-assembled images: expected addresses and offsets
 //! are the literals documented in `common/native_fixtures.rs` or derived here
 //! from the bytes written, not from the tool's output.

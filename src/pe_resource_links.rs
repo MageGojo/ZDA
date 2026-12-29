@@ -1,4 +1,4 @@
-// Modified by APIzero for ZDA. See NOTICE.
+// Modified by apizero for ZDA. See NOTICE.
 //! The `.mui` files a stored PE image is linked to, kept in the store.
 //!
 //! Analysis reads only stored snapshots, never the path an input came from.

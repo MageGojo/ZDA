@@ -1,4 +1,4 @@
-// Modified by APIzero for ZDA. See NOTICE.
+// Modified by apizero for ZDA. See NOTICE.
 //! Mach-O arm64 landing pads with catch actions: sweep profiles v93 and v94
 //! decode them, v87 and v90 keep the cleanup-only traversal, and both stay
 //! readable and resumable in one store.

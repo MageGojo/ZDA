@@ -1,4 +1,4 @@
-# Modified by APIzero for ZDA. See NOTICE.
+# Modified by apizero for ZDA. See NOTICE.
 """Build local Mach-O test inputs without an SDK. Does not run or sign them."""
 
 import argparse

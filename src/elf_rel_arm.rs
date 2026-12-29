@@ -1,4 +1,4 @@
-// Modified by APIzero for ZDA. See NOTICE.
+// Modified by apizero for ZDA. See NOTICE.
 //! Little-endian ELF32 ARM relocatable objects (`ET_REL`, `EM_ARM`: compiler
 //! `.o` files and 32-bit ARM Linux kernel modules `.ko`) laid out as a linked
 //! ELF32 image, by the rules of the parent module with what the ARM ELF ABI

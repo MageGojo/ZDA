@@ -1,4 +1,4 @@
-# Modified by APIzero for ZDA. See NOTICE.
+# Modified by apizero for ZDA. See NOTICE.
 # cargo-deny policy for zda. CI and the release workflow run
 #   cargo deny --locked check advisories bans sources licenses
 # and a release cannot be built while any check fails.

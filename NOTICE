@@ -1,5 +1,5 @@
 ZDA (零析) — Zero Disassembler & Analyzer
-Maintained independently by APIzero
+Maintained independently by apizero
 https://github.com/MageGojo/ZDA
 
 This project is derived from Zword, the work of Patrick Saif and the
@@ -12,7 +12,7 @@ The four commits by 0xleft99 ending at
 desktop and test changes submitted for review in Zword pull request 217.
 https://github.com/sai2fast/zword/pull/217
 
-APIzero has modified the project for independent development under the
+apizero has modified the project for independent development under the
 ZDA name. Changes include the package and executable names, application
 identity and artwork, configuration examples, documentation and build
 and test integration. The examples/mcp JSON files have been adapted for

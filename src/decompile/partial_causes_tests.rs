@@ -1,4 +1,4 @@
-// Modified by APIzero for ZDA. See NOTICE.
+// Modified by apizero for ZDA. See NOTICE.
 //! Measurement of why functions of a stored sweep finished partial.
 //!
 //! This is not a pass/fail fixture. It reads a real store named by the

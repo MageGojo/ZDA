@@ -1,4 +1,4 @@
-// Modified by APIzero for ZDA. See NOTICE.
+// Modified by apizero for ZDA. See NOTICE.
 //! Scalar effects for 32-bit x86, including explicit FS and GS memory operands.
 
 use iced_x86::{

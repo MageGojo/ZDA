@@ -1,4 +1,4 @@
-// Modified by APIzero for ZDA. See NOTICE.
+// Modified by apizero for ZDA. See NOTICE.
 //! Motorola 68000-family semantics for zda IR, from the "M68000 Family
 //! Programmer's Reference Manual" (M68000PRM/AD, section 4 and table 3-18,
 //! "Condition Code Computations").

@@ -1,4 +1,4 @@
-// Modified by APIzero for ZDA. See NOTICE.
+// Modified by apizero for ZDA. See NOTICE.
 //! The theme-lint ratchet: sizes, colours, separators and shortcut text
 //! belong to `crate::theme`, so every other file in `src/` keeps a budget
 //! of the old patterns on its first line, `// theme-lint: N`, and may only

@@ -1,4 +1,4 @@
-// Modified by APIzero for ZDA. See NOTICE.
+// Modified by apizero for ZDA. See NOTICE.
 //! Hand-built PE32 (i386) images that state C++ classes in their data: MSVC
 //! RTTI as 32-bit MSVC lays it out, and Itanium C++ ABI typeinfo as MinGW
 //! i686 lays it out with the C++ runtime linked statically.

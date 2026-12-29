@@ -1,4 +1,4 @@
-// Modified by APIzero for ZDA. See NOTICE.
+// Modified by apizero for ZDA. See NOTICE.
 //! Raw ARM32 images, Cortex-M flash dumps and Apple firmware: loading (IM4P unwrap, decompression, user-keyed
 //! decryption), inspection, and analysis views.
 //!

@@ -1,5 +1,5 @@
 // theme-lint: 0
-// Modified by APIzero for ZDA. See NOTICE.
+// Modified by apizero for ZDA. See NOTICE.
 //! Detached windows: the Agents sidebar, the Log and the graph, each in its
 //! own OS window (Window > Agents, Log or Graph in Separate Window).
 //!

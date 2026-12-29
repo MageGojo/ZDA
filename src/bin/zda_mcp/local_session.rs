@@ -1,4 +1,4 @@
-// Modified by APIzero for ZDA. See NOTICE.
+// Modified by apizero for ZDA. See NOTICE.
 //! Owner-confined discovery and MCP attachment for a writable stdio server.
 
 use anyhow::{Context, Result, bail, ensure};

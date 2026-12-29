@@ -1,4 +1,4 @@
-// Modified by APIzero for ZDA. See NOTICE.
+// Modified by apizero for ZDA. See NOTICE.
 //! Regression tests for defects found by the robustness sweep over real
 //! binaries (benchmarks/robustness, results in
 //! benchmarks/results/robustness-1). Real system files are not committed:

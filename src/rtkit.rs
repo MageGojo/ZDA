@@ -1,4 +1,4 @@
-// Modified by APIzero for ZDA. See NOTICE.
+// Modified by apizero for ZDA. See NOTICE.
 //! Coprocessor firmware identification: RTKit images and non-CPU payloads.
 //!
 //! Apple coprocessors (AOP, DCP, ANE, ISP, SIO, PMP, AVE, AGX, MTP, ANS and

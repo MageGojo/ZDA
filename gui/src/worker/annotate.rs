@@ -1,5 +1,5 @@
 // theme-lint: 0
-// Modified by APIzero for ZDA. See NOTICE.
+// Modified by apizero for ZDA. See NOTICE.
 //! Annotation reads and writes for the annotation editor and the code
 //! views: the open function's names, plate comment and variable names, the
 //! binary's address comments and global names, and batched edits.

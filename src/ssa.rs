@@ -1,4 +1,4 @@
-// Modified by APIzero for ZDA. See NOTICE.
+// Modified by apizero for ZDA. See NOTICE.
 //! Static single assignment over the recorded semantic effects.
 //!
 //! Bindings refer to effects in the source IR. Each instruction reads the state

@@ -1,4 +1,4 @@
-// Modified by APIzero for ZDA. See NOTICE.
+// Modified by apizero for ZDA. See NOTICE.
 //! A64 instructions first lifted by IR schema 33: pointer authentication,
 //! exception-generating instructions, integer division, conditional
 //! compares, multiply-long, register-offset stores, load-acquire and

@@ -1,4 +1,4 @@
-// Modified by APIzero for ZDA. See NOTICE.
+// Modified by apizero for ZDA. See NOTICE.
 //! Linked i386 ELF images with a named leaf separate from the process entry.
 //! The fixtures and the CLI's C output are data only.
 

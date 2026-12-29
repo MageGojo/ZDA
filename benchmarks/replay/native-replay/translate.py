@@ -1,4 +1,4 @@
-# Modified by APIzero for ZDA. See NOTICE.
+# Modified by apizero for ZDA. See NOTICE.
 """Turns one decompiler's text for one function into a C translation unit
 for the replay harness.
 

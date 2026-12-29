@@ -1,4 +1,4 @@
-// Modified by APIzero for ZDA. See NOTICE.
+// Modified by apizero for ZDA. See NOTICE.
 //! Where an address lives in a thin ELF, PE or Mach-O file, and which file
 //! ranges a patch must not touch.
 //!

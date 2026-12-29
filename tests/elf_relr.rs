@@ -1,4 +1,4 @@
-// Modified by APIzero for ZDA. See NOTICE.
+// Modified by apizero for ZDA. See NOTICE.
 //! One C++ source linked with its relative relocations in `DT_RELA`, in
 //! `DT_RELR`, under the Android tags and in Android's older packing ("APS2",
 //! `DT_ANDROID_RELA`): what `zda` answers about classes, imported names,

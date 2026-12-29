@@ -1,4 +1,4 @@
-// Modified by APIzero for ZDA. See NOTICE.
+// Modified by apizero for ZDA. See NOTICE.
 // theme-lint: 0
 //! The stripped PE, ELF and arm64e macOS `ls` samples each have an
 //! eight-byte zero at 0x10000c0d8 that 0x1000016e0 reads. They have no

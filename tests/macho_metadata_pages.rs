@@ -1,4 +1,4 @@
-// Modified by APIzero for ZDA. See NOTICE.
+// Modified by apizero for ZDA. See NOTICE.
 //! One allocator per process so the live-heap measurement covers the
 //! parsed image and just this reader. The generated selectors are the
 //! input to a query, independent of how the Mach-O was loaded.

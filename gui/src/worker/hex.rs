@@ -1,5 +1,5 @@
 // theme-lint: 0
-// Modified by APIzero for ZDA. See NOTICE.
+// Modified by apizero for ZDA. See NOTICE.
 //! Byte reads for the Hex view: the image layout from `inspect_artifact`,
 //! whole 4 KiB pages through `read_native_bytes` (virtual addresses) or
 //! `read_artifact_bytes` (file offsets, for a file that did not parse),

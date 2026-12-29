@@ -1,4 +1,4 @@
-// Modified by APIzero for ZDA. See NOTICE.
+// Modified by apizero for ZDA. See NOTICE.
 //! Crafted inputs for the parser security review of 2026-12-02 whose effect
 //! is memory: each test measures the peak of live heap bytes while a parser
 //! runs on a scaled-down trigger, with a counting global allocator. The

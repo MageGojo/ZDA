@@ -1,4 +1,4 @@
-// Modified by APIzero for ZDA. See NOTICE.
+// Modified by apizero for ZDA. See NOTICE.
 //! Annotations of any item against a real zda-mcp, headless: a local's
 //! name, a global name and an address comment are saved, read back (the
 //! editor's and the code views' reads), shown in the pseudocode the engine

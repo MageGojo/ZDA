@@ -1,4 +1,4 @@
-// Modified by APIzero for ZDA. See NOTICE.
+// Modified by apizero for ZDA. See NOTICE.
 //! A client of the GDB remote serial protocol, for a debug server
 //! (`gdbserver`, `lldb-server gdbserver`, QEMU's gdbstub). zda makes no
 //! network connection. It talks to the standard input and output of a

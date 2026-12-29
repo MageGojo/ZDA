@@ -1,4 +1,4 @@
-// Modified by APIzero for ZDA. See NOTICE.
+// Modified by apizero for ZDA. See NOTICE.
 //! MCP transport policy for the shared DEX and APK search.
 use anyhow::Result;
 use serde_json::Value;

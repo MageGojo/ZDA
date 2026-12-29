@@ -1,4 +1,4 @@
-// Modified by APIzero for ZDA. See NOTICE.
+// Modified by apizero for ZDA. See NOTICE.
 /* zda.h: zda's C-like pseudocode as compilable C.
  *
  * zda prints C with fixed-width semantics (docs/pseudocode-semantics.md):

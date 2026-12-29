@@ -1,4 +1,4 @@
-// Modified by APIzero for ZDA. See NOTICE.
+// Modified by apizero for ZDA. See NOTICE.
 //! The opt-in C view through the executable. The fixtures are data only.
 //! These tests neither compile nor execute the emitted text.
 

@@ -1,4 +1,4 @@
-# Modified by APIzero for ZDA. See NOTICE.
+# Modified by apizero for ZDA. See NOTICE.
 # Build settings for work inside this checkout. Cargo does not apply this
 # file to `cargo install zda` from a registry, and RUSTFLAGS or
 # CARGO_ENCODED_RUSTFLAGS in the environment replace the flags below

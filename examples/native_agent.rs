@@ -1,4 +1,4 @@
-// Modified by APIzero for ZDA. See NOTICE.
+// Modified by apizero for ZDA. See NOTICE.
 //! Run with --no-default-features --features native --example native_agent.
 //! Optional arguments are a private store directory, a file to read and
 //! a hexadecimal virtual address. With an address, emit annotations on

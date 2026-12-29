@@ -1,4 +1,4 @@
-// Modified by APIzero for ZDA. See NOTICE.
+// Modified by apizero for ZDA. See NOTICE.
 //! In-place selection of one dyld shared cache image.
 //!
 //! The default `select` of a cache given by path publishes the same

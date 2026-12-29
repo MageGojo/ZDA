@@ -1,4 +1,4 @@
-// Modified by APIzero for ZDA. See NOTICE.
+// Modified by apizero for ZDA. See NOTICE.
 //! End-to-end checks of the navigation commands through the `zda` binary.
 //! Expected offsets and addresses are the literals documented in
 //! `common/native_fixtures.rs`.

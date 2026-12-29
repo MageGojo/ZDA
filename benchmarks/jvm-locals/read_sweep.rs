@@ -1,4 +1,4 @@
-// Modified by APIzero for ZDA. See NOTICE.
+// Modified by apizero for ZDA. See NOTICE.
 //! Check the public Rust readers against CLI selectors and a local JDK 17 index.
 //! The temporary binary input is the output of JdkMethods.java.
 use std::collections::BTreeMap;

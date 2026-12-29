@@ -1,4 +1,4 @@
-// Modified by APIzero for ZDA. See NOTICE.
+// Modified by apizero for ZDA. See NOTICE.
 //! Switch statements from recovered jump tables.
 //!
 //! The graph records a jump table as evidence: the table's address, the

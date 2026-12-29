@@ -1,4 +1,4 @@
-// Modified by APIzero for ZDA. See NOTICE.
+// Modified by apizero for ZDA. See NOTICE.
 //! The Changes view's reads and reverts against a real zda-mcp,
 //! headless, as the view runs them: an agent renames ten functions and
 //! comments one address, the feed lists them by that agent with the old

@@ -1,4 +1,4 @@
-// Modified by APIzero for ZDA. See NOTICE.
+// Modified by apizero for ZDA. See NOTICE.
 //! C++ classes of 32-bit PE images through the `zda` CLI.
 //!
 //! Real compiler output (`tests/fixtures/classes/build-i686.sh`): `hier.cpp`

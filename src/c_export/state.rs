@@ -1,4 +1,4 @@
-// Modified by APIzero for ZDA. See NOTICE.
+// Modified by apizero for ZDA. See NOTICE.
 //! Machine names the native renderer can leave free in one function.
 //! Values come from outside the translation unit. In particular, `memory`
 //! in `__opaque(..., memory)` marks an unknown effect and has no C type.

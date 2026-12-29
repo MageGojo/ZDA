@@ -1,4 +1,4 @@
-<!-- Modified by APIzero for ZDA. See NOTICE. -->
+<!-- Modified by apizero for ZDA. See NOTICE. -->
 # ZDA MCP tools by job
 
 The server's own text is authoritative: `discover_tools {"name":"<tool>"}` returns any tool's full description and argument schema. On the compact catalog, tools marked *invoke* are called through `invoke_tool {"name":"<tool>","arguments":{…}}`, or `invoke_read_tool` when discovery reports `readOnlyHint` true.

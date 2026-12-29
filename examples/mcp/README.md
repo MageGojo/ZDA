@@ -1,4 +1,4 @@
-<!-- Modified by APIzero for ZDA. See NOTICE. -->
+<!-- Modified by apizero for ZDA. See NOTICE. -->
 # MCP client configuration examples
 
 Copy the file for your client and replace every `/abs/path/to/...` with an absolute path. On Windows, write paths with forward slashes or escaped backslashes (`C:\\tools\\zda-mcp.exe`).

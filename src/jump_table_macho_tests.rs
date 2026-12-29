@@ -1,4 +1,4 @@
-// Modified by APIzero for ZDA. See NOTICE.
+// Modified by apizero for ZDA. See NOTICE.
 //! Jump tables of Mach-O x86-64 code. Compilers put them into `__text`,
 //! behind the function that uses them.
 

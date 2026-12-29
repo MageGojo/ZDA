@@ -1,4 +1,4 @@
-// Modified by APIzero for ZDA. See NOTICE.
+// Modified by apizero for ZDA. See NOTICE.
 // FFI: Windows Job Objects (CreateJobObjectW, SetInformationJobObject,
 // AssignProcessToJobObject, QueryInformationJobObject), SetErrorMode and
 // GlobalMemoryStatusEx; POSIX setrlimit, getrlimit, getppid and sysconf;

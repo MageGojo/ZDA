@@ -1,4 +1,4 @@
-// Modified by APIzero for ZDA. See NOTICE.
+// Modified by apizero for ZDA. See NOTICE.
 //! Which sweep keys carry the explicit-returns layer (semantic bit 99), and
 //! that a one-function request selects the bit for the graphs of exactly
 //! the images whose sweep plans such a key.

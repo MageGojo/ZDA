@@ -1,4 +1,4 @@
-// Modified by APIzero for ZDA. See NOTICE.
+// Modified by apizero for ZDA. See NOTICE.
 //! Read-time application of types to `decompile` answers.
 //!
 //! Stored pseudocode is never rewritten. When the binary's annotation set

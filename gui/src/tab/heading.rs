@@ -1,5 +1,5 @@
 // theme-lint: 0
-// Modified by APIzero for ZDA. See NOTICE.
+// Modified by apizero for ZDA. See NOTICE.
 //! The toolbar, the function heading, analysis controls and the centre
 //! shown before a function is open: the file summary, the loading line and
 //! the failure panel for a file the engine cannot analyze.

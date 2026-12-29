@@ -1,4 +1,4 @@
-// Modified by APIzero for ZDA. See NOTICE.
+// Modified by apizero for ZDA. See NOTICE.
 //! Swift reflection and runtime metadata on a synthetic Mach-O laid out by
 //! hand from the Swift ABI (`docs/ABI/TypeMetadata.rst`,
 //! `include/swift/ABI/Metadata.h`, `RemoteInspection/Records.h`). There is

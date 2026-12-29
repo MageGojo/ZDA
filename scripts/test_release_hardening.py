@@ -1,4 +1,4 @@
-# Modified by APIzero for ZDA. See NOTICE.
+# Modified by apizero for ZDA. See NOTICE.
 """Unit tests for the bench-switch check of scripts/release_hardening.py (synthetic input)."""
 
 from pathlib import Path

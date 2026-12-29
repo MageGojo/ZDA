@@ -1,4 +1,4 @@
-// Modified by APIzero for ZDA. See NOTICE.
+// Modified by apizero for ZDA. See NOTICE.
 //! Measurement harness, not a correctness test: for each binary named in
 //! `ZDA_CAUSES_PATHS` (separated by `;`), discover its functions with the
 //! limits the Borer gate gives `sweep-prepare`, analyze and decompile every

@@ -1,4 +1,4 @@
-// Modified by APIzero for ZDA. See NOTICE.
+// Modified by apizero for ZDA. See NOTICE.
 //! Tests for the helpers in `build.rs` that record the build commit.
 //!
 //! Cargo reruns a build script, and so rebuilds the whole package, on every

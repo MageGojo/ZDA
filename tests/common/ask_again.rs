@@ -1,4 +1,4 @@
-// Modified by APIzero for ZDA. See NOTICE.
+// Modified by apizero for ZDA. See NOTICE.
 //! Asks a one-call tool again while its reply says that it is preparing.
 //!
 //! A call whose budget ends before its answer is ready says so (`status:

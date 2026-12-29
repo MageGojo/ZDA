@@ -1,4 +1,4 @@
-// Modified by APIzero for ZDA. See NOTICE.
+// Modified by apizero for ZDA. See NOTICE.
 //! The instructions of an image as [`super::left`] walks them, read from the
 //! graphs of its functions. The CPUs whose code the caller index does not
 //! read instruction by instruction are answered from here.

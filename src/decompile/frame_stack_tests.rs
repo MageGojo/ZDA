@@ -1,4 +1,4 @@
-// Modified by APIzero for ZDA. See NOTICE.
+// Modified by apizero for ZDA. See NOTICE.
 //! Frame and stack recovery under the use-types layer (`PassSet::USE_TYPES`,
 //! profile bit 37): each case is an ELF or PE x86-64 function given by its
 //! instruction bytes, printed under the dispatcher before the layer and

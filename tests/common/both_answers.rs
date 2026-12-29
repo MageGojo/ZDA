@@ -1,4 +1,4 @@
-// Modified by APIzero for ZDA. See NOTICE.
+// Modified by apizero for ZDA. See NOTICE.
 //! What `decompile` answers for some functions of an image, after checking
 //! that a sweep of the image gives the same status and pseudocode.
 

@@ -1,4 +1,4 @@
-// Modified by APIzero for ZDA. See NOTICE.
+// Modified by apizero for ZDA. See NOTICE.
 //! Linked C++ fixtures with compiler-generated FDEs and LSDAs.
 //! See tests/fixtures/elf_exceptions/README.md for the source and layout.
 //! Only the analysis CLI runs. The shared objects are data.

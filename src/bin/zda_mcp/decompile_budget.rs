@@ -1,4 +1,4 @@
-// Modified by APIzero for ZDA. See NOTICE.
+// Modified by apizero for ZDA. See NOTICE.
 use std::io::{self, Write};
 
 use anyhow::{Context, Result, ensure};

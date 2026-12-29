@@ -1,5 +1,5 @@
 // theme-lint: 0
-// Modified by APIzero for ZDA. See NOTICE.
+// Modified by apizero for ZDA. See NOTICE.
 //! One tab's document state. The worker's events are applied here; the
 //! views read it and record user intent (selection, filter) back into it.
 //! [`Settings`] are the app's, shared by every tab.

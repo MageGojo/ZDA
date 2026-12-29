@@ -1,4 +1,4 @@
-// Modified by APIzero for ZDA. See NOTICE.
+// Modified by apizero for ZDA. See NOTICE.
 //! Engine answer states read from structured fields, against replies
 //! recorded from `zda-mcp` (`tests/fixtures/states`):
 //!

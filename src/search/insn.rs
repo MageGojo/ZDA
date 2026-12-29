@@ -1,4 +1,4 @@
-// Modified by APIzero for ZDA. See NOTICE.
+// Modified by apizero for ZDA. See NOTICE.
 //! Decoded instructions in the form a search matches, and instruction
 //! patterns: a mnemonic and positional operand constraints per instruction.
 //!

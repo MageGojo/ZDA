@@ -1,4 +1,4 @@
-// Modified by APIzero for ZDA. See NOTICE.
+// Modified by apizero for ZDA. See NOTICE.
 //! Debug information of relocatable objects (`.o`, the output of `ld -r`,
 //! kernel modules) through the `zda` CLI: names, prototypes and members
 //! are those `readelf` lists, at the addresses of the object's layout, and

@@ -1,4 +1,4 @@
-// Modified by APIzero for ZDA. See NOTICE.
+// Modified by apizero for ZDA. See NOTICE.
 //! The vector argument registers of an AArch64 (Go's convention included),
 //! hard-float ARM32 or System V x86-64 function, read from its lifted IR
 //! alone (`PassSet::OUTPUTS_025_LATER`, docs/pseudocode-semantics.md

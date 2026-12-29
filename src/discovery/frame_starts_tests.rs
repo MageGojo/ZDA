@@ -1,4 +1,4 @@
-// Modified by APIzero for ZDA. See NOTICE.
+// Modified by apizero for ZDA. See NOTICE.
 //! Functions of MIPS and SPARC programs without symbols and unwind tables,
 //! found by the instructions that open them.
 

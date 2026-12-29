@@ -1,4 +1,4 @@
-// Modified by APIzero for ZDA. See NOTICE.
+// Modified by apizero for ZDA. See NOTICE.
 //! Opt-in publication of a packed store as one read-only regular file.
 
 use std::time::Instant;

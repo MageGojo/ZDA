@@ -1,4 +1,4 @@
-// Modified by APIzero for ZDA. See NOTICE.
+// Modified by apizero for ZDA. See NOTICE.
 //! A register that cleared a buffer is no result
 //! (`tests/fixtures/cleared_buffer`, built from the source beside the files;
 //! see their README). What each function returns is what `cleared.c` says.

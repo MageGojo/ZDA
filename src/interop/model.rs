@@ -1,4 +1,4 @@
-// Modified by APIzero for ZDA. See NOTICE.
+// Modified by apizero for ZDA. See NOTICE.
 //! What a reader of an interchange file returns: the statements of another
 //! tool, before they are placed in zda's image.
 

@@ -1,4 +1,4 @@
-// Modified by APIzero for ZDA. See NOTICE.
+// Modified by apizero for ZDA. See NOTICE.
 //! Calls of functions that return nothing. What the register of a result holds
 //! behind such a call is no value: not of the callee, not of a caller that
 //! returns it, and no argument of the next call.

@@ -1,4 +1,4 @@
-// Modified by APIzero for ZDA. See NOTICE.
+// Modified by apizero for ZDA. See NOTICE.
 //! Mach-O loader fixups, decoded from the bytes of the image.
 //!
 //! dyld writes every pointer of a linked Mach-O image that depends on where

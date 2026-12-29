@@ -1,5 +1,5 @@
 // theme-lint: 0
-// Modified by APIzero for ZDA. See NOTICE.
+// Modified by apizero for ZDA. See NOTICE.
 //! The item menu contract: one context menu for every item a view shows
 //! (an address, a function, a code line, a name, a string), with the same
 //! entries, order and key hints everywhere.

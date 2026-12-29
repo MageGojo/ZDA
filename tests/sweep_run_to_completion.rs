@@ -1,4 +1,4 @@
-// Modified by APIzero for ZDA. See NOTICE.
+// Modified by apizero for ZDA. See NOTICE.
 //! The in-engine run-to-completion sweep against the sequential slice loop.
 
 use std::{

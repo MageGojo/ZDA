@@ -1,4 +1,4 @@
-// Modified by APIzero for ZDA. See NOTICE.
+// Modified by apizero for ZDA. See NOTICE.
 //! Preview a patch set: the disassembly and pseudocode of every function it
 //! touches, before and after, as line diffs.
 //!

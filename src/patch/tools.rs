@@ -1,4 +1,4 @@
-// Modified by APIzero for ZDA. See NOTICE.
+// Modified by apizero for ZDA. See NOTICE.
 //! Replies of the patch tools shared by the CLI and the MCP server.
 
 use anyhow::Result;

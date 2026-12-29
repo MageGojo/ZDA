@@ -1,4 +1,4 @@
-// Modified by APIzero for ZDA. See NOTICE.
+// Modified by apizero for ZDA. See NOTICE.
 //! Read-only access to 64-bit IDA database format version 6.
 //!
 //! The ID0 records and ID1 flags are database data, not verified original

@@ -1,4 +1,4 @@
-// Modified by APIzero for ZDA. See NOTICE.
+// Modified by apizero for ZDA. See NOTICE.
 //! The `ZDA_BENCH_*` environment switches exist only in a build with the
 //! `bench-switches` Cargo feature (`SECURITY.md`, "The command-line tool is
 //! not confined"). Without it no executable reads one, and none holds a

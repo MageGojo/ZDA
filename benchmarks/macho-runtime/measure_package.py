@@ -1,4 +1,4 @@
-# Modified by APIzero for ZDA. See NOTICE.
+# Modified by apizero for ZDA. See NOTICE.
 """Compare fresh CLI runs and replay of all member sweeps on a Linux host."""
 
 import argparse

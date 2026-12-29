@@ -1,4 +1,4 @@
-// Modified by APIzero for ZDA. See NOTICE.
+// Modified by apizero for ZDA. See NOTICE.
 //! Calling-convention tables and the embedded prototype database.
 //!
 //! Expected values in this file are written by hand from the public

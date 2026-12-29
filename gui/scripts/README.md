@@ -1,4 +1,4 @@
-<!-- Modified by APIzero for ZDA. See NOTICE. -->
+<!-- Modified by apizero for ZDA. See NOTICE. -->
 # Live desktop tests
 
 Run from `gui/` in a full checkout. A normal `cargo test` lists the live

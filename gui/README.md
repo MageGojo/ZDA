@@ -1,4 +1,4 @@
-<!-- Modified by APIzero for ZDA. See NOTICE. -->
+<!-- Modified by apizero for ZDA. See NOTICE. -->
 # ZDA desktop 0.2.6 preview
 
 ZDA's desktop preview is an optional egui client for static analysis.

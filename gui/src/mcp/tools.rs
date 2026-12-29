@@ -1,5 +1,5 @@
 // theme-lint: 0
-// Modified by APIzero for ZDA. See NOTICE.
+// Modified by apizero for ZDA. See NOTICE.
 //! Typed requests and replies for the zda-mcp tools the GUI uses.
 //!
 //! Requests build the documented argument objects. Replies are parsed from

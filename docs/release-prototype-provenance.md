@@ -1,4 +1,4 @@
-<!-- Modified by APIzero for ZDA. See NOTICE. -->
+<!-- Modified by apizero for ZDA. See NOTICE. -->
 # Release provenance for the embedded prototype tables
 
 This review covers the Windows and POSIX tables at revision

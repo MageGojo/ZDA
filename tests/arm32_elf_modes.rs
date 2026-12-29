@@ -1,4 +1,4 @@
-// Modified by APIzero for ZDA. See NOTICE.
+// Modified by apizero for ZDA. See NOTICE.
 //! ARM32 code modes of stripped ELF images through the CLI.
 //!
 //! The fixtures in `tests/fixtures/arm32_modes` are real clang/LLD and GCC

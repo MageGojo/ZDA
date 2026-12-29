@@ -1,5 +1,5 @@
 // theme-lint: 0
-// Modified by APIzero for ZDA. See NOTICE.
+// Modified by apizero for ZDA. See NOTICE.
 //! Whole-binary analysis: one sweep job per tab, polled on its own thread,
 //! the queue that starts automatic analyses a few at a time, and reading
 //! what the store already holds for an artifact a session opened.

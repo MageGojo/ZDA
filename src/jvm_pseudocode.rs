@@ -1,4 +1,4 @@
-// Modified by APIzero for ZDA. See NOTICE.
+// Modified by apizero for ZDA. See NOTICE.
 use std::collections::{HashMap, VecDeque};
 
 use serde::{Deserialize, Serialize};

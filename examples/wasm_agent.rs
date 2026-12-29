@@ -1,4 +1,4 @@
-// Modified by APIzero for ZDA. See NOTICE.
+// Modified by apizero for ZDA. See NOTICE.
 //! Run with --no-default-features --features wasm --example wasm_agent.
 use std::ops::ControlFlow;
 use std::path::PathBuf;

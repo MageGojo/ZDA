@@ -1,4 +1,4 @@
-// Modified by APIzero for ZDA. See NOTICE.
+// Modified by apizero for ZDA. See NOTICE.
 //! Batch containers: one immutable file holding the graph and semantic packs
 //! of every function a sweep batch publishes.
 //!

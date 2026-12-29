@@ -1,4 +1,4 @@
-// Modified by APIzero for ZDA. See NOTICE.
+// Modified by apizero for ZDA. See NOTICE.
 //! The packed relative relocation table of an ELF image (`DT_RELR`, and
 //! Android's `DT_ANDROID_RELR`): the one decoder of the format.
 //!

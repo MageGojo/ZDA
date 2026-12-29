@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# Modified by APIzero for ZDA. See NOTICE.
+# Modified by apizero for ZDA. See NOTICE.
 """Report content in tracked files that needs a decision before the repository is published.
 
     python scripts/publication_check.py [--report FILE] [--allow FILE] [--no-gz]

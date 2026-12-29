@@ -1,4 +1,4 @@
-// Modified by APIzero for ZDA. See NOTICE.
+// Modified by apizero for ZDA. See NOTICE.
 //! Drive a native sweep to completion inside one process.
 //!
 //! A coordinator on the calling thread owns claims and receives candidates

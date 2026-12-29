@@ -1,4 +1,4 @@
-// Modified by APIzero for ZDA. See NOTICE.
+// Modified by apizero for ZDA. See NOTICE.
 //! Arguments of the `diff_binaries` tool (see `zda::bindiff`).
 
 use anyhow::{Result, ensure};

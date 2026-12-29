@@ -1,4 +1,4 @@
-// Modified by APIzero for ZDA. See NOTICE.
+// Modified by apizero for ZDA. See NOTICE.
 //! PE x64 exception owners by handler kind.
 //!
 //! The index keeps one small row per owner and one identification per

@@ -1,4 +1,4 @@
-// Modified by APIzero for ZDA. See NOTICE.
+// Modified by apizero for ZDA. See NOTICE.
 //! Load the DWARF an ELF carries in its own sections before a decompile,
 //! as Ghidra applies it on import.
 //!

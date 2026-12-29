@@ -1,4 +1,4 @@
-// Modified by APIzero for ZDA. See NOTICE.
+// Modified by apizero for ZDA. See NOTICE.
 //! Advisory, durable warm lookup for opt-in sparse dyld selections.
 //!
 //! A record is usable only while every original family member retains its

@@ -1,4 +1,4 @@
-// Modified by APIzero for ZDA. See NOTICE.
+// Modified by apizero for ZDA. See NOTICE.
 //! Verified, streaming, random-access decryption of AEA profile 1 archives.
 //!
 //! Layout (all integers little-endian), as observed on Apple's cryptex

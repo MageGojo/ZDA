@@ -1,4 +1,4 @@
-// Modified by APIzero for ZDA. See NOTICE.
+// Modified by apizero for ZDA. See NOTICE.
 //! Byte-level view of a thin 64-bit Mach-O image for the Objective-C and
 //! Swift metadata parsers (`crate::objc`, `crate::swift`).
 //!

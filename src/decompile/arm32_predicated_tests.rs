@@ -1,4 +1,4 @@
-// Modified by APIzero for ZDA. See NOTICE.
+// Modified by apizero for ZDA. See NOTICE.
 //! A32 loads, stores and calls under a condition, `BX` through a register
 //! and `STRD` (`arm32_ir::predicated`, semantic profile bit 60) through the
 //! pipeline, over `tests/fixtures/arm32_predicated` (see its README, which

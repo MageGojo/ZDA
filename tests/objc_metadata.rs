@@ -1,4 +1,4 @@
-// Modified by APIzero for ZDA. See NOTICE.
+// Modified by apizero for ZDA. See NOTICE.
 //! Objective-C runtime metadata on synthetic Mach-O images laid out by hand
 //! from objc4's `objc-runtime-new.h` (class_t, class_ro_t, method_list_t
 //! with absolute and relative entries, ivar_list_t, property_list_t,

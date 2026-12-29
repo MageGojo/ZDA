@@ -1,4 +1,4 @@
-// Modified by APIzero for ZDA. See NOTICE.
+// Modified by apizero for ZDA. See NOTICE.
 //! Bounded, content-verified range packs for a future sparse dyld view.
 //!
 //! This module does not change V1/V2 descriptors or readers. A manifest pins

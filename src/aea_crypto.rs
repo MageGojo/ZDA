@@ -1,4 +1,4 @@
-// Modified by APIzero for ZDA. See NOTICE.
+// Modified by apizero for ZDA. See NOTICE.
 //! Cryptographic building blocks of Apple Encrypted Archive decryption.
 //!
 //! Every primitive comes from a RustCrypto crate (`hkdf`, `hmac`, `sha2`,

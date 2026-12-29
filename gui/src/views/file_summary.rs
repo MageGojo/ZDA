@@ -1,5 +1,5 @@
 // theme-lint: 0
-// Modified by APIzero for ZDA. See NOTICE.
+// Modified by apizero for ZDA. See NOTICE.
 //! What the code pane shows before a function is selected, in the classic
 //! dense style, left-aligned under the pane's top edge:
 //!

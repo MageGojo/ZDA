@@ -1,4 +1,4 @@
-// Modified by APIzero for ZDA. See NOTICE.
+// Modified by apizero for ZDA. See NOTICE.
 //! Arguments and handlers of the CLI's patch commands: `assemble`, `patch`,
 //! `patches`, `patch-preview` and `patch-write`. The target (binary ID or
 //! path, store) is the CLI's one-call target.

@@ -1,4 +1,4 @@
-// Modified by APIzero for ZDA. See NOTICE.
+// Modified by apizero for ZDA. See NOTICE.
 //! Floating-point arguments and return values of Microsoft x64 functions
 //! in the pseudocode (semantic row 74).
 //!

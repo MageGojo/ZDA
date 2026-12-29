@@ -1,4 +1,4 @@
-// Modified by APIzero for ZDA. See NOTICE.
+// Modified by apizero for ZDA. See NOTICE.
 //! Mixed kernel collections and x1 dyld caches built from synthetic images.
 //! No system files are needed.
 mod dyld_builder;

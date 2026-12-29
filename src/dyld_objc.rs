@@ -1,4 +1,4 @@
-// Modified by APIzero for ZDA. See NOTICE.
+// Modified by apizero for ZDA. See NOTICE.
 //! Objective-C metadata in a dyld shared cache: the cache's ObjC
 //! optimization header (the header fields of new caches or libobjc's
 //! `__objc_opt_ro` section in old ones), the shared selector table,

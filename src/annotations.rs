@@ -1,4 +1,4 @@
-// Modified by APIzero for ZDA. See NOTICE.
+// Modified by apizero for ZDA. See NOTICE.
 //! Saved annotations: what a user or an agent stated about one binary.
 //!
 //! An annotation is never observed (bytes, tables) and never inferred by

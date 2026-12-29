@@ -1,4 +1,4 @@
-<!-- Modified by APIzero for ZDA. See NOTICE. -->
+<!-- Modified by apizero for ZDA. See NOTICE. -->
 # Coming from Ghidra or IDA
 
 ZDA can import names, comments, and function prototypes from a Ghidra XML export, then export saved annotations as a script for a Ghidra project. It reads exchange files as data and does not execute imported code. It can also inspect raw records and bytes in supported IDA databases as described below. This is a workflow guide, not a current peer comparison. [Evidence status](../benchmarks/evidence-status.md)

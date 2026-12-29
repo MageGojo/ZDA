@@ -1,4 +1,4 @@
-// Modified by APIzero for ZDA. See NOTICE.
+// Modified by apizero for ZDA. See NOTICE.
 //! Coprocessor firmware identification through the file entry point: IM4P
 //! wrappers (plaintext and keybag-encrypted), `rkosftab` tables, and data
 //! that is not CPU code. Inputs are assembled here from the IM4P DER layout,

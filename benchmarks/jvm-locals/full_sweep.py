@@ -1,4 +1,4 @@
-# Modified by APIzero for ZDA. See NOTICE.
+# Modified by apizero for ZDA. See NOTICE.
 """Check full sweeps and pinned pseudocode against a local OpenJDK 17 JMOD."""
 
 import argparse

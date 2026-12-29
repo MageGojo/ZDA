@@ -1,4 +1,4 @@
-// Modified by APIzero for ZDA. See NOTICE.
+// Modified by apizero for ZDA. See NOTICE.
 //! Code of 32-bit Windows functions that only an exception reaches: the
 //! answer for such a function is partial and names the code, which can then
 //! be asked for.

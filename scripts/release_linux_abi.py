@@ -1,4 +1,4 @@
-# Modified by APIzero for ZDA. See NOTICE.
+# Modified by apizero for ZDA. See NOTICE.
 """Verify the ELF ABI of the Linux GNU release executables."""
 
 import os

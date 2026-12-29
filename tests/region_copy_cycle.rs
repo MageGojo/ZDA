@@ -1,4 +1,4 @@
-// Modified by APIzero for ZDA. See NOTICE.
+// Modified by apizero for ZDA. See NOTICE.
 //! Issue #4: `sweep-run --all` on a large arm64 Mach-O aborted the whole
 //! process with a stack overflow, and so did a one-call decompilation of the
 //! function it stopped on.

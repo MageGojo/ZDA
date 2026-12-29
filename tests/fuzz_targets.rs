@@ -1,4 +1,4 @@
-// Modified by APIzero for ZDA. See NOTICE.
+// Modified by apizero for ZDA. See NOTICE.
 //! Keeps the cargo-fuzz targets under `fuzz/` buildable and meaningful on
 //! platforms where libFuzzer is unavailable.
 //!

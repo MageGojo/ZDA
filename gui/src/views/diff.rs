@@ -1,5 +1,5 @@
 // theme-lint: 0
-// Modified by APIzero for ZDA. See NOTICE.
+// Modified by apizero for ZDA. See NOTICE.
 //! The Diff view: this tab's build compared with another open tab's
 //! (`diff_binaries`).
 //!

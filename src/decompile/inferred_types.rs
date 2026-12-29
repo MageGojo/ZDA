@@ -1,4 +1,4 @@
-// Modified by APIzero for ZDA. See NOTICE.
+// Modified by apizero for ZDA. See NOTICE.
 //! Types inferred from use (semantic profiles with
 //! `PassSet::INFERRED_TYPES`, the twin at id offset 0x2000000 over the
 //! readable-text layer; docs/pseudocode-semantics.md "Inferred types").

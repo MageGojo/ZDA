@@ -2,7 +2,7 @@
 
 ## ZDA (unreleased)
 
-APIzero maintains ZDA independently from [Zword](https://github.com/sai2fast/zword).
+apizero maintains ZDA independently from [Zword](https://github.com/sai2fast/zword).
 This tree includes the library, analysis and desktop work based on Zword 0.2.6,
 with new package names, application artwork and configuration paths.
 See [NOTICE](NOTICE) for attribution and [the build guide](README.en.md) to get started.

@@ -1,4 +1,4 @@
-// Modified by APIzero for ZDA. See NOTICE.
+// Modified by apizero for ZDA. See NOTICE.
 //! The use-types layer (`PassSet::USE_TYPES`, profile bit 37): each case is
 //! an ELF x86-64 function given by its instruction bytes (some calling
 //! library functions through their PLT entries, whose prototypes are the

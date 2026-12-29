@@ -1,4 +1,4 @@
-// Modified by APIzero for ZDA. See NOTICE.
+// Modified by apizero for ZDA. See NOTICE.
 //! A PE32 function's own calling convention comes from the registers its
 //! entry reads (tester report M11): a fastcall function's ECX and EDX
 //! arguments appear in its parameter list, a thiscall function's ECX does,

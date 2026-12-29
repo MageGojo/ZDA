@@ -1,4 +1,4 @@
-// Modified by APIzero for ZDA. See NOTICE.
+// Modified by apizero for ZDA. See NOTICE.
 //! Requests of the code search tools (search_bytes, search_instructions,
 //! search_constants). The tools themselves are methods of the server.
 

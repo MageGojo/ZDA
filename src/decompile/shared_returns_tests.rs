@@ -1,4 +1,4 @@
-// Modified by APIzero for ZDA. See NOTICE.
+// Modified by apizero for ZDA. See NOTICE.
 //! Functions whose paths meet in one return, some with a result and some
 //! with the return register as the function received it, on the CPUs whose
 //! return register is also the first argument register. Earlier releases

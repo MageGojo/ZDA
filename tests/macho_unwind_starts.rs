@@ -1,4 +1,4 @@
-// Modified by APIzero for ZDA. See NOTICE.
+// Modified by apizero for ZDA. See NOTICE.
 //! Function starts from the compact unwind index of a Mach-O arm64 image,
 //! on a synthetic image laid out by hand from `<mach-o/loader.h>` and
 //! `<mach-o/compact_unwind_encoding.h>`. Expected values are the values

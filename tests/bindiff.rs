@@ -1,4 +1,4 @@
-// Modified by APIzero for ZDA. See NOTICE.
+// Modified by apizero for ZDA. See NOTICE.
 //! `zda diff` on two synthetic builds made from one function list with
 //! known edits: one function changed, one removed, one added, and every
 //! address moved. The expected classification follows from the edits, not

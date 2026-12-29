@@ -1,4 +1,4 @@
-// Modified by APIzero for ZDA. See NOTICE.
+// Modified by apizero for ZDA. See NOTICE.
 //! Imported prototypes as saved types.
 //!
 //! An import keeps every prototype another tool states as text

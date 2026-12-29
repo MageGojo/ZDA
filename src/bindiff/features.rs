@@ -1,4 +1,4 @@
-// Modified by APIzero for ZDA. See NOTICE.
+// Modified by apizero for ZDA. See NOTICE.
 //! Position-independent features of every indexed function of one binary.
 //!
 //! One linear decode of each function's extent gives two 32-bit tokens per

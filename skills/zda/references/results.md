@@ -1,4 +1,4 @@
-<!-- Modified by APIzero for ZDA. See NOTICE. -->
+<!-- Modified by apizero for ZDA. See NOTICE. -->
 # Reading ZDA results
 
 Every result is one JSON document with a `status`. Read it before the rows.

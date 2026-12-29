@@ -1,4 +1,4 @@
-<!-- Modified by APIzero for ZDA. See NOTICE. -->
+<!-- Modified by apizero for ZDA. See NOTICE. -->
 # Apple boot-chain, SEP and platform firmware
 
 This page describes what zda reads from iBoot-family images, Secure

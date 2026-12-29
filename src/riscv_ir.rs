@@ -1,4 +1,4 @@
-// Modified by APIzero for ZDA. See NOTICE.
+// Modified by apizero for ZDA. See NOTICE.
 //! RV64 semantics for zda IR, from the RISC-V Unprivileged ISA.
 //!
 //! Exact effects describe successful execution of the modelled integer,

@@ -1,4 +1,4 @@
-// Modified by APIzero for ZDA. See NOTICE.
+// Modified by apizero for ZDA. See NOTICE.
 //! Versioned semantic effects for the decompiler pipeline.
 //!
 //! Every expression reads the machine state immediately before its instruction.

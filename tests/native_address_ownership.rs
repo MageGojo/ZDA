@@ -1,4 +1,4 @@
-// Modified by APIzero for ZDA. See NOTICE.
+// Modified by apizero for ZDA. See NOTICE.
 //! Inferred index extents can include code that the proposed owner never reached.
 
 use std::{path::Path, process::Command};

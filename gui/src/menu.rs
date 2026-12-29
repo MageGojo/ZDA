@@ -1,5 +1,5 @@
 // theme-lint: 0
-// Modified by APIzero for ZDA. See NOTICE.
+// Modified by apizero for ZDA. See NOTICE.
 //! The command catalogue and the menu bar: one definition, two renderers.
 //!
 //! Every [`Command`] has one label ([`Command::label`]) and one shortcut

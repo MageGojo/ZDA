@@ -1,4 +1,4 @@
-# Modified by APIzero for ZDA. See NOTICE.
+# Modified by apizero for ZDA. See NOTICE.
 """Local, reproducible output regression. Use trusted local builds only."""
 import argparse
 import hashlib

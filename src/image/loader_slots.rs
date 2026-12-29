@@ -1,4 +1,4 @@
-// Modified by APIzero for ZDA. See NOTICE.
+// Modified by apizero for ZDA. See NOTICE.
 //! The import slots of ELF images, from the dynamic table: of the machines
 //! [`Kinds::of`] lists. Another one needs its relocation types there and, if
 //! it has 32 bits, its dynamic segment kept (`parse_elf`).

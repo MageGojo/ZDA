@@ -1,4 +1,4 @@
-# Modified by APIzero for ZDA. See NOTICE.
+# Modified by apizero for ZDA. See NOTICE.
 """Compare the same Swift enum witness in all 12 local builds.
 
 --execute is for the trusted fixtures built by build_samples.py on Linux.

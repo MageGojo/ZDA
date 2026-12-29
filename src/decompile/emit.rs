@@ -1,4 +1,4 @@
-// Modified by APIzero for ZDA. See NOTICE.
+// Modified by apizero for ZDA. See NOTICE.
 //! Statement tree of the C-like emitter.
 //!
 //! The emitter turns simplified HIR into a tree of statements and control

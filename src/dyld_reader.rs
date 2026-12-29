@@ -1,4 +1,4 @@
-// Modified by APIzero for ZDA. See NOTICE.
+// Modified by apizero for ZDA. See NOTICE.
 //! Positional, bounded reads across every file of a dyld shared cache.
 //!
 //! A cache is a main file, optional subcache files listed by UUID in the main

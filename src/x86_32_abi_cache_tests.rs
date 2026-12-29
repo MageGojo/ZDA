@@ -1,4 +1,4 @@
-// Modified by APIzero for ZDA. See NOTICE.
+// Modified by apizero for ZDA. See NOTICE.
 //! What one thread, or one capture, keeps about a PE i386 image must never
 //! answer for another binary.
 //!

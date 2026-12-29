@@ -1,4 +1,4 @@
-// Modified by APIzero for ZDA. See NOTICE.
+// Modified by apizero for ZDA. See NOTICE.
 //! Pinned string index for one stored native image.
 //!
 //! The file offset, byte length, and bytes of every row are observed. The

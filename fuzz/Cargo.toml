@@ -1,4 +1,4 @@
-# Modified by APIzero for ZDA. See NOTICE.
+# Modified by apizero for ZDA. See NOTICE.
 # cargo-fuzz targets for the zda parsers. This crate is deliberately not a
 # member of the root workspace: libFuzzer does not link on windows-gnu, and
 # the default build must not depend on it. See README.md.

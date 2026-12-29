@@ -1,4 +1,4 @@
-// Modified by APIzero for ZDA. See NOTICE.
+// Modified by apizero for ZDA. See NOTICE.
 //! Objective-C message sends in `callers`, `xrefs` and `decompile`, on
 //! synthetic Mach-O images (arm64 and x86-64) laid out by hand from
 //! objc4's `objc-runtime-new.h` and `<mach-o/loader.h>`, `<mach-o/nlist.h>`.

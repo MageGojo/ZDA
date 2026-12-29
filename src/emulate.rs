@@ -1,4 +1,4 @@
-// Modified by APIzero for ZDA. See NOTICE.
+// Modified by apizero for ZDA. See NOTICE.
 //! A bounded emulator of one function, over zda's own lifted IR.
 //!
 //! No byte of the image is executed on the host: the instructions are

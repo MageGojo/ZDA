@@ -1,4 +1,4 @@
-// Modified by APIzero for ZDA. See NOTICE.
+// Modified by apizero for ZDA. See NOTICE.
 //! `firmware inspect` and `firmware select` for Game Boy Advance ROMs.
 //!
 //! A ROM opens on its own (`crate::gba`). A view adds what the file cannot

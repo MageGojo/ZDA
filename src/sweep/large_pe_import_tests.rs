@@ -1,4 +1,4 @@
-// Modified by APIzero for ZDA. See NOTICE.
+// Modified by apizero for ZDA. See NOTICE.
 //! The plans of a PE image whose import tables releases up to 0.2.4 refused
 //! for their size ([`LARGE_PE_IMPORTS`]).
 

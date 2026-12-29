@@ -1,4 +1,4 @@
-// Modified by APIzero for ZDA. See NOTICE.
+// Modified by apizero for ZDA. See NOTICE.
 //! Every simplification rule against the reference evaluator.
 //!
 //! A case builds the pattern a rule rewrites as a one-block function over

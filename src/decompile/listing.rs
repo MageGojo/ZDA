@@ -1,4 +1,4 @@
-// Modified by APIzero for ZDA. See NOTICE.
+// Modified by apizero for ZDA. See NOTICE.
 //! Flat listing of HIR as bounded pseudocode lines.
 //!
 //! The output of the stage before the C-like emitter, and what a native

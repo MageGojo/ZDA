@@ -1,4 +1,4 @@
-// Modified by APIzero for ZDA. See NOTICE.
+// Modified by apizero for ZDA. See NOTICE.
 //! Hand-assembled, non-executed inputs for issues #168 and #88.
 use super::*;
 

@@ -1,4 +1,4 @@
-<!-- Modified by APIzero for ZDA. See NOTICE. -->
+<!-- Modified by apizero for ZDA. See NOTICE. -->
 # Game Boy Advance ROMs
 
 ZDA opens a flat Game Boy Advance cartridge image (`.gba`, up to 32 MiB) like any other executable: no options, no load address. It finds functions in both instruction sets of the ARM7TDMI (ARMv4T), follows `BX` between them, and names the console's I/O registers and BIOS calls in pseudocode.

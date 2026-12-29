@@ -1,4 +1,4 @@
-<!-- Modified by APIzero for ZDA. See NOTICE. -->
+<!-- Modified by apizero for ZDA. See NOTICE. -->
 # PlayStation Vita modules
 
 ZDA reads the executables of the PlayStation Vita: SELF files (`eboot.bin`, `.self`, `.suprx`, `.skprx`) and the SCE ELF files inside them. They are recognized by content; the file name does not matter. Only unencrypted files are analyzed.

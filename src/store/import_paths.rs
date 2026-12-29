@@ -1,4 +1,4 @@
-// Modified by APIzero for ZDA. See NOTICE.
+// Modified by apizero for ZDA. See NOTICE.
 // FFI: openat/fstatat/readlinkat on POSIX, NtCreateFile and handle queries on Windows, to resolve import paths without following links out of the root.
 #![allow(unsafe_code)]
 #[cfg(windows)]

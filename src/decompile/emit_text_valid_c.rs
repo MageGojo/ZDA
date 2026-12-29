@@ -1,4 +1,4 @@
-// Modified by APIzero for ZDA. See NOTICE.
+// Modified by apizero for ZDA. See NOTICE.
 //! The printing half of the valid-C layer (`PassSet::VALID_C`, profile bit
 //! 40): x86 operations that spread one result over two registers print as
 //! C operators where C computes exactly the same bits, and every other

@@ -1,4 +1,4 @@
-// Modified by APIzero for ZDA. See NOTICE.
+// Modified by apizero for ZDA. See NOTICE.
 //! Types and debug info through the `zda` CLI: load DWARF from an ELF and
 //! a PDB for a PE (the fixtures of `tests/fixtures/types`), refuse a debug
 //! file of another build, define and apply C types, and see them in

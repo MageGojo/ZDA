@@ -1,4 +1,4 @@
-// Modified by APIzero for ZDA. See NOTICE.
+// Modified by apizero for ZDA. See NOTICE.
 //! A scripted in-process debug server: the protocol client against good and
 //! hostile servers (malformed packets, huge lengths, checksum errors, a
 //! server that never answers, a server that hangs up).

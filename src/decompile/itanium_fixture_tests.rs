@@ -1,4 +1,4 @@
-// Modified by APIzero for ZDA. See NOTICE.
+// Modified by apizero for ZDA. See NOTICE.
 //! Bit 98 over whole C++ images: every function and callee name the
 //! pseudocode of every function prints, against the text of the profile
 //! before the layer.

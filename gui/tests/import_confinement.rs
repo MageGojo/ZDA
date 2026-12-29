@@ -1,4 +1,4 @@
-// Modified by APIzero for ZDA. See NOTICE.
+// Modified by apizero for ZDA. See NOTICE.
 //! Opt-in real MCP check using the same harmless sample and private store
 //! environment as the headless GUI test.
 

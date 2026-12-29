@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# Modified by APIzero for ZDA. See NOTICE.
+# Modified by apizero for ZDA. See NOTICE.
 """Write the Windows prototype rows that replace the Wine-derived (LGPL) rows.
 
 ZDA's `windows` prototype table is generated from MinGW-w64 headers by

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# Modified by APIzero for ZDA. See NOTICE.
+# Modified by apizero for ZDA. See NOTICE.
 """Compare independently stored CLI and real stdio MCP Android resource evidence."""
 import argparse
 from hashlib import sha256

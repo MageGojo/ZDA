@@ -1,4 +1,4 @@
-// Modified by APIzero for ZDA. See NOTICE.
+// Modified by apizero for ZDA. See NOTICE.
 //! A bounded typed view of one pinned native body under a saved static JNI declaration.
 
 use std::collections::BTreeSet;

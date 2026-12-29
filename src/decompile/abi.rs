@@ -1,4 +1,4 @@
-// Modified by APIzero for ZDA. See NOTICE.
+// Modified by apizero for ZDA. See NOTICE.
 //! Calling-convention tables and a pure parameter-location assigner.
 //!
 //! Everything here is plain data: no IR, SSA or HIR types. A consumer hands

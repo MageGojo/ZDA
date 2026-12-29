@@ -1,4 +1,4 @@
-// Modified by APIzero for ZDA. See NOTICE.
+// Modified by apizero for ZDA. See NOTICE.
 //! PLT calls of an ELF shared object to its own exports (issue #25).
 //!
 //! The fixtures under `tests/fixtures/elf_plt` are built from the issue's

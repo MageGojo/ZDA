@@ -1,4 +1,4 @@
-// Modified by APIzero for ZDA. See NOTICE.
+// Modified by apizero for ZDA. See NOTICE.
 //! AArch64 functions that write a large result to the address in x8, and the
 //! calls that pass one there. Such an address is the first parameter of the
 //! function and the first argument of its calls. The callee may write the

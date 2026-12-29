@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# Modified by APIzero for ZDA. See NOTICE.
+# Modified by apizero for ZDA. See NOTICE.
 """Alternating release CLI samples with fresh stores, on Linux with GNU time."""
 import argparse
 import hashlib

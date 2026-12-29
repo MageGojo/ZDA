@@ -1,4 +1,4 @@
-// Modified by APIzero for ZDA. See NOTICE.
+// Modified by apizero for ZDA. See NOTICE.
 //! The single driver from a recorded function graph to semantic artifacts.
 //!
 //! Every caller that turns a graph into IR, SSA and pseudocode goes through

@@ -1,4 +1,4 @@
-// Modified by APIzero for ZDA. See NOTICE.
+// Modified by apizero for ZDA. See NOTICE.
 //! Requests of the patching tools (batch 10b, track patch). The logic is in
 //! `zda::patch`.
 

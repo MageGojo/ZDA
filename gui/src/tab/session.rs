@@ -1,5 +1,5 @@
 // theme-lint: 0
-// Modified by APIzero for ZDA. See NOTICE.
+// Modified by apizero for ZDA. See NOTICE.
 //! The tab's link to a local session: agent notifications, navigation
 //! from agents, the focus this tab publishes and name refreshes.
 

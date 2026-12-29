@@ -1,4 +1,4 @@
-<!-- Modified by APIzero for ZDA. See NOTICE. -->
+<!-- Modified by apizero for ZDA. See NOTICE. -->
 # Agent workflow for zda MCP
 
 ZDA exposes structured MCP tools over stdio or loopback Streamable HTTP. Tool responses are bounded. Retain every returned content ID and use pinned IDs when paging so concurrent analysis cannot change the result being read.

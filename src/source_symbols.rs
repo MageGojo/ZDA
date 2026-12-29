@@ -1,4 +1,4 @@
-// Modified by APIzero for ZDA. See NOTICE.
+// Modified by apizero for ZDA. See NOTICE.
 use crate::semantic_pack;
 use crate::source_index::{self, SourceFile};
 use crate::source_rust::{self, RustSite};

@@ -1,4 +1,4 @@
-// Modified by APIzero for ZDA. See NOTICE.
+// Modified by apizero for ZDA. See NOTICE.
 //! Library function signatures: name the statically linked library code
 //! of a stripped binary from signatures built out of the libraries
 //! themselves.

@@ -1,4 +1,4 @@
-// Modified by APIzero for ZDA. See NOTICE.
+// Modified by apizero for ZDA. See NOTICE.
 //! Checked file opens and publication primitives shared by the stores.
 #[cfg(zda_analyzer)]
 use super::is_redirect;

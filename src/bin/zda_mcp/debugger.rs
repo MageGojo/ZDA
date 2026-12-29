@@ -1,4 +1,4 @@
-// Modified by APIzero for ZDA. See NOTICE.
+// Modified by apizero for ZDA. See NOTICE.
 //! Requests of the live-debugger tools (debug_open, debug_read,
 //! debug_breakpoint, debug_run, debug_close). The tools themselves are
 //! methods of the server; the work is `zda::onecall::debugger`.

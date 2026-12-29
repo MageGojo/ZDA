@@ -1,4 +1,4 @@
-// Modified by APIzero for ZDA. See NOTICE.
+// Modified by apizero for ZDA. See NOTICE.
 //! Floating-point arguments of AArch64 and ARM32 calls on compiled code
 //! (`tests/fixtures/arm_float_arguments`, built from the source beside
 //! them; see their README).

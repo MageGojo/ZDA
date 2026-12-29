@@ -1,4 +1,4 @@
-<!-- Modified by APIzero for ZDA. See NOTICE. -->
+<!-- Modified by apizero for ZDA. See NOTICE. -->
 # Prototype database: sources, rules and regeneration
 
 `src/decompile/protos` holds an embedded database of function prototypes that the

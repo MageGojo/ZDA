@@ -1,4 +1,4 @@
-// Modified by APIzero for ZDA. See NOTICE.
+// Modified by apizero for ZDA. See NOTICE.
 //! Wii U executables and libraries (`.rpx`, `.rpl`) laid out as images
 //! (src/wiiu_rpx.rs).
 //!

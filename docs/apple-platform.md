@@ -1,4 +1,4 @@
-<!-- Modified by APIzero for ZDA. See NOTICE. -->
+<!-- Modified by apizero for ZDA. See NOTICE. -->
 # Apple platform components
 
 This page covers the parts of an IPSW, OTA or macOS install other than the

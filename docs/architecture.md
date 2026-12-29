@@ -1,4 +1,4 @@
-<!-- Modified by APIzero for ZDA. See NOTICE. -->
+<!-- Modified by apizero for ZDA. See NOTICE. -->
 # Goal and architecture
 
 See the [install guide](install.md) for package qualification and [evidence status](../benchmarks/evidence-status.md) for the current public comparison gate.

@@ -1,4 +1,4 @@
-// Modified by APIzero for ZDA. See NOTICE.
+// Modified by apizero for ZDA. See NOTICE.
 //! The imports of a PE32 i386 image are named (tester report H6): the
 //! function index lists its import slots and the thunks that jump through
 //! them, and a decompiled call through a slot prints the import's name and

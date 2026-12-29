@@ -1,4 +1,4 @@
-// Modified by APIzero for ZDA. See NOTICE.
+// Modified by apizero for ZDA. See NOTICE.
 // FFI: openat(O_TMPFILE) and linkat on Linux x86-64, to write an unnamed file and link it into place.
 #![allow(unsafe_code)]
 //! Opt-in regular-file authority linked directly from an unnamed writer.

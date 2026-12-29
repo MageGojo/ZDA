@@ -1,4 +1,4 @@
-// Modified by APIzero for ZDA. See NOTICE.
+// Modified by apizero for ZDA. See NOTICE.
 //! Sample AArch64 instructions of every supported form, for the round-trip
 //! tests. Each is written as zda's decoder prints it where that spelling
 //! is the decoder's (`true`: the decoded text must equal it), or in another

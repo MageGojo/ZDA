@@ -1,4 +1,4 @@
-// Modified by APIzero for ZDA. See NOTICE.
+// Modified by apizero for ZDA. See NOTICE.
 //! Structures a known prototype names that a function keeps in its own
 //! frame (semantic bit 115, `PassSet::NAMED_OBJECTS`; used by
 //! `named_objects`): their sizes and members, for the targets whose C

@@ -1,4 +1,4 @@
-// Modified by APIzero for ZDA. See NOTICE.
+// Modified by apizero for ZDA. See NOTICE.
 /* Declarations for the `posix` prototype table, written by hand as facts.
  *
  * Only names, parameter and return types (and parameter names where the

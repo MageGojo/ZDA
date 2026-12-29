@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# Modified by APIzero for ZDA. See NOTICE.
+# Modified by apizero for ZDA. See NOTICE.
 """Regenerate the Windows and desktop window icons from zda-logo.png.
 
     python assets/make-icon.py

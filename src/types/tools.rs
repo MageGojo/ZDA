@@ -1,4 +1,4 @@
-// Modified by APIzero for ZDA. See NOTICE.
+// Modified by apizero for ZDA. See NOTICE.
 //! The type tools shared by the CLI and the MCP server: `define_types`,
 //! `types`, `apply_type`, `remove_types` (and `load_debug_info` in
 //! [`super::debug`]). Every write is one annotation revision.

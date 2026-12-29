@@ -1,5 +1,5 @@
 // theme-lint: 0
-// Modified by APIzero for ZDA. See NOTICE.
+// Modified by apizero for ZDA. See NOTICE.
 //! The Globals view: the globals the open function reads, writes or takes
 //! the address of (from its saved graph, `read_function_data_references`),
 //! and the data symbols of the symbol table with the globals given names

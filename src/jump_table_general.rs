@@ -1,4 +1,4 @@
-// Modified by APIzero for ZDA. See NOTICE.
+// Modified by apizero for ZDA. See NOTICE.
 //! Guarded x86-64 dispatch tables in the forms the fixed sequence of
 //! [`super::infer_guarded`] does not cover:
 //!

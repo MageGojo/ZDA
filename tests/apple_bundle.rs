@@ -1,4 +1,4 @@
-// Modified by APIzero for ZDA. See NOTICE.
+// Modified by apizero for ZDA. See NOTICE.
 //! Entry selection, Universal coordinates, path inference and sweep replay.
 mod common;
 

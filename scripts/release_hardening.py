@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# Modified by APIzero for ZDA. See NOTICE.
+# Modified by apizero for ZDA. See NOTICE.
 """Check the exploit mitigations of built zda executables.
 
     python scripts/release_hardening.py check [--require-cfg] [--allow-mimalloc]

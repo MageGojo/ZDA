@@ -1,5 +1,5 @@
 // theme-lint: 0
-// Modified by APIzero for ZDA. See NOTICE.
+// Modified by apizero for ZDA. See NOTICE.
 //! Real Worker, MCP process, store, egui layout and generated language fixtures.
 use super::tests::{frame, navigate, open, wait_for_page};
 use super::*;

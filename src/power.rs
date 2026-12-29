@@ -1,4 +1,4 @@
-// Modified by APIzero for ZDA. See NOTICE.
+// Modified by apizero for ZDA. See NOTICE.
 //! PowerPC ELF images: 32-bit big-endian (`ppc`), 64-bit big-endian
 //! (`ppc64`, ELFv1 or ELFv2) and 64-bit little-endian (`ppc64le`, ELFv2).
 //!

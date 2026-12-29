@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# Modified by APIzero for ZDA. See NOTICE.
+# Modified by apizero for ZDA. See NOTICE.
 """Independent PE resource reader used to cross-check `zda resources`.
 
 Standard library only; shares no code with zda. It walks the resource

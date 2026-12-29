@@ -1,5 +1,5 @@
 // theme-lint: 0
-// Modified by APIzero for ZDA. See NOTICE.
+// Modified by apizero for ZDA. See NOTICE.
 //! The tab set: opening, showing, closing and releasing tabs, their
 //! groups, colors and pins, and what the strip and the Files sidebar show
 //! for them.

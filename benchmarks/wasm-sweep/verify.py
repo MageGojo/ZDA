@@ -1,4 +1,4 @@
-# Modified by APIzero for ZDA. See NOTICE.
+# Modified by apizero for ZDA. See NOTICE.
 """Compare old CLI slices, current JSONL sweeps, MCP and the V8 return oracle."""
 import argparse
 from collections import Counter

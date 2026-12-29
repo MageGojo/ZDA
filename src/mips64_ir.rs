@@ -1,4 +1,4 @@
-// Modified by APIzero for ZDA. See NOTICE.
+// Modified by apizero for ZDA. See NOTICE.
 //! MIPS32/MIPS64 semantics for zda IR (O32, N32 and N64, either byte
 //! order), from the MIPS64 Architecture for Programmers Volume II.
 //!

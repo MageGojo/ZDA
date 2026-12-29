@@ -1,4 +1,4 @@
-// Modified by APIzero for ZDA. See NOTICE.
+// Modified by apizero for ZDA. See NOTICE.
 //! AArch64 assembly for patches.
 //!
 //! A hand-written encoder of the integer forms patches need. Every word is

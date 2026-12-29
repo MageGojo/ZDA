@@ -1,4 +1,4 @@
-// Modified by APIzero for ZDA. See NOTICE.
+// Modified by apizero for ZDA. See NOTICE.
 //! Static class-file inventory and JVM instruction decoding.
 //! https://docs.oracle.com/javase/specs/jvms/se26/html/jvms-4.html
 //! https://docs.oracle.com/javase/specs/jvms/se26/html/jvms-6.html

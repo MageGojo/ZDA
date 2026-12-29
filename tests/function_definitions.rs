@@ -1,4 +1,4 @@
-// Modified by APIzero for ZDA. See NOTICE.
+// Modified by apizero for ZDA. See NOTICE.
 //! User-defined function starts through the `zda` binary (issue #22):
 //! define-function, its batch form, remove-function-definition, and what
 //! function-at, decompile, the function index and sweeps then report.

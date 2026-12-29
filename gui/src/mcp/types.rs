@@ -1,5 +1,5 @@
 // theme-lint: 0
-// Modified by APIzero for ZDA. See NOTICE.
+// Modified by apizero for ZDA. See NOTICE.
 //! Typed requests and replies for types, structs and signatures: the
 //! `types` listing, `define_types` (with `check` for a live layout),
 //! `apply_type` and `remove_types`; and the C text helpers the Set Type

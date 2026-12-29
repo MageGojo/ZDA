@@ -1,4 +1,4 @@
-// Modified by APIzero for ZDA. See NOTICE.
+// Modified by apizero for ZDA. See NOTICE.
 //! The CLI `decompile` accepts the image entry and a PE export, as the MCP
 //! tool does (tester report L8).
 

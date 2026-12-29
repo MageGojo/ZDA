@@ -1,4 +1,4 @@
-// Modified by APIzero for ZDA. See NOTICE.
+// Modified by apizero for ZDA. See NOTICE.
 //! Apple kernelcaches: MH_FILESET kernel collections (iOS 15+, macOS 11+
 //! Boot/System/Aux KCs), prelinked kernelcaches with `__PRELINK_INFO`
 //! (merged iOS 12-14 and older split layouts), and plain kernels.

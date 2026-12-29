@@ -1,4 +1,4 @@
-<!-- Modified by APIzero for ZDA. See NOTICE. -->
+<!-- Modified by apizero for ZDA. See NOTICE. -->
 # 在 Rust 程序里使用 ZDA
 
 ZDA 在调用方进程内运行。宿主指定存储目录、输入和要分析的函数，可以直接拿到结构化结果、伪代码和证据，无需启动服务。使用 Rust 1.98 或更高版本。

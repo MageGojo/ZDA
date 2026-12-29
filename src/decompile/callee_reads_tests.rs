@@ -1,4 +1,4 @@
-// Modified by APIzero for ZDA. See NOTICE.
+// Modified by apizero for ZDA. See NOTICE.
 //! Tests of the argument registers a callee reads.
 //!
 //! Bit `i` stands for the `i`th integer argument register of the

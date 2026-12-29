@@ -1,4 +1,4 @@
-// Modified by APIzero for ZDA. See NOTICE.
+// Modified by apizero for ZDA. See NOTICE.
 //! Which candidates are being analyzed right now, kept on disk so that a
 //! candidate whose analysis ends the process is not analyzed again.
 //!

@@ -1,4 +1,4 @@
-// Modified by APIzero for ZDA. See NOTICE.
+// Modified by apizero for ZDA. See NOTICE.
 //! PE x64 switches Clang builds for `x86_64-w64-windows-gnu` (issue #16),
 //! through the CLI: a jump table of signed 32-bit offsets from the table,
 //! read with `movsxd` and added to the table's address.

@@ -1,4 +1,4 @@
-// Modified by APIzero for ZDA. See NOTICE.
+// Modified by apizero for ZDA. See NOTICE.
 //! The upper part of a vector register that a scalar floating-point
 //! instruction keeps. Functions are given by their instruction bytes, and
 //! the profile is the one their graph selects.

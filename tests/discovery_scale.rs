@@ -1,4 +1,4 @@
-// Modified by APIzero for ZDA. See NOTICE.
+// Modified by apizero for ZDA. See NOTICE.
 //! Discovery, the sweep plan and the reference index at the scale of a large
 //! binary, with memory observed through a counting allocator.
 //!

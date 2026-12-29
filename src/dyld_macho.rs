@@ -1,4 +1,4 @@
-// Modified by APIzero for ZDA. See NOTICE.
+// Modified by apizero for ZDA. See NOTICE.
 //! The Mach-O layout of one image inside a dyld shared cache, read through
 //! VM addresses so split caches need no special cases.
 //!

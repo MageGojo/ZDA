@@ -1,4 +1,4 @@
-// Modified by APIzero for ZDA. See NOTICE.
+// Modified by apizero for ZDA. See NOTICE.
 //! The decode-only reference index against hand-assembled fixtures.
 //!
 //! Every expected reference below is derived from the instruction encodings

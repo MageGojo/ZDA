@@ -1,4 +1,4 @@
-// Modified by APIzero for ZDA. See NOTICE.
+// Modified by apizero for ZDA. See NOTICE.
 //! Semantics of the 68000-family lift, checked by evaluating the lifted
 //! effects on concrete state: hand-written cases for each instruction
 //! family, and `tests/fixtures/m68k/semantics.txt`, the results of the same

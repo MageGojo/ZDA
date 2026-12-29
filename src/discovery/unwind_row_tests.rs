@@ -1,4 +1,4 @@
-// Modified by APIzero for ZDA. See NOTICE.
+// Modified by apizero for ZDA. See NOTICE.
 //! A prologue pattern inside an x86-64 ELF unwind row that starts elsewhere
 //! is not a function start under `DiscoveryPolicy::elf_unwind_row_interiors`,
 //! a policy no sweep plan sets yet.

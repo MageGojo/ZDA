@@ -1,5 +1,5 @@
 // theme-lint: 0
-// Modified by APIzero for ZDA. See NOTICE.
+// Modified by apizero for ZDA. See NOTICE.
 //! One background read at a time for a binary-wide pane.
 //!
 //! A pane owns a [`Remote`], starts a job with [`Remote::request`] and takes

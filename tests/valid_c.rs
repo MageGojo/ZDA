@@ -1,4 +1,4 @@
-// Modified by APIzero for ZDA. See NOTICE.
+// Modified by apizero for ZDA. See NOTICE.
 //! The valid-C layer (profile bit 40) through the `zda` CLI on small
 //! synthetic x86-64 ELF images: exact division and multiplication print as
 //! C operators, the x87 register-clearing sequence is modeled, and an

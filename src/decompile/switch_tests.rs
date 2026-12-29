@@ -1,4 +1,4 @@
-// Modified by APIzero for ZDA. See NOTICE.
+// Modified by apizero for ZDA. See NOTICE.
 //! Switch statements from jump tables: recognition, layout, text and the
 //! tree evaluator. Expected values are computed by hand from the fixture.
 

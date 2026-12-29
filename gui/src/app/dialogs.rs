@@ -1,5 +1,5 @@
 // theme-lint: 0
-// Modified by APIzero for ZDA. See NOTICE.
+// Modified by apizero for ZDA. See NOTICE.
 //! The app's dialogs: Settings, Log, Keyboard Shortcuts, About and Help,
 //! and the agent notice.
 

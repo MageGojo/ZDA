@@ -1,4 +1,4 @@
-<!-- Modified by APIzero for ZDA. See NOTICE. -->
+<!-- Modified by apizero for ZDA. See NOTICE. -->
 # fuzz-local: dynamic testing of the zda parsers
 
 **Internal testing, not an independent audit.** These fuzzers were written

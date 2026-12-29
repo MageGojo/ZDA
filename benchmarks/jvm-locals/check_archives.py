@@ -1,4 +1,4 @@
-# Modified by APIzero for ZDA. See NOTICE.
+# Modified by apizero for ZDA. See NOTICE.
 """Check JVM archive recognition, isolation, and durability with two private stores."""
 import argparse
 from hashlib import sha256

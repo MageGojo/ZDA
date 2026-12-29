@@ -1,4 +1,4 @@
-// Modified by APIzero for ZDA. See NOTICE.
+// Modified by apizero for ZDA. See NOTICE.
 //! xz, pbzx, Apple Archive and AEA handling against fixtures produced by an
 //! independent encoder (Python's liblzma and the xz command-line tool; see
 //! tests/fixtures/apple_platform/MANIFEST.txt for the decoded SHA-256 digests).

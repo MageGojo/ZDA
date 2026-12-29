@@ -1,4 +1,4 @@
-<!-- Modified by APIzero for ZDA. See NOTICE. -->
+<!-- Modified by apizero for ZDA. See NOTICE. -->
 # zda for agents: quickstart
 
 This page connects zda to an MCP client and shows how an agent should use it. It assumes `zda-mcp` is installed ([install](install.md)); `zda-mcp --version` should print a version line.

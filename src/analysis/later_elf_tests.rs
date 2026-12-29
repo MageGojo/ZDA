@@ -1,4 +1,4 @@
-// Modified by APIzero for ZDA. See NOTICE.
+// Modified by apizero for ZDA. See NOTICE.
 //! Calls that do not return in RISC-V and PowerPC ELF images, whose
 //! graphs settle them since 0.2.5 (`settles_later_elf_calls`).
 

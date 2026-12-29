@@ -1,4 +1,4 @@
-// Modified by APIzero for ZDA. See NOTICE.
+// Modified by apizero for ZDA. See NOTICE.
 //! The section and symbol tables an SCE ELF may still have. The format does
 //! not use them: `vita-elf-create` leaves those of the linked program in
 //! place, a SELF has none. They are the file's own statement of names,

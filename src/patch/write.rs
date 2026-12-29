@@ -1,4 +1,4 @@
-// Modified by APIzero for ZDA. See NOTICE.
+// Modified by apizero for ZDA. See NOTICE.
 // FFI: openat/linkat/fchmod on POSIX, NtCreateFile and handle queries on Windows, to stage and publish the output under a held directory.
 #![allow(unsafe_code)]
 //! Write a patched copy of a binary to a path the caller names.

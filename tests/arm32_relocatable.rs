@@ -1,4 +1,4 @@
-// Modified by APIzero for ZDA. See NOTICE.
+// Modified by apizero for ZDA. See NOTICE.
 //! Little-endian ELF32 ARM relocatable objects (`.o`, kernel modules `.ko`)
 //! laid out as linked images (src/elf_rel_arm.rs).
 //!

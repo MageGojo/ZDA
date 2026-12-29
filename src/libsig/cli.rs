@@ -1,4 +1,4 @@
-// Modified by APIzero for ZDA. See NOTICE.
+// Modified by apizero for ZDA. See NOTICE.
 //! The CLI commands `libsig-build`, `libsig-apply` and `libsig-matches`.
 
 use std::{path::PathBuf, time::Instant};

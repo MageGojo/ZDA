@@ -1,4 +1,4 @@
-// Modified by APIzero for ZDA. See NOTICE.
+// Modified by apizero for ZDA. See NOTICE.
 //! Mach-O loader fixups decoded from synthetic images.
 //!
 //! Every image is assembled byte by byte (tests/fixtures/macho_fixups/

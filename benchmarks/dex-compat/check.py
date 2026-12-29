@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# Modified by APIzero for ZDA. See NOTICE.
+# Modified by apizero for ZDA. See NOTICE.
 """Compare a ZDA executable with D8, dexdump, JVM and independent stores."""
 import argparse
 from collections import Counter

@@ -1,4 +1,4 @@
-// Modified by APIzero for ZDA. See NOTICE.
+// Modified by apizero for ZDA. See NOTICE.
 //! A register a function only hands on to a call that may not take it stands
 //! in its header with the mark of the argument, `/*?*/`. Three functions that
 //! call each other: the guess stays a guess in each of them, `decompile` and a

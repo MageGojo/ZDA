@@ -1,4 +1,4 @@
-# Modified by APIzero for ZDA. See NOTICE.
+# Modified by apizero for ZDA. See NOTICE.
 """Compare large JVM switch tables with javap, JVM execution, CLI and MCP."""
 
 import argparse

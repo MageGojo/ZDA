@@ -1,4 +1,4 @@
-// Modified by APIzero for ZDA. See NOTICE.
+// Modified by apizero for ZDA. See NOTICE.
 //! Kernelcache layers on synthetic collections whose bytes are written by
 //! `kernel_fixture.rs`. Every expected value comes from the fixture's own
 //! layout constants (the public formats), not from zda output.

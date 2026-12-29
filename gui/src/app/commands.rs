@@ -1,5 +1,5 @@
 // theme-lint: 0
-// Modified by APIzero for ZDA. See NOTICE.
+// Modified by apizero for ZDA. See NOTICE.
 //! Command dispatch: the menu state, this frame's commands from the menus
 //! and keyboard, and running them (tab commands go to the active tab).
 

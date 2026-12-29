@@ -1,4 +1,4 @@
-// Modified by APIzero for ZDA. See NOTICE.
+// Modified by apizero for ZDA. See NOTICE.
 //! Which register each parameter has when the result goes through memory, in
 //! a copy of a function made for its calls, and in Rust. The programs are our
 //! own (`tests/fixtures/types/dwarf`) and are only read.

@@ -1,4 +1,4 @@
-// Modified by APIzero for ZDA. See NOTICE.
+// Modified by apizero for ZDA. See NOTICE.
 //! zfuzz: a std-only mutational fuzzer for the zda parsers.
 //!
 //! One driver process per target mutates seeds and feeds them to worker

@@ -1,5 +1,5 @@
 // theme-lint: 0
-// Modified by APIzero for ZDA. See NOTICE.
+// Modified by apizero for ZDA. See NOTICE.
 //! The declaration editor: C for structs, unions, enums and typedefs,
 //! laid out live for the binary's ABI with `define_types` and `check`
 //! (nothing stored), then stored with Save.

@@ -1,4 +1,4 @@
-<!-- Modified by APIzero for ZDA. See NOTICE. -->
+<!-- Modified by apizero for ZDA. See NOTICE. -->
 # 16-bit NE modules
 
 ZDA opens 16-bit NE (New Executable) modules, the format of Windows 3.x

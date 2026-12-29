@@ -1,4 +1,4 @@
-// Modified by APIzero for ZDA. See NOTICE.
+// Modified by apizero for ZDA. See NOTICE.
 //! Identification, load base and layout of raw iBoot-family images
 //! (SecureROM dumps, LLB, iBSS, iBEC, iBoot, iBootStage1/2, AVPBooter and
 //! other iBoot-based firmwares) after their Image4 wrapper is removed.

@@ -1,4 +1,4 @@
-// Modified by APIzero for ZDA. See NOTICE.
+// Modified by apizero for ZDA. See NOTICE.
 //! What `inspect` says of a Vita file: its headers, and for an unencrypted
 //! module its information, libraries and a page of its imports and exports.
 

@@ -1,4 +1,4 @@
-// Modified by APIzero for ZDA. See NOTICE.
+// Modified by apizero for ZDA. See NOTICE.
 //! A new sweep and one function decompiled alone read a file by the same
 //! rules, whatever kind of file it is.
 //!

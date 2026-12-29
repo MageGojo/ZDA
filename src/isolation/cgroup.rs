@@ -1,4 +1,4 @@
-// Modified by APIzero for ZDA. See NOTICE.
+// Modified by apizero for ZDA. See NOTICE.
 // FFI: getxattr (whether systemd delegated a cgroup) and, in a worker
 // between fork and exec, open, write, getpid and close (moving the child
 // into its cgroup). None of them is reachable from file contents.

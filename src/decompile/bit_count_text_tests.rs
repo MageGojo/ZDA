@@ -1,4 +1,4 @@
-// Modified by APIzero for ZDA. See NOTICE.
+// Modified by apizero for ZDA. See NOTICE.
 //! The printed form of the x86 bit scans and counts (BSF, BSR, POPCNT,
 //! LZCNT, TZCNT; IR `X86BitCount`). The text must carry everything the
 //! instruction computes from (Intel SDM, each instruction's Operation

@@ -1,4 +1,4 @@
-// Modified by APIzero for ZDA. See NOTICE.
+// Modified by apizero for ZDA. See NOTICE.
 //! Hand-assembled ELF, PE, and Mach-O images with known strings and symbols.
 //!
 //! Every offset below is fixed by this file, following the ELF gABI, the

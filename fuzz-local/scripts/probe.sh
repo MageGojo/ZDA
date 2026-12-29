@@ -1,5 +1,5 @@
 #!/bin/bash
-# Modified by APIzero for ZDA. See NOTICE.
+# Modified by apizero for ZDA. See NOTICE.
 # Reports which fuzzing tools are already installed. Installs nothing.
 export PATH=$HOME/.cargo/bin:$PATH
 echo "== cargo subcommands =="

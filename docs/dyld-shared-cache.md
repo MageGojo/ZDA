@@ -1,4 +1,4 @@
-<!-- Modified by APIzero for ZDA. See NOTICE. -->
+<!-- Modified by apizero for ZDA. See NOTICE. -->
 # dyld shared cache support
 
 zda reads a dyld shared cache (arm64e, arm64, arm64_32 metadata, x86_64;

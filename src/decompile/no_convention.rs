@@ -1,4 +1,4 @@
-// Modified by APIzero for ZDA. See NOTICE.
+// Modified by apizero for ZDA. See NOTICE.
 //! Code of an instruction set whose calling convention this program does not
 //! know, as that of the PlayStation 2 and of the Cell processors.
 //!

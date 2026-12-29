@@ -1,4 +1,4 @@
-// Modified by APIzero for ZDA. See NOTICE.
+// Modified by apizero for ZDA. See NOTICE.
 //! Wii U executables (`.rpx`) and libraries (`.rpl`): big-endian ELF32
 //! PowerPC files of the Cafe OS ABI (`e_type` 0xFE01, ABI bytes CA FE) with
 //! compressed sections, no program headers, import and export tables, and

@@ -1,4 +1,4 @@
-// Modified by APIzero for ZDA. See NOTICE.
+// Modified by apizero for ZDA. See NOTICE.
 //! Record raw zda-mcp replies for the unit-test fixtures and as a headless
 //! end-to-end check of the client.
 //!

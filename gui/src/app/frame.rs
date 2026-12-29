@@ -1,5 +1,5 @@
 // theme-lint: 0
-// Modified by APIzero for ZDA. See NOTICE.
+// Modified by apizero for ZDA. See NOTICE.
 //! One frame of the window: the eframe entry points, the menu bar and
 //! tab strip, side panels, the start screen, dropped files, the QA script
 //! hook and repaint scheduling. The detached windows are in `windows.rs`.

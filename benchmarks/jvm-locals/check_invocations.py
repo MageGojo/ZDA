@@ -1,4 +1,4 @@
-# Modified by APIzero for ZDA. See NOTICE.
+# Modified by apizero for ZDA. See NOTICE.
 """Compare Java verifier decisions with selected calls on self-built classes."""
 import argparse
 from collections import Counter

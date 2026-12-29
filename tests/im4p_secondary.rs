@@ -1,4 +1,4 @@
-// Modified by APIzero for ZDA. See NOTICE.
+// Modified by apizero for ZDA. See NOTICE.
 //! A krnl IM4P can hold a primary complzss stream and a separate executable.
 
 mod kernel_fixture;

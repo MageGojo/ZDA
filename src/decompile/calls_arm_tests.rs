@@ -1,4 +1,4 @@
-// Modified by APIzero for ZDA. See NOTICE.
+// Modified by apizero for ZDA. See NOTICE.
 //! Floating-point arguments of Go's calls on arm64. Every body is written
 //! here as IR; what each call passes is read from it and from the register
 //! assignment of Go's ABIInternal (floating-point arguments in F0 to F15,

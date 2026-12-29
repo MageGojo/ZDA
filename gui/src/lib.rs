@@ -1,5 +1,5 @@
 // theme-lint: 0
-// Modified by APIzero for ZDA. See NOTICE.
+// Modified by apizero for ZDA. See NOTICE.
 //! zda-gui: a desktop front end that drives the zda engine only through
 //! the `zda-mcp` stdio interface.
 //!

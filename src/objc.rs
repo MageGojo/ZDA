@@ -1,4 +1,4 @@
-// Modified by APIzero for ZDA. See NOTICE.
+// Modified by apizero for ZDA. See NOTICE.
 //! Objective-C runtime metadata of a 64-bit Mach-O image (arm64, arm64e,
 //! x86-64), read as observed data.
 //!

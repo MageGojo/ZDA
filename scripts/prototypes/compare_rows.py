@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# Modified by APIzero for ZDA. See NOTICE.
+# Modified by apizero for ZDA. See NOTICE.
 """Compare prototype rows of two `zda-protogen dump-resolved` outputs.
 
     python -I compare_rows.py OLD.tsv NEW.tsv SOURCES.tsv > diff.tsv

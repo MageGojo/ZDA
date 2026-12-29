@@ -1,4 +1,4 @@
-// Modified by APIzero for ZDA. See NOTICE.
+// Modified by apizero for ZDA. See NOTICE.
 //! Results that callers hand on (`tests/fixtures/handed_on`) or ignore
 //! (`tests/fixtures/caller_gaps`): `decompile` and a sweep answer alike, and a
 //! result some caller may read is shown.

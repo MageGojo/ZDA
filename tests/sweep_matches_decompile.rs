@@ -1,4 +1,4 @@
-// Modified by APIzero for ZDA. See NOTICE.
+// Modified by apizero for ZDA. See NOTICE.
 //! A new sweep's rows and one-function commands give the same answer.
 //!
 //! For every candidate of a freshly planned sweep, the status and the

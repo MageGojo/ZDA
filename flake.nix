@@ -1,4 +1,4 @@
-# Modified by APIzero for ZDA. See NOTICE.
+# Modified by apizero for ZDA. See NOTICE.
 {
   description = "ZDA: reverse engineering engine for AI agents (CLI and MCP server)";
 

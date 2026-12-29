@@ -1,4 +1,4 @@
-// Modified by APIzero for ZDA. See NOTICE.
+// Modified by apizero for ZDA. See NOTICE.
 //! Publication of sweep packs in batch containers: what a process killed at
 //! each step leaves behind, and how containers and per-function pack files
 //! share one store.

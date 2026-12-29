@@ -1,5 +1,5 @@
 // theme-lint: 0
-// Modified by APIzero for ZDA. See NOTICE.
+// Modified by apizero for ZDA. See NOTICE.
 //! File > Import from IDA/Ghidra…, Import Annotations…, Load Debug Info
 //! (PDB/DWARF)…, Export Annotations…, Export for IDA/Ghidra and Analysis >
 //! Apply Library Signatures.

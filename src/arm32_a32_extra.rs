@@ -1,4 +1,4 @@
-// Modified by APIzero for ZDA. See NOTICE.
+// Modified by apizero for ZDA. See NOTICE.
 //! The A32 extra loads and stores (Arm ARM A5.2.8 and A5.2.9: `LDRD`,
 //! `LDRH`, `LDRSB`, `LDRSH`, `STRD`, `STRH` and the unprivileged forms)
 //! that the instruction decoder refuses although they are valid.

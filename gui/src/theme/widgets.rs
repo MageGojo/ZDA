@@ -1,4 +1,4 @@
-// Modified by APIzero for ZDA. See NOTICE.
+// Modified by apizero for ZDA. See NOTICE.
 //! The widget kit: the only place chrome is built.
 //!
 //! - Headers: [`pane_header`], [`pane_header_with`], [`subheader`], [`rule`].

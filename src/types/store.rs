@@ -1,4 +1,4 @@
-// Modified by APIzero for ZDA. See NOTICE.
+// Modified by apizero for ZDA. See NOTICE.
 //! The JSON form of the type model inside annotation entries.
 //!
 //! Type expressions are stored structurally (so nothing depends on parsing C

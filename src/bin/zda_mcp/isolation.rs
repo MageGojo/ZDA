@@ -1,4 +1,4 @@
-// Modified by APIzero for ZDA. See NOTICE.
+// Modified by apizero for ZDA. See NOTICE.
 //! The server's use of worker processes (`zda::isolation`): which tools
 //! run in a worker, the command-line options, the worker entry point and
 //! the dispatch hook in `call_tool`.

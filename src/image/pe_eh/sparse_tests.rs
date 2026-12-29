@@ -1,4 +1,4 @@
-// Modified by APIzero for ZDA. See NOTICE.
+// Modified by apizero for ZDA. See NOTICE.
 //! The by-kind reader over an original synthetic PE32+ file with sparse
 //! sections, independently generated handlers, and an ordinary import table.
 

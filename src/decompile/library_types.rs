@@ -1,4 +1,4 @@
-// Modified by APIzero for ZDA. See NOTICE.
+// Modified by apizero for ZDA. See NOTICE.
 //! Types for the values that flow into and out of calls with a known
 //! prototype (semantic profiles with library types: see
 //! `profile::SemanticProfile::has_library_types`).

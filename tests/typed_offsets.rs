@@ -1,4 +1,4 @@
-// Modified by APIzero for ZDA. See NOTICE.
+// Modified by apizero for ZDA. See NOTICE.
 //! A step of typed-pointer arithmetic is printed in elements, because C
 //! scales it: a declared `uint32_t *p` at byte offset 4 is `p + 1`, and a
 //! step that is no whole element is taken through `(char*)` (tester report

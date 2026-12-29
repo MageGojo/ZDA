@@ -1,4 +1,4 @@
-// Modified by APIzero for ZDA. See NOTICE.
+// Modified by apizero for ZDA. See NOTICE.
 //! Live owner-local attach check. Supply ZDA_GUI_TEST_SESSION_MCP,
 //! ZDA_GUI_TEST_SESSION_STORE, ZDA_GUI_TEST_SESSION_ROOT and an isolated
 //! absolute ZDA_STATE_DIR. The import root contains a copy of a native

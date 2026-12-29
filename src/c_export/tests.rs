@@ -1,4 +1,4 @@
-// Modified by APIzero for ZDA. See NOTICE.
+// Modified by apizero for ZDA. See NOTICE.
 use super::MAX_DECOMPILE_BYTES;
 use serde_json::{Value, json};
 

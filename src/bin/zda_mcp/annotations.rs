@@ -1,4 +1,4 @@
-// Modified by APIzero for ZDA. See NOTICE.
+// Modified by apizero for ZDA. See NOTICE.
 //! Requests of the saved-annotation tools (batch 10, track annot). The
 //! logic is in `zda::annotations::tools`.
 

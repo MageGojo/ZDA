@@ -1,5 +1,5 @@
 // theme-lint: 0
-// Modified by APIzero for ZDA. See NOTICE.
+// Modified by apizero for ZDA. See NOTICE.
 //! Locations and history: selecting functions, Back and Forward, jumps
 //! to addresses, Go to, Quick Open and the command palette, and bookmark
 //! targets.

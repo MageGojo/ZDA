@@ -1,4 +1,4 @@
-<!-- Modified by APIzero for ZDA. See NOTICE. -->
+<!-- Modified by apizero for ZDA. See NOTICE. -->
 # DOS and 8-bit programs
 
 These are static analysis targets. The loader reads bytes and records an

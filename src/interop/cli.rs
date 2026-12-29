@@ -1,4 +1,4 @@
-// Modified by APIzero for ZDA. See NOTICE.
+// Modified by apizero for ZDA. See NOTICE.
 //! The CLI commands `interop-import` and `interop-export`, and the export
 //! entry point both front ends share.
 

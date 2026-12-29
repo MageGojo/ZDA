@@ -1,4 +1,4 @@
-// Modified by APIzero for ZDA. See NOTICE.
+// Modified by apizero for ZDA. See NOTICE.
 //! Scalar effects for 16-bit x86 in NE modules and real-mode DOS programs.
 //!
 //! The module mirrors [`super::x86_32_ir`] for the real-addressed 16-bit

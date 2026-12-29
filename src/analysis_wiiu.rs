@@ -1,4 +1,4 @@
-// Modified by APIzero for ZDA. See NOTICE.
+// Modified by apizero for ZDA. See NOTICE.
 //! What the layout of a Wii U RPX or RPL (`wiiu_rpx`) adds to a function
 //! graph: relocation sites that were not applied, and import stubs that are
 //! not in the file.

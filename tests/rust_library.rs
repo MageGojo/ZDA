@@ -1,4 +1,4 @@
-// Modified by APIzero for ZDA. See NOTICE.
+// Modified by apizero for ZDA. See NOTICE.
 //! Public API contracts exercised as a downstream Rust client.
 use std::{
     fs,

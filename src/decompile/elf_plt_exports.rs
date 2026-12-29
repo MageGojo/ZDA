@@ -1,4 +1,4 @@
-// Modified by APIzero for ZDA. See NOTICE.
+// Modified by apizero for ZDA. See NOTICE.
 //! Names of the PLT stubs of an ELF image's own exports (issue #25).
 //!
 //! An ELF shared object calls its own default-visibility functions through

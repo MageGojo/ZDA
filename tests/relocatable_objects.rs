@@ -1,4 +1,4 @@
-// Modified by APIzero for ZDA. See NOTICE.
+// Modified by apizero for ZDA. See NOTICE.
 //! Relocatable objects laid out as linked images (src/elf_rel.rs,
 //! src/coff_obj.rs), static archives (src/ar_archive.rs) and explicit states
 //! for inputs the native sweep does not analyze (src/sweep.rs).

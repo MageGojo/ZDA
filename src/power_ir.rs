@@ -1,4 +1,4 @@
-// Modified by APIzero for ZDA. See NOTICE.
+// Modified by apizero for ZDA. See NOTICE.
 //! PowerPC semantics for zda IR, from the Power ISA Version 3.1, Book I.
 //!
 //! Exact effects describe successful execution of the modelled fixed-point

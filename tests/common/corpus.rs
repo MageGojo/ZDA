@@ -1,4 +1,4 @@
-// Modified by APIzero for ZDA. See NOTICE.
+// Modified by apizero for ZDA. See NOTICE.
 //! Valid seed inputs for every format the engine accepts, built from the
 //! published layouts so the corpus does not depend on external files.
 

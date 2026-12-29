@@ -1,4 +1,4 @@
-// Modified by APIzero for ZDA. See NOTICE.
+// Modified by apizero for ZDA. See NOTICE.
 //! In-process binary analysis for Rust applications and AI hosts.
 //!
 //! Start with [`Engine`]. Import a path, bytes or a stream, inspect a

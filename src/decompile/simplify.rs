@@ -1,4 +1,4 @@
-// Modified by APIzero for ZDA. See NOTICE.
+// Modified by apizero for ZDA. See NOTICE.
 //! Simplification of HIR: copy and constant propagation, algebraic folds,
 //! value numbering, branch-condition recovery and dead-code elimination.
 //!

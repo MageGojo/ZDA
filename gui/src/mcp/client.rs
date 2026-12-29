@@ -1,5 +1,5 @@
 // theme-lint: 0
-// Modified by APIzero for ZDA. See NOTICE.
+// Modified by apizero for ZDA. See NOTICE.
 //! A blocking MCP client for a spawned or attached `zda-mcp` session.
 //!
 //! The client is `Send + Sync`: several threads may issue calls at once and

@@ -1,4 +1,4 @@
-// Modified by APIzero for ZDA. See NOTICE.
+// Modified by apizero for ZDA. See NOTICE.
 //! Symbolication of Apple kernelcaches.
 //!
 //! Every name records where it came from and how far it can be trusted:

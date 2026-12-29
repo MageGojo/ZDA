@@ -1,4 +1,4 @@
-// Modified by APIzero for ZDA. See NOTICE.
+// Modified by apizero for ZDA. See NOTICE.
 //! In-place dyld image selection (the default `dyld-cache <cache> select`)
 //! against the full-copy mode (`--copy`), on synthetic caches written from
 //! Apple's published layouts (see `tests/dyld_builder`).

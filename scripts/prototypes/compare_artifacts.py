@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# Modified by APIzero for ZDA. See NOTICE.
+# Modified by apizero for ZDA. See NOTICE.
 """Prove that a prototype-database change moved only artifact IDs and digests.
 
 Inputs are two dumps of the same tests built from two commits that differ in

@@ -1,4 +1,4 @@
-// Modified by APIzero for ZDA. See NOTICE.
+// Modified by apizero for ZDA. See NOTICE.
 //! x86-64 semantics introduced by the core IR schema: carry and exchange
 //! arithmetic, rotates, double shifts, BMI, flag and string instructions,
 //! counted branches, system instructions, atomic and repeat prefixes, and

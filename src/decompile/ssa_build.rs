@@ -1,4 +1,4 @@
-// Modified by APIzero for ZDA. See NOTICE.
+// Modified by apizero for ZDA. See NOTICE.
 //! Pruned SSA construction and lowering of function IR to HIR.
 //!
 //! The legacy builder allocates a phi for every tracked variable at every

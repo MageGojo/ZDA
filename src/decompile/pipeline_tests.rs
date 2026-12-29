@@ -1,4 +1,4 @@
-// Modified by APIzero for ZDA. See NOTICE.
+// Modified by apizero for ZDA. See NOTICE.
 //! Measurement of the native pipeline over the functions of a stored sweep.
 //!
 //! This is not a pass/fail fixture. It reads a real store named by the
